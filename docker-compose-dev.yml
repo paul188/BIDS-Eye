@@ -19,6 +19,8 @@ services:
       POSTGRES_PASSWORD: ${METADATA_DB_PASSWORD:-password}
     volumes:
       - ./postgres_data:/var/lib/postgresql/data
+      - ./postgres/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+    command: postgres -c listen_addresses='*' -c hba_file=/etc/postgresql/pg_hba.conf
     ports:
       - "5432:5432"   # exposed in dev for direct DB access (pgAdmin, psql …)
     healthcheck:
@@ -52,7 +54,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app/backend --reload-dir /app/LLM_preprocessor --reload-dir /app/RAG
 
   # ── Frontend (Vite dev server) ────────────────────────────────────────────────
   frontend:
