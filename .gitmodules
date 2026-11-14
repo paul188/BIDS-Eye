@@ -1,6 +1,3 @@
 [submodule "BIDS-SQL"]
 	path = BIDS-SQL
-	url = https://github.com/<owner>/BIDS-SQL.git
-[submodule "crawlers/openneuro-crawler"]
-	path = crawlers/openneuro-crawler
-	url = https://github.com/<owner>/openneuro-crawler.git
+	url = ../BIDS-SQL.git
