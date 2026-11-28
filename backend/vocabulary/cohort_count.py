@@ -40,7 +40,10 @@ import re
 from typing import Any, List, NamedTuple, Optional, Sequence
 
 from group_labels import GROUP_KEYS, control_labels, labels_for
-from services.schema.tables import objects as _objects, participants as _participants  # backend/ is on the path wherever RAG runs
+from sql_text import sql_string
+
+from services.schema.tables import participants as _participants  # backend/ is on the path wherever RAG runs
+from services.sources import file_metadata, participants
 
 # The participant rows of the expanded count. find() knows the count by it:
 # the model's own count of coded rows has the same shape under another alias.
@@ -67,16 +70,12 @@ def placeholder(codes: Sequence[str], n: int) -> Optional[str]:
 
 
 def _quoted(values: Sequence[str]) -> str:
-    return ", ".join("'" + value.replace("'", "''") + "'" for value in values)
+    return ", ".join(sql_string(value) for value in values)
 
 
 def _label_match(row: str, labels: Sequence[str]) -> str:
     """True when a group column of the participant row holds one of *labels*."""
-    # extra is JSON null for rows without extra columns: only an object has keys.
-    columns = f"CASE WHEN JSON_TYPEOF({row}.extra) = 'object' THEN {row}.extra END"
-    return (f"EXISTS(SELECT 1 FROM JSON_EACH_TEXT({columns}) AS cohort_g "
-            f"WHERE LOWER(cohort_g.key) IN ({_quoted(GROUP_KEYS)}) "
-            f"AND LOWER(BTRIM(cohort_g.value)) IN ({_quoted(labels)}))")
+    return participants.group_label_in(row, GROUP_KEYS, labels)
 
 
 def confirmed_sql(codes: Sequence[str], n: int, alias: str = "d") -> str:
@@ -86,8 +85,7 @@ def confirmed_sql(codes: Sequence[str], n: int, alias: str = "d") -> str:
     labels = labels_for(codes)
     if labels:
         has_it = f"({has_it} OR {_label_match(ALIAS, labels)})"
-    return (f"(SELECT COUNT(DISTINCT {ALIAS}.participant_id) FROM {_participants.name} AS {ALIAS} "
-            f"WHERE {ALIAS}.dataset_id = {alias}.id AND {has_it}) >= {int(n)}")
+    return f"{participants.participant_count(alias, has_it, ALIAS)} >= {int(n)}"
 
 
 def unknown_sql(codes: Sequence[str], n: int, alias: str = "d",
@@ -99,15 +97,13 @@ def unknown_sql(codes: Sequence[str], n: int, alias: str = "d",
     """
     codes = valid_codes(codes)
     recognised = labels_for(codes) + [c for c in control_labels() if c not in labels_for(codes)]
-    rows = f"SELECT 1 FROM {_participants.name} AS cohort_k WHERE cohort_k.dataset_id = {alias}.id"
-    known = (f"(EXISTS({rows}) AND NOT EXISTS({rows} AND cohort_k.diagnosis IS NULL "
-             f"AND NOT {_label_match('cohort_k', recognised)}))")
+    row = "cohort_k"
+    uncoded = f"{row}.diagnosis IS NULL AND NOT {_label_match(row, recognised)}"
+    known = (f"({participants.any_row(alias, row=row)} "
+             f"AND NOT {participants.any_row(alias, uncoded, row)})")
     # *subject_count*: a stored count of the dataset's subjects, when the database has one.
-    subjects = subject_count or (
-        f"(SELECT COUNT(DISTINCT cohort_s.subject) FROM {_objects.name} AS cohort_s "
-        f"WHERE cohort_s.dataset_id = {alias}.id)")
-    size = (f"GREATEST({subjects}, "
-            f"(SELECT COUNT(*) FROM {_participants.name} AS cohort_k WHERE cohort_k.dataset_id = {alias}.id))")
+    subjects = subject_count or file_metadata.subject_count(alias, "cohort_s")
+    size = f"GREATEST({subjects}, {participants.row_count(alias, row)})"
     return f"(NOT {known} AND {size} >= {int(n)})"
 
 

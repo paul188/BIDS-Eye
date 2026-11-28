@@ -42,7 +42,7 @@ def text(alias: str, parts: Sequence[Part] = ALL_PARTS) -> str:
 def has_words(alias: str, query: str, parts: Sequence[Part] = ALL_PARTS) -> str:
     """SQL: the *parts* match the tsquery *query*. "/" counts as a space, as in
     the index."""
-    tsquery = f"TO_TSQUERY('{TS_CONFIG}', {sql_string(query)})"
+    tsquery = search_index.tsquery(query)
     return (f"({search_index.matches(alias, query)} "
             f"AND TO_TSVECTOR('{TS_CONFIG}', TRANSLATE({text(alias, parts)}, '/', ' ')) @@ {tsquery})")
 
@@ -62,3 +62,20 @@ def matches_pattern(alias: str, pattern: str, indexed_words: str, *, ignore_case
     operator = "~*" if ignore_case else "~"
     return (f"({search_index.matches(alias, indexed_words)} "
             f"AND {text(alias, parts)} {operator} {sql_string(pattern)})")
+
+
+def start(alias: str, part: Part, chars: str) -> str:
+    """SQL: the first *chars* characters of *part* (a number or a bind parameter)."""
+    return f"left({alias}.{part.value}, {chars})"
+
+
+def present(alias: str, part: Part) -> str:
+    """SQL: the dataset has *part*, and it is not empty."""
+    return f"{alias}.{part.value} IS NOT NULL AND {alias}.{part.value} <> ''"
+
+
+def headline(alias: str, part: Part, tsquery_sql: str, chars: str, options: str,
+             config: str = TS_CONFIG) -> str:
+    """SQL: ts_headline of the first *chars* characters of *part*: the passage
+    where *tsquery_sql* matches, its words marked as *options* say."""
+    return f"ts_headline('{config}', {start(alias, part, chars)}, {tsquery_sql}, {options})"

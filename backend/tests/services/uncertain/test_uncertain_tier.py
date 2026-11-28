@@ -108,7 +108,7 @@ def test_weaker_form_does_not_repeat_the_file_check() -> None:
                  "OR d.search_tsv @@ to_tsquery('english', 'evaluated & resective & surgery'))")
     tiered = ut.apply(BASE.format(where=expensive))
     weaker = tiered.split("AS confirmed_0, (", 1)[1].split(") AS probable_0", 1)[0]
-    assert weaker == "d.search_tsv @@ TO_TSQUERY('english', 'resective & surgery')"
+    assert weaker == "d.search_tsv @@ to_tsquery('english', 'resective & surgery')"
 
 
 def test_paper_text_is_second_tier_evidence() -> None:

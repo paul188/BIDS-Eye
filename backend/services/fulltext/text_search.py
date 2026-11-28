@@ -78,13 +78,13 @@ from text_terms import (
 
 from services import sql_tree
 from services.fulltext import ranking, tsquery, vectors
+from services.sources import search_index
 from services.fulltext.vectors import (
     EXACT_FTS_COLUMN,
     EXACT_PAPER_FTS_COLUMN,
     EXACT_TS_CONFIG,
     FTS_COLUMN,
     PAPER_FTS_COLUMN,
-    TS_CONFIG,
 )
 
 _TEXT_MATCH_RE = re.compile(
@@ -207,7 +207,7 @@ def with_paper_text(sql: str) -> str:
 
 def stemmed_match(alias: str, query: str, column: str = FTS_COLUMN) -> str:
     """One text search as the readers expect it: "d.search_tsv @@ to_tsquery(...)"."""
-    return f"{alias}.{column} @@ to_tsquery('{TS_CONFIG}', '{query}')"
+    return search_index.matches(alias, query, column)
 
 
 def _exact_column(column: str) -> str:
@@ -483,9 +483,8 @@ def expand_text_search(
             for term, guard in zip(required, guards):
                 if guard:
                     pieces.append(
-                        f"({atom(tsquery.build_filter_tsquery([term], filter_mode))}"
-                        f" AND {alias}.{_exact_column(column)} @@ "
-                        f"to_tsquery('{EXACT_TS_CONFIG}', '{guard}'))")
+                        f"({atom(tsquery.build_filter_tsquery([term], filter_mode))} AND "
+                        f"{search_index.matches(alias, guard, _exact_column(column), EXACT_TS_CONFIG)})")
                 else:
                     if plain_at is None:
                         plain_at = len(pieces)
