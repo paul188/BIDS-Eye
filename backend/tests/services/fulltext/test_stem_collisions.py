@@ -273,7 +273,7 @@ def test_refresh_refuses_a_connection_without_a_transaction() -> None:
 def test_word_forms_stem_like_the_search_vector() -> None:
     from remote import openneuro_metadata as meta
     from remote import paper_store
-    from services.fulltext.text_search import TS_CONFIG
+    from services.fulltext.vectors import TS_CONFIG
 
     def configs(sql: str) -> set:
         return set(re.findall(r"to_ts(?:vector|query)\('(\w+)'", sql))

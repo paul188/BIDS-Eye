@@ -18,6 +18,7 @@ from typing import Any, Callable, List, Optional, Sequence
 from database import worker as worker_db
 from services.fulltext.vectors import EXACT_FTS_COLUMN, EXACT_TS_CONFIG, FTS_COLUMN, TS_CONFIG
 from services.schema.tables import datasets as _datasets
+from services.sources import search_index
 
 log = logging.getLogger(__name__)
 
@@ -28,17 +29,19 @@ FrequencyLookup = Callable[..., Optional[List[int]]]
 
 FREQUENCY_TIMEOUT_SECONDS = 3.0
 
+_MATCHES = search_index.matches_tsquery("d", search_index.to_tsquery("q.tsq", TS_CONFIG), FTS_COLUMN)
+_MATCHES_FORMS = search_index.matches_tsquery(
+    "d", search_index.to_tsquery("q.guard", EXACT_TS_CONFIG), EXACT_FTS_COLUMN)
 _COUNT_SQL = (
     f"SELECT (SELECT count(*) FROM {_datasets.name} d "
-    f"        WHERE d.{FTS_COLUMN} @@ to_tsquery('{TS_CONFIG}', q.tsq)) "
+    f"        WHERE {_MATCHES}) "
     "FROM unnest(CAST(:queries AS text[])) WITH ORDINALITY AS q(tsq, ord) "
     "ORDER BY q.ord"
 )
 _GUARDED_COUNT_SQL = (
     f"SELECT (SELECT count(*) FROM {_datasets.name} d "
-    f"        WHERE d.{FTS_COLUMN} @@ to_tsquery('{TS_CONFIG}', q.tsq) "
-    f"          AND (q.guard IS NULL OR "
-    f"               d.{EXACT_FTS_COLUMN} @@ to_tsquery('{EXACT_TS_CONFIG}', q.guard))) "
+    f"        WHERE {_MATCHES} "
+    f"          AND (q.guard IS NULL OR {_MATCHES_FORMS})) "
     "FROM unnest(CAST(:queries AS text[]), CAST(:guards AS text[])) "
     "     WITH ORDINALITY AS q(tsq, guard, ord) "
     "ORDER BY q.ord"

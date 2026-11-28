@@ -254,9 +254,9 @@ def test_exact_words_rank_on_the_unstemmed_vector(exact, monkeypatch) -> None:
     assert ranking.rank_from_json("memory#(ageing | aging)") is None
 
     assert ranking.rank_expression("ft", RankQuery("memory")) == ranking.ts_rank_cd_expression(
-        "ft.search_tsv", "memory")
+        "ft", "memory")
     assert ranking.rank_expression("ft", alone.rank_query) == ranking.ts_rank_cd_expression(
-        "ft.search_tsv_exact", "(ageing | aging)", "simple")
+        "ft", "(ageing | aging)", "search_tsv_exact", "simple")
     both = ranking.rank_expression("ft", mixed.rank_query)
     assert "ft.search_tsv, to_tsquery('english', 'quantitative & mri & ageing'), 0)" in both
     assert "ft.search_tsv_exact, to_tsquery('simple', '(ageing | aging)'), 0)" in both
@@ -264,7 +264,7 @@ def test_exact_words_rank_on_the_unstemmed_vector(exact, monkeypatch) -> None:
     # A cached rank from before the switch went off: the exact part is ignored.
     monkeypatch.setattr(settings_obj, vectors.EXACT_ENV, False)
     assert ranking.rank_expression("ft", mixed.rank_query) == ranking.ts_rank_cd_expression(
-        "ft.search_tsv", "quantitative & mri & ageing")
+        "ft", "quantitative & mri & ageing")
     assert ranking.rank_expression("ft", alone.rank_query) is None
 
 
@@ -320,8 +320,8 @@ def test_the_weaker_form_keeps_the_word_forms(exact, monkeypatch) -> None:
     tiered = ut.apply(sql, papers=False)
     weaker = tiered.split("AS confirmed_0, (", 1)[1].split(") AS probable_0", 1)[0]
     # The rarer half, still in the forms asked for: not every README with an age.
-    assert weaker == ("(d.search_tsv @@ TO_TSQUERY('english', 'ageing & cohort') "
-                      "AND d.search_tsv_exact @@ TO_TSQUERY('simple', '(ageing | aging)'))")
+    assert weaker == ("(d.search_tsv @@ to_tsquery('english', 'ageing & cohort') "
+                      "AND d.search_tsv_exact @@ to_tsquery('simple', '(ageing | aging)'))")
     # Confirmation is the pair as written.
     assert ("(d.search_tsv @@ TO_TSQUERY('english', 'healthy & ageing & cohort') "
             "AND d.search_tsv_exact @@ TO_TSQUERY('simple', '(ageing | aging)')) AS confirmed_0") in tiered
@@ -332,8 +332,8 @@ def test_scope_widening_keeps_the_guard_without_labels(exact) -> None:
         "d.search_tsv @@ TO_TSQUERY('english', 'weight:AB') "
         "AND d.search_tsv_exact @@ TO_TSQUERY('simple', '(weight:AB | weights:AB)')",
         read="postgres")), "d")
-    assert weaker.sql() == ("(d.search_tsv @@ TO_TSQUERY('english', 'weight') "
-                             "AND d.search_tsv_exact @@ TO_TSQUERY('simple', '(weight | weights)'))")
+    assert weaker.sql() == ("(d.search_tsv @@ to_tsquery('english', 'weight') "
+                             "AND d.search_tsv_exact @@ to_tsquery('simple', '(weight | weights)'))")
     assert [(search.weakening.value, search.words) for search in weaker.searches] == [
         ("readme_only", ("weight",))]
     assert weaker.reason() == '"weight" appears only further down in the README'

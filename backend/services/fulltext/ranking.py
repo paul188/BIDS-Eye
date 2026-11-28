@@ -15,6 +15,7 @@ from typing import Any, Dict, Optional
 from services.fulltext.tsquery import is_safe_tsquery
 from services.fulltext import vectors
 from services.fulltext.vectors import EXACT_FTS_COLUMN, EXACT_TS_CONFIG, FTS_COLUMN, TS_CONFIG
+from services.sources import search_index
 
 # How much a match counts, by where it is. The search vectors give each part
 # of a dataset a Postgres weight label (setweight, see fulltext/vectors.py);
@@ -102,15 +103,14 @@ def rank_expression(alias: str, rank: Optional[RankQuery]) -> Optional[str]:
     if exact and not vectors.exact_enabled():
         exact = None
     if stemmed and not exact:
-        return ts_rank_cd_expression(f"{alias}.{FTS_COLUMN}", stemmed)
+        return ts_rank_cd_expression(alias, stemmed)
     if exact and not stemmed:
-        return ts_rank_cd_expression(f"{alias}.{EXACT_FTS_COLUMN}", exact, EXACT_TS_CONFIG)
-    if not stemmed:
+        return ts_rank_cd_expression(alias, exact, EXACT_FTS_COLUMN, EXACT_TS_CONFIG)
+    if not stemmed or not exact:
         return None
-    raw = (f"COALESCE(ts_rank_cd('{TS_RANK_WEIGHTS}', {alias}.{FTS_COLUMN}, "
-           f"to_tsquery('{TS_CONFIG}', '{stemmed}'), {TS_RANK_NORMALIZATION_NONE}), 0) + "
-           f"COALESCE(ts_rank_cd('{TS_RANK_WEIGHTS}', {alias}.{EXACT_FTS_COLUMN}, "
-           f"to_tsquery('{EXACT_TS_CONFIG}', '{exact}'), {TS_RANK_NORMALIZATION_NONE}), 0)")
+    raw = (search_index.rank(alias, stemmed, TS_RANK_WEIGHTS, TS_RANK_NORMALIZATION_NONE) + " + "
+           + search_index.rank(alias, exact, TS_RANK_WEIGHTS, TS_RANK_NORMALIZATION_NONE,
+                               EXACT_FTS_COLUMN, EXACT_TS_CONFIG))
     # TS_RANK_NORMALIZATION_RANK_PLUS_ONE, applied to the sum.
     return f"(({raw}) / (({raw}) + 1))"
 
@@ -121,12 +121,12 @@ def other_words_only_expression(alias: str, rank: Optional[RankQuery]) -> Option
     wrote it. None when the search was not widened or has no text rank."""
     if rank is None or not rank.alternative or rank_expression(alias, rank) is None:
         return None
-    return (f"({alias}.{FTS_COLUMN} @@ to_tsquery('{TS_CONFIG}', '{rank.alternative}')) "
-            "IS NOT TRUE")
+    return f"({search_index.matches(alias, rank.alternative)}) IS NOT TRUE"
 
 
-def ts_rank_cd_expression(vector_sql: str, rank_tsquery: str, config: str = TS_CONFIG) -> str:
-    """SQL expression for the 0..1 text rank of one dataset.
+def ts_rank_cd_expression(alias: str, rank_tsquery: str, column: str = FTS_COLUMN,
+                          config: str = TS_CONFIG) -> str:
+    """SQL expression for the 0..1 text rank of the dataset row *alias*.
 
     *config*: TS_CONFIG for search_tsv, EXACT_TS_CONFIG for search_tsv_exact.
     """
@@ -134,7 +134,5 @@ def ts_rank_cd_expression(vector_sql: str, rank_tsquery: str, config: str = TS_C
         raise ValueError("unsafe rank tsquery")
     if config not in (TS_CONFIG, EXACT_TS_CONFIG):
         raise ValueError("unknown text search configuration")
-    return (
-        f"COALESCE(ts_rank_cd('{TS_RANK_WEIGHTS}', {vector_sql}, "
-        f"to_tsquery('{config}', '{rank_tsquery}'), {TS_RANK_NORMALIZATION_RANK_PLUS_ONE}), 0)"
-    )
+    return search_index.rank(alias, rank_tsquery, TS_RANK_WEIGHTS, TS_RANK_NORMALIZATION_RANK_PLUS_ONE,
+                             column, config)
