@@ -10,7 +10,8 @@ keeps its own list:
 
     text_words of an entry    the words for one stored code (sex: male, female)
     text_evidence section     words that are not one column's values: the
-                              people a study is about, the age groups
+                              people a study is about, the age groups, the
+                              scanner makes
 
 They are not the request synonyms. A request may say "M" or "AMAB" for male;
 a README that names its participants says "men" or "12 males".
@@ -57,3 +58,11 @@ def age_groups() -> Tuple[Tuple[float, float, Tuple[str, ...]], ...]:
     return tuple((float(group["from"]), float(group["to"]),
                   tuple(str(word).lower() for word in group["words"]))
                  for group in groups.values())
+
+
+def scanner_makes() -> Dict[str, Tuple[str, ...]]:
+    """Sidecar Manufacturer value (lower case) → the phrases a README names
+    the make with ('ge' → ('ge healthcare', 'signa', …))."""
+    makes = _loaded()[1].get("scanner_makes") or {}
+    return {str(make).lower(): tuple(str(phrase).lower() for phrase in phrases)
+            for make, phrases in makes.items()}
