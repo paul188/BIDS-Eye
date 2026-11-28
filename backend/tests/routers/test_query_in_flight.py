@@ -11,7 +11,7 @@ from pydantic import ValidationError
 
 import routers.search as query_router
 from security.rate_limits import RateLimitError
-from routers.schemas import QueryPageRequest, QueryRequest, QueryResponse
+from routers.schemas import QueryRequest, QueryResponse
 from services.search import search
 
 
@@ -48,7 +48,7 @@ def test_the_same_question_while_it_runs_is_answered_by_the_running_search(monke
 
     first, second, third = asyncio.run(scenario())
     assert runs == ["drawings or art"]          # one search, one daily search charged
-    assert first is second is third
+    assert first.answer is second.answer is third.answer
     assert len(search._in_flight) == 0
 
 
@@ -63,7 +63,7 @@ def test_another_user_asking_the_same_question_shares_the_search(monkeypatch):
 
     first, second = asyncio.run(scenario())
     assert runs == ["art"]
-    assert first is second
+    assert first.answer is second.answer
     assert len(search._in_flight) == 0
 
 
@@ -115,11 +115,3 @@ def test_questions_are_trimmed_and_capped():
     QueryRequest(question="x" * 2000)
     with pytest.raises(ValidationError):
         QueryRequest(question="x" * 2001)
-
-
-def test_page_query_ids_are_capped():
-    from uuid import uuid4
-    QueryPageRequest(query_id=uuid4().hex)
-    for bad in ("", "x" * 65):
-        with pytest.raises(ValidationError):
-            QueryPageRequest(query_id=bad)

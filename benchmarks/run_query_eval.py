@@ -506,7 +506,7 @@ def run_query(question):
     )
     try:
         with urllib.request.urlopen(req, timeout=90) as resp:
-            return json.loads(resp.read())
+            return json.loads(resp.read())["answer"]
     except Exception as e:
         return {"error": str(e)}
 

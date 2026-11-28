@@ -63,12 +63,12 @@ async def _get(path: str) -> httpx.Response:
         return await client.get(path)
 
 
-@pytest.mark.parametrize("ask", [
-    lambda: _get("/api/query/no-such-query?page=2"),
-    lambda: _post("/api/query/page", {"query_id": "no-such-query"}),  # the old address
-])
-def test_an_unknown_query_id_is_410_from_the_real_service(ask):
-    reply = asyncio.run(ask())
+def test_a_page_query_id_is_capped():
+    assert asyncio.run(_get("/api/query/" + "x" * 65)).status_code == 422
+
+
+def test_an_unknown_query_id_is_410_from_the_real_service():
+    reply = asyncio.run(_get("/api/query/no-such-query?page=2"))
     assert reply.status_code == 410
     assert reply.json() == {"detail": "This search has expired. Please run the query again."}
 
@@ -108,9 +108,7 @@ def test_a_later_page_takes_its_number_from_the_address(monkeypatch):
 
     monkeypatch.setattr(pagination, "next_page", page_of)
     reply = asyncio.run(_get("/api/query/abc?page=3&page_size=10"))
-    old = asyncio.run(_post("/api/query/page", {"query_id": "abc", "page": 3, "page_size": 10}))
     assert (reply.json()["query_id"], reply.json()["page"], reply.json()["page_size"]) == ("abc", 3, 10)
-    assert old.json() == reply.json()
     assert reply.headers["cache-control"] == "private"
 
 

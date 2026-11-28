@@ -192,16 +192,6 @@ class QueryRequest(BaseModel):
     question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
 
 
-class QueryPageRequest(BaseModel):
-    """Fetch a different page of an already-translated query, reusing the cached
-    base SQL (no new LLM call)."""
-    # The id is uuid4().hex (32 characters, services/stores/translated_queries.py);
-    # anything much longer is not one of ours.
-    query_id: Annotated[str, StringConstraints(min_length=1, max_length=64)]
-    page: int = 1
-    page_size: int = 20
-
-
 class QueryResponse(BaseModel):
     message: str
     translation: Optional[TextToSQLResult] = None  # exposed for debugging
@@ -209,13 +199,19 @@ class QueryResponse(BaseModel):
     # query has no readable conditions (sample fallback, self-corrected SQL).
     filters: List[QueryFilterSchema] = []
     datasets: List[DatasetSchema]
-    # Pagination metadata (shared by the initial /query and /query/page replies).
+    # Pagination metadata (shared by POST /query and GET /query/{query_id}).
     query_id: Optional[str] = None
     total: int = 0
     page: int = 1
     page_size: int = 20
     has_more: bool = False
-    # The search_history row this answer was saved as; None for a user who
+
+
+class SearchReply(BaseModel):
+    """POST /query: the search's answer, the same for everyone who asked, and
+    where it was saved for this user."""
+    answer: QueryResponse
+    # The search_history row the answer was saved as; None for a user who
     # has not turned the history on (services/stores/search_history.py).
     history_id: Optional[str] = None
 
@@ -238,7 +234,8 @@ class HistoryEntry(BaseModel):
     id: str
     asked_at: datetime
     question: str
-    # The answer as it was given then. Its query_id has usually expired.
+    # The answer as it was given then, with a new query_id when its later
+    # pages can be served again (services/stores/search_history.py get_entry).
     answer: QueryResponse
 
 

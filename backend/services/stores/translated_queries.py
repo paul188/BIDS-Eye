@@ -26,8 +26,10 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 from uuid import uuid4
 
+from pydantic import BaseModel, field_validator
+
 from routers.schemas import ScoredFilter
-from services.fulltext.ranking import RankQuery
+from services.fulltext.ranking import RankQuery, rank_from_json
 
 # Tunables
 _TTL_SECONDS = 30 * 60  # query_ids expire 30 min after creation
@@ -66,6 +68,63 @@ class CachedQuery:
         """The SQL that chips, highlights and match reasons are read from;
         None once the query that runs no longer matches it."""
         return None if self.self_corrected else self.filter_sql
+
+
+class SavedQuery(BaseModel):
+    """A CachedQuery after its first page, as a saved search keeps it
+    (services/stores/search_history.py), so that its later pages can be served
+    again in the same order without a language-model call.
+
+    *pipeline_version* is the translating code's version it was written by
+    (services/stores/interpretations.py pipeline_version)."""
+    pipeline_version: str
+    base_sql: str
+    params: Dict[str, Any] = {}
+    scored_filters: List[ScoredFilter] = []
+    apply_relevance: bool = False
+    rank_query: Optional[RankQuery] = None
+    explanation: Optional[str] = None
+    self_corrected: bool = False
+    total: int
+    filter_sql: Optional[str] = None
+    relaxed: bool = False
+    rerank_ordered: List[str] = []
+    rerank_demoted: List[str] = []
+    ranking_skipped: bool = False
+
+    @field_validator("rank_query", mode="before")
+    @classmethod
+    def _safe_rank_query(cls, value: Any) -> Optional[RankQuery]:
+        # Stored JSON goes back into SQL: unsafe parts are dropped, not refused.
+        return value if isinstance(value, RankQuery) else rank_from_json(value)
+
+    @classmethod
+    def of(cls, cached: CachedQuery, pipeline_version: str) -> Optional[SavedQuery]:
+        """*cached* as saved; None before its first page has run."""
+        if cached.total is None or not cached.rerank_done:
+            return None
+        return cls(
+            pipeline_version=pipeline_version, base_sql=cached.base_sql, params=cached.params,
+            scored_filters=cached.scored_filters, apply_relevance=cached.apply_relevance,
+            rank_query=cached.rank_query, explanation=cached.explanation,
+            self_corrected=cached.self_corrected, total=cached.total,
+            filter_sql=cached.filter_sql, relaxed=cached.relaxed,
+            rerank_ordered=cached.rerank_ordered, rerank_demoted=cached.rerank_demoted,
+            ranking_skipped=cached.ranking_skipped,
+        )
+
+    def to_cached(self) -> CachedQuery:
+        """A query for the cache that serves the pages as they were then: counted,
+        re-ranked and, if it was, relaxed already."""
+        return CachedQuery(
+            base_sql=self.base_sql, params=self.params, scored_filters=self.scored_filters,
+            apply_relevance=self.apply_relevance, rank_query=self.rank_query,
+            explanation=self.explanation, rerank_done=True,
+            rerank_ordered=self.rerank_ordered, rerank_demoted=self.rerank_demoted,
+            self_corrected=self.self_corrected, total=self.total,
+            filter_sql=self.filter_sql, relaxed=self.relaxed,
+            ranking_skipped=self.ranking_skipped,
+        )
 
 
 class _QueryCache:
