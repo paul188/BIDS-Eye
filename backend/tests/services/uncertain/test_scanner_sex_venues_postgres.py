@@ -118,9 +118,9 @@ def test_field_strength_from_sidecars_then_text():
             found = await _tiers(session, ids, STRENGTH_7T, hoist)
             assert found == {
                 "sidecar_7t": (0, None),
-                "readme_7t_func": (1, "field strength not in the file metadata; "
+                "readme_7t_func": (1, "magnetic field strength not in the file metadata; "
                                       "the title, description or README names 7 T"),
-                "readme_7t_anat": (1, "field strength not in the file metadata; "
+                "readme_7t_anat": (1, "magnetic field strength not in the file metadata; "
                                       "the title, description or README names 7 T"),
             }   # a recorded 3T is not overruled by "our earlier 7T study"
         fmri = await _tiers(session, ids, STRENGTH_7T_FMRI)
