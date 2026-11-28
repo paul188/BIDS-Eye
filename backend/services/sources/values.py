@@ -3,7 +3,7 @@ services/sources/values.py
 --------------------------
 What a caller asks of a column, without writing SQL: a value ("female"),
 a bound (AtLeast(18)), a set of values (OneOf), or that it is recorded at all
-(RECORDED). compare() turns one into a condition on a column.
+(RECORDED) or not (NOT_RECORDED). compare() turns one into a condition on a column.
 """
 
 from __future__ import annotations
@@ -48,7 +48,17 @@ class _Recorded:
 
 RECORDED = _Recorded()
 
-Wanted = Union[str, int, float, AtLeast, AtMost, Above, Below, OneOf, _Recorded]
+
+class _NotRecorded:
+    """The column is empty."""
+
+    def __repr__(self) -> str:
+        return "NOT_RECORDED"
+
+
+NOT_RECORDED = _NotRecorded()
+
+Wanted = Union[str, int, float, AtLeast, AtMost, Above, Below, OneOf, _Recorded, _NotRecorded]
 
 
 def literal(value: Union[str, int, float]) -> exp.Expr:
@@ -62,6 +72,8 @@ def compare(column: exp.Column, wanted: Wanted) -> exp.Condition:
     """The condition that *column* is what *wanted* says."""
     if wanted is RECORDED:
         return exp.not_(column.is_(exp.null()))
+    if wanted is NOT_RECORDED:
+        return column.is_(exp.null())
     if isinstance(wanted, AtLeast):
         return exp.GTE(this=column, expression=literal(wanted.value))
     if isinstance(wanted, AtMost):
@@ -75,3 +87,10 @@ def compare(column: exp.Column, wanted: Wanted) -> exp.Condition:
     if isinstance(wanted, (str, int, float)):
         return column.eq(literal(wanted))
     raise TypeError(f"not a value a column can be compared with: {wanted!r}")
+
+
+def json_text(document: exp.Expr, key: str) -> exp.Expr:
+    """*document* ->> '*key*': one key of a JSON column, as text. Built as the
+    parser builds it, so it renders as "->>" (and matches the indexes on it)."""
+    path = exp.JSONPath(expressions=[exp.JSONPathRoot(), exp.JSONPathKey(this=key)])
+    return exp.JSONExtractScalar(this=document, expression=path, only_json_types=True)

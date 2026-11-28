@@ -193,7 +193,7 @@ def _institution_lines(
             if names:
                 parts.append(f"{column} && {_array(names)}")
             if ror_names:
-                parts.append(_catalogue.sources().sites.at_place(
+                parts.append(_catalogue.sources().sites.at_place_text(
                     "d", f"sp.institution = ANY({_array(ror_names)})"))
             text_part = _format_text_match(alternatives, _MODE_SHORT)
             if text_part:
@@ -239,7 +239,7 @@ def _location_lines(plan: QueryPlan) -> List[str]:
         if readings:
             places = " OR ".join(f"sp.{column} = {_sql_string(value)}"
                                  for column, value in readings)
-            sites = _catalogue.sources().sites.at_place(
+            sites = _catalogue.sources().sites.at_place_text(
                 "d", places if len(readings) == 1 else "(" + places + ")")
             text_part = _format_text_match(
                 list(dict.fromkeys([term] + [value for _, value in readings])), _MODE_SHORT)

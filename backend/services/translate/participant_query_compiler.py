@@ -32,7 +32,10 @@ from cohort_count import placeholder as patients_placeholder
 from text_terms import MODE_ALL, MODE_SHORT, diagnosis_alternatives, diagnosis_qualifier, format_text_match
 
 from services.schema.tables import datasets as _datasets, objects as _objects
-from services.sources import derivatives, file_metadata, papers, participants
+from sqlglot import exp
+
+from services.sources import derivatives, file_metadata, papers, participants, query
+from services.sources.values import RECORDED, OneOf
 
 
 _CODE_RE = re.compile(r"^[a-z0-9_]+$")
@@ -119,10 +122,6 @@ def _value(obj: Any, key: str, default: Any = None) -> Any:
 
 def _empty(value: Any) -> bool:
     return value is None or value is False or value == "" or value == [] or value == {}
-
-
-def _sql_string(value: str) -> str:
-    return "'" + value.replace("'", "''") + "'"
 
 
 def _unsupported_field(plan: Any) -> Optional[str]:
@@ -227,16 +226,14 @@ def _group_condition(group: Any, resolved: Dict[str, List[str]]) -> Optional[str
         # dementia" → the dementia codes) needs those words in the dataset
         # text: each such term is its own alternative (text_terms.diagnosis_qualifier).
         for term, words in qualifiers.items():
-            code_sql = ", ".join(_sql_string(code) for code in term_map[term])
-            part = f"({participants.any_row('d', f'p_cohort.diagnosis IN ({code_sql})', 'p_cohort')}"
+            part = f"({_coded_participant(term_map[term])}"
             text = format_text_match(diagnosis_alternatives({term: term_map[term]}), MODE_SHORT)
             part += f" OR {text})" if text else ")"
             if words:
                 part = f"({part} AND {format_text_match([' '.join(words)], MODE_ALL)})"
             parts.append(part)
     elif codes:
-        code_sql = ", ".join(_sql_string(code) for code in codes)
-        parts.append(participants.any_row("d", f"p_cohort.diagnosis IN ({code_sql})", "p_cohort"))
+        parts.append(_coded_participant(codes))
         text = format_text_match(diagnosis_alternatives(term_map), MODE_SHORT)
         if text:
             parts.append(text)
@@ -329,6 +326,12 @@ _PIPELINE_FILLER = frozenset({"data", "dataset", "datasets", "with", "by", "usin
                               "available", "fmri"})
 
 
+def _coded_participant(codes) -> str:
+    """SQL: a participant of the dataset is coded with one of *codes*."""
+    coded = participants.where("p_cohort", diagnosis=OneOf(tuple(codes)))
+    return query.sql(participants.has_row(coded, row="p_cohort"))
+
+
 def derivatives_condition(description: Optional[str]) -> Optional[str]:
     """bids_derivatives for a description that only names preprocessing ("fMRIPrep", "preprocessed")."""
     words = [w for w in re.findall(r"[a-z][a-z0-9-]*", (description or "").lower())
@@ -343,8 +346,7 @@ def derivatives_condition(description: Optional[str]) -> Optional[str]:
             pipelines += _PREPROCESSED_PIPELINES
         else:
             return None
-    values = ", ".join(_sql_string(p) for p in dict.fromkeys(pipelines))
-    return derivatives.any_derivative("d", f"dv.pipeline IN ({values})")
+    return query.sql(derivatives.any_derivative(pipeline=OneOf(tuple(dict.fromkeys(pipelines)))))
 
 
 def _filter_conditions(augmented_question: Optional[str], plan: Any,
@@ -436,12 +438,13 @@ def _fixed_conditions(plan: Any) -> List[str]:
     if _value(plan, "doi_required"):
         # The dataset's own paper (bids_dataset_papers, role 'primary'), not d.doi:
         # that is the DOI of the dataset itself.
-        conditions.append(papers.has_primary_paper("d"))
+        conditions.append(query.sql(papers.has_primary_paper()))
     sessions = _value(plan, "min_sessions")
     if isinstance(sessions, int) and sessions > 1:
         # Every subject has at least N sessions, and some subject is named.
-        conditions.append(f"d.id NOT IN ({file_metadata.subjects_with_fewer_sessions(sessions)})")
-        conditions.append(file_metadata.any_file("d", "s2.subject IS NOT NULL", "s2"))
+        fewer = exp.column("id", table="d").isin(query=file_metadata.subjects_with_fewer_sessions(sessions))
+        conditions.append(query.sql(exp.not_(fewer)))
+        conditions.append(query.sql(file_metadata.any_file(file_metadata.where("s2", subject=RECORDED), row="s2")))
     return conditions
 
 
@@ -542,7 +545,7 @@ def compile_plan(plan: Any, resolved_terms: Iterable[Any],
         return _decline("nothing to filter")
     sql = ("SELECT {{COLS}}\n"
            f"FROM {_datasets.name} d\n"
-           f"{file_metadata.joined('d')}\n"
+           f"{query.sql(file_metadata.joined())}\n"
            + (f"WHERE {' AND '.join(where)}\n" if where else "")
            + "GROUP BY d.id"
            + (f"\nHAVING {' AND '.join(having)}" if having else "")

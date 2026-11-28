@@ -4,6 +4,7 @@ from services.sources import (dataset_columns, dataset_text, derivatives, file_m
                               query, rows, search_index, sites)
 from services.sources.dataset_text import Match, Part
 from services.sources.values import RECORDED, AtLeast, Below, OneOf
+from sqlglot import exp
 
 
 def _tree(sql):
@@ -82,47 +83,54 @@ def test_word_forms_are_checked_on_the_exact_vector():
 
 
 def test_only_in_papers_excludes_the_datasets_own_text():
-    assert papers.only_in_papers("d", "sleep") == (
+    assert query.sql(papers.only_in_papers("sleep")) == (
         "(d.search_tsv_papers @@ to_tsquery('english', 'sleep') "
         "AND NOT d.search_tsv @@ to_tsquery('english', 'sleep'))")
 
 
 def test_recorded_in_rows_and_columns():
-    assert participants.recorded("d", "sex") == (
-        "EXISTS (SELECT 1 FROM bids_participants uk WHERE uk.dataset_id = d.id AND uk.sex IS NOT NULL)")
-    assert dataset_columns.recorded("d", "age_min", "age_max") == "d.age_min IS NOT NULL OR d.age_max IS NOT NULL"
-    assert file_metadata.key_recorded("d", "Manufacturer").endswith(
-        "AND NULLIF(TRIM(uk.other_entities ->> 'Manufacturer'), '') IS NOT NULL)")
+    assert query.sql(participants.has_row(participants.where(sex=RECORDED))) == (
+        "EXISTS(SELECT 1 FROM bids_participants AS uk WHERE uk.dataset_id = d.id AND NOT uk.sex IS NULL)")
+    assert query.sql(dataset_columns.recorded("age_min", "age_max")) == (
+        "NOT d.age_min IS NULL OR NOT d.age_max IS NULL")
+    assert query.sql(file_metadata.key_recorded("Manufacturer")).endswith(
+        "AND NOT NULLIF(TRIM(uk.other_entities ->> 'Manufacturer'), '') IS NULL)")
 
 
 def test_datasets_with_files_is_one_with_query_per_lookup():
-    first = file_metadata.datasets_with_files("o", ["o.datatype = 'func'"])
-    again = file_metadata.datasets_with_files("o", ["o.datatype = 'func'"])
-    assert first == again and first.cte is not None
-    assert first.select == f"SELECT dataset_id FROM {first.cte[0]}"
-    assert first.cte[1] == "SELECT DISTINCT o.dataset_id FROM bids_objects AS o WHERE (o.datatype = 'func')"
+    func = file_metadata.where("o", datatype="func")
+    first = file_metadata.datasets_with_files("o", [func])
+    again = file_metadata.datasets_with_files("o", [file_metadata.where("o", datatype="func")])
+    assert first.cte is not None and again.cte is not None and first.cte[0] == again.cte[0]
+    assert query.sql(first.select) == f"SELECT dataset_id FROM {first.cte[0]}"
+    assert query.sql(first.cte[1]) == "SELECT DISTINCT o.dataset_id FROM bids_objects AS o WHERE (o.datatype = 'func')"
 
 
 def test_rows_of_any_table_of_the_dataset():
+    pipeline = exp.column("pipeline", table="dv").eq(exp.Literal.string("fmriprep"))
+    assert query.sql(rows.has_row("bids_derivatives", pipeline, row="dv")) == (
+        "EXISTS(SELECT 1 FROM bids_derivatives AS dv WHERE dv.dataset_id = d.id AND dv.pipeline = 'fmriprep')")
+    assert query.sql(rows.value_of("bids_objects", exp.Count(this=exp.Star()), row="o", alias="base")) == (
+        "(SELECT COUNT(*) FROM bids_objects AS o WHERE o.dataset_id = base.id)")
+    assert query.sql(derivatives.any_derivative(pipeline=OneOf(("fmriprep",)))).endswith(
+        "AND dv.pipeline IN ('fmriprep'))")
+    # The text form the model reads keeps the prompt's spelling.
     assert rows.exists("bids_derivatives", "dv", "d", "dv.pipeline = 'fmriprep'") == (
         "EXISTS (SELECT 1 FROM bids_derivatives dv WHERE dv.dataset_id = d.id AND dv.pipeline = 'fmriprep')")
-    assert rows.value("bids_objects", "COUNT(*)", "o", "base") == (
-        "(SELECT COUNT(*) FROM bids_objects o WHERE o.dataset_id = base.id)")
-    assert derivatives.any_derivative("d") == "EXISTS (SELECT 1 FROM bids_derivatives dv WHERE dv.dataset_id = d.id)"
 
 
 def test_counts_over_participants_and_files():
-    assert participants.participant_count("d", "p.sex = 'female'", "p") == (
-        "(SELECT COUNT(DISTINCT p.participant_id) FROM bids_participants p "
+    assert query.sql(participants.participant_count(participants.where("p", sex="female"), row="p")) == (
+        "(SELECT COUNT(DISTINCT p.participant_id) FROM bids_participants AS p "
         "WHERE p.dataset_id = d.id AND p.sex = 'female')")
-    assert file_metadata.subject_count("d", "o") == (
-        "(SELECT COUNT(DISTINCT o.subject) FROM bids_objects o WHERE o.dataset_id = d.id AND o.subject IS NOT NULL)")
-    assert file_metadata.sidecar_value("o.other_entities", ["A", "B"]) == (
+    assert query.sql(file_metadata.subject_count(row="o")) == (
+        "(SELECT COUNT(DISTINCT o.subject) FROM bids_objects AS o WHERE o.dataset_id = d.id AND NOT o.subject IS NULL)")
+    assert query.sql(file_metadata.sidecar_value(exp.column("other_entities", table="o"), ["A", "B"])) == (
         "COALESCE(o.other_entities ->> 'A', o.other_entities ->> 'B')")
 
 
 def test_sites_and_papers():
-    assert sites.at_place("d", "sp.city = 'Bonn'").endswith("WHERE s.dataset_id = d.id AND sp.city = 'Bonn')")
-    assert papers.has_primary_paper("d") == (
-        "EXISTS (SELECT 1 FROM bids_dataset_papers dp WHERE dp.dataset_id = d.id AND dp.role = 'primary')")
-    assert papers.relation("d", "shown") == "d.paper_relation->>'shown'"
+    assert sites.at_place_text("d", "sp.city = 'Bonn'").endswith("WHERE s.dataset_id = d.id AND sp.city = 'Bonn')")
+    assert query.sql(papers.has_primary_paper()) == (
+        "EXISTS(SELECT 1 FROM bids_dataset_papers AS dp WHERE dp.dataset_id = d.id AND dp.role = 'primary')")
+    assert query.sql(papers.relation("shown")) == "d.paper_relation ->> 'shown'"

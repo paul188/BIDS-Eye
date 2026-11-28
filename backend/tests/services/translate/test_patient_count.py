@@ -88,13 +88,16 @@ def test_group_columns_count_under_the_names_of_the_vocabulary():
 
 
 def test_a_stored_subject_count_replaces_the_file_table():
-    sql = cohort_count.unknown_sql(["parkinsons_disease"], 40, subject_count="COALESCE(d.n_subjects, 0)")
+    from sqlglot import exp
+    from services.sources import dataset_columns
+    stored = dataset_columns.value("n_subjects", exp.Literal.number(0))
+    sql = cohort_count.unknown_sql(["parkinsons_disease"], 40, subject_count=stored)
     assert "bids_objects" not in sql and "GREATEST(COALESCE(d.n_subjects, 0)," in sql
 
 
 def test_unknown_means_rows_say_nothing_and_the_dataset_is_large_enough():
     sql = cohort_count.unknown_sql(["parkinsons_disease"], 40)
-    assert sql.startswith("(NOT (EXISTS (") and sql.rstrip().endswith(">= 40)")
+    assert sql.startswith("(NOT (EXISTS(") and sql.rstrip().endswith(">= 40)")
     # A control label is recognised, so a dataset of controls only is known.
     assert "'control'" in sql and "'ctl'" in sql and "'pd'" in sql
     assert "COUNT(DISTINCT cohort_s.subject)" in sql

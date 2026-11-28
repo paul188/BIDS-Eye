@@ -49,7 +49,10 @@ from code_names import code_name  # backend/vocabulary is on the path wherever t
 from config.settings import settings_obj
 from services.indexing.readme_profile import quote_in_source
 from services.schema.tables import dataset_papers as _dataset_papers, datasets as _datasets
+from sqlglot import exp
+
 from services.sources import dataset_text, file_metadata, papers, participants
+from services.sources.query import sql as _sql
 from services.sources.dataset_text import Part
 
 log = logging.getLogger(__name__)
@@ -442,20 +445,28 @@ def describe_one(source: DatasetSource, need_relation: bool, current_relation: O
 
 # Every dataset with a primary paper that has an abstract, or a thin README.
 _THIN_TEXT = dataset_text.length("d", (Part.README, Part.DESCRIPTION))
+_HAS_ABSTRACT = exp.not_(exp.Nullif(this=exp.Anonymous(this="btrim", expressions=[exp.column("abstract", table="p")]),
+                                    expression=exp.Literal.string("")).is_(exp.null()))
+# The first primary paper with an abstract.
+_PRIMARY_WITH_ABSTRACT = (papers.primary_papers(
+    *(exp.column(column, table="p") for column in ("paper_key", "title", "abstract", "year")),
+    exp.column("role_reason", table="dp"), condition=_HAS_ABSTRACT)
+    .order_by(exp.column("position", table="dp"), exp.column("id", table="p")).limit(1))
+# The paper of a checked relation is still a primary paper.
+_PRIMARY_PAPER_IS_CHECKED = papers.primary_papers(
+    exp.Literal.number(1), condition=exp.column("paper_key", table="p").eq(papers.relation("paper_key")))
 _SELECT_SQL = f"""
     SELECT d.id, d.accession_id, d.name, d.readme_text, d.description_text,
            d.study_domain, d.study_design, d.dx_status, d.age_min, d.age_max,
            d.paper_relation, d.dataset_summary_meta,
-           {file_metadata.subject_count("d", "o")} AS subject_count,
-           {file_metadata.values("d", "datatype", "o")} AS datatypes,
-           {file_metadata.values("d", "task", "o")} AS tasks,
-           {participants.value_counts("d", "diagnosis", "p")} AS diagnoses,
+           {_sql(file_metadata.subject_count(row="o"))} AS subject_count,
+           {_sql(file_metadata.values("datatype", row="o"))} AS datatypes,
+           {_sql(file_metadata.values("task", row="o"))} AS tasks,
+           {_sql(participants.value_counts("diagnosis", row="p"))} AS diagnoses,
            pp.paper_key, pp.title, pp.abstract, pp.year, pp.role_reason
     FROM {_datasets.name} d
     LEFT JOIN LATERAL (
-        {papers.primary_papers("d", "p.paper_key, p.title, p.abstract, p.year, dp.role_reason",
-                               "NULLIF(btrim(p.abstract), '') IS NOT NULL")}
-        ORDER BY dp.position, p.id LIMIT 1) pp ON true
+        {_sql(_PRIMARY_WITH_ABSTRACT)}) pp ON true
     WHERE (pp.paper_key IS NOT NULL OR {_THIN_TEXT} < :thin)
       {{scope}}
 """
@@ -466,7 +477,7 @@ _PRUNE_SQL = (
     f"""
     UPDATE {_datasets.name} d SET paper_relation = NULL
     WHERE d.paper_relation IS NOT NULL {{scope}}
-      AND NOT EXISTS ({papers.primary_papers("d", "1", f"p.paper_key = {papers.relation('d', 'paper_key')}")})
+      AND NOT EXISTS ({_sql(_PRIMARY_PAPER_IS_CHECKED)})
     """,
     f"""
     UPDATE {_datasets.name} d SET dataset_summary = NULL, dataset_summary_meta = NULL
