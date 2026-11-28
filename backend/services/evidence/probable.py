@@ -18,6 +18,7 @@ from enum import Enum
 from typing import List, Optional, Sequence, Tuple
 
 from services.evidence.base import Source, Strength, UncertainEvidence
+from services.sources import papers, search_index
 
 
 @dataclass(frozen=True)
@@ -38,22 +39,9 @@ class ProbablePaperOnlyEvidence(UncertainEvidence):
     strength: Strength = field(default=Strength.PROBABLE, kw_only=True)
 
     def sql(self) -> Optional[str]:
-        from services.fulltext.vectors import (EXACT_FTS_COLUMN, EXACT_PAPER_FTS_COLUMN, FTS_COLUMN,
-                                               PAPER_FTS_COLUMN)
-        atoms = []
-        for search in self.searches:
-            paper = f"{self.alias}.{PAPER_FTS_COLUMN} @@ TO_TSQUERY('english', '{search.query}')"
-            from_dataset = f"{self.alias}.{FTS_COLUMN} @@ TO_TSQUERY('english', '{search.query}')"
-            if search.guard:
-                # Exact word forms count in the paper as in the dataset's text.
-                paper = (f"({paper} AND {self.alias}.{EXACT_PAPER_FTS_COLUMN} @@ "
-                         f"TO_TSQUERY('simple', '{search.guard}'))")
-                from_dataset = (f"({from_dataset} AND {self.alias}.{EXACT_FTS_COLUMN} @@ "
-                                f"TO_TSQUERY('simple', '{search.guard}'))")
-            # The paper vector also holds the dataset's own text; "only in a
-            # paper" means it matches there and not in the dataset's text.
-            atoms.append(f"({paper} AND NOT {from_dataset})")
-        return " OR ".join(dict.fromkeys(atoms))
+        # Exact word forms count in the paper as in the dataset's text.
+        return " OR ".join(dict.fromkeys(papers.only_in_papers(self.alias, search.query, search.guard)
+                                         for search in self.searches))
 
     def reason(self) -> str:
         return "found only in a paper the dataset names"
@@ -101,13 +89,12 @@ class WeakenedSearch:
     words: Tuple[str, ...]
 
     def sql(self, alias: str) -> str:
-        atom = f"{alias}.{self.column} @@ TO_TSQUERY('english', '{self.search.query}')"
-        if self.search.guard:
-            # The weaker form still needs the word forms that were asked for:
-            # "ageing" relaxed to its stem would be every README with an age.
-            atom = (f"({atom} AND {alias}.{self.guard_column} @@ "
-                    f"TO_TSQUERY('simple', '{self.search.guard}'))")
-        return atom
+        # The weaker form still needs the word forms that were asked for:
+        # "ageing" relaxed to its stem would be every README with an age.
+        if self.search.guard and self.guard_column:
+            return search_index.matches_in_forms(alias, self.search.query, self.column,
+                                                 self.search.guard, self.guard_column)
+        return search_index.matches(alias, self.search.query, self.column)
 
 
 @dataclass(frozen=True)
