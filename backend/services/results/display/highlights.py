@@ -17,7 +17,7 @@ from services.fulltext.text_search import Clause, read_clauses
 from routers.schemas import ChipKind
 from services import asked
 from services.results.display.chips import describe
-from services.uncertain.scanner import field_strength_regex
+from services.uncertain.fields.scanner.patterns import field_strength_regex
 
 _WORD_RE = re.compile(r"[A-Za-z0-9]+")
 

@@ -6,8 +6,8 @@ as generated: its words match only in a paper, a weaker form of its text
 search matches, or the dataset's own text names the asked value.
 
 The kinds of one field are written with the field: the age group
-(uncertain/fields/age.py), participant sex (fields/sex.py), scanner values
-(uncertain/scanner.py), the patient count (uncertain/classify.py).
+(uncertain/fields/age/), participant sex (fields/sex/), scanner values
+(fields/scanner/), the patient count (uncertain/classify.py).
 """
 
 from __future__ import annotations
