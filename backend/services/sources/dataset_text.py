@@ -79,3 +79,8 @@ def headline(alias: str, part: Part, tsquery_sql: str, chars: str, options: str,
     """SQL: ts_headline of the first *chars* characters of *part*: the passage
     where *tsquery_sql* matches, its words marked as *options* say."""
     return f"ts_headline('{config}', {start(alias, part, chars)}, {tsquery_sql}, {options})"
+
+
+def length(alias: str, parts: Sequence[Part]) -> str:
+    """SQL: how many characters the *parts* have together; 0 for none."""
+    return " + ".join(f"length(coalesce({alias}.{part.value}, ''))" for part in parts)
