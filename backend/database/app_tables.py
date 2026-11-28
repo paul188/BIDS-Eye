@@ -125,3 +125,6 @@ class SearchHistoryEntry(Base):
     total: Mapped[int] = mapped_column(Integer)
     # JSON of the QueryResponse the user got: translation, chips, first page.
     answer: Mapped[str] = mapped_column(Text)
+    # JSON of the query its later pages are served from
+    # (services/stores/translated_queries.py SavedQuery); NULL when there was none.
+    query_state: Mapped[str | None] = mapped_column(Text, nullable=True)

@@ -26,7 +26,9 @@ from exceptions.handlers import add_error_handlers
 from database.app_tables import QueryLog, SearchHistoryConsent, SearchHistoryEntry
 from routers.schemas import QueryRequest, QueryResponse
 from services.search import search
+from services.fulltext.ranking import RankQuery
 from services.stores import search_history
+from services.stores.translated_queries import CachedQuery, SavedQuery, query_cache
 
 from tests.postgres import fresh_schema, needs_postgres
 
@@ -79,6 +81,33 @@ def test_a_session_without_account_number_saves_nothing(monkeypatch) -> None:
     monkeypatch.setattr(search, "ask", ask)
     reply = asyncio.run(query_router.query_datasets(QueryRequest(question="fMRI"), None, None))
     assert reply.history_id is None
+
+
+def _first_page_done(total: int = 7) -> CachedQuery:
+    """A cached query as its first page leaves it: counted and re-ranked."""
+    return CachedQuery(base_sql="SELECT 1", params={"p": 1}, scored_filters=[],
+                       apply_relevance=True, rank_query=RankQuery(stemmed="fmri & child"),
+                       total=total, rerank_done=True,
+                       rerank_ordered=["ds2", "ds1"], rerank_demoted=["ds9"],
+                       relaxed=True, ranking_skipped=True)
+
+
+def test_a_saved_query_serves_its_pages_as_they_were() -> None:
+    cached = _first_page_done()
+    again = SavedQuery.model_validate_json(SavedQuery.of(cached, "v1").model_dump_json()).to_cached()
+    for name in ("base_sql", "params", "apply_relevance", "rank_query", "total", "rerank_done",
+                 "rerank_ordered", "rerank_demoted", "relaxed", "ranking_skipped"):
+        assert getattr(again, name) == getattr(cached, name), name
+
+
+def test_a_query_before_its_first_page_is_not_saved() -> None:
+    assert SavedQuery.of(CachedQuery("SELECT 1", {}, [], False), "v1") is None
+
+
+def test_an_unsafe_saved_rank_query_is_dropped() -> None:
+    saved = SavedQuery(pipeline_version="v1", base_sql="SELECT 1", total=1,
+                       rank_query={"stemmed": "x'); DROP TABLE datasets; --"})
+    assert saved.rank_query is None
 
 
 def _app(user: dict, session: AsyncSession | None = None) -> FastAPI:
@@ -229,6 +258,32 @@ def test_an_unused_consent_ends_after_the_storage_period() -> None:
         assert await _count(session, SearchHistoryEntry) == 0
         consents = (await session.execute(select(SearchHistoryConsent.github_id))).scalars().all()
         assert consents == [BEN]
+    _with_session(test)
+
+
+@needs_postgres
+def test_a_reopened_search_gets_a_new_query_id_for_its_later_pages(monkeypatch) -> None:
+    async def test(session):
+        await search_history.enable(session, ANA)
+        answer = _answer(7).model_copy(update={"query_id": query_cache.put(_first_page_done())})
+        entry_id = UUID(await search_history.record(session, ANA, "fMRI", answer))
+
+        reopened = (await search_history.get_entry(session, ANA, entry_id)).answer
+        assert reopened.query_id not in (None, answer.query_id)
+        assert query_cache.get(reopened.query_id).rerank_ordered == ["ds2", "ds1"]
+
+        # Saved by another version of the translating code: the old id stays.
+        monkeypatch.setattr(search_history, "pipeline_version", lambda: "another")
+        assert (await search_history.get_entry(session, ANA, entry_id)).answer.query_id == answer.query_id
+    _with_session(test)
+
+
+@needs_postgres
+def test_a_search_whose_query_left_the_cache_is_saved_without_it() -> None:
+    async def test(session):
+        await search_history.enable(session, ANA)
+        entry_id = UUID(await search_history.record(session, ANA, "fMRI", _answer()))
+        assert (await search_history.get_entry(session, ANA, entry_id)).answer.query_id == "q1"
     _with_session(test)
 
 
