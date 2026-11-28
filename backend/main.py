@@ -21,7 +21,7 @@ marked public; see security/middleware.py):
   POST /api/auth/logout          — public; clears the session
   GET  /api/auth/me              — the signed-in user's GitHub login
   POST /api/query                — natural-language dataset search
-  POST /api/query/page           — another page of a search's results
+  GET  /api/query/{query_id}     — another page of a search's results
   GET  /api/history              — the user's saved searches, if they turned that on
   PUT  /api/history/enabled      — turn saving on, or off (deletes them)
   GET, DELETE /api/history/{id}  — one saved search
