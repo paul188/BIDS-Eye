@@ -329,9 +329,9 @@ export const useChatStore = defineStore('chat', () => {
     _save()
 
     try {
-      const response = await api.query(question)
+      const { answer: response, history_id } = await api.query(question)
       const idx = conv.messages.findIndex(m => m.id === loadingId)
-      if (response.history_id) conv.historyId = response.history_id
+      if (history_id) conv.historyId = history_id
       if (idx !== -1) {
         conv.messages[idx] = answerMessage(loadingId, response)
         // Seed page 1 in the cache and preload page 2 in the background.
