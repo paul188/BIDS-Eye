@@ -42,6 +42,8 @@ while IFS= read -r -d '' path; do
     esac
 done < <(git diff --cached --name-only --diff-filter=ACMR -z)
 
+owner=$(git remote get-url origin 2>/dev/null | sed -E 's#.*[:/]([^/]+)/[^/]+$#\1#')
+
 # Lines the commit adds.
 while IFS= read -r -d '' path; do
     added=$(git diff --cached -U0 --no-color --diff-filter=ACMR -- "$path" \
@@ -55,6 +57,11 @@ while IFS= read -r -d '' path; do
             found=1
         fi
     done <<< "$RULES"
+    # The repository owner's login belongs in the remote URL, not in files.
+    if [ -n "$owner" ] && printf '%s\n' "$added" | grep -a -i -q -w -e "$owner"; then
+        echo "pre-commit: $path adds the repository owner's login; keep it out of files" >&2
+        found=1
+    fi
 done < <(git diff --cached --name-only --diff-filter=ACMR -z)
 
 if command -v gitleaks >/dev/null 2>&1; then
