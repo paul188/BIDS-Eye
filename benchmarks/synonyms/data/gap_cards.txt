@@ -1,0 +1,233 @@
+
+### qf07_decoding_block_design_sessions | fMRI datasets with a non-trivial decoding task in a block design, at least 4 subjects and several sessions per subject, no resting state
+  searched: resting:AB & state:AB || decoding:AB || decoding || block:AB & design:AB || block & design || block
+  ds000201: 85 subjects with 2 sessions; faces task stated as block design with happy, angry, neutral 20-s blocks.
+  ds000244: IBC: 12 subjects, many sessions; task list includes HCP motor/WM/emotion/social/relational battery (standard block paradigms) plus retinotopy and clips.
+  ds002105: 24 subjects, 4 task sessions, 26 tasks/47 conditions; MDTB tasks run as interleaved task blocks (per King 2019; README silent on design).
+  ds002685: IBC: 13 subjects, 8-38 sessions; dozens of tasks incl. HCP motor/WM/emotion/social battery (standard block paradigms), localizers, retinotopy.
+  ds003020: 9 subjects, 6-16 sessions; besides stories, category (faces/places/bodies) and motor localizers with fixed events, which are block localizers in this lab's protocol.
+  ds004097: 8 adults x 5 weekly sessions of the ABCD protocol: n-back (standard ABCD blocked 0/2-back with face/place stimuli), plus MID and SST.
+  ds004456: 42 bilinguals, two sessions; Fedorenko-style language (Alice) and multiple-demand localizers, which are blocked condition designs, plus L1/L2 picture naming, Stroop, fluency.
+  ds004496: 30 subjects with separate imagenet, coco, prf, floc sessions; fLoc category localizer is a mini-block design; ImageNet/COCO image runs are trial-wise.
+  ds004616: Spinal cord fMRI of unimanual hand-grasp task modelled as block design, left/right side lateralized; 26 subjects x 2 sessions.
+  ds006472: 40 subjects, 2 sessions; session 1 has four runs of a six-category localizer (blocked by convention, README silent), session 2 pRF mapping.
+  ds007446: 43 bilinguals with 2 sessions; Fedorenko Alice language (intact vs degraded) and multiple-demand (hard vs easy) localizers, published as blocked designs; README silent.
+
+### qf12_rest_task_rest_one_day | fMRI dataset with a rest-task-rest design, scanned in one day; the type of task does not matter
+  searched: (rest <-> task <-> rest) & design || (rest <-> task <-> rest)
+  ds003171: Single session: rest and audio-listening task runs at four sedation levels (awake, light, deep, recovery), so rest precedes and follows task runs.
+  ds003455: Single subject; each session repeats rest, spatial navigation and motor runs in three blocks (run-004/010/016), so rest precedes and follows tasks.
+  ds004092: Rats: one session with resting state before (rspre) and after (rspost) heat stimulation fMRI (task-heat); criterion names no population.
+  ds004109: Single session with rest1, prelearn1/2, rest2, emolearn, rest3: rest runs before and after learning tasks.
+  ds004182: 10-min resting-state scan before and after three runs of magic-trick video encoding in the scanner, one session.
+  ds004630: One session: resting state before (restpre), five passive spider-image viewing runs, resting state after (restpost).
+  ds005464: One session: pre-encoding rest, learning run 1, rest, learning run 2, post-encoding rest (3 rest and 2 encoding runs).
+  ds005581: Sessions hold rest, encoding and similarity runs; paper reports increases in post-learning rest connectivity, i.e. rest before and after encoding.
+
+### qf13_natural_images_visual_cortex | fMRI dataset recording the visual cortex while viewing natural images, preferably single objects
+  searched: visual & cortex & single & objects || (occipital <1> lobe | occipital <2> lobe | lobe <1> occipital | lobe <2> occipital) | v1 | v2 | (visual <1> areas | visual <2> areas | areas <1> visual | areas <2> visual) | (object <1> recognition | object <2> recognition | recognition <1> object | recognition <2> object) || cortex & objects || natural & viewing & images || natural & viewing
+  ds001232: fMRI working-memory task in which subjects view face and scene pictures on every trial.
+  ds001235: fMRI 1-back while viewing images of humans interacting with objects, and isolated humans and objects.
+  ds001506: Deep Image Reconstruction: fMRI perception sessions with ImageNet natural images (training and test), plus shapes, letters, imagery.
+  ds002372: Single-subject fMRI: n-back block with scene images, gradCPT with 450 city/mountain scenes, eye photographs; also movie clips.
+  ds002685: IBC multi-task fMRI lists HCP WM, object recognition and scene recognition picture tasks, plus clips and movie watching; stimuli not detailed in README.
+  ds002702: 7T fMRI floc task: participants viewed images of categories (body, face, place, objects, characters) in 4-s blocks.
+  ds002741: Localizer fMRI runs show static and dynamic faces and objects (final video frames); main task uses animated face caricatures.
+  ds003242: Cue-induced craving fMRI: each trial shows a single colour stock photograph of food, social groups or flowers.
+  ds003661: fMRI natural image presentation experiment for decoder training (20 runs) plus test sessions with blurred images.
+  ds003965: 3T fMRI with Stanford fLoc category localizer runs (faces, bodies, characters, objects, places images) plus a face task.
+  ds004192: THINGS-fMRI: three participants viewed 8,740 naturalistic photographic object images across 12 fMRI sessions.
+  ds004341: 28 participants encoded images of objects during fMRI; visual models fitted to these object images in early visual cortex.
+  ds004496: Natural Object Dataset: fMRI responses to 57,120 naturalistic ImageNet and COCO images in 30 participants.
+  ds004590: Four densely sampled fMRI subjects viewed and recalled natural scene images (recognition and retrieval tasks).
+  ds004692: fMRI recognition memory and visual detection with 1024 scene images, with or without a person.
+  ds004856: DLBS fMRI: ventral visual task with gray-scale photographs of faces, houses, chairs; scenes task with 96 outdoor landscape images.
+  ds006798: SemReps-8K: fMRI of 6 subjects viewing thousands of COCO naturalistic scene images and captions.
+  ds007046: 3T fMRI with 90 natural scene photographs across three tasks, plus category localizer and scene pRF runs.
+  ds007272: SemReps-8K updated version: fMRI of 6 subjects viewing over 8,000 COCO naturalistic scene images and captions.
+  ds007532: fMRI sequence-memory task showing five-object sequences with object images drawn from the THINGS photograph database.
+
+### qf15_rest_fmri | datasets for resting state fmri
+  searched: resting:AB & state:AB || resting & state
+  ds000113: recorded facts
+
+### qf17_language_fmri_and_dti | databases that have both task fMRI langauge and DTI data
+  searched: language:AB || language
+  ds000244: IBC: ARCHI standard localizer, RSVP language and HCP language tasks listed; DWI recorded for 12 subjects.
+  ds001894: Auditory/visual word and pseudoword rhyming judgment fMRI tasks in children; DWI for 113 subjects.
+  ds002634: Larynx project: fMRI of overt syllable production, vocalization and articulation (speech production); DWI for 20 subjects.
+  ds002685: IBC: tasks include RSVP language, HCP language, covert reading, MathLang; DWI recorded for 13 subjects.
+  ds003171: fMRI during passive listening to an audio clip of the film Taken (spoken narrative) under sedation; DWI for 17.
+  ds003872: Reading Brain Project L2: fMRI naturalistic text reading task plus DTI in 56 participants.
+  ds003974: Reading Brain Project L1: fMRI text reading task with eye-tracking plus DTI in 52 participants.
+  ds003988: Reading Brain Project L2: fMRI text reading task plus DTI in 56 participants.
+  ds004856: DLBS Words fMRI task: living/non-living semantic judgments on written words; DTI recorded for 464 subjects.
+  ds005256: Spacetop includes a task-narratives fMRI task (story narratives) and multi-shell diffusion for 116 subjects.
+  ds006148: BOLD task labels include synonyms, antonyms, picture vocabulary and logical memory (word/verbal tasks); DWI for 240 subjects.
+
+### qf25_preprocessed_rs_fmri | already preprocessed rs-fMRI data
+  searched: (resting:AB <-> state:AB) & fmri:AB || (resting <-> state) & fmri || (resting <-> state) || (rs:AB <-> fmri:AB) || (rs <-> fmri) || resting:AB & state:AB & fmri:AB || resting & state & fmri || state & fmri
+  ds005226: Rest runs in file names; README: preprocessed functional data in derivatives (MNI, T1w, fsLR, fsnative). Rest coverage of derivatives not stated explicitly.
+  ds005345: Rest runs in file names; README: all MRI processed with fMRIPrep 20.2.0, derivatives/sub-*/func shared. Rest inclusion in derivatives not itemised.
+  ds005346: fMRIPrep v20.2.0 outputs in derivatives/sub-*/func; includes rest-labelled run and 15-minute eyes-closed task-free period after the video.
+  ds006185: Dataset is itself fMRIPrep 25.2.4 derivatives of PAFIN, with rest among the task labels (desc-preproc bold files).
+  ds006191: Resting-state fMRI of this study is published preprocessed on OpenNeuro (sibling derivative accessions of the same family, or this accession is one).
+  ds006779: Resting-state fMRI of this study is published preprocessed on OpenNeuro (sibling derivative accessions of the same family, or this accession is one).
+  ds007402: Resting-state fMRI of this study is published preprocessed on OpenNeuro (sibling derivative accessions of the same family, or this accession is one).
+
+### qf19_videos_people_talking | fMRI datasets where the stimulus is videos of people talking (conversations, speeches, telling stories) with the face of the speaker visible; the longer the better
+  searched: videos & people & talking & visible & faces || (audiovisual <1> speech | audiovisual <2> speech | speech <1> audiovisual | speech <2> audiovisual) | (naturalistic <1> speech | naturalistic <2> speech | speech <1> naturalistic | speech <2> naturalistic) || people & talking & visible || speaker & face & visible || (face <1> perception | face <2> perception | perception <1> face | perception <2> face) || speaker & visible || talking
+  ds000113: studyforrest includes task-movie: 2-hour audiovisual Forrest Gump feature film at 3T fMRI; characters talk on screen.
+  ds001110: fMRI while watching Sherlock and Merlin TV episodes (stimuli/Sherlock.m4v, Merlin.mp4); live-action dialogue.
+  ds001132: fMRI while 16 subjects watched 50 minutes of BBC's Sherlock episode 1, a live-action TV drama with dialogue.
+  ds001145: fMRI while watching a complete 25-minute Twilight Zone TV episode (stimuli tz-part1/2.m4v); live-action dialogue.
+  ds001545: fMRI while watching clips from live-action film The Grand Budapest Hotel (intact and scrambled), mp4 stimuli included.
+  ds001769: Denoised fMRI of the studyforrest audio-visual Forrest Gump movie watching (3T, eight segments).
+  ds002372: Single subject, 30 sessions: fMRI movies task includes live-action wedding scene from "Princess Bride" plus Inside Out and Up trailers.
+  ds002685: IBC full release: fMRI tasks include Raiders (Raiders of the Lost Ark film viewing) and Bang movie watching, live-action with dialogue.
+  ds002837: Naturalistic Neuroimaging Database: 86 participants watched one of 10 full-length feature films (e.g. Pulp Fiction) during fMRI; face annotations included.
+  ds003017: fMRI while watching the second half of feature film The Grand Budapest Hotel; large cast, live-action dialogue.
+  ds003095: fMRI while watching 24 immigration-policy videos: news clips, campaign ads and public speeches (paper abstract).
+  ds003216: 7T layer-fMRI of one main participant over 51 runs watching the Human Connectome Project movie with audio (film clips with dialogue).
+  ds003521: 35 participants watched the first episode of Friday Night Lights (45-min TV drama) during fMRI; stimulus mp4 included.
+  ds003524: fMRI while watching the first two episodes of TV drama Friday Night Lights; live-action dialogue.
+  ds003688: fMRI (30 participants) while watching a short audiovisual film with alternating speech and music blocks; speech annotations provided.
+  ds004042: fMRI while watching 10 short cinematic films (~50 min) described as realistic audiovisual narratives, then spoken recall.
+  ds004359: 57 participants watched a ~60-minute version of The Sixth Sense, a live-action feature film, during fMRI.
+  ds004467: fMRI while watching Sesame Street video clips of dialogue and monologue; talking puppet characters on screen, forward and reversed audio.
+  ds004516: fMRI during four audio-visual short films; three are live-action narratives with human characters and family interactions (Iteration, Defeat, Growth).
+  ds004592: SONG dataset: fMRI while participants watched two comedy sitcom episodes and an educational documentary, besides attention tasks and rest.
+  ds004798: fMRI while participants watched an 8-minute excerpt of Hitchcock's "Bang! You're Dead", a live-action TV drama.
+  ds004848: fMRI while watching audiovisual clips (about 13 min total) from the Game of Thrones TV series; live-action dialogue.
+  ds004892: Emo-FilM: fMRI of 30 people watching 14 short films (over 2.5 hours), including live-action ones such as Tears of Steel.
+  ds004996: fMRI during three 10-minute live conversations with a human confederate or telepresence robot; audio and video of conversations in sourcedata.
+  ds005346: fMRI (30 participants) watching a 25-minute excerpt of reality TV show with unscripted father-child interactions, with audio.
+  ds005531: fMRI of six participants watching nine narrative dramas and films (~9 hours: Big Bang Theory, Breaking Bad, Suits etc.).
+  ds006642: NNDb-3T+: 40 participants watched the full-length feature film Back to the Future during 3T fMRI with eye-tracking.
+  ds006947: About 15 hours of fMRI per person watching audiovisual movies and TV series (gump, budapest, jiro task runs); live-action films with dialogue.
+  ds007182: fMRI of naturalistic video in autistic adults; tasks firstdates, interviews, farmers, royals; README names news and reality TV, i.e. people talking on screen.
+  ds007394: fMRI passive viewing of the live-action short film Stutterer and part of the TV episode Physical, with spoken narration and characters on screen.
+
+### qf29_simple_visual_task_20_subjects | task-based fMRI dataset with a very simple visual task, like viewing vertical and horizontal stripes, at least 20 participants and 30 trials per task, randomized
+  searched: (task:AB <-> based:AB) || (task <-> based) || visual:AB || visual || randomized || viewing & vertical & horizontal & stripes || horizontal & stripes
+  ds004393: View/imagine trials with oriented Gabors as conditioned stimuli (fear conditioning); 32 subjects with BOLD.
+  ds005381: Orientation discrimination-estimation task on oriented stimuli plus retinotopy-mapping runs; fMRI in 50 participants.
+  ds005639: Retinotopic mapping fMRI (bar, wedge-ring, prf task labels) in 49 subjects.
+  ds006040: Simultaneous EEG-fMRI includes 15 Hz checkerboard task besides gradCPT; 28 participants.
+  ds006506: Gabor patches (and pure tones) in a perceptual judgement task with predictive cues plus cue-free localizers; fMRI in 26 participants.
+
+### qf30_fmri_emotional_state | fMRI datasets that specifically analyse a subject's emotional state, raw or processed
+  searched: emotional:AB & state:AB || emotional & state || emotional
+  ds000009: fMRI includes an emotion regulation task (Ochsner reappraisal paradigm) among four self-control tasks; participants regulate their own emotional response.
+  ds000205: fMRI while viewing affect-eliciting audiovisual clips varying in valence and arousal; core affect decoded from participants' responses.
+  ds001242: fMRI fear learning task used to induce arousal (fear-conditioned cues) with ECG and pupil recordings in younger and older adults.
+  ds001491: fMRI viewing IAPS images varying in valence and arousal with in-scanner pleasantness and intensity ratings, plus pleasant/unpleasant flavours.
+  ds002278: Dense study of variability of affect; fMRI tasks include eirt (emotion induction and regulation task) and film viewing; task not described in README.
+  ds003425: Differential fear conditioning with shock, plus imagery-based generation and up/down-regulation of conditioned fear during fMRI.
+  ds003507: fMRI while viewing video clips with music of positive/negative valence (task-affect) to decode audiovisual affective representations; affect-eliciting validated stimuli.
+  ds003550: fMRI during human fear learning (aversive conditioning); neural patterns at learning predict long-term fear memory expression.
+  ds003553: Differential fear conditioning with shock during fMRI (faces/houses as CS): fear induction in participants.
+  ds003554: fMRI fear conditioning with noradrenergic manipulation; aversive learning inducing fear, analysed for long-term fear memory.
+  ds003709: fMRI mood task (task-mmi) in depressed and healthy adolescents; paper models participants' repeatedly reported subjective mood during the task.
+  ds004393: fMRI differential fear conditioning with mild shock to viewed and imagined stimuli, with physiological recordings; fear induced and analysed.
+  ds004407: Fear conditioning acquisition and imagery/visual extinction during fMRI: fear induced and regulated.
+  ds004630: 49 spider-fearful adults passively viewed 225 spider-relevant images of varying intensity in fMRI; fear-eliciting stimuli with fear questionnaires and avoidance tasks.
+  ds005375: Cyberball ostracism and discrimination tasks with participants' mood rated after each inclusion/exclusion block during fMRI.
+  ds005588: fMRI social risky-choice task; participants report momentary happiness every few trials, analysed to model guilt and happiness changes.
+  ds006243: fMRI empathic pain task with fear-anticipation and pain-experience trials for self and partner; cued threat of pressure pain induces anticipatory fear.
+  ds006707: Positive mood induction between runs and mood ratings before each run, with PANAS, across 44 fMRI sessions.
+
+### qf31_brain_networks_phenotype | brain network datasets (structural and functional connectivity matrices) for graph analysis, tagged with phenotype or disease
+  searched: graph & phenotype & disease || (network <1> analysis | network <2> analysis | analysis <1> network | analysis <2> network) | (graph <1> theory | graph <2> theory | theory <1> graph | theory <2> graph) | (clinical <1> data | clinical <2> data | data <1> clinical | data <2> clinical) || graph & phenotype || matrices & connectivity & structural || matrices & connectivity || matrices & connectivity & functional
+  ds003505: README: derivatives/cmp-v3.0.3 holds individual parcellations at 5 scales and corresponding structural connectomes (fibre count, density, FA, MD) per subject.
+  ds005625: derivatives/connectomix holds participant-level functional connectome results for Schaefer, AAL, Harvard-Oxford atlases; single healthy test participant.
+  ds005699: derivatives/connectomix holds participant- and group-level functional connectome results for 4 participants; patient/control split is artificial.
+  ds006623: README: derivatives include XCP-D outputs with functional connectivity per subject (four xcp_d output folders) under graded propofol sedation.
+
+### qf41_eeg_digitization | dataset that ships EEG data with electrode digitization
+  searched: digitization & electrode || digitization
+  ds002578: 256-channel EEG; README states electrode positions are scanned per subject, MRI provided; two electrodes files for two subjects.
+
+### qf43_eeg_emotion_like_deap | EEG emotion recognition datasets like DEAP
+  searched: (emotion <1> recognition | emotion <2> recognition | recognition <1> emotion | recognition <2> emotion) || (emotional <1> faces | emotional <2> faces | faces <1> emotional | faces <2> emotional) | (facial <1> expressions | facial <2> expressions | expressions <1> facial | expressions <2> facial) | (facial <1> emotion | facial <2> emotion | emotion <1> facial | emotion <2> facial) | (emotional <1> processing | emotional <2> processing | processing <1> emotional | processing <2> emotional) | (emotion <1> perception | emotion <2> perception | perception <1> emotion | perception <2> emotion) || (emotion <1> regulation | emotion <2> regulation | regulation <1> emotion | regulation <2> emotion) | (emotional <1> memory | emotional <2> memory | memory <1> emotional | memory <2> emotional) | (emotional <1> valence | emotional <2> valence | valence <1> emotional | valence <2> emotional) | (emotional <1> arousal | emotional <2> arousal | arousal <1> emotional | arousal <2> emotional) | reappraisal | (emotion <1> induction | emotion <2> induction | induction <1> emotion | induction <2> emotion) | (mood <1> induction | mood <2> induction | induction <1> mood | induction <2> mood) || (emotion & recognition)
+  ds002722: EEG, GSR, ECG while listening to music clips targeting affective states, with reported valence and arousal.
+  ds002723: EEG during affective music BCI; music induces target emotional states, reported valence and arousal values included.
+  ds002724: EEG while listening to music clips targeting affective states over 3 sessions, with reported valence and arousal.
+  ds002725: Joint EEG-fMRI during music chosen to evoke affective responses; participants continuously self-reported felt affect.
+  ds003004: High-density EEG during guided imagery inducing 15 named emotion states (joy, sadness, anger...); emotion labels per period.
+  ds006850: EEG, ECG, EDA while viewing urban images rated on valence, arousal, dominance and stress scales.
+
+### qp06_language_50_healthy_adults_descriptor | BIDS-valid MRI datasets on language with more than 50 healthy adults and a published data descriptor
+  searched: language:AB || language
+  ds003872: Reading Brain Project: naturalistic text reading fMRI in 56 bilingual adults; primary paper (2019) on card.
+  ds003974: Reading Brain Project: text reading fMRI with eye-tracking in 52 native English adults; primary paper (2019) on card.
+  ds003988: Reading Brain Project L2 adults: reading-task fMRI in 56 bilingual adults; primary paper (2019) on card.
+
+### qp07_isolated_words | fMRI datasets for experiments presenting isolated words
+  searched: isolated & words & presentation || isolated & words
+  ds000107: fMRI one-back localiser presenting single written words versus objects to identify word-sensitive occipito-temporal regions.
+  ds000164: fMRI colour-word Stroop task: single colour words shown one per trial; word reading drives the conflict.
+  ds000224: MSC task fMRI includes glasslexical (lexical judgement on single words) and memorywords runs presenting single words.
+  ds001894: fMRI rhyming judgement on single auditory/visual words and nonwords in children; lexical processing aim, stimuli are single words.
+  ds002236: fMRI orthographic, phonological and semantic judgement tasks on sequentially presented single words, visual and auditory.
+  ds002382: fMRI passive listening and repetition of single spoken monosyllabic CVC words in young and older adults.
+  ds002711: fMRI of reading single happy/sad words and pseudowords paired with emojis; events HH/HS/SS/SH/PS.
+  ds002737: Single-subject fMRI runs of word/colour Stroop: single colour words shown per trial, spoken responses; headcase motion test.
+  ds002879: fMRI rhyming judgement on single auditory and visual words and nonwords in adults; stimuli are single-word wav/bmp files.
+  ds002905: fMRI of short phrases 1 to 4 words long and matched scrambled word lists; includes single-word and word-list conditions.
+  ds003452: DMCC fMRI includes colour-word Stroop with single words per trial; Sternberg uses word lists as memory sets.
+  ds003459: fMRI auditory and visual spelling, rhyming and meaning judgement tasks on single words in adults and children.
+  ds003465: DMCC55B fMRI includes colour/word Stroop presenting single colour words; Sternberg uses word lists as memory sets.
+  ds003481: Includes task-verbs fMRI: one-back on single motor verbs, mental verbs and pseudo-verbs for lexical-semantic processing; other tasks use sentences.
+  ds003569: Rapid event-related fMRI lexical decision (task-ldt): single visual target stimuli shown 200 ms, visual word recognition aim.
+  ds003604: fMRI Phon and Sem tasks are auditory word-level sound and meaning judgements in children; Gram/Plaus are sentence tasks.
+  ds003717: fMRI of auditory, visual and audiovisual single spoken words (350 word recordings without carrier phrase).
+  ds004073: fMRI language lateralisation battery with word-level tasks (Word Generation, Word Comprehension, Phonological Decision) beside sentence tasks.
+  ds004196: fMRI (and EEG) inner-speech task on 8 single word stimuli (child, daughter, four, three...), 40 trials each.
+  ds004285: fMRI word repetition task: one spoken word in background noise per trial, repeated back.
+  ds004301: fMRI while participants were presented 672 individual Chinese concept words and thought about each concept.
+  ds004302: fMRI speech perception block design with a spoken word-list condition beside sentences and reversed speech; schizophrenia and controls.
+  ds004489: fMRI lexical decision on single letter strings (real words vs pseudowords) and word localizer; visual word recognition aim.
+  ds004594: fMRI match/non-match judgement on word stimuli (plus faces, numerals, shapes) to assess functional lateralization.
+  ds004856: DLBS fMRI Words Task: 128 single words shown for living/non-living semantic judgements.
+  ds005295: fMRI lexical decision and colour tasks on single words, pseudowords and false fonts; VWFA word localizer.
+  ds005577: fMRI lexical decision and visual rhyme decision tasks (plus letter fluency) in adults with and without dyslexia.
+  ds006021: fMRI visual and auditory runs: each trial presents one trained novel word for a semantic category judgement; reading acquisition aim.
+  ds006033: Simultaneous EEG-fMRI inner speech task: 8 single words displayed one per trial, each repeated 40 times.
+  ds006239: Title states fMRI of word reading in children; bold tasks readmean and readphon are word reading judgements, plus localizers.
+  ds007022: fMRI lexical decision on single Polish words versus pseudowords, presented on a tactile Braille display (not visual or spoken).
+  ds007342: fMRI reading task in L1 and L2 includes lists of single words, beside unrelated sentences and narratives.
+  ds007535: fMRI semantic decision on visually presented word pairs (same meaning?) versus letter strings; language lateralisation aim, no sentences.
+
+### qp11_memory_consolidation | fMRI datasets on memory consolidation with complete task events and a sufficient sample size
+  searched: memory:AB & consolidation:AB || memory & consolidation || consolidation || task & events || ((event <-> related) <1> design | (event <-> related) <2> design | design <1> (event <-> related) | design <2> (event <-> related)) | (trial <1> events | trial <2> events | events <1> trial | events <2> trial) | (stimulus <1> events | stimulus <2> events | events <1> stimulus | events <2> stimulus) | (event <1> data | event <2> data | data <1> event | data <2> event) || events
+  ds000168: fMRI of awake offline processing after paired-associate encoding, tests memory reactivation account; 35 events files.
+  ds001454: Hippocampal replay during post-learning rest, sleep vs wake groups with second session about 12 h later; 384 events files.
+  ds003574: EEG-fMRI of neural reactivation during sleep after game learning, memory test next day; 110 events files.
+  ds004109: fMRI with three rest runs around learning, studies rapid neural reactivation and memory integration after emotional learning; 93 events files.
+  ds005530: Targeted memory reactivation during REM sleep, fMRI arousal task 48 h later; 60 events files.
+
+### qp13_bci_paradigms | EEG datasets with motor imagery, ERP or SSVEP paradigms
+  searched: motor:AB & imagery:AB || ssvep:AB || motor & imagery || ssvep || imagery
+  ds002578: 256-channel EEG visual oddball selective-attention task with infrequent targets (P3); oddball ERP paradigm.
+  ds002720: EEG brain-computer music interface; participants kinaesthetically imagine squeezing a ball to control tempo, i.e. motor imagery.
+  ds002893: EEG with interleaved auditory and visual oddball streams requiring target button presses; oddball ERP paradigm in young and older adults.
+  ds003061: EEG auditory oddball task (task-P300): 70% standards, 15% oddball targets, 15% distractors; classic P300 oddball.
+  ds003490: EEG three-stimulus auditory oddball plus rest in Parkinson patients and controls; oddball P300-type paradigm.
+  ds003517: EEG video game dataset; README says participants also did 2-stim visual oddball with triggers in EEG file, oddball epoching code included.
+  ds003522: EEG three-stimulus auditory oddball (P3a/P3b) in controls and TBI; oddball-type P300 ERP paradigm.
+  ds003570: EEG active auditory oddball with chord progressions: standards plus 15% deviants, behavioural responses, N2c/P3b analysed.
+  ds003620: Mobile EEG auditory oddball task (task-oddball, target counting) in lab, walking and wayfinding; ERP derivatives included.
+  ds003846: EEG VR reach-to-tap with rare visuo-haptic conflict trials labelled oddball vs non-oddball; ERP prediction-error detection for neural interfaces.
+  ds004033: EEG auditory oddball task (1000 vs 800 Hz, 15% targets) while standing and walking; P300-type oddball.
+  ds004574: 64-channel EEG during cross-modal oddball task (standard vs oddball visual/auditory pre-cues) in Parkinson patients and controls; oddball-type ERP paradigm.
+  ds004621: Nencki-Symfonia EEG/ERP includes a 3-stimulus oddball task (rare target, rare distractor, frequent standard) besides MSIT, SRT, rest.
+  ds005429: EEG with three auditory oddball sequences (Optimum-1, learning-oddball, local-global) evoking MMN and P3b in 15 healthy participants.
+  ds005863: EEG with ERP CORE tasks including active visual oddball (P3b) and auditory oddball (MMN), 127 young adults.
+  ds006018: EEG with ERP CORE-derived visual oddball and auditory oddball tasks (plus flanker, visual search) in 127 young adults.
+  ds006036: EEG during photic stimulation at fixed 5-30 Hz flicker frequencies in AD/FTD/controls; steady-state visual stimulation, though clinical and not called SSVEP.
+  ds006466: EEG with active and passive auditory oddball tasks in older adults, plus resting state.
+  ds006480: EEG with passive and active three-stimulus auditory oddball (standard, target, distractor tones) plus rest in 68 young adults.
+  ds006780: Children's EEG; ASSR task is an active auditory oddball (15% oddball click trains, button response, standard/oddball event codes), plus other ERP tasks.
+  ds007056: PURSUE P300 visual oddball EEG (ERP CORE task design) in 286 undergraduates.
+  ds007322: EEG auditory oddball experiment (uploader design: Auditory Oddball, ERP) with smartphone-notification deviants, 57 adults.
