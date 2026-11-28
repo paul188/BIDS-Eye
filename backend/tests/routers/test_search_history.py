@@ -28,7 +28,7 @@ from routers.schemas import QueryRequest, QueryResponse
 from services.search import search
 from services.fulltext.ranking import RankQuery
 from services.stores import search_history
-from services.stores.translated_queries import CachedQuery, SavedQuery, query_cache
+from services.stores.open_searches import OpenSearch, SavedQuery, open_search_store
 
 from tests.postgres import fresh_schema, needs_postgres
 
@@ -83,9 +83,9 @@ def test_a_session_without_account_number_saves_nothing(monkeypatch) -> None:
     assert reply.history_id is None
 
 
-def _first_page_done(total: int = 7) -> CachedQuery:
+def _first_page_done(total: int = 7) -> OpenSearch:
     """A cached query as its first page leaves it: counted and re-ranked."""
-    return CachedQuery(base_sql="SELECT 1", params={"p": 1}, scored_filters=[],
+    return OpenSearch(base_sql="SELECT 1", params={"p": 1}, scored_filters=[],
                        apply_relevance=True, rank_query=RankQuery(stemmed="fmri & child"),
                        total=total, rerank_done=True,
                        rerank_ordered=["ds2", "ds1"], rerank_demoted=["ds9"],
@@ -101,7 +101,7 @@ def test_a_saved_query_serves_its_pages_as_they_were() -> None:
 
 
 def test_a_query_before_its_first_page_is_not_saved() -> None:
-    assert SavedQuery.of(CachedQuery("SELECT 1", {}, [], False), "v1") is None
+    assert SavedQuery.of(OpenSearch("SELECT 1", {}, [], False), "v1") is None
 
 
 def test_an_unsafe_saved_rank_query_is_dropped() -> None:
@@ -265,12 +265,12 @@ def test_an_unused_consent_ends_after_the_storage_period() -> None:
 def test_a_reopened_search_gets_a_new_query_id_for_its_later_pages(monkeypatch) -> None:
     async def test(session):
         await search_history.enable(session, ANA)
-        answer = _answer(7).model_copy(update={"query_id": query_cache.put(_first_page_done())})
+        answer = _answer(7).model_copy(update={"query_id": open_search_store.put(_first_page_done())})
         entry_id = UUID(await search_history.record(session, ANA, "fMRI", answer))
 
         reopened = (await search_history.get_entry(session, ANA, entry_id)).answer
         assert reopened.query_id not in (None, answer.query_id)
-        assert query_cache.get(reopened.query_id).rerank_ordered == ["ds2", "ds1"]
+        assert open_search_store.get(reopened.query_id).rerank_ordered == ["ds2", "ds1"]
 
         # Saved by another version of the translating code: the old id stays.
         monkeypatch.setattr(search_history, "pipeline_version", lambda: "another")

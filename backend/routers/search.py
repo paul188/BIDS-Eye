@@ -52,7 +52,7 @@ async def query_datasets(
 
 @search_router.get("/{query_id}", dependencies=[rate_limit(Category.PAGE)])
 async def query_page(
-    # uuid4().hex, 32 characters (services/stores/translated_queries.py);
+    # uuid4().hex, 32 characters (services/stores/open_searches.py);
     # anything much longer is not one of ours.
     query_id: Annotated[str, Path(max_length=64)],
     session: AsyncSessionDep,

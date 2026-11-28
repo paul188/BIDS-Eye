@@ -12,14 +12,14 @@ from typing import Any, Callable, Dict
 
 
 def rank_of(result: Any) -> Any:
-    """The rank of a translation, rewrite result or CachedQuery; None without one."""
+    """The rank of a translation, rewrite result or OpenSearch; None without one."""
     if hasattr(result, "rank_query"):
         return result.rank_query
     return getattr(result, "rank_tsquery", None)
 
 
 def rank_kwargs(target: Callable[..., Any], rank: Any) -> Dict[str, Any]:
-    """The keyword argument that passes *rank* to build_page_sql or CachedQuery."""
+    """The keyword argument that passes *rank* to build_page_sql or OpenSearch."""
     name = "rank_query" if "rank_query" in inspect.signature(target).parameters else "rank_tsquery"
     return {name: rank}
 

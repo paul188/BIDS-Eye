@@ -28,7 +28,7 @@
 #
 # LLM_CONFIG_PATH points the backend at another file of this shape (to swap
 # models without a deploy). The file in use is part of the interpretation
-# cache's version (services/stores/interpretations.py), so a change here
+# cache's version (services/stores/saved_sql.py), so a change here
 # starts a new cache.
 #
 # Checked when the backend starts: an unknown model, provider or setting

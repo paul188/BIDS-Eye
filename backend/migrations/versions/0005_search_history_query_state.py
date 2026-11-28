@@ -3,7 +3,7 @@
 Revision: 0005
 After:    0004
 
-search_history.query_state holds services/stores/translated_queries.py
+search_history.query_state holds services/stores/open_searches.py
 SavedQuery as JSON. Rows saved before have none; their later pages stay
 unavailable, as before. Only adds a column: the old backend can keep running
 while it is applied.

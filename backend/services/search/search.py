@@ -5,10 +5,10 @@ A natural-language search from question to result page.
 
 ask() is the entry point: identical questions running at the same time share
 one search, whoever asked them. answer_question() is that one search: it reuses
-a stored translation of the question (services/stores/interpretations.py) or has
+a stored translation of the question (services/stores/saved_sql.py) or has
 the Text-To-SQL layer write one (services/translate/text_to_sql.py), keeps the
 translated query under an opaque ``query_id``
-(services/stores/translated_queries.py), runs the first page
+(services/stores/open_searches.py), runs the first page
 (services/search/search_runner.py), logs the search, and stores a new translation when
 it is worth storing. Further pages are services/search/pagination.py.
 """
@@ -20,17 +20,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from routers.schemas import QueryResponse, TextToSQLResult
 from single_flight import SingleFlight
 from services.database_stats.database_stats import database_stats
-from services.stores import interpretations
+from services.stores import query_log, saved_sql
 from services.results.display import chips, result_page
 from services.search import search_runner
-from services.stores.translated_queries import CachedQuery, query_cache
+from services.stores.open_searches import OpenSearch, open_search_store
 from services.translate import optional_columns
 from services.translate.sql_rewriter import FALLBACK_SQL as _FALLBACK_SQL
 from services.translate.text_to_sql import text_to_sql
 
 
 # Searches running now, by normalised question. The answer does not depend on
-# who asks (the stored translations in interpretations are shared the same
+# who asks (the stored translations in saved_sql are shared the same
 # way), so a double submit, a retry, a second tab or another user asking the
 # same thing gets the running search's answer without another language-model
 # call. One uvicorn process serves the API (backend/Dockerfile;
@@ -51,7 +51,7 @@ async def ask(session: AsyncSession, question: str) -> QueryResponse:
     Raises query_guard.SearchBusyError when no slot for generated SQL frees up.
     """
     return await _in_flight.run(
-        interpretations.normalize(question), lambda: answer_question(session, question)
+        saved_sql.normalize(question), lambda: answer_question(session, question)
     )
 
 
@@ -65,7 +65,7 @@ async def answer_question(session: AsyncSession, question: str) -> QueryResponse
     optional_columns.log_changes(database_stats.coverage)
     # The same question gets the same translation every time (the models that
     # write it are not repeatable): reuse a stored one when there is one.
-    stored = await interpretations.get(session, question)
+    stored = await saved_sql.get(session, question)
     if stored is not None:
         translation = TextToSQLResult(
             sql=stored.sql, explanation=stored.explanation or "",
@@ -78,7 +78,7 @@ async def answer_question(session: AsyncSession, question: str) -> QueryResponse
     else:
         translation = await text_to_sql(question)
 
-    cached = CachedQuery(
+    cached = OpenSearch(
         base_sql=translation.sql,
         params=translation.params,
         scored_filters=translation.scored_filters,
@@ -90,7 +90,7 @@ async def answer_question(session: AsyncSession, question: str) -> QueryResponse
         relaxed_sql=translation.relaxed_sql,
         relaxed=stored is not None and stored.relaxed,
     )
-    query_id = query_cache.put(cached)
+    query_id = open_search_store.put(cached)
 
     datasets, total = await search_runner.run_page(
         session, query_id, cached, question, page, page_size
@@ -105,7 +105,7 @@ async def answer_question(session: AsyncSession, question: str) -> QueryResponse
         }
     )
 
-    payload = interpretations.StoredTranslation(
+    payload = saved_sql.SavedSql(
         sql=cached.base_sql, params=cached.params,
         scored_filters=cached.scored_filters, apply_relevance=cached.apply_relevance,
         rank_query=cached.rank_query, explanation=cached.explanation,
@@ -115,13 +115,13 @@ async def answer_question(session: AsyncSession, question: str) -> QueryResponse
         sql_path=translation.sql_path,
     )
     # Every search that ran is logged, whatever it found.
-    await interpretations.log_query(
+    await query_log.record(
         session, question, payload, total, from_cache=stored is not None,
         relaxed=cached.relaxed, self_corrected=bool(cached.self_corrected),
         fallback=cached.base_sql == _FALLBACK_SQL,
     )
     if stored is None:
-        await interpretations.put(session, question, payload, cached, total)
+        await saved_sql.put(session, question, payload, cached, total)
 
     return result_page.response(
         datasets, total, query_id, page, page_size,

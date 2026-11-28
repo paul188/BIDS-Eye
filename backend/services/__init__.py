@@ -17,14 +17,14 @@ The stages it calls:
   indexing/    offline LLM jobs over datasets (ingest/backfill/ and the crawler, not requests)
 
 A module is named for what it holds, a noun phrase with the main noun last
-(word_form_counts, interpretations, translated_queries). The package already
+(word_form_counts, saved_sql, open_searches). The package already
 says the role, so no _store, _service, _manager or _utils suffix.
 
 The groups are by subject, not by order, because one search calls the
 language model up to three times and several groups serve more than one step
 (fulltext/ word form counts feed the intent prompt and the SQL rewrites). In order:
 
-  1. stored translation   stores/interpretations: the same question gets
+  1. stored translation   stores/saved_sql: the same question gets
                           the same translation; a hit skips steps 2-4
   2. preprocessing        llm/preprocess/ (next to services/): vocabulary,
                           word forms and topic counts, then the INTENT MODEL

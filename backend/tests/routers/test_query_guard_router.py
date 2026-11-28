@@ -14,7 +14,7 @@ import routers.search as query_router
 from services.results.display import dataset_cards, readme_snippets
 from services import query_guard
 from services.search import search_runner
-from services.stores.translated_queries import CachedQuery, query_cache
+from services.stores.open_searches import OpenSearch, open_search_store
 from services.translate.sql_rewriter import FALLBACK_SQL
 
 _SAFE = ("SELECT d.id FROM bids_datasets AS d LEFT JOIN bids_objects AS o ON o.dataset_id = d.id "
@@ -79,8 +79,8 @@ def _fresh_guard_state(monkeypatch):
 
 
 def _count(session, sql, corrector):
-    cached = CachedQuery(base_sql=sql, params={}, scored_filters=[], apply_relevance=False, explanation="")
-    query_id = query_cache.put(cached)
+    cached = OpenSearch(base_sql=sql, params={}, scored_filters=[], apply_relevance=False, explanation="")
+    query_id = open_search_store.put(cached)
     total = asyncio.run(search_runner.count_with_base_correction(session, query_id, cached, "question"))
     return total, cached
 
@@ -139,10 +139,10 @@ def test_page_query_runs_with_limits(monkeypatch) -> None:
     monkeypatch.setattr(dataset_cards, "rows_to_datasets", no_rows)
     monkeypatch.setattr(readme_snippets, "attach_snippets", nothing)
     monkeypatch.setattr(dataset_cards, "attach_descriptions", nothing)
-    cached = CachedQuery(base_sql=_SAFE, params={}, scored_filters=[], apply_relevance=False, explanation="",
+    cached = OpenSearch(base_sql=_SAFE, params={}, scored_filters=[], apply_relevance=False, explanation="",
                          rerank_done=True)
     cached.total = 5
-    query_id = query_cache.put(cached)
+    query_id = open_search_store.put(cached)
     session = _Session()
     asyncio.run(search_runner.run_page(session, query_id, cached, "", 1, 20))
     page = next(i for i, s in enumerate(session.statements) if "page_result" in s or "LIMIT" in s)
@@ -152,9 +152,9 @@ def test_page_query_runs_with_limits(monkeypatch) -> None:
 def test_busy_search_answers_503(monkeypatch) -> None:
     monkeypatch.setattr(settings_obj, "SEARCH_MAX_CONCURRENT", 1)
     monkeypatch.setattr(settings_obj, "SEARCH_SLOT_WAIT_SECONDS", 0.05)
-    cached = CachedQuery(base_sql=_SAFE, params={}, scored_filters=[], apply_relevance=False, explanation="",
+    cached = OpenSearch(base_sql=_SAFE, params={}, scored_filters=[], apply_relevance=False, explanation="",
                          rerank_done=True)
-    query_id = query_cache.put(cached)
+    query_id = open_search_store.put(cached)
 
     async def scenario():
         async with query_guard.slot():
@@ -184,10 +184,10 @@ class _SlowRankingSession(_Session):
 
 
 def _ranked_cached():
-    cached = CachedQuery(base_sql=_SAFE, params={}, explanation="", apply_relevance=True, rerank_done=True,
+    cached = OpenSearch(base_sql=_SAFE, params={}, explanation="", apply_relevance=True, rerank_done=True,
                          scored_filters=[{"field": "datatype", "code": "anatomical_mri", "score": 1.0}])
     cached.total = 1200
-    return cached, query_cache.put(cached)
+    return cached, open_search_store.put(cached)
 
 
 def _no_side_queries(monkeypatch):

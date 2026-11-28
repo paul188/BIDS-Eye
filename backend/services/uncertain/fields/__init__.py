@@ -9,7 +9,7 @@ A condition on one of them is uncertain for a dataset that does not record
 the field (classify.soft_kind decides, classify.classify builds the states).
 
 To add a field: write its file with a FIELD, list it in FIELDS below, and add
-its file to stores/interpretations._VERSION_FILES. The words its text form looks for
+its file to stores/saved_sql._VERSION_FILES. The words its text form looks for
 belong in backend/vocabulary/value_mappings.yaml (backend/vocabulary/text_evidence.py reads them).
 Where it looks for them is a module in services/sources/.
 

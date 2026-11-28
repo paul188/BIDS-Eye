@@ -27,7 +27,7 @@ from exceptions.expected import ExpectedError
 from routers.schemas import DatasetSchema
 from services.results.display import dataset_cards, highlights, match_reasons, readme_snippets
 from services import query_guard
-from services.stores.translated_queries import CachedQuery, query_cache
+from services.stores.open_searches import OpenSearch, open_search_store
 from services.results.rerank import rerank_candidates, settings as rerank_settings, should_rerank
 from services.translate.sql_rewriter import FALLBACK_SQL as _FALLBACK_SQL, build_count_sql, build_page_sql
 from llm_client import profile_available
@@ -79,7 +79,7 @@ async def guarded_count(session: AsyncSession, base_sql: str, params: dict) -> i
 
 
 async def count_with_base_correction(
-    session: AsyncSession, query_id: str, cached: CachedQuery, question: str
+    session: AsyncSession, query_id: str, cached: OpenSearch, question: str
 ) -> int:
     """Count total matching datasets, self-correcting the cached *base* SQL once
     by the model if it raises a DB error.
@@ -114,7 +114,7 @@ async def count_with_base_correction(
                 cached.explanation = ((cached.explanation or "").rstrip() +
                                       " Fewer than three datasets matched every condition, so the"
                                       " free-text conditions only order the result.").strip()
-                query_cache.update(query_id, cached)
+                open_search_store.update(query_id, cached)
                 return relaxed_total
         return total
     except GeneratedQueryError as exc:
@@ -130,11 +130,11 @@ async def count_with_base_correction(
             cached.base_sql = _FALLBACK_SQL
             cached.params = {}
             cached.self_corrected = True
-            query_cache.update(query_id, cached)
+            open_search_store.update(query_id, cached)
             return await guarded_count(session, _FALLBACK_SQL, {})
         cached.base_sql = corrected
         cached.self_corrected = True
-        query_cache.update(query_id, cached)
+        open_search_store.update(query_id, cached)
         try:
             return await guarded_count(session, cached.base_sql, cached.params)
         except GeneratedQueryError as exc:
@@ -142,19 +142,19 @@ async def count_with_base_correction(
             await session.rollback()
             cached.base_sql = _FALLBACK_SQL
             cached.params = {}
-            query_cache.update(query_id, cached)
+            open_search_store.update(query_id, cached)
             return await guarded_count(session, _FALLBACK_SQL, {})
 
 
 async def rerank_once(
-    session: AsyncSession, query_id: str, cached: CachedQuery, question: str, total: int
+    session: AsyncSession, query_id: str, cached: OpenSearch, question: str, total: int
 ) -> None:
     """Let an LLM judge the first candidates and store the new order (once per query)."""
     cached.rerank_done = True
     if not question or not should_rerank(
         cached.apply_relevance, total, cached.base_sql == _FALLBACK_SQL
     ):
-        query_cache.update(query_id, cached)
+        open_search_store.update(query_id, cached)
         return
     candidate_sql, params = build_page_sql(
         cached.base_sql, cached.scored_filters, True,
@@ -167,19 +167,19 @@ async def rerank_once(
             candidate_ids = [row["id"] for row in rows.mappings().all()]
     except SQLAlchemyError as exc:
         log.warning("Re-ranking skipped: candidates not read (%s)", exc)
-        query_cache.update(query_id, cached)
+        open_search_store.update(query_id, cached)
         return
     result = await rerank_candidates(session, candidate_ids, question, cached.explanation)
     if result is not None:
         cached.rerank_ordered = result.ordered_ids
         cached.rerank_demoted = result.demoted_ids
-    query_cache.update(query_id, cached)
+    open_search_store.update(query_id, cached)
 
 
 async def run_page(
     session: AsyncSession,
     query_id: str,
-    cached: CachedQuery,
+    cached: OpenSearch,
     question: str,
     page: int,
     page_size: int,
@@ -195,7 +195,7 @@ async def run_page(
 async def _run_page_unguarded(
     session: AsyncSession,
     query_id: str,
-    cached: CachedQuery,
+    cached: OpenSearch,
     question: str,
     page: int,
     page_size: int,
@@ -209,7 +209,7 @@ async def _run_page_unguarded(
     if cached.total is None:
         total = await count_with_base_correction(session, query_id, cached, question)
         cached.total = total
-        query_cache.update(query_id, cached)
+        open_search_store.update(query_id, cached)
     else:
         total = cached.total
 
@@ -250,7 +250,7 @@ async def _run_page_unguarded(
                 raise
             log.warning("Ranked page too slow; serving query %s unranked", query_id)
             cached.ranking_skipped = True
-            query_cache.update(query_id, cached)
+            open_search_store.update(query_id, cached)
     if rows is None:
         page_sql, params = page_query(ranked=False)
         rows = (await session.execute(text(page_sql), params)).mappings().all()
