@@ -2,20 +2,63 @@
 services/sources/participants.py
 --------------------------------
 The rows of a dataset's participant list (bids_participants), one per
-participant. *row* names the participant row inside a subquery; a query
-that has several gives each its own, and the conditions passed in use it.
+participant.
+
+    participants.has_row(participants.where(sex="female", age=AtLeast(18)))
+    participants.has_row(participants.where(sex=RECORDED))
+
+where() says what one participant row must hold, with the values of
+sources/values.py; has_row() is the condition that the dataset has such a
+row. Both are sqlglot expressions (see dataset_text.py). For what where()
+cannot say, has_row() takes any condition on the row (where_sql()).
+
+*row* names the participant row inside a subquery; a query that has several
+gives each its own. The string functions below write the same subqueries as
+text, for the callers that still build their SQL as text.
 """
 
 from __future__ import annotations
 
 from typing import Optional, Sequence
 
+import sqlglot
+from sqlglot import exp
+
 from sql_text import sql_string
 
 from services.schema.tables import participants
 from services.sources import rows
+from services.sources.values import Wanted, compare
 
 ROW = "uk"   # the alias of a participant row unless the caller names another
+
+
+# ── Conditions ────────────────────────────────────────────────────────────────
+
+def where(row: str = ROW, /, **wanted: Wanted) -> exp.Condition:
+    """What the participant row *row* holds: column=value for each of *wanted*
+    (sex="female", age=AtLeast(18), diagnosis=OneOf(("adhd",)), sex=RECORDED)."""
+    if not wanted:
+        raise ValueError("where() needs at least one column")
+    conditions = [compare(exp.column(column, table=row), value) for column, value in wanted.items()]
+    return exp.and_(*conditions)
+
+
+def where_sql(condition_sql: str) -> exp.Expr:
+    """A condition on a participant row that where() cannot say, written as SQL."""
+    return sqlglot.parse_one(condition_sql, read="postgres")
+
+
+def has_row(condition: Optional[exp.Expr] = None, *, row: str = ROW, alias: str = "d") -> exp.Exists:
+    """The dataset (row *alias*) has a participant row (*row*) for which *condition* holds."""
+    link = exp.column("dataset_id", table=row).eq(exp.column("id", table=alias))
+    select = (exp.select(exp.Literal.number(1))
+              .from_(exp.table_(participants.name, alias=row))
+              .where(link if condition is None else exp.and_(link, condition)))
+    return exp.Exists(this=select)
+
+
+# ── The same, as text ─────────────────────────────────────────────────────────
 
 
 def any_row(alias: str, where: Optional[str] = None, row: str = ROW) -> str:

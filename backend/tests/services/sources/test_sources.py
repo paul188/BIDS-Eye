@@ -1,29 +1,74 @@
 """The SQL each source module writes (services/sources/)."""
 
 from services.sources import (dataset_columns, dataset_text, derivatives, file_metadata, papers, participants,
-                              rows, search_index, sites)
-from services.sources.dataset_text import Part
+                              query, rows, search_index, sites)
+from services.sources.dataset_text import Match, Part
+from services.sources.values import RECORDED, AtLeast, Below, OneOf
+
+
+def _tree(sql):
+    """The parsed tree of *sql*, parentheses aside: equal trees are the same condition."""
+    import sqlglot
+    from sqlglot import exp
+    tree = sqlglot.parse_one(sql, read="postgres")
+    for paren in list(tree.find_all(exp.Paren)):
+        paren.replace(paren.this)
+    return repr(tree)
 
 
 def test_dataset_text_reads_the_parts_asked_for():
-    assert dataset_text.text("d") == ("(COALESCE(d.name, '') || ' ' || COALESCE(d.description_text, '') "
-                                      "|| ' ' || COALESCE(d.readme_text, ''))")
-    assert dataset_text.text("d", (Part.README,)) == "(COALESCE(d.readme_text, ''))"
+    assert query.sql(dataset_text.text_of()) == (
+        "(COALESCE(d.name, '') || ' ' || COALESCE(d.description_text, '') || ' ' || COALESCE(d.readme_text, ''))")
+    assert query.sql(dataset_text.text_of((Part.README,), alias="x")) == "(COALESCE(x.readme_text, ''))"
 
 
 def test_has_words_asks_the_index_first_then_the_text():
-    sql = dataset_text.has_words("d", "infant | toddler", (Part.TITLE,))
+    sql = query.sql(dataset_text.has_words("infant | toddler", (Part.TITLE,)))
     assert sql.startswith("(d.search_tsv @@ to_tsquery('english', 'infant | toddler') AND ")
     assert "TRANSLATE((COALESCE(d.name, '')), '/', ' ')" in sql
     assert "readme_text" not in sql
 
 
 def test_a_pattern_of_whole_words():
-    sql = dataset_text.matches_pattern("d", "women", "women", ignore_case=True, whole_words=True,
-                                       not_before="'")
+    sql = query.sql(dataset_text.matches_pattern("women", "women", ignore_case=True, whole_words=True,
+                                                 not_before="'"))
     assert sql.endswith(r"~* '(^|[^[:alnum:]_])women($|[^[:alnum:]_''])')")
-    plain = dataset_text.matches_pattern("d", "7T", "7t")
-    assert plain.endswith(" ~ '7T')")
+    assert query.sql(dataset_text.matches_pattern("7T", "7t")).endswith(" ~ '7T')")
+
+
+def test_mentions_words_stemmed_or_as_written():
+    stemmed = query.sql(dataset_text.mentions(["infant", "older-adults"]))
+    assert "to_tsquery('english', 'infant | (older <-> adults)')" in stemmed
+    written = query.sql(dataset_text.mentions(["older adults"], how=Match.WHOLE_WORDS))
+    assert r"~* '(^|[^[:alnum:]_])(older[ -]adults)($|[^[:alnum:]_])'" in written
+
+
+def test_conditions_combine_before_they_are_rendered():
+    women = participants.has_row(participants.where(sex="female"))
+    said = dataset_text.mentions(["women"], how=Match.WHOLE_WORDS)
+    either = query.sql(women | said)
+    assert either.startswith("EXISTS(SELECT 1 FROM bids_participants AS uk WHERE uk.dataset_id = d.id "
+                             "AND uk.sex = 'female') OR (d.search_tsv @@")
+    assert query.sql(~women).startswith("NOT EXISTS(")
+
+
+def test_where_says_values_without_sql():
+    row = participants.where("p", sex="female", age=AtLeast(18), diagnosis=OneOf(("adhd", "asd")))
+    assert query.sql(row) == "p.sex = 'female' AND p.age >= 18 AND p.diagnosis IN ('adhd', 'asd')"
+    assert query.sql(participants.where(age=Below(2.5))) == "uk.age < 2.5"
+    assert query.sql(participants.where(sex=RECORDED)) == "NOT uk.sex IS NULL"
+    escape = participants.has_row(participants.where_sql("p.age > 0 AND p.age < p.age_onset"), row="p")
+    assert "p.age < p.age_onset" in query.sql(escape)
+
+
+def test_the_tier_conditions_are_the_ones_written_as_text_before():
+    # Written by hand until the conditions became expressions (same tree, other spelling).
+    assert _tree(query.sql(participants.has_row(participants.where(sex=RECORDED)))) == _tree(
+        "EXISTS (SELECT 1 FROM bids_participants uk WHERE uk.dataset_id = d.id AND uk.sex IS NOT NULL)")
+    assert _tree(query.sql(dataset_text.has_words("infant"))) == _tree(
+        "(d.search_tsv @@ to_tsquery('english', 'infant') AND TO_TSVECTOR('english', TRANSLATE("
+        "(COALESCE(d.name, '') || ' ' || COALESCE(d.description_text, '') || ' ' || COALESCE(d.readme_text, '')), "
+        "'/', ' ')) @@ to_tsquery('english', 'infant'))")
 
 
 def test_quotes_in_a_search_are_escaped():

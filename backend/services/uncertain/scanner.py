@@ -10,6 +10,8 @@ Siemens Prisma").
 from __future__ import annotations
 
 import re
+
+import sqlglot
 from dataclasses import dataclass
 from typing import Iterable, List, Optional, Sequence, Tuple
 
@@ -24,7 +26,7 @@ from services.fulltext.text_search import Clause
 from services.evidence.contradicted import ContradictedInFileTablesEvidence
 from services.evidence.possible import PossibleNotRecordedEvidence
 from services.evidence.probable import ProbableNamedInTextEvidence
-from services.sources import dataset_text, file_metadata
+from services.sources import dataset_text, file_metadata, query
 from services.uncertain.conditions import ClauseEvidence, possible_enabled
 from services.schema.tables import objects as _objects
 
@@ -266,12 +268,16 @@ class ProbableScannerValueNamedEvidence(ProbableNamedInTextEvidence):
             pattern = field_strength_regex(self.strengths, postgres=True)
             assert pattern is not None
             # The indexed words first: the regex then reads a few hundred texts.
-            text = dataset_text.matches_pattern(self.alias, pattern, _strength_tsquery(self.strengths))
+            text = dataset_text.matches_pattern(pattern, _strength_tsquery(self.strengths), alias=self.alias)
         else:
-            query = _value_tsquery(self.key, self.values)
-            assert query is not None
-            text = dataset_text.has_words(self.alias, query)
-        return f"({text}) AND ({self.alias}.id IN ({self.file_set}))" if self.file_set else text
+            words = _value_tsquery(self.key, self.values)
+            assert words is not None
+            text = dataset_text.has_words(words, alias=self.alias)
+        if self.file_set:
+            # The files the condition asks for ("7T fMRI": fMRI files).
+            with_files = exp.column("id", table=self.alias).isin(query=sqlglot.parse_one(self.file_set, read="postgres"))
+            text = exp.and_(text, with_files)
+        return query.sql(text)
 
     def key_recorded(self) -> str:
         """SQL: some file of the dataset records the key."""
