@@ -37,7 +37,7 @@ from sqlalchemy import text
 from database import worker as worker_db
 from services.schema.tables import datasets, word_forms
 from services.fulltext import vectors
-from services.fulltext.text_search import TS_CONFIG
+from services.fulltext.vectors import TS_CONFIG
 
 from stem_collisions import StemCounts
 

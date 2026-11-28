@@ -19,7 +19,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from routers.schemas import DatasetSchema
 from services.results.display import highlights
+from services.fulltext.vectors import EXACT_TS_CONFIG
 from services.schema.tables import datasets as _datasets
+from services.sources import dataset_text, search_index
+from services.sources.dataset_text import Part
 
 log = logging.getLogger(__name__)
 
@@ -147,9 +150,10 @@ async def attach_snippets(
     exact = frozenset(w.lower() for w in exact if _SNIPPET_WORD_RE.fullmatch(w))
     if highlight:
         # The passage around a word that only counts as written, if there is one.
-        exact_headline = (
-            ", ts_headline('simple', left(readme_text, :chars), "
-            "to_tsquery('simple', :exact_q), :opts) AS hl_exact" if exact else "")
+        stem_headline = dataset_text.headline("d", Part.README, search_index.to_tsquery(":q"), ":chars", ":opts")
+        form_headline = dataset_text.headline("d", Part.README, search_index.to_tsquery(":exact_q", EXACT_TS_CONFIG),
+                                              ":chars", ":opts", EXACT_TS_CONFIG)
+        exact_headline = f", {form_headline} AS hl_exact" if exact else ""
         sql = (
             "SELECT h.id, h.hl, "
             "ARRAY(SELECT " + _LEXEMES_SQL.format("m.t[1]") + " FROM regexp_matches(h.hl, :mark, 'g') "
@@ -157,9 +161,8 @@ async def attach_snippets(
             "ARRAY(SELECT " + _LEXEMES_SQL.format("w.t") + " FROM unnest(CAST(:words AS text[])) "
             "WITH ORDINALITY AS w(t, n) ORDER BY w.n) AS term_lexemes"
             + (", h.hl_exact " if exact else " ") +
-            "FROM (SELECT id, ts_headline('english', left(readme_text, :chars), "
-            "to_tsquery('english', :q), :opts) AS hl" + exact_headline + f" FROM {_datasets.name} "
-            "WHERE id = ANY(:ids) AND readme_text IS NOT NULL AND readme_text <> '') AS h"
+            f"FROM (SELECT d.id, {stem_headline} AS hl" + exact_headline + f" FROM {_datasets.name} AS d "
+            f"WHERE d.id = ANY(:ids) AND {dataset_text.present('d', Part.README)}) AS h"
         )
         params = {"ids": ids, "q": highlight, "opts": _HEADLINE_OPTIONS,
                   "chars": _SNIPPET_README_CHARS, "words": words,
@@ -168,8 +171,8 @@ async def attach_snippets(
             params["exact_q"] = " | ".join(sorted(exact))
     else:
         sql = (
-            f"SELECT id, left(readme_text, :chars) FROM {_datasets.name} "
-            "WHERE id = ANY(:ids) AND readme_text IS NOT NULL AND readme_text <> ''"
+            f"SELECT d.id, {dataset_text.start('d', Part.README, ':chars')} FROM {_datasets.name} AS d "
+            f"WHERE d.id = ANY(:ids) AND {dataset_text.present('d', Part.README)}"
         )
         params = {"ids": ids, "chars": _SNIPPET_PLAIN_CHARS * 4}
     try:

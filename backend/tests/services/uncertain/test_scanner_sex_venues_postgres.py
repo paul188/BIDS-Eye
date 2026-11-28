@@ -237,7 +237,7 @@ def test_sex_words_in_the_index_never_lose_a_match(only):
     ]
     condition = tier_sex.ProbableSexNamedEvidence(sex="female", only=only, alias="d").sql()
     regex = condition.split(" AND ", 1)[1][:-1]
-    assert condition == f"(d.search_tsv @@ TO_TSQUERY('english', '{tier_sex._sex_tsquery('female')}') AND {regex})"
+    assert condition == f"(d.search_tsv @@ to_tsquery('english', '{tier_sex._sex_tsquery('female')}') AND {regex})"
     row = ("(SELECT CAST(:t AS TEXT) AS name, NULL AS description_text, NULL AS readme_text, "
            "to_tsvector('english', translate(CAST(:t AS TEXT), '/', ' ')) AS search_tsv) AS d")
 

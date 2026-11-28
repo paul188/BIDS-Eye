@@ -12,7 +12,7 @@ def test_dataset_text_reads_the_parts_asked_for():
 
 def test_has_words_asks_the_index_first_then_the_text():
     sql = dataset_text.has_words("d", "infant | toddler", (Part.TITLE,))
-    assert sql.startswith("(d.search_tsv @@ TO_TSQUERY('english', 'infant | toddler') AND ")
+    assert sql.startswith("(d.search_tsv @@ to_tsquery('english', 'infant | toddler') AND ")
     assert "TRANSLATE((COALESCE(d.name, '')), '/', ' ')" in sql
     assert "readme_text" not in sql
 
@@ -26,19 +26,19 @@ def test_a_pattern_of_whole_words():
 
 
 def test_quotes_in_a_search_are_escaped():
-    assert search_index.matches("d", "alzheimer's") == "d.search_tsv @@ TO_TSQUERY('english', 'alzheimer''s')"
+    assert search_index.matches("d", "alzheimer's") == "d.search_tsv @@ to_tsquery('english', 'alzheimer''s')"
 
 
 def test_word_forms_are_checked_on_the_exact_vector():
     assert search_index.matches_in_forms("d", "age", forms="ageing") == (
-        "(d.search_tsv @@ TO_TSQUERY('english', 'age') "
-        "AND d.search_tsv_exact @@ TO_TSQUERY('simple', 'ageing'))")
+        "(d.search_tsv @@ to_tsquery('english', 'age') "
+        "AND d.search_tsv_exact @@ to_tsquery('simple', 'ageing'))")
 
 
 def test_only_in_papers_excludes_the_datasets_own_text():
     assert papers.only_in_papers("d", "sleep") == (
-        "(d.search_tsv_papers @@ TO_TSQUERY('english', 'sleep') "
-        "AND NOT d.search_tsv @@ TO_TSQUERY('english', 'sleep'))")
+        "(d.search_tsv_papers @@ to_tsquery('english', 'sleep') "
+        "AND NOT d.search_tsv @@ to_tsquery('english', 'sleep'))")
 
 
 def test_recorded_in_rows_and_columns():
