@@ -81,6 +81,7 @@ def test_the_words_come_from_the_vocabulary():
     groups = text_evidence.age_groups()
     assert (0.0, 3.0) == groups[0][:2] and "infants" in groups[0][2]
     assert not any("aging" in words for _, _, words in groups)
+    assert "signa" in text_evidence.scanner_makes()["ge"]
 
 
 def test_a_condition_lists_the_ways_that_confirm_it() -> None:
