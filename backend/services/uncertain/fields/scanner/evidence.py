@@ -20,7 +20,7 @@ try:  # sqlglot is a backend dependency; keep the module importable without it
 except ImportError:  # pragma: no cover
     exp = None  # type: ignore[assignment]
 
-from services import asked, sql_tree
+from services import asked
 from services.evidence.branches import confirming_evidence
 from services.fulltext.text_search import Clause
 from services.evidence.contradicted import ContradictedInFileTablesEvidence
@@ -36,7 +36,7 @@ from services.uncertain.fields.scanner.patterns import field_strength_regex, str
 FIELD_STRENGTH_KEY = FIELD_STRENGTH.key
 # How a result card names each key.
 _SIDECAR_LABELS = {FIELD_STRENGTH_KEY: "field strength", "Manufacturer": "scanner manufacturer",
-                   "ManufacturerModelName": "scanner model"}
+                   asked.SCANNER_MODEL_KEYS[0]: "scanner model"}
 
 
 def sidecar(clause: Clause, alias: str) -> Optional[ClauseEvidence]:
@@ -80,7 +80,7 @@ def sidecar(clause: Clause, alias: str) -> Optional[ClauseEvidence]:
         if not field_strength_regex(strengths, postgres=True):
             return None
     else:
-        values = tuple(sql_tree.compared_values(node, json_key=key))
+        values = tuple(asked.sidecar_values(node, key))
         if not (values and value_tsquery(key, values)):
             return None
     named = ProbableScannerValueNamedEvidence(key=key, strengths=strengths, values=values, file_set=file_select,
@@ -128,7 +128,7 @@ class ProbableScannerValueNamedEvidence(ProbableNamedInTextEvidence):
 
     def key_recorded(self) -> str:
         """SQL: some file of the dataset records the key."""
-        recorded = file_metadata.key_recorded(self.key, alias=self.alias)
+        recorded = file_metadata.key_recorded(*asked.key_spellings(self.key), alias=self.alias)
         # Whether the key is recorded matters only where the text names the
         # value: checked for those few datasets, not for every candidate
         # (6.6 ms per dataset on the live objects table, 11 s for one

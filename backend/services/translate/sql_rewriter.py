@@ -50,6 +50,7 @@ from services.schema.tables import (  # noqa: E402
     participants as _participants,
 )
 from services import sql_tree  # noqa: E402
+from services import asked  # noqa: E402
 from services.sources import dataset_columns, file_metadata, participants, query as source_query  # noqa: E402
 from services.sources import rows as dataset_rows  # noqa: E402
 from services.translate import value_check as _value_check  # noqa: E402
@@ -775,12 +776,10 @@ class SqlRewriteService:
             return False
         return isinstance(right, exp.Literal)
 
-    # BIDS names the scanner model ManufacturersModelName; DICOM, and a few
-    # datasets' sidecars, ManufacturerModelName (production 2026-11-18: 1,093
-    # datasets the first, 52 the second, 48 of them on files without the
-    # first). Either key the model writes is read as both, in the expression
-    # the index ix_bids_objects_scanner_model_any_trgm is built on.
-    _SCANNER_MODEL_KEYS = ("ManufacturersModelName", "ManufacturerModelName")
+    # Either scanner model key the model writes (asked.SCANNER_MODEL_KEYS) is
+    # read as both, in the expression the index
+    # ix_bids_objects_scanner_model_any_trgm is built on.
+    _SCANNER_MODEL_KEYS = asked.SCANNER_MODEL_KEYS
 
     def _unify_scanner_model_key(self, sql: str) -> str:
         """Read the scanner model under both of its sidecar keys.

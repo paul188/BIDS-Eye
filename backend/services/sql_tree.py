@@ -224,13 +224,22 @@ def json_keys(node: Any) -> List[str]:
     return keys
 
 
+def _is_default(node: Any) -> bool:
+    """A COALESCE with a default for a missing value ("COALESCE(d.age_min, 0)");
+    not one of JSON keys only, which reads one value under several spellings
+    (the scanner model, sql_rewriter._unify_scanner_model_key)."""
+    return isinstance(node, exp.Coalesce) and not all(
+        isinstance(arg, (exp.JSONExtractScalar, exp.JSONExtract))
+        for arg in (node.this, *node.expressions))
+
+
 def _own(side: Any, *kinds: type) -> list:
     """The nodes of *kinds* in *side* that are its own value: none in a
     subquery or an aggregate ("(SELECT COUNT(…) WHERE p.age > 9) >= 20" is a
     count), none with a default for a missing value ("COALESCE(d.age_min, 0)
     <= 0" asks whether ages are recorded)."""
     return [n for n in side.find_all(*kinds)
-            if not any(isinstance(a, (exp.Select, exp.AggFunc, exp.Coalesce))
+            if not any(isinstance(a, (exp.Select, exp.AggFunc)) or _is_default(a)
                        for a in ancestors(n, side))]
 
 

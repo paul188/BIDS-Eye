@@ -80,8 +80,8 @@ def _venue_words(node) -> List[str]:
     if sex:
         words.extend(tier_sex.text_words(sex))
     words.extend(FIELD_STRENGTH.written(strength) for strength in asked.field_strengths(node))
-    for key in ("Manufacturer", "ManufacturerModelName"):
-        values = sql_tree.compared_values(node, json_key=key)
+    for key in ("Manufacturer", asked.SCANNER_MODEL_KEYS[0]):
+        values = asked.sidecar_values(node, key)
         if values:
             words.extend(tier_scanner.sidecar_words(key, values))
     return words
@@ -209,8 +209,11 @@ def describe_condition(clause: Clause) -> Chip:
         # 'MagneticFieldStrength' -> 'Magnetic field strength'
         key, bounds = json_key
         field_name = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", key).capitalize()
-        return chip(ChipKind.COLUMN, Quantity(bounds) if bounds else Plain("recorded"),
-                    field_name=field_name)
+        if bounds:
+            return chip(ChipKind.COLUMN, Quantity(bounds), field_name=field_name)
+        # A text value ("Prisma", "Siemens"); none: the key need only be recorded.
+        values = asked.sidecar_values(node, key)
+        return chip(ChipKind.COLUMN, Listed(values) if values else Plain("recorded"), field_name=field_name)
 
     for column, field_name in _tables.COLUMN_SHOWN_AS.items():
         values, other = _asked_values(node, [column])
