@@ -129,7 +129,7 @@ def test_field_strength_with_a_file_part_keeps_it():
     confirmed, file_cte = soft.ctes
     assert "MagneticFieldStrength" in confirmed[1] and files in confirmed[1]
     assert file_cte[1] == f"SELECT DISTINCT o2.dataset_id FROM bids_objects AS o2 WHERE {files}"
-    assert soft.probable.endswith(f"AND (d.id IN (SELECT dataset_id FROM {file_cte[0]}))")
+    assert soft.probable.endswith(f"AND d.id IN (SELECT dataset_id FROM {file_cte[0]})")
 
 
 def test_file_part_reads_the_facets_summary_when_it_covers_every_dataset(monkeypatch):
@@ -138,8 +138,8 @@ def test_file_part_reads_the_facets_summary_when_it_covers_every_dataset(monkeyp
     soft = _classify(STRENGTH_7T_FMRI)
     assert len(soft.ctes) == 1   # only the sidecar lookup
     assert soft.probable.endswith(
-        "AND (d.id IN (SELECT o2.dataset_id FROM bids_dataset_facets AS o2 WHERE "
-        "(o2.datatype IN ('functional_mri') OR o2.suffix IN ('fmri_bold'))))")
+        "AND d.id IN (SELECT o2.dataset_id FROM bids_dataset_facets AS o2 WHERE "
+        "(o2.datatype IN ('functional_mri') OR o2.suffix IN ('fmri_bold')))")
 
 
 def test_known_is_every_candidate_with_a_possible_level(monkeypatch):
