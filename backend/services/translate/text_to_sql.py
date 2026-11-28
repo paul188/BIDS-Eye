@@ -36,11 +36,12 @@ from services.translate.sql_rewriter import finish_corrected_sql as _finish_corr
 from services.translate.sql_rewriter import rewrite_generated_sql as _rewrite_generated_sql  # noqa: E402
 from services.database_stats.database_stats import database_stats as _database_stats  # noqa: E402
 from services.translate import optional_columns as _optional_columns  # noqa: E402
+from services.sources import file_metadata as _file_metadata  # noqa: E402
 from services.translate.prompt import example_families as _example_families  # noqa: E402
 from services.translate.prompt import examples as _examples  # noqa: E402
 from services.translate.prompt import instructions as _instructions  # noqa: E402
 from services.translate.prompt import schema_ddl as _schema_ddl  # noqa: E402
-from services.schema.tables import datasets as _datasets, objects as _objects  # noqa: E402
+from services.schema.tables import datasets as _datasets  # noqa: E402
 from services.translate.participant_query_compiler import (  # noqa: E402
     compile_plan as _compile_plan,
 )
@@ -248,7 +249,7 @@ def keyword_fallback(question: str, explanation: str) -> TextToSQLResult:
     sql = (
         f"SELECT {DEFAULT_DATASET_PROJECTION}\n"
         f"FROM {_datasets.name} d\n"
-        f"LEFT JOIN {_objects.name} o ON o.dataset_id = d.id AND o.subject IS NOT NULL\n"
+        f"{_file_metadata.joined('d')}\n"
         f"WHERE {stemmed_match('d', query)}\n"
         "GROUP BY d.id"
     )

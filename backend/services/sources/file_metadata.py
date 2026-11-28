@@ -15,14 +15,53 @@ from typing import Optional, Sequence, Tuple
 from sql_text import sql_string
 
 from services.schema.tables import objects
+from services.sources import rows
 
 _ROW = "uk"   # alias of a file row inside these subqueries
+SIDECAR_COLUMN = objects.c.other_entities.name
+
+
+def any_file(alias: str, where: Optional[str] = None, row: str = _ROW) -> str:
+    """SQL: the dataset has a file (for which *where* holds)."""
+    return rows.exists(objects.name, row, alias, where)
+
+
+def joined(alias: str, row: str = "o") -> str:
+    """SQL: the LEFT JOIN of the dataset's files that name a subject, as the
+    generated query has it."""
+    return f"LEFT JOIN {objects.name} {row} ON {row}.dataset_id = {alias}.id AND {row}.subject IS NOT NULL"
+
+
+def sidecar_value(sidecars: str, keys: Sequence[str]) -> str:
+    """SQL: the value in *sidecars* (a file row's other_entities, "o.other_entities")
+    under the first of *keys* it has."""
+    values = [f"{sidecars} ->> {sql_string(key)}" for key in keys]
+    return values[0] if len(values) == 1 else f"COALESCE({', '.join(values)})"
 
 
 def key_recorded(alias: str, key: str) -> str:
     """SQL: some file of the dataset has a value for the sidecar *key*."""
-    return (f"EXISTS(SELECT 1 FROM {objects.name} AS {_ROW} WHERE {_ROW}.dataset_id = {alias}.id "
-            f"AND NULLIF(TRIM({_ROW}.{objects.c.other_entities.name} ->> {sql_string(key)}), '') IS NOT NULL)")
+    return any_file(alias, f"NULLIF(TRIM({sidecar_value(f'{_ROW}.{SIDECAR_COLUMN}', [key])}), '') IS NOT NULL")
+
+
+def subject_count(alias: str, row: str = _ROW) -> str:
+    """SQL: the number of subjects the dataset's files name."""
+    return rows.value(objects.name, f"COUNT(DISTINCT {row}.subject)", row, alias,
+                      f"{row}.subject IS NOT NULL")
+
+
+def values(alias: str, column: str, row: str = _ROW) -> str:
+    """SQL: the distinct values of the file column *column* (datatype, task) as an array."""
+    return rows.value(objects.name, f"array_agg(DISTINCT {row}.{column})", row, alias,
+                      f"{row}.{column} IS NOT NULL")
+
+
+def subjects_with_fewer_sessions(sessions: int, row: str = "s") -> str:
+    """SQL: SELECT of the datasets with a subject that has fewer than
+    *sessions* sessions. One grouped subquery over the table: a per-dataset
+    GROUP BY ran into the 300 s limit."""
+    return (f"SELECT {row}.dataset_id FROM {objects.name} {row} WHERE {row}.subject IS NOT NULL "
+            f"GROUP BY {row}.dataset_id, {row}.subject HAVING COUNT(DISTINCT {row}.session) < {int(sessions)}")
 
 
 @dataclass(frozen=True)
@@ -61,12 +100,6 @@ def datasets_with_files(row: str, conditions: Sequence[str],
     select = f"SELECT DISTINCT {row}.dataset_id FROM {objects.name} AS {row} WHERE {where}"
     name = _cte_name(select)
     return DatasetIds(f"SELECT dataset_id FROM {name}", (name, select))
-
-
-def subject_count(alias: str, row: str = _ROW) -> str:
-    """SQL: the number of subjects the dataset's files name."""
-    return (f"(SELECT COUNT(DISTINCT {row}.subject) FROM {objects.name} AS {row} "
-            f"WHERE {row}.dataset_id = {alias}.id)")
 
 
 def summary(ids: str, tasks: int) -> str:

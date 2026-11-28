@@ -47,7 +47,7 @@ def _exists(fields: Collection[RAGField], where: str) -> str:
     if len(columns) != 1:
         raise ValueError(f"{sorted(f.value for f in fields)} are not stored in one table")
     (table, alias), = columns
-    return f"EXISTS (SELECT 1 FROM {table} {alias} WHERE {alias}.dataset_id = d.id AND {where})"
+    return _catalogue.sources().rows.exists(table, alias, "d", where)
 
 
 def augment_with_rag(
@@ -193,11 +193,8 @@ def _institution_lines(
             if names:
                 parts.append(f"{column} && {_array(names)}")
             if ror_names:
-                tables = _catalogue.tables()
-                parts.append(f"EXISTS (SELECT 1 FROM {tables.dataset_sites.name} AS s "
-                             f"JOIN {tables.site_places.name} AS sp "
-                             "ON sp.name_raw = s.name_raw WHERE s.dataset_id = d.id "
-                             f"AND sp.institution = ANY({_array(ror_names)}))")
+                parts.append(_catalogue.sources().sites.at_place(
+                    "d", f"sp.institution = ANY({_array(ror_names)})"))
             text_part = _format_text_match(alternatives, _MODE_SHORT)
             if text_part:
                 parts.append(text_part)
@@ -240,13 +237,10 @@ def _location_lines(plan: QueryPlan) -> List[str]:
     for term in dict.fromkeys(t.strip() for t in plan.location_terms if t and t.strip()):
         readings = index.readings(term)
         if readings:
-            tables = _catalogue.tables()
             places = " OR ".join(f"sp.{column} = {_sql_string(value)}"
                                  for column, value in readings)
-            sites = (f"EXISTS (SELECT 1 FROM {tables.dataset_sites.name} AS s "
-                     f"JOIN {tables.site_places.name} AS sp "
-                     "ON sp.name_raw = s.name_raw WHERE s.dataset_id = d.id "
-                     f"AND {places if len(readings) == 1 else '(' + places + ')'})")
+            sites = _catalogue.sources().sites.at_place(
+                "d", places if len(readings) == 1 else "(" + places + ")")
             text_part = _format_text_match(
                 list(dict.fromkeys([term] + [value for _, value in readings])), _MODE_SHORT)
             condition = f"({sites} OR {text_part})" if text_part else sites
