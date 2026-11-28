@@ -98,8 +98,8 @@ class Summaries:
       services/translate/sql_rewriter.py       _use_summaries: executed SQL
           reads the facets table and n_subjects instead of bids_objects
           (facets, subject_counts).
-      services/uncertain/scanner.py        the datasets a scan condition
-          holds for, from the facets table (facets).
+      services/sources/file_metadata.py    the datasets with the files a
+          scan condition asks for, from the facets table (facets).
       services/uncertain/classify.py       the subject count of a cohort
           condition, from n_subjects (subject_counts).
       DatabaseStats._read_values                   the facet values are read only

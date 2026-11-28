@@ -11,7 +11,7 @@ from typing import Callable, Optional, Tuple
 
 from services.evidence.contradicted import ContradictedEvidence, ContradictedInParticipantListEvidence
 from services.evidence.probable import ProbableNamedInTextEvidence
-from services.schema.tables import participants as _participants
+from services.sources import participants
 
 # (condition, alias) → the evidence that a dataset's own text names the value the
 # condition asks for. None when it asks for nothing a text could name.
@@ -50,7 +50,5 @@ class SoftField:
 def participant_rows_record(column: str) -> Callable[[str], Tuple[ContradictedEvidence, ...]]:
     """recorded= for a participant column: some row of the dataset has a value."""
     def recorded(alias: str) -> Tuple[ContradictedEvidence, ...]:
-        return (ContradictedInParticipantListEvidence(
-            f"EXISTS(SELECT 1 FROM {_participants.name} AS uk WHERE uk.dataset_id = {alias}.id "
-            f"AND uk.{column} IS NOT NULL)"),)
+        return (ContradictedInParticipantListEvidence(participants.recorded(alias, column)),)
     return recorded

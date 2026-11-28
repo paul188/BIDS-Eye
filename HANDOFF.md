@@ -48,7 +48,8 @@ They are in the private archive described in [section 8](#8-moving-to-another-ma
    (`prompt/example_families.py`, #48), not from a label the model picks.
 4. **Rewriter** (`sql_rewriter.py`): concept keys, catalogue value check, patient counts
    (`vocabulary/cohort_count.py`, recognised on the SQL tree, #29), summary tables.
-5. **Text search** (`services/fulltext/`), **uncertain tier** (`services/uncertain/`),
+5. **Text search** (`services/fulltext/`), **uncertain tier** (`services/uncertain/`, which
+   reads the data through `services/sources/`, one module per place it is kept),
    **evidence and match reasons** (`services/evidence/`, `services/results/`).
 6. **Search** (`services/search.py`, `search_runner.py`): paging, relaxed re-run,
    self-correction, interpretation cache (every search kept in `query_log`).

@@ -17,7 +17,7 @@ from services import asked
 from services.evidence.contradicted import ContradictedEvidence, ContradictedInDatasetColumnEvidence
 from services.evidence.possible import PossibleNotRecordedEvidence
 from services.evidence.probable import ProbableNamedInTextEvidence
-from services.uncertain.conditions import text_from_dataset_matches
+from services.sources import dataset_columns, dataset_text
 from services.uncertain.fields.base import SoftField, participant_rows_record
 import text_evidence  # backend/vocabulary/ is on the path wherever the backend runs
 
@@ -55,7 +55,7 @@ class ProbableAgeGroupNamedEvidence(ProbableNamedInTextEvidence):
     words: Tuple[str, ...] = ()
 
     def sql(self) -> Optional[str]:
-        return text_from_dataset_matches(self.alias, tsquery_for_words(self.words))
+        return dataset_text.has_words(self.alias, tsquery_for_words(self.words))
 
     def score(self) -> float:
         # 45.7% of 92 judged rows relevant, against 86.1% of confirmed rows
@@ -75,8 +75,7 @@ def age_group_named(node, alias: str) -> Optional[ProbableAgeGroupNamedEvidence]
 
 def _recorded(alias: str) -> Tuple[ContradictedEvidence, ...]:
     """Ages are kept as the dataset's range and in the participant list."""
-    in_columns = ContradictedInDatasetColumnEvidence(
-        f"{alias}.age_min IS NOT NULL OR {alias}.age_max IS NOT NULL")
+    in_columns = ContradictedInDatasetColumnEvidence(dataset_columns.recorded(alias, "age_min", "age_max"))
     return (in_columns, *participant_rows_record("age")(alias))
 
 
