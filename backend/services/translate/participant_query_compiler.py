@@ -31,10 +31,8 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 from cohort_count import placeholder as patients_placeholder
 from text_terms import MODE_ALL, MODE_SHORT, diagnosis_alternatives, diagnosis_qualifier, format_text_match
 
-from services.schema.tables import (
-    dataset_papers as _dataset_papers, datasets as _datasets, derivatives as _derivatives, objects as _objects,
-    participants as _participants,
-)
+from services.schema.tables import datasets as _datasets, objects as _objects
+from services.sources import derivatives, file_metadata, papers, participants
 
 
 _CODE_RE = re.compile(r"^[a-z0-9_]+$")
@@ -230,9 +228,7 @@ def _group_condition(group: Any, resolved: Dict[str, List[str]]) -> Optional[str
         # text: each such term is its own alternative (text_terms.diagnosis_qualifier).
         for term, words in qualifiers.items():
             code_sql = ", ".join(_sql_string(code) for code in term_map[term])
-            part = (f"(EXISTS (SELECT 1 FROM {_participants.name} p_cohort "
-                    "WHERE p_cohort.dataset_id = d.id "
-                    f"AND p_cohort.diagnosis IN ({code_sql}))")
+            part = f"({participants.any_row('d', f'p_cohort.diagnosis IN ({code_sql})', 'p_cohort')}"
             text = format_text_match(diagnosis_alternatives({term: term_map[term]}), MODE_SHORT)
             part += f" OR {text})" if text else ")"
             if words:
@@ -240,10 +236,7 @@ def _group_condition(group: Any, resolved: Dict[str, List[str]]) -> Optional[str
             parts.append(part)
     elif codes:
         code_sql = ", ".join(_sql_string(code) for code in codes)
-        parts.append(
-            f"EXISTS (SELECT 1 FROM {_participants.name} p_cohort "
-            "WHERE p_cohort.dataset_id = d.id "
-            f"AND p_cohort.diagnosis IN ({code_sql}))")
+        parts.append(participants.any_row("d", f"p_cohort.diagnosis IN ({code_sql})", "p_cohort"))
         text = format_text_match(diagnosis_alternatives(term_map), MODE_SHORT)
         if text:
             parts.append(text)
@@ -351,8 +344,7 @@ def derivatives_condition(description: Optional[str]) -> Optional[str]:
         else:
             return None
     values = ", ".join(_sql_string(p) for p in dict.fromkeys(pipelines))
-    return (f"EXISTS (SELECT 1 FROM {_derivatives.name} dv "
-            f"WHERE dv.dataset_id = d.id AND dv.pipeline IN ({values}))")
+    return derivatives.any_derivative("d", f"dv.pipeline IN ({values})")
 
 
 def _filter_conditions(augmented_question: Optional[str], plan: Any,
@@ -444,17 +436,12 @@ def _fixed_conditions(plan: Any) -> List[str]:
     if _value(plan, "doi_required"):
         # The dataset's own paper (bids_dataset_papers, role 'primary'), not d.doi:
         # that is the DOI of the dataset itself.
-        conditions.append(f"EXISTS (SELECT 1 FROM {_dataset_papers.name} dp "
-                          "WHERE dp.dataset_id = d.id AND dp.role = 'primary')")
+        conditions.append(papers.has_primary_paper("d"))
     sessions = _value(plan, "min_sessions")
     if isinstance(sessions, int) and sessions > 1:
-        # Every subject has at least N sessions; one grouped subquery over the
-        # table (a per-dataset GROUP BY ran into the 300 s limit).
-        conditions.append(
-            f"d.id NOT IN (SELECT s.dataset_id FROM {_objects.name} s WHERE s.subject IS NOT NULL "
-            f"GROUP BY s.dataset_id, s.subject HAVING COUNT(DISTINCT s.session) < {sessions})")
-        conditions.append(f"EXISTS (SELECT 1 FROM {_objects.name} s2 WHERE s2.dataset_id = d.id "
-                          "AND s2.subject IS NOT NULL)")
+        # Every subject has at least N sessions, and some subject is named.
+        conditions.append(f"d.id NOT IN ({file_metadata.subjects_with_fewer_sessions(sessions)})")
+        conditions.append(file_metadata.any_file("d", "s2.subject IS NOT NULL", "s2"))
     return conditions
 
 
@@ -555,7 +542,7 @@ def compile_plan(plan: Any, resolved_terms: Iterable[Any],
         return _decline("nothing to filter")
     sql = ("SELECT {{COLS}}\n"
            f"FROM {_datasets.name} d\n"
-           f"LEFT JOIN {_objects.name} o ON o.dataset_id = d.id AND o.subject IS NOT NULL\n"
+           f"{file_metadata.joined('d')}\n"
            + (f"WHERE {' AND '.join(where)}\n" if where else "")
            + "GROUP BY d.id"
            + (f"\nHAVING {' AND '.join(having)}" if having else "")

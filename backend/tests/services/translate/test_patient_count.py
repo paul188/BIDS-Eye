@@ -94,7 +94,7 @@ def test_a_stored_subject_count_replaces_the_file_table():
 
 def test_unknown_means_rows_say_nothing_and_the_dataset_is_large_enough():
     sql = cohort_count.unknown_sql(["parkinsons_disease"], 40)
-    assert sql.startswith("(NOT (EXISTS(") and sql.rstrip().endswith(">= 40)")
+    assert sql.startswith("(NOT (EXISTS (") and sql.rstrip().endswith(">= 40)")
     # A control label is recognised, so a dataset of controls only is known.
     assert "'control'" in sql and "'ctl'" in sql and "'pd'" in sql
     assert "COUNT(DISTINCT cohort_s.subject)" in sql
