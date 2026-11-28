@@ -24,19 +24,20 @@ from services.schema.tables import objects as _objects
 # record no field strength; 52 of them name one in their text. 26 without a
 # recorded manufacturer name it. Echo and repetition times are not here: a
 # README states them in too many forms to read reliably.
-# Lower case → as stored.
+# Lower case → as stored; both model spellings → the BIDS key.
 TEXT_SIDECAR_KEYS = {"magneticfieldstrength": asked.FIELD_STRENGTH_KEY,
                      "manufacturer": "Manufacturer",
-                     "manufacturermodelname": "ManufacturerModelName"}
+                     **{spelling.lower(): asked.SCANNER_MODEL_KEYS[0] for spelling in asked.SCANNER_MODEL_KEYS}}
 
 
 def asked_key(node) -> Optional[str]:
-    """The one sidecar key of TEXT_SIDECAR_KEYS the condition compares; None
-    when it compares another or several."""
-    keys = {k.lower() for k in sql_tree.json_keys(node)}
-    if len(keys) != 1 or not keys <= set(TEXT_SIDECAR_KEYS):
+    """The one sidecar key of TEXT_SIDECAR_KEYS the condition compares (the
+    rewriter's COALESCE of both model spellings is one); None when it
+    compares another or several."""
+    keys = {TEXT_SIDECAR_KEYS.get(k.lower()) for k in sql_tree.json_keys(node)}
+    if len(keys) != 1 or None in keys:
         return None
-    return TEXT_SIDECAR_KEYS[next(iter(keys))]
+    return next(iter(keys))
 
 
 def exists_selects(node) -> Optional[list]:

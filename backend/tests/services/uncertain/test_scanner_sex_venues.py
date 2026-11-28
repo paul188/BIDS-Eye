@@ -161,6 +161,26 @@ def test_manufacturer_and_model_conditions():
     assert _classify(unknown) is None
 
 
+def _rewritten(condition: str) -> str:
+    """*condition* as the rewriter leaves it: the scanner model under both keys."""
+    from services.translate.sql_rewriter import SqlRewriteService
+    sql = SqlRewriteService()._unify_scanner_model_key(_HEAD + condition)
+    assert "COALESCE" in sql
+    return sql[len(_HEAD):]
+
+
+@pytest.mark.parametrize("condition", [
+    PRISMA, PRISMA.replace("ManufacturerModelName", "ManufacturersModelName"), _rewritten(PRISMA)])
+def test_the_model_has_text_evidence_under_either_key_and_after_the_rewriter(condition):
+    model = _classify(condition)
+    assert model.kind == "sidecar" and "'(prisma <-> fit)'" in model.probable
+    # A model recorded under either key is a record: the README does not count then.
+    assert model.known.count("ModelName") == 2
+    assert model.weaker[-1].reason().endswith("names Prisma_fit")
+    [chip] = describe(_HEAD + condition)
+    assert chip.label == "Prisma_fit" and chip.text_words == ["Prisma fit"]
+
+
 @pytest.mark.parametrize("condition", [
     # Two files of one subject (a session at each strength): no text can say that.
     (f"EXISTS(SELECT 1 FROM bids_objects AS o_low WHERE o_low.dataset_id = d.id AND "
