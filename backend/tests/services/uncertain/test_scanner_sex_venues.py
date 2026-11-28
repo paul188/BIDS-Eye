@@ -114,7 +114,7 @@ def test_field_strength_condition_gets_a_text_venue():
     assert select.startswith("SELECT DISTINCT o2.dataset_id FROM bids_objects AS o2 WHERE")
     assert "dataset_id = d.id" not in select and "MagneticFieldStrength" in select
     # Indexed words first, then the regex over the dataset's own text.
-    assert soft.probable.startswith("d.search_tsv @@ TO_TSQUERY('english', '7 | 7t | 7tesla | 7.0")
+    assert soft.probable.startswith("(d.search_tsv @@ TO_TSQUERY('english', '7 | 7t | 7tesla | 7.0")
     assert "readme_text" in soft.probable and "(7([.]0+)?)" in soft.probable
     assert "bids_objects" not in soft.probable   # no file part to keep
     # Recorded or not is asked only where the text names the value.
