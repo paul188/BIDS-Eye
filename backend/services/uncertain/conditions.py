@@ -60,8 +60,8 @@ class ClauseEvidence:
 
       a text search            [only in a paper,] a weaker form of the search
       a field that may be      records with other values, [only in a paper,] [the
-      missing (fields/,        text names the asked value or matches in part,]
-      scanner.py)              not recorded
+      missing (fields/)        text names the asked value or matches in part,]
+                               not recorded
       the same, where text     [only in a paper,] [a weaker form,] other
       outweighs a record       records with other values, not recorded
     """

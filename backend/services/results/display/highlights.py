@@ -18,7 +18,7 @@ from routers.schemas import ChipKind
 from services import asked
 from services.results.display.chips import describe
 from services.schema.value_types import FIELD_STRENGTH
-from services.uncertain.scanner import field_strength_regex
+from services.uncertain.fields.scanner.patterns import field_strength_regex
 
 _WORD_RE = re.compile(r"[A-Za-z0-9]+")
 

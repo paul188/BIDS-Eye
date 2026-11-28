@@ -152,6 +152,15 @@ def or_branches(node: Any) -> list:
     return [node]
 
 
+def and_parts(node: Any) -> list:
+    """The AND parts of a condition, through parentheses (not through NOT)."""
+    while isinstance(node, exp.Paren):
+        node = node.this
+    if isinstance(node, exp.And):
+        return and_parts(node.left) + and_parts(node.right)
+    return [node]
+
+
 @dataclass(frozen=True)
 class SqlBranch:
     """One leaf of a condition's OR tree, with generic SQL-tree operations."""

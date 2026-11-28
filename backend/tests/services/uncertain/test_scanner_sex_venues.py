@@ -11,7 +11,8 @@ import sqlglot
 from sqlglot import exp
 
 from config.settings import settings_obj
-from services.uncertain import classify as tier_classify, scanner as tier_scanner, tier as ut
+from services.uncertain import classify as tier_classify, tier as ut
+from services.uncertain.fields.scanner import patterns as tier_scanner
 from services import asked
 from services.results.display import highlights
 from services.results.display.chips import describe

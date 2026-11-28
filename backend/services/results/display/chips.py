@@ -73,8 +73,8 @@ def _venue_words(node) -> List[str]:
     the chip is labelled by the modality it shares a condition with: the
     page and highlight_field_strengths read it as a strength). Age words
     come with the age chip."""
-    from services.uncertain import scanner as tier_scanner
-    from services.uncertain.fields import sex as tier_sex
+    from services.uncertain.fields.scanner import patterns as tier_scanner
+    from services.uncertain.fields.sex import patterns as tier_sex
     words: List[str] = []
     sex = asked.sex(node)
     if sex:
@@ -180,7 +180,7 @@ def describe_condition(clause: Clause) -> Chip:
         # A README naming the age group is evidence too (the uncertain
         # tier's probable form, services/uncertain/tier.py): its
         # words are what the page marks for a match on recorded ages.
-        from services.uncertain.fields.age import age_group_words
+        from services.uncertain.fields.age.patterns import age_group_words
         group_words = age_group_words(*asked.age_range(node))
         searched.extend(w for w in group_words if w not in searched)
         return chip(ChipKind.AGE, Age(age))
