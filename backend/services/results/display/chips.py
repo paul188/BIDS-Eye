@@ -30,6 +30,7 @@ import logging
 import re
 from typing import Iterable, List, Optional, Tuple
 
+from code_names import sidecar_key_name  # backend/vocabulary/ is on the path wherever the backend runs
 from sqlglot import exp
 
 from routers.schemas import ChipKind, QueryFilterSchema as Chip
@@ -206,9 +207,8 @@ def describe_condition(clause: Clause) -> Chip:
 
     json_key = asked.json_key(node)
     if json_key:
-        # 'MagneticFieldStrength' -> 'Magnetic field strength'
         key, bounds = json_key
-        field_name = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", key).capitalize()
+        field_name = capitalised(sidecar_key_name(key))   # 'MagneticFieldStrength' -> 'Magnetic field strength'
         if bounds:
             return chip(ChipKind.COLUMN, Quantity(bounds), field_name=field_name)
         # A text value ("Prisma", "Siemens"); none: the key need only be recorded.

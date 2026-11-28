@@ -17,6 +17,7 @@ except ImportError:  # pragma: no cover
 
 from services import asked, sql_tree
 from services.schema.tables import objects as _objects
+from services.schema.value_types import FIELD_STRENGTH
 
 
 # Sidecar keys a README states as often as the sidecars do ("acquired on a
@@ -25,7 +26,7 @@ from services.schema.tables import objects as _objects
 # recorded manufacturer name it. Echo and repetition times are not here: a
 # README states them in too many forms to read reliably.
 # Lower case → as stored; both model spellings → the BIDS key.
-TEXT_SIDECAR_KEYS = {"magneticfieldstrength": asked.FIELD_STRENGTH_KEY,
+TEXT_SIDECAR_KEYS = {"magneticfieldstrength": FIELD_STRENGTH.key,
                      "manufacturer": "Manufacturer",
                      **{spelling.lower(): asked.SCANNER_MODEL_KEYS[0] for spelling in asked.SCANNER_MODEL_KEYS}}
 

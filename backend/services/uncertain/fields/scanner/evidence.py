@@ -20,6 +20,8 @@ try:  # sqlglot is a backend dependency; keep the module importable without it
 except ImportError:  # pragma: no cover
     exp = None  # type: ignore[assignment]
 
+from code_names import sidecar_key_name  # backend/vocabulary/ is on the path wherever the backend runs
+
 from services import asked
 from services.evidence.branches import confirming_evidence
 from services.fulltext.text_search import Clause
@@ -34,9 +36,6 @@ from services.uncertain.fields.scanner.patterns import field_strength_regex, str
 
 
 FIELD_STRENGTH_KEY = FIELD_STRENGTH.key
-# How a result card names each key.
-_SIDECAR_LABELS = {FIELD_STRENGTH_KEY: "field strength", "Manufacturer": "scanner manufacturer",
-                   asked.SCANNER_MODEL_KEYS[0]: "scanner model"}
 
 
 def sidecar(clause: Clause, alias: str) -> Optional[ClauseEvidence]:
@@ -91,7 +90,7 @@ def sidecar(clause: Clause, alias: str) -> Optional[ClauseEvidence]:
                           confirming=confirming_evidence(clause, alias), evidence=(
         ContradictedInFileTablesEvidence(named.key_recorded()),
         named,
-        PossibleNotInFileMetadataEvidence(_SIDECAR_LABELS[key]),
+        PossibleNotInFileMetadataEvidence(sidecar_key_name(key)),
     ))
 
 
@@ -140,15 +139,15 @@ class ProbableScannerValueNamedEvidence(ProbableNamedInTextEvidence):
     def reason(self) -> str:
         named = (" or ".join(FIELD_STRENGTH.shown(s) for s in self.strengths) if self.key == FIELD_STRENGTH_KEY
                  else " or ".join(self.values))
-        not_recorded = PossibleNotInFileMetadataEvidence(_SIDECAR_LABELS[self.key]).reason()
+        not_recorded = PossibleNotInFileMetadataEvidence(sidecar_key_name(self.key)).reason()
         return f"{not_recorded}; the title, description or README names {named}"
 
 
 @dataclass(frozen=True)
 class PossibleNotInFileMetadataEvidence(PossibleNotRecordedEvidence):
     """Possible, for scanner fields: no file records the key, and the text
-    does not name the value: "field strength not in the file metadata".
-    *what*: how a card names the key ("field strength")."""
+    does not name the value: "magnetic field strength not in the file metadata".
+    *what*: how a card names the key ("magnetic field strength")."""
 
     def reason(self) -> str:
         return f"{self.what} not in the file metadata"
