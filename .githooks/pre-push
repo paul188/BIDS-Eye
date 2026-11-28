@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Refuses to push commits whose author or committer email is not a noreply
+# address (the email is public on GitHub).
+set -u
+zero=0000000000000000000000000000000000000000
+bad=0
+while read -r lref lsha rref rsha; do
+    [ "$lsha" = "$zero" ] && continue
+    while read -r c ae ce; do
+        for e in "$ae" "$ce"; do
+            case "$e" in
+                *@users.noreply.github.com|noreply@github.com) ;;
+                *) echo "pre-push: $c on $lref has email $e" >&2; bad=1 ;;
+            esac
+        done
+    done < <(git rev-list --format='%h %ae %ce' --no-commit-header "$lsha" --not --remotes 2>/dev/null)
+done
+if [ "$bad" -ne 0 ]; then
+    echo "Push stopped: rewrite those commits with the noreply email first." >&2
+    exit 1
+fi
+exit 0
