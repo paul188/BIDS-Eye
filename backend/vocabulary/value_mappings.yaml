@@ -68854,3 +68854,15 @@ text_evidence:
       to: 120
       words: [older-adults, older-adult, older-participants, elderly, geriatric, seniors,
         old-age]
+  # Scanner makes as a README names them, by the sidecar Manufacturer value
+  # (lower case). A phrase of several words must appear as written.
+  scanner_makes:
+    siemens: [siemens]
+    philips: [philips]
+    ge: [ge healthcare, ge medical, general electric, signa, ge discovery]
+    general electric: [ge healthcare, ge medical, general electric, signa]
+    bruker: [bruker]
+    canon: [canon medical, toshiba]
+    toshiba: [toshiba, canon medical]
+    hitachi: [hitachi]
+    united imaging: [united imaging, uih]

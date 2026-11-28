@@ -27,6 +27,7 @@ from services.evidence.probable import ProbableNamedInTextEvidence
 from services.sources import dataset_text, file_metadata, query
 from services.uncertain.conditions import ClauseEvidence, possible_enabled
 from services.schema.tables import objects as _objects
+import text_evidence  # backend/vocabulary/ is on the path wherever the backend runs
 
 
 # Sidecar keys a README states as often as the sidecars do ("acquired on a
@@ -79,40 +80,32 @@ def field_strength_regex(strengths: Iterable[float], postgres: bool = False) -> 
 _TEXT_SIDECAR_KEYS = {"magneticfieldstrength": FIELD_STRENGTH_KEY,
                       "manufacturer": "Manufacturer",
                       "manufacturermodelname": "ManufacturerModelName"}
-# Vendor names as a README writes them (tsquery, english configuration).
-_VENDOR_WORDS = {
-    "siemens": "siemens",
-    "philips": "philips",
-    "ge": "(ge <-> healthcare) | (ge <-> medical) | (general <-> electric) | signa | (ge <-> discovery)",
-    "general electric": "(ge <-> healthcare) | (ge <-> medical) | (general <-> electric) | signa",
-    "bruker": "bruker",
-    "canon": "(canon <-> medical) | toshiba",
-    "toshiba": "toshiba | (canon <-> medical)",
-    "hitachi": "hitachi",
-    "united imaging": "(united <-> imaging) | uih",
-}
 _SIDECAR_LABELS = {FIELD_STRENGTH_KEY: "field strength", "Manufacturer": "scanner manufacturer",
                    "ManufacturerModelName": "scanner model"}
+
+
+def _make_phrases(key: str, value: str) -> Tuple[str, ...]:
+    """The phrases a README names a Manufacturer *value* with ('GE' → 'ge
+    healthcare', 'signa', …; backend/vocabulary/value_mappings.yaml,
+    text_evidence.scanner_makes); none for a model or an unlisted make."""
+    return text_evidence.scanner_makes().get(value.lower(), ()) if key == "Manufacturer" else ()
 
 
 def sidecar_words(key: str, values: Sequence[str]) -> List[str]:
     """Words of a manufacturer or model a README would name ('GE' → 'ge healthcare' …)."""
     words: List[str] = []
     for value in values:
-        query = _VENDOR_WORDS.get(value.lower()) if key == "Manufacturer" else None
-        if query:
-            words.extend(re.sub(r"[()]", "", part).replace(" <-> ", " ").strip()
-                         for part in query.split("|"))
-        else:
-            words.append(re.sub(r"[_-]+", " ", value).strip())
+        words.extend(_make_phrases(key, value) or (re.sub(r"[_-]+", " ", value).strip(),))
     return [w for w in dict.fromkeys(words) if w]
 
 
 def _value_tsquery(key: str, values: Sequence[str]) -> Optional[str]:
     parts = []
     for value in values:
-        query = _VENDOR_WORDS.get(value.lower()) if key == "Manufacturer" else None
-        if query is None:
+        phrases = _make_phrases(key, value)
+        if phrases:
+            query = " | ".join(f"({' <-> '.join(p.split())})" if " " in p else p for p in phrases)
+        else:
             tokens = re.findall(r"[a-z0-9]+", value.lower())
             if not tokens or (len(tokens) == 1 and len(tokens[0]) < 3):
                 return None   # "GE"-like fragments of unknown makes are no evidence
