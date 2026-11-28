@@ -61,3 +61,23 @@ def datasets_with_files(row: str, conditions: Sequence[str],
     select = f"SELECT DISTINCT {row}.dataset_id FROM {objects.name} AS {row} WHERE {where}"
     name = _cte_name(select)
     return DatasetIds(f"SELECT dataset_id FROM {name}", (name, select))
+
+
+def subject_count(alias: str, row: str = _ROW) -> str:
+    """SQL: the number of subjects the dataset's files name."""
+    return (f"(SELECT COUNT(DISTINCT {row}.subject) FROM {objects.name} AS {row} "
+            f"WHERE {row}.dataset_id = {alias}.id)")
+
+
+def summary(ids: str, tasks: int) -> str:
+    """SQL: per dataset of *ids* (an array SQL or bind parameter): its datatypes,
+    up to *tasks* tasks, and the number of subjects its files name."""
+    return f"""
+    SELECT o.dataset_id,
+           array_agg(DISTINCT o.datatype) FILTER (WHERE o.datatype IS NOT NULL) AS datatypes,
+           (array_agg(DISTINCT o.task) FILTER (WHERE o.task IS NOT NULL))[1:{tasks}] AS tasks,
+           count(DISTINCT o.subject) AS subjects
+    FROM {objects.name} o
+    WHERE o.dataset_id = ANY({ids})
+    GROUP BY o.dataset_id
+"""

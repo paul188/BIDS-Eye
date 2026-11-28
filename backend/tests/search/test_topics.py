@@ -208,7 +208,7 @@ def test_only_the_phrase_of_a_topic_is_loosened() -> None:
            "d.search_tsv @@ TO_TSQUERY('english', '(interpersonal <1> conflict | "
            "conflict <1> interpersonal)'))")
     relaxed = tier_text.relax_text_condition(Clause.read(sql_tree.parse(sql)), "d").sql()
-    assert relaxed == "d.search_tsv @@ TO_TSQUERY('english', '(social & conflict)')"
+    assert relaxed == "d.search_tsv @@ to_tsquery('english', '(social & conflict)')"
 
 
 # ── Chips ─────────────────────────────────────────────────────────────────────

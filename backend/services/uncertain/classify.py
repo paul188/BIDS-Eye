@@ -30,6 +30,7 @@ from services.evidence.confirmed import ConfirmedEvidence
 from services.evidence.possible import PossibleNotRecordedEvidence
 from services.evidence.probable import ProbableCoreOfTermEvidence, ProbablePaperOnlyEvidence, TextSearch
 from services.schema.tables import SEARCH_VECTORS
+from services.sources import dataset_columns
 from services.uncertain import fields
 from services.uncertain.scanner import sidecar
 
@@ -251,7 +252,7 @@ class ProbablePatientsNotCountedEvidence(UncertainEvidence):
 
     def sql(self) -> Optional[str]:
         from services.schema.tables import datasets
-        stored = (f"COALESCE({self.alias}.{datasets.c.n_subjects.name}, 0)"
+        stored = (dataset_columns.value(self.alias, datasets.c.n_subjects.name, "0")
                   if self.stored_subject_counts else None)
         return cohort_count.unknown_sql(list(self.codes), self.minimum, self.alias, subject_count=stored)
 
