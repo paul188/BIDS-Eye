@@ -230,13 +230,11 @@ async def get_entry(session: AsyncSession, github_id: Optional[int], entry_id: U
         )).scalar_one_or_none()
     if row is None:
         raise HistoryEntryNotFoundError(str(entry_id))
-    update: dict[str, str] = {"history_id": str(row.id)}
+    answer = QueryResponse.model_validate_json(row.answer)
     query_id = _query_id_again(row.query_state)
-    if query_id:
-        update["query_id"] = query_id
     return HistoryEntry(
         id=str(row.id), asked_at=row.asked_at, question=row.question,
-        answer=QueryResponse.model_validate_json(row.answer).model_copy(update=update),
+        answer=answer.model_copy(update={"query_id": query_id}) if query_id else answer,
     )
 
 
