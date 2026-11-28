@@ -85,3 +85,9 @@ benchmarks/*/work/
 .agents/
 .aws/
 .codex/
+
+# ── Searches visitors typed on bidseye.xyz (the repo is public) ───────────────
+LIVE_SEARCH_TODO.md
+docs/plans/Live search review*.md
+benchmarks/synonyms/live.py
+benchmarks/synonyms/data/live_counts.tsv

@@ -20,7 +20,7 @@ any table.
    names), restricted to the request's data type through `bids_dataset_facets`.
    Written after reading the misses, so the result is an upper bound.
 6. `score.py`: recall and the labels of the datasets the terms add.
-7. `live.py` (not in the repo: it quotes live searches): low-result searches in `query_log` (real rows = sub-second
+7. `live.py` (git-ignored: it quotes live searches): low-result searches in `query_log` (real rows = sub-second
    `asked_at`): datasets reachable only through the other words.
 
 Scripts read and write in the current folder; the outputs are copied to `data/`.
