@@ -120,7 +120,8 @@ def test_field_strength_condition_gets_a_text_venue():
     assert "bids_objects" not in soft.probable   # no file part to keep
     # Recorded or not is asked only where the text names the value.
     assert soft.known.startswith(f"(({soft.probable}) AND EXISTS(SELECT 1 FROM bids_objects AS uk")
-    assert soft.weaker[-1].reason() == "field strength not in the file metadata; the title, description or README names 7 T"
+    assert soft.weaker[-1].reason() == ("magnetic field strength not in the file metadata; "
+                                       "the title, description or README names 7 T")
 
 
 def test_field_strength_with_a_file_part_keeps_it():
@@ -178,7 +179,7 @@ def test_the_model_has_text_evidence_under_either_key_and_after_the_rewriter(con
     assert model.known.count("ModelName") == 2
     assert model.weaker[-1].reason().endswith("names Prisma_fit")
     [chip] = describe(_HEAD + condition)
-    assert chip.label == "Prisma_fit" and chip.text_words == ["Prisma fit"]
+    assert (chip.field, chip.label, chip.text_words) == ("Scanner model", "Prisma_fit", ["Prisma fit"])
 
 
 @pytest.mark.parametrize("condition", [

@@ -5,7 +5,7 @@ from __future__ import annotations
 import importlib.util
 from pathlib import Path
 
-from code_names import code_name
+from code_names import code_name, sidecar_key_name
 
 _LABEL_CASE = Path(__file__).resolve().parents[2] / "vocabulary" / "tools" / "label_case.py"
 
@@ -25,6 +25,14 @@ def test_one_code_is_named_per_field():
 def test_the_standard_code_is_looked_up_not_the_entry_key():
     # Entry amyotrophic_lateral_sclerosis stores als_general.
     assert code_name("diagnosis", "als_general").startswith("amyotrophic lateral sclerosis")
+
+
+def test_a_sidecar_key_is_named_by_its_entry():
+    assert sidecar_key_name("MagneticFieldStrength") == "magnetic field strength"
+    assert sidecar_key_name("Manufacturer") == "scanner manufacturer"
+    # Both spellings of the model key are one entry.
+    assert sidecar_key_name("ManufacturersModelName") == sidecar_key_name("ManufacturerModelName") == "scanner model"
+    assert sidecar_key_name("SliceThickness") == "slice thickness"   # no entry: its words
 
 
 def test_unknown_code_keeps_its_words():
