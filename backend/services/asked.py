@@ -32,6 +32,11 @@ AGE_COLUMNS = ("age", "age_min", "age_max")
 # The stored codes that name one sex.
 ONE_SEX = ("female", "male")
 FIELD_STRENGTH_KEY = "MagneticFieldStrength"
+# BIDS names the scanner model ManufacturersModelName; DICOM, and a few
+# datasets' sidecars, ManufacturerModelName (production 2026-11-18: 1,093
+# datasets the first, 52 the second, 48 of them on files without the
+# first). The BIDS key first: it names the model wherever one key must.
+SCANNER_MODEL_KEYS = ("ManufacturersModelName", "ManufacturerModelName")
 # The strengths scanners are sold at; a range asks for the ones inside it.
 NOMINAL_TESLA = (0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 4.7, 7.0, 9.4, 10.5, 11.7, 14.0)
 # What a count can count, in the order a chip prefers them.
@@ -227,6 +232,18 @@ def field_strengths(node: Any) -> List[float]:
     if bounds.exact is not None:
         return [bounds.exact]
     return [t for t in NOMINAL_TESLA if bounds.allows(t)]
+
+
+def key_spellings(key: str) -> Tuple[str, ...]:
+    """The sidecar keys *key* is written under: both scanner model keys, else *key*."""
+    return SCANNER_MODEL_KEYS if key.lower() in (k.lower() for k in SCANNER_MODEL_KEYS) else (key,)
+
+
+def sidecar_values(node: Any, key: str) -> List[str]:
+    """The strings a condition compares with the sidecar *key*, under any of
+    its spellings ('Prisma' for ManufacturerModelName ILIKE '%Prisma%')."""
+    return list(dict.fromkeys(value for spelling in key_spellings(key)
+                              for value in sql_tree.compared_values(node, json_key=spelling)))
 
 
 def size_bounds(node: Any) -> Optional[Bounds]:
