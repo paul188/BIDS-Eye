@@ -68,7 +68,7 @@ def _post_query(api_url: str, question: str, timeout: int = 90) -> dict:
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return json.loads(resp.read())
+            return json.loads(resp.read())["answer"]
     except urllib.error.HTTPError as e:
         return {"error": f"HTTP {e.code}: {e.reason}"}
     except Exception as e:
