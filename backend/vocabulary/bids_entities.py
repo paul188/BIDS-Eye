@@ -12,6 +12,8 @@ from __future__ import annotations
 import re
 from typing import Optional
 
+from services.sources import rows  # backend/ is on the path wherever the vocabulary runs
+
 # BIDS key in the filename -> pybids name in other_entities. Only names that
 # occur in the catalogue (checked on the live database, 2026-11-27).
 # sub, ses, task and run have columns of their own and are not listed.
@@ -67,5 +69,4 @@ def entity_condition(term: str, objects_table: str = "bids_objects") -> Optional
     if key in _LABELS and not re.fullmatch(_LABELS[key], match.group("label"), re.IGNORECASE):
         return None
     label = match.group("label").lower()
-    return (f"EXISTS (SELECT 1 FROM {objects_table} o2 WHERE o2.dataset_id = d.id "
-            f"AND LOWER(o2.other_entities->>'{name}') = '{label}')")
+    return rows.exists(objects_table, "o2", "d", f"LOWER(o2.other_entities->>'{name}') = '{label}'")

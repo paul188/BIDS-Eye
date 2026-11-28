@@ -18,6 +18,13 @@ def tables():
     return tables
 
 
+def sources():
+    """backend/services/sources: where the catalogue keeps each kind of data."""
+    from services import sources
+    from services.sources import file_metadata, participants, rows, sites  # noqa: F401  (loaded as attributes)
+    return sources
+
+
 def tsquery():
     """backend/services/fulltext/tsquery: full-text match counts of search terms."""
     from services.fulltext import tsquery

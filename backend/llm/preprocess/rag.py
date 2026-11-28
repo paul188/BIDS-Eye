@@ -65,8 +65,11 @@ def _participant_conditions(plan: QueryPlan) -> List[str]:
         wanted = {code for v in group.sex if (code := sex_code(v))}
         return f"'{next(iter(wanted))}'" if len(wanted) == 1 else None
 
-    participants = _catalogue.tables().participants.name
-    rows = f"EXISTS (SELECT 1 FROM {participants} p2 WHERE p2.dataset_id = d.id AND "
+    rows = _catalogue.sources().participants
+
+    def p2(where: str) -> str:
+        """Some participant row (p2) of the dataset for which *where* holds."""
+        return rows.any_row("d", where, "p2")
     cohorts = plan.cohorts
     all_sexes = {s for s in (sex_values(g) for g in cohorts) if s}
     lines: List[str] = []
@@ -84,27 +87,25 @@ def _participant_conditions(plan: QueryPlan) -> List[str]:
                 ([f"d.age_max >= {number(low)}"] if low is not None else [])
                 + ([f"d.age_min <= {number(high)}"] if high is not None else []))
             return [
-                f"  participant sex and age: ({rows}p2.sex = {values} AND {per_person}) "
-                f"OR (NOT {rows}p2.age IS NOT NULL) "
-                f"AND {rows}p2.sex = {values}) AND {dataset_level}))"
+                f"  participant sex and age: ({p2(f'p2.sex = {values} AND {per_person}')} "
+                f"OR (NOT {p2('p2.age IS NOT NULL')} "
+                f"AND {p2(f'p2.sex = {values}')} AND {dataset_level}))"
             ]
 
     if len(all_sexes) == 1:
         values = next(iter(all_sexes))
-        condition = f"{rows}p2.sex = {values})"
+        condition = p2(f"p2.sex = {values}")
         if any(g.quantifier == "all" and sex_values(g) == values for g in cohorts):
             # "Only female participants": every participant row says so. A sex
             # recorded for part of the participants is no evidence.
-            condition += (f" AND NOT EXISTS (SELECT 1 FROM {participants} p3 "
-                          "WHERE p3.dataset_id = d.id AND (p3.sex IS NULL "
-                          f"OR p3.sex <> {values}))")
+            condition += f" AND NOT {rows.any_row('d', f'(p3.sex IS NULL OR p3.sex <> {values})', 'p3')}"
         lines.append(f"  participant sex: {condition}")
     every = [g for g in cohorts if g.quantifier == "all"
              and (g.age_min is not None or g.age_max is not None)]
     if every:
         # "All participants over 60": no recorded age outside the range, and
         # some recorded age inside it (a dataset without ages is no evidence).
-        lines.append("  participant age: " + _every_age_condition(rows, participants, every))
+        lines.append("  participant age: " + _every_age_condition(every))
         return lines
     lows = [g.age_min for g in cohorts if g.age_min is not None]
     highs = [g.age_max for g in cohorts if g.age_max is not None]
@@ -116,19 +117,19 @@ def _participant_conditions(plan: QueryPlan) -> List[str]:
         low == _ADULT_AGE and high is None)
     if adults:
         lines.append(
-            f"  participant age: ({rows}p2.age >= {_ADULT_AGE}) OR d.age_max >= {_ADULT_AGE} "
-            f"OR (d.age_min IS NULL AND d.age_max IS NULL AND NOT {rows}p2.age IS NOT NULL)))")
+            f"  participant age: ({p2(f'p2.age >= {_ADULT_AGE}')} OR d.age_max >= {_ADULT_AGE} "
+            f"OR (d.age_min IS NULL AND d.age_max IS NULL AND NOT {p2('p2.age IS NOT NULL')}))")
     elif low is not None and high is not None:
-        lines.append(f"  participant age: ({rows}p2.age >= {number(low)} AND p2.age <= {number(high)}) "
+        lines.append(f"  participant age: ({p2(f'p2.age >= {number(low)} AND p2.age <= {number(high)}')} "
                      f"OR (d.age_min <= {number(high)} AND d.age_max >= {number(low)}))")
     elif low is not None:
-        lines.append(f"  participant age: ({rows}p2.age >= {number(low)}) OR d.age_max >= {number(low)})")
+        lines.append(f"  participant age: ({p2(f'p2.age >= {number(low)}')} OR d.age_max >= {number(low)})")
     elif high is not None:
-        lines.append(f"  participant age: ({rows}p2.age <= {number(high)}) OR d.age_min <= {number(high)})")
+        lines.append(f"  participant age: ({p2(f'p2.age <= {number(high)}')} OR d.age_min <= {number(high)})")
     return lines
 
 
-def _every_age_condition(rows: str, participants: str, groups: List[ParticipantGroup]) -> str:
+def _every_age_condition(groups: List[ParticipantGroup]) -> str:
     """Every participant's recorded age lies in the range of the groups (the
     narrowest one when several give one), and at least one age is recorded;
     the dataset's age range (d.age_min, d.age_max) for datasets without ages
@@ -143,9 +144,10 @@ def _every_age_condition(rows: str, participants: str, groups: List[ParticipantG
                           + ([f"p3.age > {number(high)}"] if high is not None else []))
     dataset = " AND ".join(([f"d.age_min >= {number(low)}"] if low is not None else [])
                            + ([f"d.age_max <= {number(high)}"] if high is not None else []))
-    return (f"(({rows}p2.age IS NOT NULL) AND NOT EXISTS (SELECT 1 FROM {participants} p3 "
-            f"WHERE p3.dataset_id = d.id AND ({outside}))) "
-            f"OR (NOT {rows}p2.age IS NOT NULL) AND {dataset}))")
+    rows = _catalogue.sources().participants
+    some_age = rows.any_row("d", "p2.age IS NOT NULL", "p2")
+    return (f"(({some_age} AND NOT {rows.any_row('d', f'({outside})', 'p3')}) "
+            f"OR (NOT {some_age} AND {dataset}))")
 
 
 def build_rag_requests(plan: QueryPlan) -> List[RAGRequest]:

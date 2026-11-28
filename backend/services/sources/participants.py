@@ -3,7 +3,7 @@ services/sources/participants.py
 --------------------------------
 The rows of a dataset's participant list (bids_participants), one per
 participant. *row* names the participant row inside a subquery; a query
-that has several gives each its own.
+that has several gives each its own, and the conditions passed in use it.
 """
 
 from __future__ import annotations
@@ -13,19 +13,14 @@ from typing import Optional, Sequence
 from sql_text import sql_string
 
 from services.schema.tables import participants
+from services.sources import rows
 
 ROW = "uk"   # the alias of a participant row unless the caller names another
 
 
-def _rows(alias: str, select: str, row: str, where: Optional[str]) -> str:
-    condition = f" AND {where}" if where else ""
-    return (f"SELECT {select} FROM {participants.name} AS {row} "
-            f"WHERE {row}.dataset_id = {alias}.id{condition}")
-
-
 def any_row(alias: str, where: Optional[str] = None, row: str = ROW) -> str:
     """SQL: the dataset has a participant row (for which *where* holds)."""
-    return f"EXISTS({_rows(alias, '1', row, where)})"
+    return rows.exists(participants.name, row, alias, where)
 
 
 def recorded(alias: str, column: str, row: str = ROW) -> str:
@@ -33,14 +28,27 @@ def recorded(alias: str, column: str, row: str = ROW) -> str:
     return any_row(alias, f"{row}.{column} IS NOT NULL", row)
 
 
+def value(alias: str, what: str, where: Optional[str] = None, row: str = ROW) -> str:
+    """SQL: the value *what* (an aggregate) over the dataset's participant rows."""
+    return rows.value(participants.name, what, row, alias, where)
+
+
 def row_count(alias: str, row: str = ROW) -> str:
     """SQL: the number of participant rows of the dataset."""
-    return f"({_rows(alias, 'COUNT(*)', row, None)})"
+    return value(alias, "COUNT(*)", row=row)
 
 
 def participant_count(alias: str, where: str, row: str = ROW) -> str:
     """SQL: the number of the dataset's participants for whom *where* holds."""
-    return f"({_rows(alias, f'COUNT(DISTINCT {row}.participant_id)', row, where)})"
+    return value(alias, f"COUNT(DISTINCT {row}.participant_id)", where, row)
+
+
+def value_counts(alias: str, column: str, row: str = ROW) -> str:
+    """SQL: a JSON object, each value of *column* among the dataset's
+    participants with how many rows have it; NULL when none has one."""
+    rows_with = rows.select(participants.name, f"{row}.{column} AS v, count(*) AS n", row, alias,
+                            f"NULLIF(btrim({row}.{column}), '') IS NOT NULL")
+    return f"(SELECT jsonb_object_agg(g.v, g.n) FROM ({rows_with} GROUP BY 1) g)"
 
 
 def group_label_in(row: str, keys: Sequence[str], labels: Sequence[str]) -> str:

@@ -23,6 +23,7 @@ from participant_codes import sex_code  # RAG/ is on the path wherever the backe
 from routers.schemas import DatasetSchema, LinkedPaperSchema, ParticipantSchema, ParticipantSummarySchema
 from services.indexing import dataset_description
 from services.schema.tables import datasets as _datasets, papers as _papers
+from services.sources import papers
 
 log = logging.getLogger(__name__)
 
@@ -157,14 +158,15 @@ async def attach_descriptions(session: AsyncSession, datasets: list[DatasetSchem
     query, like deprecations_for; a failure leaves the page without them."""
     if not datasets:
         return
+    shown = f"({papers.relation('d', 'shown')})::boolean"
     sql = (
-        "SELECT d.id, d.dataset_summary, d.paper_relation->>'relation', "
+        f"SELECT d.id, d.dataset_summary, {papers.relation('d', 'relation')}, "
         "       p.title, p.year, p.doi, p.pmid, p.pmcid, p.arxiv_id "
         f"FROM {_datasets.name} d "
-        f"LEFT JOIN {_papers.name} p ON p.paper_key = d.paper_relation->>'paper_key' "
-        "     AND (d.paper_relation->>'shown')::boolean "
+        f"LEFT JOIN {_papers.name} p ON p.paper_key = {papers.relation('d', 'paper_key')} "
+        f"     AND {shown} "
         "WHERE d.id = ANY(:ids) "
-        "  AND (d.dataset_summary IS NOT NULL OR (d.paper_relation->>'shown')::boolean)"
+        f"  AND (d.dataset_summary IS NOT NULL OR {shown})"
     )
     try:
         async with session.begin_nested():

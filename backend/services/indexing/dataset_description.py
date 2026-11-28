@@ -49,6 +49,8 @@ from code_names import code_name  # backend/vocabulary is on the path wherever t
 from config.settings import settings_obj
 from services.indexing.readme_profile import quote_in_source
 from services.schema.tables import dataset_papers as _dataset_papers, datasets as _datasets
+from services.sources import dataset_text, file_metadata, papers, participants
+from services.sources.dataset_text import Part
 
 log = logging.getLogger(__name__)
 
@@ -439,48 +441,37 @@ def describe_one(source: DatasetSource, need_relation: bool, current_relation: O
 # ── Running it over the database ──────────────────────────────────────────────
 
 # Every dataset with a primary paper that has an abstract, or a thin README.
-_SELECT_SQL = """
+_THIN_TEXT = dataset_text.length("d", (Part.README, Part.DESCRIPTION))
+_SELECT_SQL = f"""
     SELECT d.id, d.accession_id, d.name, d.readme_text, d.description_text,
            d.study_domain, d.study_design, d.dx_status, d.age_min, d.age_max,
            d.paper_relation, d.dataset_summary_meta,
-           (SELECT count(DISTINCT o.subject) FROM bids_objects o
-             WHERE o.dataset_id = d.id AND o.subject IS NOT NULL)            AS subject_count,
-           (SELECT array_agg(DISTINCT o.datatype) FROM bids_objects o
-             WHERE o.dataset_id = d.id AND o.datatype IS NOT NULL)           AS datatypes,
-           (SELECT array_agg(DISTINCT o.task) FROM bids_objects o
-             WHERE o.dataset_id = d.id AND o.task IS NOT NULL)               AS tasks,
-           (SELECT jsonb_object_agg(g.dx, g.n) FROM (
-                SELECT p.diagnosis AS dx, count(*) AS n FROM bids_participants p
-                WHERE p.dataset_id = d.id AND NULLIF(btrim(p.diagnosis), '') IS NOT NULL
-                GROUP BY 1) g)                                               AS diagnoses,
+           {file_metadata.subject_count("d", "o")} AS subject_count,
+           {file_metadata.values("d", "datatype", "o")} AS datatypes,
+           {file_metadata.values("d", "task", "o")} AS tasks,
+           {participants.value_counts("d", "diagnosis", "p")} AS diagnoses,
            pp.paper_key, pp.title, pp.abstract, pp.year, pp.role_reason
-    FROM bids_datasets d
+    FROM {_datasets.name} d
     LEFT JOIN LATERAL (
-        SELECT p.paper_key, p.title, p.abstract, p.year, dp.role_reason
-        FROM bids_dataset_papers dp JOIN bids_papers p ON p.id = dp.paper_id
-        WHERE dp.dataset_id = d.id AND dp.role = 'primary'
-          AND NULLIF(btrim(p.abstract), '') IS NOT NULL
+        {papers.primary_papers("d", "p.paper_key, p.title, p.abstract, p.year, dp.role_reason",
+                               "NULLIF(btrim(p.abstract), '') IS NOT NULL")}
         ORDER BY dp.position, p.id LIMIT 1) pp ON true
-    WHERE (pp.paper_key IS NOT NULL
-           OR length(coalesce(d.readme_text, '')) + length(coalesce(d.description_text, '')) < :thin)
-      {scope}
+    WHERE (pp.paper_key IS NOT NULL OR {_THIN_TEXT} < :thin)
+      {{scope}}
 """
 
 # Relations whose paper is no longer a primary paper; summaries of datasets
 # that are no longer thin.
 _PRUNE_SQL = (
-    """
-    UPDATE bids_datasets d SET paper_relation = NULL
-    WHERE d.paper_relation IS NOT NULL {scope}
-      AND NOT EXISTS (
-          SELECT 1 FROM bids_dataset_papers dp JOIN bids_papers p ON p.id = dp.paper_id
-          WHERE dp.dataset_id = d.id AND dp.role = 'primary'
-            AND p.paper_key = d.paper_relation->>'paper_key')
+    f"""
+    UPDATE {_datasets.name} d SET paper_relation = NULL
+    WHERE d.paper_relation IS NOT NULL {{scope}}
+      AND NOT EXISTS ({papers.primary_papers("d", "1", f"p.paper_key = {papers.relation('d', 'paper_key')}")})
     """,
-    """
-    UPDATE bids_datasets d SET dataset_summary = NULL, dataset_summary_meta = NULL
-    WHERE d.dataset_summary_meta IS NOT NULL {scope}
-      AND length(coalesce(d.readme_text, '')) + length(coalesce(d.description_text, '')) >= :thin
+    f"""
+    UPDATE {_datasets.name} d SET dataset_summary = NULL, dataset_summary_meta = NULL
+    WHERE d.dataset_summary_meta IS NOT NULL {{scope}}
+      AND {_THIN_TEXT} >= :thin
     """,
 )
 
