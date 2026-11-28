@@ -118,7 +118,7 @@ def test_field_strength_condition_gets_a_text_venue():
     assert "readme_text" in soft.probable and "(7([.]0+)?)" in soft.probable
     assert "bids_objects" not in soft.probable   # no file part to keep
     # Recorded or not is asked only where the text names the value.
-    assert soft.known.startswith(f"(({soft.probable}) AND EXISTS (SELECT 1 FROM bids_objects uk")
+    assert soft.known.startswith(f"(({soft.probable}) AND EXISTS(SELECT 1 FROM bids_objects AS uk")
     assert soft.weaker[-1].reason() == "field strength not in the file metadata; the title, description or README names 7 T"
 
 
@@ -129,7 +129,7 @@ def test_field_strength_with_a_file_part_keeps_it():
     confirmed, file_cte = soft.ctes
     assert "MagneticFieldStrength" in confirmed[1] and files in confirmed[1]
     assert file_cte[1] == f"SELECT DISTINCT o2.dataset_id FROM bids_objects AS o2 WHERE {files}"
-    assert soft.probable.endswith(f"AND (d.id IN (SELECT dataset_id FROM {file_cte[0]}))")
+    assert soft.probable.endswith(f"AND d.id IN (SELECT dataset_id FROM {file_cte[0]})")
 
 
 def test_file_part_reads_the_facets_summary_when_it_covers_every_dataset(monkeypatch):
@@ -138,13 +138,13 @@ def test_file_part_reads_the_facets_summary_when_it_covers_every_dataset(monkeyp
     soft = _classify(STRENGTH_7T_FMRI)
     assert len(soft.ctes) == 1   # only the sidecar lookup
     assert soft.probable.endswith(
-        "AND (d.id IN (SELECT o2.dataset_id FROM bids_dataset_facets AS o2 WHERE "
-        "(o2.datatype IN ('functional_mri') OR o2.suffix IN ('fmri_bold'))))")
+        "AND d.id IN (SELECT o2.dataset_id FROM bids_dataset_facets AS o2 WHERE "
+        "(o2.datatype IN ('functional_mri') OR o2.suffix IN ('fmri_bold')))")
 
 
 def test_known_is_every_candidate_with_a_possible_level(monkeypatch):
     monkeypatch.setattr(settings_obj, "UNCERTAIN_POSSIBLE", True)
-    assert _classify(STRENGTH_7T).known.startswith("EXISTS (SELECT 1 FROM bids_objects uk")
+    assert _classify(STRENGTH_7T).known.startswith("EXISTS(SELECT 1 FROM bids_objects AS uk")
 
 
 def test_manufacturer_and_model_conditions():

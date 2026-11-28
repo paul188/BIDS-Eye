@@ -22,7 +22,7 @@ except ImportError:  # pragma: no cover
 from services import asked
 from services.evidence.possible import PossibleNotRecordedEvidence
 from services.evidence.probable import ProbableNamedInTextEvidence
-from services.sources import dataset_text
+from services.sources import dataset_text, query
 from services.uncertain.fields.base import SoftField, participant_rows_record
 from services.schema.tables import participants as _participants
 import text_evidence
@@ -114,8 +114,8 @@ class ProbableSexNamedEvidence(ProbableNamedInTextEvidence):
             pattern = f"({_PARTICIPANT_RE.format(w=words, people=people)}|{only})"
         # The indexed words first: the regex then reads about 150 texts. No
         # apostrophe after it: "a woman's voice" names an owner, not a participant.
-        return dataset_text.matches_pattern(self.alias, pattern, _sex_tsquery(self.sex), ignore_case=True,
-                                            whole_words=True, not_before="'’")
+        return query.sql(dataset_text.matches_pattern(pattern, _sex_tsquery(self.sex), ignore_case=True,
+                                                      whole_words=True, not_before="'’", alias=self.alias))
 
     def reason(self) -> str:
         not_recorded = PossibleNotRecordedEvidence(LABEL).reason()

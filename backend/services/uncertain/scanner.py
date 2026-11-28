@@ -24,7 +24,7 @@ from services.fulltext.text_search import Clause
 from services.evidence.contradicted import ContradictedInFileTablesEvidence
 from services.evidence.possible import PossibleNotRecordedEvidence
 from services.evidence.probable import ProbableNamedInTextEvidence
-from services.sources import dataset_text, file_metadata
+from services.sources import dataset_text, file_metadata, query
 from services.uncertain.conditions import ClauseEvidence, possible_enabled
 from services.schema.tables import objects as _objects
 
@@ -141,7 +141,7 @@ def _and_parts(node) -> list:
     return [node]
 
 
-def _file_rows(select, alias: str) -> Optional[Tuple[str, List[str], List[str], set]]:
+def _file_rows(select, alias: str) -> Optional[Tuple[str, List[exp.Expr], List[exp.Expr], set]]:
     """(inner alias, sidecar parts, file parts, file columns) of
     EXISTS(SELECT 1 FROM bids_objects x WHERE x.dataset_id = alias.id AND …);
     None for another shape (a join, a second correlation such as
@@ -155,8 +155,8 @@ def _file_rows(select, alias: str) -> Optional[Tuple[str, List[str], List[str], 
     where = select.args.get("where")
     if where is None:
         return None
-    sidecar: List[str] = []
-    files: List[str] = []
+    sidecar: List[exp.Expr] = []
+    files: List[exp.Expr] = []
     file_columns: set[str] = set()
     correlated = False
     for part in _and_parts(where.this):
@@ -168,9 +168,9 @@ def _file_rows(select, alias: str) -> Optional[Tuple[str, List[str], List[str], 
         if any(c.table not in (inner, "") for c in columns):
             return None
         if sql_tree.json_keys(part):
-            sidecar.append(part.sql(dialect="postgres"))
+            sidecar.append(part.copy())
         else:
-            files.append(part.sql(dialect="postgres"))
+            files.append(part.copy())
             file_columns.update(c.name.lower() for c in columns)
     if not correlated or not sidecar:
         return None
@@ -213,20 +213,20 @@ def sidecar(clause: Clause, alias: str) -> Optional[ClauseEvidence]:
     rows = [r for s in selects if (r := _file_rows(s, alias)) is not None]
     if len(rows) < len(selects):
         return None
-    if len({(tuple(r[2])) for r in rows}) > 1:
+    if len({tuple(query.sql(part) for part in r[2]) for r in rows}) > 1:
         return None   # branches on different files: no single file part
 
     # Each branch's matching datasets, computed once (the condition is read
     # in the candidate filter and again for its evidence).
     lookups = [file_metadata.datasets_with_files(inner, files + sidecar) for inner, sidecar, files, _ in rows]
-    confirmed = [f"{alias}.id IN ({lookup.select})" for lookup in lookups]
+    confirmed = [exp.column("id", table=alias).isin(query=lookup.select) for lookup in lookups]
     inner, _, files, columns = rows[0]
     file_select = None
     if files:
         with_files = file_metadata.datasets_with_files(inner, files, columns)
         file_select = with_files.select
         lookups.append(with_files)
-    ctes = [lookup.cte for lookup in lookups if lookup.cte]
+    ctes = [(lookup.cte[0], query.sql(lookup.cte[1])) for lookup in lookups if lookup.cte]
 
     strengths: Tuple[float, ...] = ()
     values: Tuple[str, ...] = ()
@@ -240,7 +240,8 @@ def sidecar(clause: Clause, alias: str) -> Optional[ClauseEvidence]:
             return None
     named = ProbableScannerValueNamedEvidence(key=key, strengths=strengths, values=values, file_set=file_select,
                               alias=alias)
-    as_generated = " OR ".join(f"({c})" for c in confirmed) if len(confirmed) > 1 else confirmed[0]
+    as_generated = query.sql(exp.or_(*(exp.Paren(this=c) for c in confirmed)) if len(confirmed) > 1
+                             else confirmed[0])
     return ClauseEvidence(kind="sidecar", sql=as_generated, ctes=tuple(ctes),
                           confirming=confirming_evidence(clause, alias), evidence=(
         ContradictedInFileTablesEvidence(named.key_recorded()),
@@ -259,29 +260,37 @@ class ProbableScannerValueNamedEvidence(ProbableNamedInTextEvidence):
     values: Tuple[str, ...] = ()
     # SELECT of the datasets that have the files the condition asks for
     # ("7T fMRI": fMRI files); None when it asks for no particular files.
-    file_set: Optional[str] = None
+    file_set: Optional[exp.Select] = None
 
     def sql(self) -> Optional[str]:
+        return query.sql(self.condition())
+
+    def condition(self) -> exp.Condition:
+        """The dataset's text names the value, and it has the files asked for."""
         if self.key == FIELD_STRENGTH_KEY:
             pattern = field_strength_regex(self.strengths, postgres=True)
             assert pattern is not None
             # The indexed words first: the regex then reads a few hundred texts.
-            text = dataset_text.matches_pattern(self.alias, pattern, _strength_tsquery(self.strengths))
+            text = dataset_text.matches_pattern(pattern, _strength_tsquery(self.strengths), alias=self.alias)
         else:
-            query = _value_tsquery(self.key, self.values)
-            assert query is not None
-            text = dataset_text.has_words(self.alias, query)
-        return f"({text}) AND ({self.alias}.id IN ({self.file_set}))" if self.file_set else text
+            words = _value_tsquery(self.key, self.values)
+            assert words is not None
+            text = dataset_text.has_words(words, alias=self.alias)
+        if self.file_set is not None:
+            # The files the condition asks for ("7T fMRI": fMRI files).
+            text = exp.and_(text, exp.column("id", table=self.alias).isin(query=self.file_set.copy()))
+        return text
 
     def key_recorded(self) -> str:
         """SQL: some file of the dataset records the key."""
-        recorded = file_metadata.key_recorded(self.alias, self.key)
+        recorded = file_metadata.key_recorded(self.key, alias=self.alias)
         # Whether the key is recorded matters only where the text names the
         # value: checked for those few datasets, not for every candidate
         # (6.6 ms per dataset on the live objects table, 11 s for one
         # question). The same states while there is no 'possible' level;
         # with it, every candidate.
-        return recorded if possible_enabled() else f"(({self.sql()}) AND {recorded})"
+        named_first = exp.Paren(this=exp.and_(exp.Paren(this=self.condition()), recorded))
+        return query.sql(recorded if possible_enabled() else named_first)
 
     def reason(self) -> str:
         named = (" or ".join(f"{s:g} T" for s in self.strengths) if self.key == FIELD_STRENGTH_KEY

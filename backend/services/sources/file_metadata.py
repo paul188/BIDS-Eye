@@ -4,6 +4,14 @@ services/sources/file_metadata.py
 A dataset's files (bids_objects, one row per file) and their sidecar values
 (other_entities: MagneticFieldStrength, Manufacturer, …), and the summary of
 the files per dataset (bids_dataset_facets).
+
+    file_metadata.any_file(file_metadata.where("o2", task="rest"), row="o2")
+    file_metadata.key_recorded("MagneticFieldStrength")
+    file_metadata.subject_count()
+
+Conditions and values are sqlglot expressions (see dataset_text.py).
+any_file_text() writes a file subquery as text, for the filter lines the
+model reads; summary() is the re-ranker's job query, as text.
 """
 
 from __future__ import annotations
@@ -12,72 +20,91 @@ import hashlib
 from dataclasses import dataclass
 from typing import Optional, Sequence, Tuple
 
-from sql_text import sql_string
+from sqlglot import exp
 
 from services.schema.tables import objects
-from services.sources import rows
+from services.sources import query, rows
+from services.sources.values import RECORDED, Wanted, compare, json_text, literal
 
 _ROW = "uk"   # alias of a file row inside these subqueries
 SIDECAR_COLUMN = objects.c.other_entities.name
 
 
-def any_file(alias: str, where: Optional[str] = None, row: str = _ROW) -> str:
-    """SQL: the dataset has a file (for which *where* holds)."""
-    return rows.exists(objects.name, row, alias, where)
+# ── Conditions ────────────────────────────────────────────────────────────────
+
+def where(row: str = _ROW, /, **wanted: Wanted) -> exp.Condition:
+    """What the file row *row* holds: column=value for each of *wanted* (task="rest")."""
+    if not wanted:
+        raise ValueError("where() needs at least one column")
+    return exp.and_(*(compare(exp.column(column, table=row), value) for column, value in wanted.items()))
 
 
-def joined(alias: str, row: str = "o") -> str:
-    """SQL: the LEFT JOIN of the dataset's files that name a subject, as the
+def any_file(condition: Optional[exp.Expr] = None, *, row: str = _ROW, alias: str = "d") -> exp.Exists:
+    """The dataset has a file for which *condition* holds."""
+    return rows.has_row(objects.name, condition, row=row, alias=alias)
+
+
+def joined(*, row: str = "o", alias: str = "d") -> exp.Join:
+    """The LEFT JOIN of the dataset's files that name a subject, as the
     generated query has it."""
-    return f"LEFT JOIN {objects.name} {row} ON {row}.dataset_id = {alias}.id AND {row}.subject IS NOT NULL"
+    on = exp.and_(exp.column("dataset_id", table=row).eq(exp.column("id", table=alias)),
+                  compare(exp.column("subject", table=row), RECORDED))
+    return exp.Join(this=exp.table_(objects.name, alias=row), side="LEFT", on=on)
 
 
-def sidecar_value(sidecars: str, keys: Sequence[str]) -> str:
-    """SQL: the value in *sidecars* (a file row's other_entities, "o.other_entities")
-    under the first of *keys* it has."""
-    values = [f"{sidecars} ->> {sql_string(key)}" for key in keys]
-    return values[0] if len(values) == 1 else f"COALESCE({', '.join(values)})"
+def sidecar_value(sidecars: exp.Expr, keys: Sequence[str]) -> exp.Expr:
+    """The value in *sidecars* (a file row's other_entities) under the first of *keys* it has."""
+    values = [json_text(sidecars.copy(), key) for key in keys]
+    return values[0] if len(values) == 1 else exp.Coalesce(this=values[0], expressions=values[1:])
 
 
-def key_recorded(alias: str, key: str) -> str:
-    """SQL: some file of the dataset has a value for the sidecar *key*."""
-    return any_file(alias, f"NULLIF(TRIM({sidecar_value(f'{_ROW}.{SIDECAR_COLUMN}', [key])}), '') IS NOT NULL")
+def key_recorded(key: str, *, alias: str = "d") -> exp.Exists:
+    """Some file of the dataset has a value for the sidecar *key*."""
+    value = sidecar_value(exp.column(SIDECAR_COLUMN, table=_ROW), [key])
+    filled = exp.not_(exp.Nullif(this=exp.Trim(this=value), expression=exp.Literal.string("")).is_(exp.null()))
+    return any_file(filled, alias=alias)
 
 
-def subject_count(alias: str, row: str = _ROW) -> str:
-    """SQL: the number of subjects the dataset's files name."""
-    return rows.value(objects.name, f"COUNT(DISTINCT {row}.subject)", row, alias,
-                      f"{row}.subject IS NOT NULL")
+def subject_count(*, row: str = _ROW, alias: str = "d") -> exp.Subquery:
+    """The number of subjects the dataset's files name."""
+    subject = exp.column("subject", table=row)
+    distinct = exp.Count(this=exp.Distinct(expressions=[subject]))
+    return rows.value_of(objects.name, distinct, compare(subject.copy(), RECORDED), row=row, alias=alias)
 
 
-def values(alias: str, column: str, row: str = _ROW) -> str:
-    """SQL: the distinct values of the file column *column* (datatype, task) as an array."""
-    return rows.value(objects.name, f"array_agg(DISTINCT {row}.{column})", row, alias,
-                      f"{row}.{column} IS NOT NULL")
+def values(column: str, *, row: str = _ROW, alias: str = "d") -> exp.Subquery:
+    """The distinct values of the file column *column* (datatype, task) as an array."""
+    value = exp.column(column, table=row)
+    aggregate = exp.ArrayAgg(this=exp.Distinct(expressions=[value]))
+    return rows.value_of(objects.name, aggregate, compare(value.copy(), RECORDED), row=row, alias=alias)
 
 
-def subjects_with_fewer_sessions(sessions: int, row: str = "s") -> str:
-    """SQL: SELECT of the datasets with a subject that has fewer than
-    *sessions* sessions. One grouped subquery over the table: a per-dataset
-    GROUP BY ran into the 300 s limit."""
-    return (f"SELECT {row}.dataset_id FROM {objects.name} {row} WHERE {row}.subject IS NOT NULL "
-            f"GROUP BY {row}.dataset_id, {row}.subject HAVING COUNT(DISTINCT {row}.session) < {int(sessions)}")
+def subjects_with_fewer_sessions(sessions: int, *, row: str = "s") -> exp.Select:
+    """SELECT of the datasets with a subject that has fewer than *sessions*
+    sessions. One grouped subquery over the table: a per-dataset GROUP BY ran
+    into the 300 s limit."""
+    fewer = exp.LT(this=exp.Count(this=exp.Distinct(expressions=[exp.column("session", table=row)])),
+                   expression=literal(int(sessions)))
+    return (exp.select(exp.column("dataset_id", table=row)).from_(exp.table_(objects.name, alias=row))
+            .where(compare(exp.column("subject", table=row), RECORDED))
+            .group_by(exp.column("dataset_id", table=row), exp.column("subject", table=row))
+            .having(fewer))
 
 
 @dataclass(frozen=True)
 class DatasetIds:
     """The datasets with some files."""
-    select: str   # SQL: SELECT of their ids
+    select: exp.Select   # SELECT of their ids
     # (name, SELECT): the WITH query *select* reads, computed once; None: none.
-    cte: Optional[Tuple[str, str]] = None
+    cte: Optional[Tuple[str, exp.Select]] = None
 
 
-def _cte_name(select_sql: str) -> str:
+def _cte_name(select: exp.Select) -> str:
     """A stable name for a WITH query; the same lookup in two conditions is one."""
-    return "_qf_sidecar_" + hashlib.sha256(select_sql.encode()).hexdigest()[:10]
+    return "_qf_sidecar_" + hashlib.sha256(query.sql(select).encode()).hexdigest()[:10]
 
 
-def datasets_with_files(row: str, conditions: Sequence[str],
+def datasets_with_files(row: str, conditions: Sequence[exp.Expr],
                         columns: Optional[set] = None) -> DatasetIds:
     """The datasets with a file for which all *conditions* hold. *row* is the
     alias the conditions give the file row.
@@ -87,7 +114,8 @@ def datasets_with_files(row: str, conditions: Sequence[str],
     files: 20,926 rows instead of ~1M (the same summary the executed SQL
     uses, services/translate/sql_rewriter.py).
     """
-    where = " AND ".join(f"({condition})" for condition in conditions)
+    where_all = exp.and_(*(exp.Paren(this=condition.copy()) for condition in conditions))
+    dataset_id = exp.column("dataset_id", table=row)
     if columns is not None:
         try:
             from services.database_stats.database_stats import DatabaseStats, database_stats
@@ -96,10 +124,18 @@ def datasets_with_files(row: str, conditions: Sequence[str],
         except ImportError:  # pragma: no cover
             facets = False
         if facets and columns <= set(DatabaseStats.FACET_FIELDS):
-            return DatasetIds(f"SELECT {row}.dataset_id FROM {dataset_facets.name} AS {row} WHERE {where}")
-    select = f"SELECT DISTINCT {row}.dataset_id FROM {objects.name} AS {row} WHERE {where}"
+            return DatasetIds(exp.select(dataset_id).from_(exp.table_(dataset_facets.name, alias=row))
+                              .where(where_all))
+    select = exp.select(dataset_id).distinct().from_(exp.table_(objects.name, alias=row)).where(where_all)
     name = _cte_name(select)
-    return DatasetIds(f"SELECT dataset_id FROM {name}", (name, select))
+    return DatasetIds(exp.select("dataset_id").from_(name), (name, select))
+
+
+# ── As text ───────────────────────────────────────────────────────────────────
+
+def any_file_text(alias: str, where: str, row: str = _ROW) -> str:
+    """SQL text: the dataset has a file for which *where* holds, as the model reads it."""
+    return rows.exists(objects.name, row, alias, where)
 
 
 def summary(ids: str, tasks: int) -> str:

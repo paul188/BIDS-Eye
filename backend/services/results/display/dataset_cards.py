@@ -23,7 +23,10 @@ from participant_codes import sex_code  # RAG/ is on the path wherever the backe
 from routers.schemas import DatasetSchema, LinkedPaperSchema, ParticipantSchema, ParticipantSummarySchema
 from services.indexing import dataset_description
 from services.schema.tables import datasets as _datasets, papers as _papers
+from sqlglot import exp
+
 from services.sources import papers
+from services.sources.query import sql as _sql
 
 log = logging.getLogger(__name__)
 
@@ -158,12 +161,12 @@ async def attach_descriptions(session: AsyncSession, datasets: list[DatasetSchem
     query, like deprecations_for; a failure leaves the page without them."""
     if not datasets:
         return
-    shown = f"({papers.relation('d', 'shown')})::boolean"
+    shown = _sql(exp.cast(papers.relation("shown"), "boolean"))
     sql = (
-        f"SELECT d.id, d.dataset_summary, {papers.relation('d', 'relation')}, "
+        f"SELECT d.id, d.dataset_summary, {_sql(papers.relation('relation'))}, "
         "       p.title, p.year, p.doi, p.pmid, p.pmcid, p.arxiv_id "
         f"FROM {_datasets.name} d "
-        f"LEFT JOIN {_papers.name} p ON p.paper_key = {papers.relation('d', 'paper_key')} "
+        f"LEFT JOIN {_papers.name} p ON p.paper_key = {_sql(papers.relation('paper_key'))} "
         f"     AND {shown} "
         "WHERE d.id = ANY(:ids) "
         f"  AND (d.dataset_summary IS NOT NULL OR {shown})"

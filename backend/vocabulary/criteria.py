@@ -315,7 +315,7 @@ def _recorded_age_in(low: float, high: Optional[float]) -> str:
     bounds = [f"pa.age >= {_num(low)}" if low > 0 else "pa.age > 0"]
     if high is not None:
         bounds.append(f"pa.age < {_num(high)}")
-    rows = participants.any_row("d", " AND ".join(bounds), "pa")
+    rows = participants.any_row_text("d", " AND ".join(bounds), "pa")
     if high is None:
         dataset = f"(d.age_max >= {_num(low)} OR d.age_min >= {_num(low)})"
     elif low <= 0:
@@ -333,7 +333,7 @@ def _recorded_age_in(low: float, high: Optional[float]) -> str:
 
 # No age above 0 anywhere (see _recorded_age_in).
 AGE_UNKNOWN = ("(COALESCE(d.age_min, 0) <= 0 AND COALESCE(d.age_max, 0) <= 0 AND NOT "
-               f"{participants.any_row('d', 'pa.age > 0', 'pa')})")
+               f"{participants.any_row_text('d', 'pa.age > 0', 'pa')})")
 
 # Animal ages are in days or weeks: a non-human dataset is never a human age
 # group (ds004819, pigs aged 0-14). The species default decides for datasets
@@ -409,5 +409,5 @@ def diagnosis_unknown(alias: str = "d") -> str:
     """True for a dataset that records no diagnosis at all: no coded
     participant and no dx_status. An excluded diagnosis is absent there
     because nothing is stated, not by a record (the result card says so)."""
-    return (f"(NOT {participants.recorded(alias, 'diagnosis', 'dx_any')} "
+    return (f"(NOT {participants.recorded_text(alias, 'diagnosis', 'dx_any')} "
             f"AND COALESCE(BTRIM({alias}.dx_status), '') = '')")

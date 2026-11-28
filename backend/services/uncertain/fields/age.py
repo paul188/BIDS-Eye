@@ -11,13 +11,13 @@ for ("infants", "older adults").
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import List, Optional, Sequence, Tuple
+from typing import List, Optional, Tuple
 
 from services import asked
 from services.evidence.contradicted import ContradictedEvidence, ContradictedInDatasetColumnEvidence
 from services.evidence.possible import PossibleNotRecordedEvidence
 from services.evidence.probable import ProbableNamedInTextEvidence
-from services.sources import dataset_columns, dataset_text
+from services.sources import dataset_columns, dataset_text, query
 from services.uncertain.fields.base import SoftField, participant_rows_record
 import text_evidence  # backend/vocabulary/ is on the path wherever the backend runs
 
@@ -40,14 +40,6 @@ def age_group_words(low: float, high: float) -> List[str]:
     return list(dict.fromkeys(words))
 
 
-def tsquery_for_words(words: Sequence[str]) -> str:
-    parts = []
-    for word in words:
-        pieces = word.split("-")
-        parts.append("(" + " <-> ".join(pieces) + ")" if len(pieces) > 1 else word)
-    return " | ".join(parts)
-
-
 @dataclass(frozen=True)
 class ProbableAgeGroupNamedEvidence(ProbableNamedInTextEvidence):
     """Probable, for age: ages not recorded, and the dataset's own text names
@@ -55,7 +47,7 @@ class ProbableAgeGroupNamedEvidence(ProbableNamedInTextEvidence):
     words: Tuple[str, ...] = ()
 
     def sql(self) -> Optional[str]:
-        return dataset_text.has_words(self.alias, tsquery_for_words(self.words))
+        return query.sql(dataset_text.mentions(self.words, alias=self.alias))
 
     def score(self) -> float:
         # 45.7% of 92 judged rows relevant, against 86.1% of confirmed rows
@@ -75,7 +67,8 @@ def age_group_named(node, alias: str) -> Optional[ProbableAgeGroupNamedEvidence]
 
 def _recorded(alias: str) -> Tuple[ContradictedEvidence, ...]:
     """Ages are kept as the dataset's range and in the participant list."""
-    in_columns = ContradictedInDatasetColumnEvidence(dataset_columns.recorded(alias, "age_min", "age_max"))
+    in_columns = ContradictedInDatasetColumnEvidence(
+        query.sql(dataset_columns.recorded("age_min", "age_max", alias=alias)))
     return (in_columns, *participant_rows_record("age")(alias))
 
 
