@@ -18,10 +18,20 @@ Google / Gemini API key	AIza[0-9A-Za-z_-]{35}
 Anthropic API key	sk-ant-[A-Za-z0-9_-]{20,}
 GitHub token	(gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{50,})
 AWS access key id	AKIA[0-9A-Z]{16}
+local home directory path	/home/[a-z_][a-z0-9_-]*/(Desktop|Documents|Downloads)/
 EOF
 )
 
 found=0
+
+# The author email is public on GitHub; only the noreply address may be used.
+case "$(git config user.email)" in
+    *@users.noreply.github.com) ;;
+    *)
+        echo "pre-commit: user.email is not a GitHub noreply address; set it with" >&2
+        echo "  git config user.email <id>+<login>@users.noreply.github.com" >&2
+        found=1 ;;
+esac
 
 # Files that should never be committed, whatever they contain.
 while IFS= read -r -d '' path; do
