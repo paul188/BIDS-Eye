@@ -9,7 +9,6 @@ Siemens Prisma").
 
 from __future__ import annotations
 
-import hashlib
 import re
 from dataclasses import dataclass
 from typing import Iterable, List, Optional, Sequence, Tuple
@@ -25,8 +24,8 @@ from services.fulltext.text_search import Clause
 from services.evidence.contradicted import ContradictedInFileTablesEvidence
 from services.evidence.possible import PossibleNotRecordedEvidence
 from services.evidence.probable import ProbableNamedInTextEvidence
-from services.uncertain.conditions import (ClauseEvidence, possible_enabled, sql_literal,
-                                           text_from_dataset, text_from_dataset_matches)
+from services.sources import dataset_text, file_metadata
+from services.uncertain.conditions import ClauseEvidence, possible_enabled
 from services.schema.tables import objects as _objects
 
 
@@ -178,33 +177,6 @@ def _file_rows(select, alias: str) -> Optional[Tuple[str, List[str], List[str], 
     return inner, sidecar, files, file_columns
 
 
-def _cte_name(select_sql: str) -> str:
-    """A stable name for a WITH query; the same lookup in two conditions is one."""
-    return "_qf_sidecar_" + hashlib.sha256(select_sql.encode()).hexdigest()[:10]
-
-
-def _file_set(inner: str, files: List[str], columns: set) -> Tuple[str, Optional[Tuple[str, str]]]:
-    """The datasets with the file part's files: (IN subquery, WITH query or None).
-
-    From bids_dataset_facets when the part reads only datatype, suffix and
-    task (20,926 rows instead of the objects' ~1M; the same summary executed
-    SQL uses, services/translate/sql_rewriter.py), else once from the objects.
-    """
-    where = " AND ".join(f"({p})" for p in files)
-    try:
-        from services.database_stats.database_stats import DatabaseStats, database_stats
-        from services.schema.tables import dataset_facets
-        facets = database_stats.summaries.facets
-    except ImportError:  # pragma: no cover
-        facets = False
-    if facets and columns <= set(DatabaseStats.FACET_FIELDS):
-        return (f"SELECT {inner}.dataset_id FROM {dataset_facets.name} AS {inner} WHERE {where}",
-                None)
-    select = f"SELECT DISTINCT {inner}.dataset_id FROM {_objects.name} AS {inner} WHERE {where}"
-    name = _cte_name(select)
-    return f"SELECT dataset_id FROM {name}", (name, select)
-
-
 def _strength_tsquery(strengths: Sequence[float]) -> str:
     """Indexed words that every text field_strength_regex matches has: the
     english parser keeps "7T", "7Tesla", "7.0T" as one word and splits "7 T"
@@ -246,20 +218,15 @@ def sidecar(clause: Clause, alias: str) -> Optional[ClauseEvidence]:
 
     # Each branch's matching datasets, computed once (the condition is read
     # in the candidate filter and again for its evidence).
-    ctes = []
-    confirmed = []
-    for inner, sidecar, files, _ in rows:
-        where = " AND ".join(f"({p})" for p in files + sidecar)
-        select = f"SELECT DISTINCT {inner}.dataset_id FROM {_objects.name} AS {inner} WHERE {where}"
-        name = _cte_name(select)
-        ctes.append((name, select))
-        confirmed.append(f"{alias}.id IN (SELECT dataset_id FROM {name})")
+    lookups = [file_metadata.datasets_with_files(inner, files + sidecar) for inner, sidecar, files, _ in rows]
+    confirmed = [f"{alias}.id IN ({lookup.select})" for lookup in lookups]
     inner, _, files, columns = rows[0]
     file_select = None
     if files:
-        file_select, file_cte = _file_set(inner, files, columns)
-        if file_cte:
-            ctes.append(file_cte)
+        with_files = file_metadata.datasets_with_files(inner, files, columns)
+        file_select = with_files.select
+        lookups.append(with_files)
+    ctes = [lookup.cte for lookup in lookups if lookup.cte]
 
     strengths: Tuple[float, ...] = ()
     values: Tuple[str, ...] = ()
@@ -299,19 +266,16 @@ class ProbableScannerValueNamedEvidence(ProbableNamedInTextEvidence):
             pattern = field_strength_regex(self.strengths, postgres=True)
             assert pattern is not None
             # The indexed words first: the regex then reads a few hundred texts.
-            text = (f"{self.alias}.search_tsv @@ TO_TSQUERY('english', "
-                    f"{sql_literal(_strength_tsquery(self.strengths))}) "
-                    f"AND {text_from_dataset(self.alias)} ~ {sql_literal(pattern)}")
+            text = dataset_text.matches_pattern(self.alias, pattern, _strength_tsquery(self.strengths))
         else:
             query = _value_tsquery(self.key, self.values)
             assert query is not None
-            text = text_from_dataset_matches(self.alias, query)
+            text = dataset_text.has_words(self.alias, query)
         return f"({text}) AND ({self.alias}.id IN ({self.file_set}))" if self.file_set else text
 
     def key_recorded(self) -> str:
         """SQL: some file of the dataset records the key."""
-        recorded = (f"EXISTS(SELECT 1 FROM {_objects.name} AS uk WHERE uk.dataset_id = {self.alias}.id "
-                    f"AND NULLIF(TRIM(uk.other_entities ->> '{self.key}'), '') IS NOT NULL)")
+        recorded = file_metadata.key_recorded(self.alias, self.key)
         # Whether the key is recorded matters only where the text names the
         # value: checked for those few datasets, not for every candidate
         # (6.6 ms per dataset on the live objects table, 11 s for one

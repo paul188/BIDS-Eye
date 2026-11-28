@@ -22,7 +22,7 @@ except ImportError:  # pragma: no cover
 from services import asked
 from services.evidence.possible import PossibleNotRecordedEvidence
 from services.evidence.probable import ProbableNamedInTextEvidence
-from services.uncertain.conditions import text_from_dataset, sql_literal
+from services.sources import dataset_text
 from services.uncertain.fields.base import SoftField, participant_rows_record
 from services.schema.tables import participants as _participants
 import text_evidence
@@ -112,9 +112,10 @@ class ProbableSexNamedEvidence(ProbableNamedInTextEvidence):
             # "An all-female sample" names female participants too.
             people = "|".join(text_evidence.people_words())
             pattern = f"({_PARTICIPANT_RE.format(w=words, people=people)}|{only})"
-        # The indexed words first: the regex then reads about 150 texts.
-        return (f"({self.alias}.search_tsv @@ TO_TSQUERY('english', {sql_literal(_sex_tsquery(self.sex))}) "
-                f"AND {_in_text_from_dataset(self.alias, pattern)})")
+        # The indexed words first: the regex then reads about 150 texts. No
+        # apostrophe after it: "a woman's voice" names an owner, not a participant.
+        return dataset_text.matches_pattern(self.alias, pattern, _sex_tsquery(self.sex), ignore_case=True,
+                                            whole_words=True, not_before="'’")
 
     def reason(self) -> str:
         not_recorded = PossibleNotRecordedEvidence(LABEL).reason()
@@ -140,15 +141,6 @@ def _sex_tsquery(sex: str) -> str:
     words = text_words(sex)
     # "allfemale" is one word in the index.
     return " | ".join((*words, *(f"all{word}" for word in words)))
-
-
-_WORD_END = "($|[^[:alnum:]_'’])"
-
-
-def _in_text_from_dataset(alias: str, pattern: str) -> str:
-    """The pattern as whole words in the dataset's own text, any case."""
-    # No apostrophe after it: "a woman's voice" names an owner, not a participant.
-    return f"{text_from_dataset(alias)} ~* {sql_literal(r'(^|[^[:alnum:]_])' + pattern + _WORD_END)}"
 
 
 FIELD = SoftField(
