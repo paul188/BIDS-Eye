@@ -252,7 +252,7 @@ class ProbablePatientsNotCountedEvidence(UncertainEvidence):
 
     def sql(self) -> Optional[str]:
         from services.schema.tables import datasets
-        stored = (dataset_columns.value(self.alias, datasets.c.n_subjects.name, "0")
+        stored = (dataset_columns.value(datasets.c.n_subjects.name, exp.Literal.number(0), alias=self.alias)
                   if self.stored_subject_counts else None)
         return cohort_count.unknown_sql(list(self.codes), self.minimum, self.alias, subject_count=stored)
 

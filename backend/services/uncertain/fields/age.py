@@ -67,7 +67,8 @@ def age_group_named(node, alias: str) -> Optional[ProbableAgeGroupNamedEvidence]
 
 def _recorded(alias: str) -> Tuple[ContradictedEvidence, ...]:
     """Ages are kept as the dataset's range and in the participant list."""
-    in_columns = ContradictedInDatasetColumnEvidence(dataset_columns.recorded(alias, "age_min", "age_max"))
+    in_columns = ContradictedInDatasetColumnEvidence(
+        query.sql(dataset_columns.recorded("age_min", "age_max", alias=alias)))
     return (in_columns, *participant_rows_record("age")(alias))
 
 

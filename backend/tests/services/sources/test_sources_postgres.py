@@ -47,3 +47,30 @@ def test_participant_rows_and_their_combination_with_text():
     assert _found(participants.has_row(participants.where(sex=RECORDED))) == {"sex_recorded_f", "sex_recorded_m"}
     either = participants.has_row(participants.where(sex="F")) | dataset_text.mentions(["women"], how=Match.WHOLE_WORDS)
     assert _found(either) == {"sex_recorded_f", "sex_recorded_m", "sex_text_women", "sex_text_mixed"}
+
+
+
+def test_the_group_label_match_runs():
+    """A participants.tsv group column names the diagnosis ("PD"), in bids_participants.extra."""
+    import uuid
+    from sqlalchemy import text
+    from sqlalchemy.ext.asyncio import AsyncSession
+    from tests.postgres import fresh_schema, run_statements
+
+    labelled, plain = uuid.uuid4(), uuid.uuid4()
+
+    async def run():
+        async with fresh_schema("labels") as engine:
+            async with engine.begin() as conn:
+                await run_statements(conn, """
+                    CREATE TABLE bids_datasets (id UUID PRIMARY KEY);
+                    CREATE TABLE bids_participants (dataset_id UUID, participant_id TEXT, extra JSON)""")
+                for dataset_id, extra in ((labelled, '{"Group": " PD "}'), (plain, "null")):
+                    await conn.execute(text("INSERT INTO bids_datasets VALUES (:id)"), {"id": dataset_id})
+                    await conn.execute(text("INSERT INTO bids_participants VALUES (:id, 'sub-1', CAST(:e AS JSON))"),
+                                       {"id": dataset_id, "e": extra})
+            async with AsyncSession(engine) as session:
+                condition = participants.has_row(participants.group_label_in("uk", ["group"], ["pd"]))
+                return set(await query.datasets(session, condition))
+
+    assert asyncio.run(run()) == {labelled}
