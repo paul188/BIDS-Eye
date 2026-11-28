@@ -51,7 +51,7 @@ _BACKEND = Path(__file__).resolve().parents[2]
 # translated into, so all of them count, new ones included (a hand-kept list
 # missed the compiler, criteria.py, cohort_count.py, senses.yaml and
 # stem_collisions.yaml). Not recursive: __pycache__ stays out.
-_VERSION_DIRS = (_BACKEND / "llm", _BACKEND / "llm" / "preprocess",
+_VERSION_DIRS = (_BACKEND / "llm", _BACKEND / "llm" / "preprocess", _BACKEND / "services" / "sources",
                  _BACKEND / "vocabulary")
 _VERSION_SUFFIXES = (".py", ".yaml", ".yml", ".json")
 # The backend modules the translation imports (text_to_sql.py and everything
@@ -103,16 +103,6 @@ _VERSION_FILES = (
     _BACKEND / "services" / "uncertain" / "fields" / "diagnosis.py",
     _BACKEND / "services" / "uncertain" / "fields" / "sex.py",
     _BACKEND / "services" / "uncertain" / "text.py",
-    _BACKEND / "services" / "sources" / "__init__.py",
-    _BACKEND / "services" / "sources" / "dataset_columns.py",
-    _BACKEND / "services" / "sources" / "dataset_text.py",
-    _BACKEND / "services" / "sources" / "derivatives.py",
-    _BACKEND / "services" / "sources" / "file_metadata.py",
-    _BACKEND / "services" / "sources" / "papers.py",
-    _BACKEND / "services" / "sources" / "participants.py",
-    _BACKEND / "services" / "sources" / "rows.py",
-    _BACKEND / "services" / "sources" / "search_index.py",
-    _BACKEND / "services" / "sources" / "sites.py",
     _BACKEND / "services" / "fulltext" / "word_form_counts.py",
     _BACKEND / "database" / "worker.py",
     _BACKEND / "config" / "settings.py",
