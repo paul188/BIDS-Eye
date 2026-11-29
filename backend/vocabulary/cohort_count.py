@@ -44,7 +44,8 @@ from sqlglot import exp
 
 from services.schema.tables import participants as _participants  # backend/ is on the path wherever RAG runs
 from services.sources import file_metadata, participants, query
-from services.sources.values import NOT_RECORDED, OneOf, literal
+from services.sources.comparisons import NOT_RECORDED, OneOf, compare_columns
+from services.sources.expressions import literal
 
 # The participant rows of the expanded count. find() knows the count by it:
 # the model's own count of coded rows has the same shape under another alias.
@@ -78,7 +79,7 @@ def _label_match(row: str, labels: Sequence[str]) -> exp.Exists:
 def confirmed_sql(codes: Sequence[str], n: int, alias: str = "d") -> str:
     """At least *n* participants of the dataset are coded or labelled with the diagnosis."""
     codes = valid_codes(codes)
-    has_it: exp.Expr = participants.where(ALIAS, diagnosis=OneOf(tuple(codes)))
+    has_it: exp.Expr = compare_columns(ALIAS, diagnosis=OneOf(tuple(codes)))
     labels = labels_for(codes)
     if labels:
         has_it = exp.Paren(this=exp.or_(has_it, _label_match(ALIAS, labels)))
@@ -96,7 +97,7 @@ def unknown_sql(codes: Sequence[str], n: int, alias: str = "d",
     codes = valid_codes(codes)
     recognised = labels_for(codes) + [c for c in control_labels() if c not in labels_for(codes)]
     row = "cohort_k"
-    uncoded = exp.and_(participants.where(row, diagnosis=NOT_RECORDED), exp.not_(_label_match(row, recognised)))
+    uncoded = exp.and_(compare_columns(row, diagnosis=NOT_RECORDED), exp.not_(_label_match(row, recognised)))
     known = exp.Paren(this=exp.and_(participants.has_row(row=row, alias=alias),
                                     exp.not_(participants.has_row(uncoded, row=row, alias=alias))))
     # *subject_count*: a stored count of the dataset's subjects, when the database has one.

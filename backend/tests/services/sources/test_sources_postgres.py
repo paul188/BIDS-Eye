@@ -11,7 +11,7 @@ import asyncio
 
 from services.sources import dataset_text, participants, query
 from services.sources.dataset_text import Match
-from services.sources.values import RECORDED
+from services.sources.comparisons import RECORDED, compare_columns
 
 from tests.postgres import needs_postgres
 from tests.services.uncertain.test_scanner_sex_venues_postgres import _run
@@ -43,9 +43,9 @@ def test_whole_words_as_written():
 
 
 def test_participant_rows_and_their_combination_with_text():
-    assert _found(participants.has_row(participants.where(sex="F"))) == {"sex_recorded_f"}
-    assert _found(participants.has_row(participants.where(sex=RECORDED))) == {"sex_recorded_f", "sex_recorded_m"}
-    either = participants.has_row(participants.where(sex="F")) | dataset_text.mentions(["women"], how=Match.WHOLE_WORDS)
+    assert _found(participants.has_row(compare_columns(participants.ROW, sex="F"))) == {"sex_recorded_f"}
+    assert _found(participants.has_row(compare_columns(participants.ROW, sex=RECORDED))) == {"sex_recorded_f", "sex_recorded_m"}
+    either = participants.has_row(compare_columns(participants.ROW, sex="F")) | dataset_text.mentions(["women"], how=Match.WHOLE_WORDS)
     assert _found(either) == {"sex_recorded_f", "sex_recorded_m", "sex_text_women", "sex_text_mixed"}
 
 

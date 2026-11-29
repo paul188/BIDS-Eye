@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from sqlglot import exp
 
-from services.sources.values import RECORDED, compare
+from services.sources.comparisons import RECORDED, compare
 
 
 def recorded(*columns: str, alias: str = "d") -> exp.Condition:

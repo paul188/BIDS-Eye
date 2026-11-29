@@ -20,7 +20,7 @@ from services.fulltext.vectors import (EXACT_FTS_COLUMN, EXACT_PAPER_FTS_COLUMN,
                                        PAPER_FTS_COLUMN)
 from services.schema.tables import dataset_papers, datasets, papers
 from services.sources import rows, search_index
-from services.sources.values import json_text, literal
+from services.sources.expressions import json_text, literal
 
 
 def _primary(link: str = "dp") -> exp.Condition:

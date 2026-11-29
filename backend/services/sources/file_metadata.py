@@ -5,7 +5,7 @@ A dataset's files (bids_objects, one row per file) and their sidecar values
 (other_entities: MagneticFieldStrength, Manufacturer, …), and the summary of
 the files per dataset (bids_dataset_facets).
 
-    file_metadata.any_file(file_metadata.where("o2", task="rest"), row="o2")
+    file_metadata.any_file(compare_columns("o2", task="rest"), row="o2")
     file_metadata.key_recorded("MagneticFieldStrength")
     file_metadata.subject_count()
 
@@ -24,7 +24,8 @@ from sqlglot import exp
 
 from services.schema.tables import objects
 from services.sources import query, rows
-from services.sources.values import RECORDED, Wanted, compare, json_text, literal
+from services.sources.comparisons import RECORDED, compare
+from services.sources.expressions import json_text, literal
 
 _ROW = "uk"   # alias of a file row inside these subqueries
 SIDECAR_COLUMN = objects.c.other_entities.name
@@ -32,19 +33,12 @@ SIDECAR_COLUMN = objects.c.other_entities.name
 
 # ── Conditions ────────────────────────────────────────────────────────────────
 
-def where(row: str = _ROW, /, **wanted: Wanted) -> exp.Condition:
-    """What the file row *row* holds: column=value for each of *wanted* (task="rest")."""
-    if not wanted:
-        raise ValueError("where() needs at least one column")
-    return exp.and_(*(compare(exp.column(column, table=row), value) for column, value in wanted.items()))
-
-
 def any_file(condition: Optional[exp.Expr] = None, *, row: str = _ROW, alias: str = "d") -> exp.Exists:
     """The dataset has a file for which *condition* holds."""
     return rows.has_row(objects.name, condition, row=row, alias=alias)
 
 
-def joined(*, row: str = "o", alias: str = "d") -> exp.Join:
+def files_join(*, row: str = "o", alias: str = "d") -> exp.Join:
     """The LEFT JOIN of the dataset's files that name a subject, as the
     generated query has it."""
     on = exp.and_(exp.column("dataset_id", table=row).eq(exp.column("id", table=alias)),
@@ -72,7 +66,7 @@ def subject_count(*, row: str = _ROW, alias: str = "d") -> exp.Subquery:
     return rows.value_of(objects.name, distinct, compare(subject.copy(), RECORDED), row=row, alias=alias)
 
 
-def values(column: str, *, row: str = _ROW, alias: str = "d") -> exp.Subquery:
+def distinct_values(column: str, *, row: str = _ROW, alias: str = "d") -> exp.Subquery:
     """The distinct values of the file column *column* (datatype, task) as an array."""
     value = exp.column(column, table=row)
     aggregate = exp.ArrayAgg(this=exp.Distinct(expressions=[value]))

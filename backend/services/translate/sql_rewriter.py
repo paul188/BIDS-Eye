@@ -66,7 +66,7 @@ DEFAULT_DATASET_PROJECTION = (
 _FALLBACK_SQL = (
     f"SELECT {DEFAULT_DATASET_PROJECTION}\n"
     f"FROM {_datasets.name} d\n"
-    f"{source_query.sql(file_metadata.joined())}\n"
+    f"{source_query.sql(file_metadata.files_join())}\n"
     "GROUP BY d.id\n"
     "ORDER BY d.name\n"
     "LIMIT 200"

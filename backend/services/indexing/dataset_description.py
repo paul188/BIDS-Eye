@@ -460,8 +460,8 @@ _SELECT_SQL = f"""
            d.study_domain, d.study_design, d.dx_status, d.age_min, d.age_max,
            d.paper_relation, d.dataset_summary_meta,
            {_sql(file_metadata.subject_count(row="o"))} AS subject_count,
-           {_sql(file_metadata.values("datatype", row="o"))} AS datatypes,
-           {_sql(file_metadata.values("task", row="o"))} AS tasks,
+           {_sql(file_metadata.distinct_values("datatype", row="o"))} AS datatypes,
+           {_sql(file_metadata.distinct_values("task", row="o"))} AS tasks,
            {_sql(participants.value_counts("diagnosis", row="p"))} AS diagnoses,
            pp.paper_key, pp.title, pp.abstract, pp.year, pp.role_reason
     FROM {_datasets.name} d
