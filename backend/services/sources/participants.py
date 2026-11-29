@@ -4,14 +4,14 @@ services/sources/participants.py
 The rows of a dataset's participant list (bids_participants), one per
 participant.
 
-    participants.has_row(participants.where(sex="female", age=AtLeast(18)))
-    participants.has_row(participants.where(sex=RECORDED))
-    participants.participant_count(participants.where("p", diagnosis=OneOf(("adhd",))), row="p")
+    participants.has_row(compare_columns(participants.ROW, sex="female", age=AtLeast(18)))
+    participants.has_row(compare_columns(participants.ROW, sex=RECORDED))
+    participants.participant_count(compare_columns("p", diagnosis=OneOf(("adhd",))), row="p")
 
-where() says what one participant row must hold, with the values of
-sources/values.py; the other functions are conditions and values over such
-rows. All are sqlglot expressions (see dataset_text.py). For what where()
-cannot say, where_sql() takes a condition on the row written as SQL.
+compare_columns() (sources/comparisons.py) says what one participant row must
+hold; the functions here are conditions and values over such rows. All are
+sqlglot expressions (see dataset_text.py). For what compare_columns() cannot
+say, where_sql() takes a condition on the row written as SQL.
 
 *row* names the participant row inside a subquery; a query that has several
 gives each its own. any_row_text() and recorded_text() write the same as
@@ -27,24 +27,15 @@ from sqlglot import exp
 
 from services.schema.tables import participants
 from services.sources import rows
-from services.sources.values import Wanted, compare, literal
+from services.sources.expressions import literal
 
 ROW = "uk"   # the alias of a participant row unless the caller names another
 
 
 # ── Conditions ────────────────────────────────────────────────────────────────
 
-def where(row: str = ROW, /, **wanted: Wanted) -> exp.Condition:
-    """What the participant row *row* holds: column=value for each of *wanted*
-    (sex="female", age=AtLeast(18), diagnosis=OneOf(("adhd",)), sex=RECORDED)."""
-    if not wanted:
-        raise ValueError("where() needs at least one column")
-    conditions = [compare(exp.column(column, table=row), value) for column, value in wanted.items()]
-    return exp.and_(*conditions)
-
-
 def where_sql(condition_sql: str) -> exp.Expr:
-    """A condition on a participant row that where() cannot say, written as SQL."""
+    """A condition on a participant row that compare_columns() cannot say, written as SQL."""
     return sqlglot.parse_one(condition_sql, read="postgres")
 
 

@@ -35,7 +35,7 @@ from services.schema.tables import datasets as _datasets, objects as _objects
 from sqlglot import exp
 
 from services.sources import derivatives, file_metadata, papers, participants, query
-from services.sources.values import RECORDED, OneOf
+from services.sources.comparisons import RECORDED, OneOf, compare_columns
 
 
 _CODE_RE = re.compile(r"^[a-z0-9_]+$")
@@ -328,7 +328,7 @@ _PIPELINE_FILLER = frozenset({"data", "dataset", "datasets", "with", "by", "usin
 
 def _coded_participant(codes) -> str:
     """SQL: a participant of the dataset is coded with one of *codes*."""
-    coded = participants.where("p_cohort", diagnosis=OneOf(tuple(codes)))
+    coded = compare_columns("p_cohort", diagnosis=OneOf(tuple(codes)))
     return query.sql(participants.has_row(coded, row="p_cohort"))
 
 
@@ -444,7 +444,7 @@ def _fixed_conditions(plan: Any) -> List[str]:
         # Every subject has at least N sessions, and some subject is named.
         fewer = exp.column("id", table="d").isin(query=file_metadata.subjects_with_fewer_sessions(sessions))
         conditions.append(query.sql(exp.not_(fewer)))
-        conditions.append(query.sql(file_metadata.any_file(file_metadata.where("s2", subject=RECORDED), row="s2")))
+        conditions.append(query.sql(file_metadata.any_file(compare_columns("s2", subject=RECORDED), row="s2")))
     return conditions
 
 
@@ -545,7 +545,7 @@ def compile_plan(plan: Any, resolved_terms: Iterable[Any],
         return _decline("nothing to filter")
     sql = ("SELECT {{COLS}}\n"
            f"FROM {_datasets.name} d\n"
-           f"{query.sql(file_metadata.joined())}\n"
+           f"{query.sql(file_metadata.files_join())}\n"
            + (f"WHERE {' AND '.join(where)}\n" if where else "")
            + "GROUP BY d.id"
            + (f"\nHAVING {' AND '.join(having)}" if having else "")

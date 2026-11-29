@@ -3,7 +3,7 @@
 from services.sources import (dataset_columns, dataset_text, derivatives, file_metadata, papers, participants,
                               query, rows, search_index, sites)
 from services.sources.dataset_text import Match, Part
-from services.sources.values import RECORDED, AtLeast, Below, OneOf
+from services.sources.comparisons import RECORDED, AtLeast, Below, OneOf, compare_columns
 from sqlglot import exp
 
 
@@ -45,7 +45,7 @@ def test_mentions_words_stemmed_or_as_written():
 
 
 def test_conditions_combine_before_they_are_rendered():
-    women = participants.has_row(participants.where(sex="female"))
+    women = participants.has_row(compare_columns(participants.ROW, sex="female"))
     said = dataset_text.mentions(["women"], how=Match.WHOLE_WORDS)
     either = query.sql(women | said)
     assert either.startswith("EXISTS(SELECT 1 FROM bids_participants AS uk WHERE uk.dataset_id = d.id "
@@ -54,17 +54,17 @@ def test_conditions_combine_before_they_are_rendered():
 
 
 def test_where_says_values_without_sql():
-    row = participants.where("p", sex="female", age=AtLeast(18), diagnosis=OneOf(("adhd", "asd")))
+    row = compare_columns("p", sex="female", age=AtLeast(18), diagnosis=OneOf(("adhd", "asd")))
     assert query.sql(row) == "p.sex = 'female' AND p.age >= 18 AND p.diagnosis IN ('adhd', 'asd')"
-    assert query.sql(participants.where(age=Below(2.5))) == "uk.age < 2.5"
-    assert query.sql(participants.where(sex=RECORDED)) == "NOT uk.sex IS NULL"
+    assert query.sql(compare_columns(participants.ROW, age=Below(2.5))) == "uk.age < 2.5"
+    assert query.sql(compare_columns(participants.ROW, sex=RECORDED)) == "NOT uk.sex IS NULL"
     escape = participants.has_row(participants.where_sql("p.age > 0 AND p.age < p.age_onset"), row="p")
     assert "p.age < p.age_onset" in query.sql(escape)
 
 
 def test_the_tier_conditions_are_the_ones_written_as_text_before():
     # Written by hand until the conditions became expressions (same tree, other spelling).
-    assert _tree(query.sql(participants.has_row(participants.where(sex=RECORDED)))) == _tree(
+    assert _tree(query.sql(participants.has_row(compare_columns(participants.ROW, sex=RECORDED)))) == _tree(
         "EXISTS (SELECT 1 FROM bids_participants uk WHERE uk.dataset_id = d.id AND uk.sex IS NOT NULL)")
     assert _tree(query.sql(dataset_text.has_words("infant"))) == _tree(
         "(d.search_tsv @@ to_tsquery('english', 'infant') AND TO_TSVECTOR('english', TRANSLATE("
@@ -89,7 +89,7 @@ def test_only_in_papers_excludes_the_datasets_own_text():
 
 
 def test_recorded_in_rows_and_columns():
-    assert query.sql(participants.has_row(participants.where(sex=RECORDED))) == (
+    assert query.sql(participants.has_row(compare_columns(participants.ROW, sex=RECORDED))) == (
         "EXISTS(SELECT 1 FROM bids_participants AS uk WHERE uk.dataset_id = d.id AND NOT uk.sex IS NULL)")
     assert query.sql(dataset_columns.recorded("age_min", "age_max")) == (
         "NOT d.age_min IS NULL OR NOT d.age_max IS NULL")
@@ -98,9 +98,9 @@ def test_recorded_in_rows_and_columns():
 
 
 def test_datasets_with_files_is_one_with_query_per_lookup():
-    func = file_metadata.where("o", datatype="func")
+    func = compare_columns("o", datatype="func")
     first = file_metadata.datasets_with_files("o", [func])
-    again = file_metadata.datasets_with_files("o", [file_metadata.where("o", datatype="func")])
+    again = file_metadata.datasets_with_files("o", [compare_columns("o", datatype="func")])
     assert first.cte is not None and again.cte is not None and first.cte[0] == again.cte[0]
     assert query.sql(first.select) == f"SELECT dataset_id FROM {first.cte[0]}"
     assert query.sql(first.cte[1]) == "SELECT DISTINCT o.dataset_id FROM bids_objects AS o WHERE (o.datatype = 'func')"
@@ -120,7 +120,7 @@ def test_rows_of_any_table_of_the_dataset():
 
 
 def test_counts_over_participants_and_files():
-    assert query.sql(participants.participant_count(participants.where("p", sex="female"), row="p")) == (
+    assert query.sql(participants.participant_count(compare_columns("p", sex="female"), row="p")) == (
         "(SELECT COUNT(DISTINCT p.participant_id) FROM bids_participants AS p "
         "WHERE p.dataset_id = d.id AND p.sex = 'female')")
     assert query.sql(file_metadata.subject_count(row="o")) == (

@@ -12,12 +12,11 @@ from sqlglot import exp
 
 from services.schema.tables import derivatives
 from services.sources import rows
-from services.sources.values import Wanted, compare
+from services.sources.comparisons import Comparison, compare_columns
 
 
-def any_derivative(*, row: str = "dv", alias: str = "d", **wanted: Wanted) -> exp.Exists:
+def any_derivative(*, row: str = "dv", alias: str = "d", **wanted: Comparison) -> exp.Exists:
     """The dataset has a derivative whose columns hold what *wanted* says
     (pipeline=OneOf(("fmriprep",)))."""
-    condition = exp.and_(*(compare(exp.column(column, table=row), value) for column, value in wanted.items())) \
-        if wanted else None
+    condition = compare_columns(row, **wanted) if wanted else None
     return rows.has_row(derivatives.name, condition, row=row, alias=alias)

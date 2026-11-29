@@ -249,7 +249,7 @@ def keyword_fallback(question: str, explanation: str) -> TextToSQLResult:
     sql = (
         f"SELECT {DEFAULT_DATASET_PROJECTION}\n"
         f"FROM {_datasets.name} d\n"
-        f"{_source_query.sql(_file_metadata.joined())}\n"
+        f"{_source_query.sql(_file_metadata.files_join())}\n"
         f"WHERE {stemmed_match('d', query)}\n"
         "GROUP BY d.id"
     )
