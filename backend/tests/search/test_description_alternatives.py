@@ -185,7 +185,7 @@ def test_a_match_on_the_alternatives_only_ranks_below_the_users_words() -> None:
     assert rank.alternative == "(test <-> retest) & reliability"
     # Its own column, not part of the rank: the ranker says where such a dataset goes.
     assert ranking.other_words_only_expression("ft", rank) == (
-        "(ft.search_tsv @@ to_tsquery('english', '(test <-> retest) & reliability')) IS NOT TRUE")
+        "(ft.search_tsv @@ to_tsquery('bidseye_english', '(test <-> retest) & reliability')) IS NOT TRUE")
     assert "reliability')) IS" not in ranking.rank_expression("ft", rank)
     # Without the alternative part every match ranks alike, as a 'near' search does.
     flat = rank.without_alternative()

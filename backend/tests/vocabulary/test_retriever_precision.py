@@ -202,9 +202,9 @@ def test_construct_match_needs_more_than_the_word_task() -> None:
 def test_loader_keeps_every_code_of_a_shared_term() -> None:
     from yaml_to_llamaindex import leaf_codes_db, leaf_db
 
-    codes = leaf_codes_db["diagnosis"]["typically developing"]
-    assert set(codes) == {"typically_developing", "neurotypical"}
-    assert leaf_db["diagnosis"]["typically developing"] in codes
+    codes = leaf_codes_db["diagnosis"]["unipolar major depressive disorder"]
+    assert set(codes) == {"major_depressive_disorder", "unipolar_depression"}
+    assert leaf_db["diagnosis"]["unipolar major depressive disorder"] in codes
 
 
 def test_term_listed_under_two_concepts_resolves_to_both() -> None:
@@ -212,14 +212,14 @@ def test_term_listed_under_two_concepts_resolves_to_both() -> None:
     # so "PNT" and "SST" resolved to one unrelated task each.
     assert "picture_naming_task" in _resolve_yaml_term("task", "PNT")
     assert "stop_signal_task" in _resolve_yaml_term("task", "SST")
-    assert set(_resolve_yaml_term("diagnosis", "typically developing")) == {
-        "typically_developing", "neurotypical",
+    assert set(_resolve_yaml_term("diagnosis", "unipolar major depressive disorder")) == {
+        "major_depressive_disorder", "unipolar_depression",
     }
 
 
 def test_shared_term_splits_the_score_between_its_concepts() -> None:
-    scored = dict(retriever._resolve_yaml_term_scored("diagnosis", "typically developing"))
-    assert scored == {"typically_developing": 0.5, "neurotypical": 0.5}
+    scored = dict(retriever._resolve_yaml_term_scored("diagnosis", "unipolar major depressive disorder"))
+    assert scored == {"major_depressive_disorder": 0.5, "unipolar_depression": 0.5}
     # A term with one concept keeps the full score.
     assert dict(retriever._resolve_yaml_term_scored("diagnosis", "schizophrenia"))[
         "schizophrenia"
@@ -414,11 +414,39 @@ KNOWN_WRONG = [
     _known_wrong("type II diabetes", "type_1_diabetes", "a type 2 diabetes code (none exists yet)"),
     _known_wrong("diabetes mellitus type 2", "type_1_diabetes", "a type 2 diabetes code (none exists yet)"),
     _known_wrong("pain", "fibromyalgia", "a code for pain in general, not one pain disorder"),
-    # "shaking palsy" is a Parkinson's synonym
-    _known_wrong("palsy", "parkinsons_disease", "the palsy codes (cerebral, supranuclear, ...)"),
 ]
 
 
 @pytest.mark.parametrize("term,wrong", KNOWN_WRONG)
 def test_known_wrong_code(term: str, wrong: str) -> None:
     assert wrong not in _resolve_yaml_term("diagnosis", term)
+
+
+# ── Synonym types decide what may match (SYNONYM_TYPES.md) ────────────────────
+
+def test_a_related_name_never_matches() -> None:
+    # "typically developing" is listed under neurotypical as related (6):
+    # only the concept it names comes back.
+    assert _resolve_yaml_term("diagnosis", "typically developing") == ["typically_developing"]
+
+
+def test_an_outdated_name_matches_only_exactly() -> None:
+    # "shaking palsy" (outdated, 0) under Parkinson's disease no longer pulls
+    # Parkinson's into a search for any palsy.
+    assert not [c for c in _resolve_yaml_term("diagnosis", "palsy") if "parkinson" in c]
+    assert "parkinsons_disease" in _resolve_yaml_term("diagnosis", "shaking palsy")
+
+
+def test_a_name_inside_the_term_still_matches() -> None:
+    # "mouse" is a narrower name of the animal models: exact-only, but a term
+    # that contains it whole still reaches them.
+    assert "mir5_atp10b_knockdown_model" in _resolve_yaml_term("diagnosis", "Parkinson's mouse model")
+
+
+def test_the_loader_files_names_by_type() -> None:
+    from yaml_to_llamaindex import fuzzy_codes_db, leaf_codes_db
+
+    # related: in no lookup table; outdated: exact only
+    assert "neurotypical" not in leaf_codes_db["diagnosis"].get("typically developing", [])
+    assert "parkinsons_disease" in leaf_codes_db["diagnosis"]["shaking palsy"]
+    assert "parkinsons_disease" not in fuzzy_codes_db["diagnosis"].get("shaking palsy", [])

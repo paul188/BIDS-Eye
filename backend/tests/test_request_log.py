@@ -17,7 +17,7 @@ from fastapi import FastAPI, Request
 from config.settings import Settings, settings_obj
 import request_log
 from exceptions.domain import DomainError
-from exceptions.handlers import UNEXPECTED_DETAIL, add_error_handlers
+from exceptions.handlers import INTERNAL_ERROR_DETAIL, add_error_handlers
 from request_log import HEADER, JsonFormatter, LogFormat, RequestIdMiddleware, TextFormatter
 
 log = logging.getLogger("tests.request_log")
@@ -130,7 +130,7 @@ def test_an_error_answer_carries_the_id(path, status):
 def test_the_plain_500_carries_the_id(lines):
     reply = _get("/bug")
     assert reply.status_code == 500
-    assert reply.json() == {"detail": UNEXPECTED_DETAIL}
+    assert reply.json() == {"detail": INTERNAL_ERROR_DETAIL}
     failed = [line for line in lines() if line["logger"] == "request_log"]
     assert [line["request_id"] for line in failed] == [reply.headers[HEADER]]
     assert failed[0]["level"] == "ERROR"

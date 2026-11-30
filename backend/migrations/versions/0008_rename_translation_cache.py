@@ -1,7 +1,7 @@
 """Rename query_interpretations to translation_cache.
 
-Revision: 0006
-After:    0005
+Revision: 0008
+After:    0007
 
 The table is a cache: questions seen before and the SQL they were translated
 into (database/tables/translation_cache.py). The new name says so. Its rows,
@@ -15,8 +15,8 @@ catch the database error). Searches keep working.
 
 from alembic import op
 
-revision = "0006"
-down_revision = "0005"
+revision = "0008"
+down_revision = "0007"
 branch_labels = None
 depends_on = None
 

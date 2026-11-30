@@ -60,8 +60,7 @@ _VERSION_SUFFIXES = (".py", ".yaml", ".yml", ".json")
 # it reaches; test_saved_sql.py checks this list against the
 # imports), and the few-shot examples. database/tables/ and routers/schemas.py are left out:
 # they define the shape of rows and responses, not the translation; so is
-# exceptions/domain.py (query_guard's SearchBusyError), which only sets HTTP answers,
-# and exceptions/expected.py, the base class of the errors.
+# exceptions/domain.py (query_guard's SearchBusyError), which only sets HTTP answers.
 _VERSION_FILES = (
     _BACKEND / "services" / "database_stats" / "database_stats.py",
     _BACKEND / "services" / "schema" / "check.py",

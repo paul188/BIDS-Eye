@@ -6244,15 +6244,15 @@ task:
     broader: []
     synonyms:
     - term: spontaneous activity
-      type: 6
+      type: 5
     - term: intrinsic activity
-      type: 6
+      type: 5
     - term: resting state
       type: 1
     - term: resting-state fMRI
       type: 4
     - term: spontaneous fluctuations
-      type: 6
+      type: 5
     - term: restingstate
       type: 1
     - term: rest state
@@ -6260,9 +6260,9 @@ task:
     - term: rest-state
       type: 1
     - term: rsFC
-      type: 6
+      type: 5
     - term: rs-FC
-      type: 6
+      type: 5
     - term: rsEEG
       type: 4
     - term: rs-EEG
@@ -6272,9 +6272,9 @@ task:
     - term: rs-fNIRS
       type: 4
     - term: intrinsic brain activity
-      type: 6
+      type: 5
     - term: intrinsic activity
-      type: 6
+      type: 5
     - term: task-free state
       type: 1
     - term: task free state
@@ -6282,9 +6282,9 @@ task:
     - term: resting state fMRI
       type: 4
     - term: resting state functional connectivity
-      type: 6
+      type: 5
     - term: resting-state functional connectivity
-      type: 6
+      type: 5
     - term: eyes-closed rest
       type: 4
     - term: eyes-open rest
@@ -6384,7 +6384,7 @@ task:
     - term: seizure-free period recording
       type: 1
     - term: spike mapping
-      type: 6
+      type: 5
     codes:
     - interictal
   interictal_state_recording_sleep:
@@ -6457,7 +6457,7 @@ task:
     - term: awake interictal monitoring
       type: 1
     - term: interictal background activity awake
-      type: 6
+      type: 5
     - term: awake IED recording
       type: 1
     - term: interictal wake recording
@@ -6477,7 +6477,7 @@ task:
     - term: interictal wake EEG
       type: 4
     - term: awake interictal epileptiform activity
-      type: 6
+      type: 5
     dataset_codes:
     - raw: interictalawake
       datasets:
@@ -6515,7 +6515,7 @@ task:
     - term: pre-sleep period
       type: 4
     - term: vigilance state
-      type: 6
+      type: 5
     - term: wake after sleep onset
       type: 6
     - term: wake stage
@@ -6763,9 +6763,9 @@ task:
     - term: spontaneous temporal fluctuations
       type: 1
     - term: resting state temporal connectivity
-      type: 6
+      type: 5
     - term: resting-state temporal connectivity
-      type: 6
+      type: 5
     - term: resting state microstates
       type: 4
     - term: resting-state microstates
@@ -6967,7 +6967,7 @@ task:
     - term: post-intervention resting scan
       type: 1
     - term: post-intervention RSFC
-      type: 6
+      type: 5
     dataset_codes:
     - raw: rspost
       datasets:
@@ -7042,11 +7042,11 @@ task:
     - term: resting-state TMS/EEG
       type: 1
     - term: rsTEP
-      type: 6
+      type: 5
     - term: rs-TEP
-      type: 6
+      type: 5
     - term: resting-state TMS-evoked potentials
-      type: 6
+      type: 5
     - term: TMS-EEG in the resting state
       type: 1
     - term: concurrent TMS-EEG at rest
@@ -7064,7 +7064,7 @@ task:
     - term: TMS/EEG at rest
       type: 1
     - term: resting-state TEPs
-      type: 6
+      type: 5
     codes:
     - tmseegrest
   between_viewing_rest:
@@ -8126,7 +8126,7 @@ task:
     - term: AV stream
       type: 1
     - term: cinematic viewing
-      type: 6
+      type: 5
     - term: continuous audiovisual stream
       type: 1
     - term: continuous AV presentation
@@ -8134,13 +8134,13 @@ task:
     - term: extended AV sequences
       type: 1
     - term: film-watching task
-      type: 6
+      type: 5
     - term: long-running audiovisual sequences
       type: 1
     - term: movie fMRI
-      type: 6
+      type: 5
     - term: movie-watching paradigm
-      type: 6
+      type: 5
     - term: multimodal naturalistic stimuli
       type: 5
     - term: naturalistic audiovisual paradigm
@@ -8148,7 +8148,7 @@ task:
     - term: naturalistic viewing task
       type: 5
     - term: video watching task
-      type: 6
+      type: 5
     dataset_codes:
     - raw: AVSceneslong
       datasets:
@@ -8172,13 +8172,13 @@ task:
     - term: short audio-visual scenes
       type: 1
     - term: short video clips
-      type: 6
+      type: 5
     - term: brief video clips
-      type: 6
+      type: 5
     - term: short movie clips
-      type: 6
+      type: 5
     - term: brief movie clips
-      type: 6
+      type: 5
     - term: audiovisual segments
       type: 1
     - term: AV segments
@@ -8226,7 +8226,7 @@ task:
     - term: audiovisual clip viewing
       type: 1
     - term: dynamic video stimuli
-      type: 6
+      type: 5
     - term: emotion elicitation video task
       type: 4
     - term: film clip perception
@@ -8234,7 +8234,7 @@ task:
     - term: film clip viewing
       type: 1
     - term: film viewing task
-      type: 6
+      type: 5
     - term: filmclip viewing
       type: 1
     - term: media clips viewing
@@ -8242,11 +8242,11 @@ task:
     - term: movie clip viewing
       type: 1
     - term: movie task
-      type: 6
+      type: 5
     - term: movie viewing task
-      type: 6
+      type: 5
     - term: movie watching task
-      type: 6
+      type: 5
     - term: naturalistic video viewing
       type: 1
     - term: passive video viewing
@@ -8354,9 +8354,9 @@ task:
     - term: emotional drama viewing
       type: 1
     - term: emotional film viewing
-      type: 6
+      type: 5
     - term: emotional movie watching
-      type: 6
+      type: 5
     - term: narrative drama viewing
       type: 1
     - term: narrative film viewing
@@ -9213,7 +9213,7 @@ task:
     - term: dynamic body task
       type: 5
     - term: biological motion viewing
-      type: 6
+      type: 5
     - term: body video viewing variant b
       type: 1
     - term: body video viewing run b
@@ -9239,7 +9239,7 @@ task:
     - term: body action viewing
       type: 5
     - term: biological motion video viewing
-      type: 6
+      type: 5
     dataset_codes:
     - raw: bodyvideoB
       datasets:
@@ -9783,9 +9783,9 @@ task:
     - term: music emotion elicitation
       type: 1
     - term: music-evoked emotional response
-      type: 6
+      type: 5
     - term: music-induced emotional response
-      type: 6
+      type: 5
     - term: emotional music exposure
       type: 1
     codes:
@@ -9893,9 +9893,9 @@ task:
       and monologue.
     synonyms:
     - term: naturalistic movie watching
-      type: 6
+      type: 5
     - term: naturalistic movie-watching
-      type: 6
+      type: 5
     - term: naturalistic video viewing
       type: 5
     - term: extended narrative viewing
@@ -9907,9 +9907,9 @@ task:
     - term: naturalistic narrative paradigm
       type: 5
     - term: movie watching paradigm
-      type: 6
+      type: 5
     - term: movie-watching paradigm
-      type: 6
+      type: 5
     - term: audiovisual narrative task
       type: 5
     - term: audio-visual narrative task
@@ -9923,7 +9923,7 @@ task:
     - term: long duration movie viewing
       type: 1
     - term: naturalistic film viewing
-      type: 6
+      type: 5
     - term: long dialogue video
       type: 4
     - term: extended monologue viewing
@@ -9964,9 +9964,9 @@ task:
     - term: short conversational video
       type: 4
     - term: short movie clip viewing
-      type: 6
+      type: 5
     - term: naturalistic movie clip task
-      type: 6
+      type: 5
     - term: short video narrative task
       type: 1
     - term: brief spoken narrative
@@ -10969,27 +10969,27 @@ task:
       stimuli.
     synonyms:
     - term: neural entrainment
-      type: 6
+      type: 5
     - term: cortical tracking
-      type: 6
+      type: 5
     - term: speech tracking paradigm
       type: 5
     - term: cortical speech tracking
-      type: 6
+      type: 5
     - term: auditory neural tracking
       type: 5
     - term: TRF paradigm
-      type: 6
+      type: 5
     - term: temporal response function paradigm
-      type: 6
+      type: 5
     - term: mTRF paradigm
-      type: 6
+      type: 5
     - term: stimulus reconstruction paradigm
-      type: 6
+      type: 5
     - term: neural tracking of speech
       type: 5
     - term: cortical entrainment
-      type: 6
+      type: 5
     - term: continuous speech tracking
       type: 5
     - term: neural tracking of continuous speech
@@ -11597,13 +11597,13 @@ task:
     - term: sensory maintenance task
       type: 1
     - term: visual working memory task
-      type: 6
+      type: 5
     - term: VWM task
-      type: 6
+      type: 5
     - term: visual short-term memory task
-      type: 6
+      type: 5
     - term: vSTM task
-      type: 6
+      type: 5
     - term: delayed estimation task
       type: 6
     - term: continuous reproduction task
@@ -11947,7 +11947,7 @@ task:
       a subsequent test are presented after the memory encoding period.
     synonyms:
     - term: retro-cue effect
-      type: 6
+      type: 5
     - term: retro-cue paradigm
       type: 1
     - term: retrospective cueing task
@@ -11979,7 +11979,7 @@ task:
     - term: retrospective attention cueing
       type: 1
     - term: retro-cue benefit
-      type: 6
+      type: 5
     - term: retrocuing
       type: 1
     codes:
@@ -13005,11 +13005,11 @@ task:
     - term: semantic processing task
       type: 5
     - term: semantic judgment task
-      type: 6
+      type: 5
     - term: semantic decision task
-      type: 6
+      type: 5
     - term: semantic categorization task
-      type: 6
+      type: 5
     - term: abstract-concrete judgment
       type: 4
     - term: animacy judgment
@@ -13071,7 +13071,7 @@ task:
     - term: subsequent memory paradigm
       type: 4
     - term: subsequent memory effect
-      type: 6
+      type: 5
     - term: SME task
       type: 4
     - term: incidental learning
@@ -13087,7 +13087,7 @@ task:
     - term: memorisation phase
       type: 1
     - term: study-test paradigm
-      type: 6
+      type: 5
     codes:
     - Encode
     - encode
@@ -13782,9 +13782,9 @@ task:
     - term: TMR
       type: 4
     - term: memory reactivation
-      type: 6
+      type: 5
     - term: memory replay
-      type: 6
+      type: 5
     - term: engram consolidation
       type: 1
     - term: hippocampal-neocortical consolidation
@@ -14357,17 +14357,17 @@ task:
     - term: neural recapitulation task
       type: 1
     - term: encoding-retrieval pattern similarity
-      type: 6
+      type: 5
     - term: encoding retrieval pattern similarity
-      type: 6
+      type: 5
     - term: multivoxel pattern reinstatement
-      type: 6
+      type: 5
     - term: MVPA reinstatement
-      type: 6
+      type: 5
     - term: cortical reactivation
-      type: 6
+      type: 5
     - term: hippocampal reinstatement
-      type: 6
+      type: 5
     - term: memory replay
       type: 6
     - term: neural replay
@@ -14375,11 +14375,11 @@ task:
     - term: pattern completion task
       type: 6
     - term: distributed pattern reinstatement
-      type: 6
+      type: 5
     - term: item-specific reinstatement
-      type: 6
+      type: 5
     - term: event-specific reinstatement
-      type: 6
+      type: 5
     dataset_codes:
     - raw: rf
       datasets:
@@ -14844,7 +14844,7 @@ task:
     - term: word list retrieval
       type: 1
     - term: word memory test
-      type: 6
+      type: 5
     - term: word recall
       type: 4
     - term: word recognition
@@ -15123,9 +15123,9 @@ task:
     - term: List recall paradigm
       type: 1
     - term: Primacy-recency task
-      type: 6
+      type: 5
     - term: Serial position curve task
-      type: 6
+      type: 5
     - term: Spontaneous recall
       type: 1
     - term: Uncued recall
@@ -15215,7 +15215,7 @@ task:
     - term: spaced retrieval practice
       type: 4
     - term: testing effect
-      type: 6
+      type: 5
     - term: test-enhanced learning
       type: 1
     - term: test enhanced learning
@@ -15570,9 +15570,9 @@ task:
     - term: semantic decision task
       type: 4
     - term: lexical-semantic processing
-      type: 6
+      type: 4
     - term: lexical semantic processing
-      type: 6
+      type: 4
     - term: category fluency
       type: 4
     - term: conceptual knowledge
@@ -15963,13 +15963,13 @@ task:
     - term: Cambridge Face Memory Test
       type: 4
     - term: face recognition task
-      type: 6
+      type: 5
     - term: facial recognition task
-      type: 6
+      type: 5
     - term: face recognition test
-      type: 6
+      type: 5
     - term: facial recognition test
-      type: 6
+      type: 5
     - term: face working memory task
       type: 4
     - term: face WM task
@@ -16266,7 +16266,7 @@ task:
     - term: famous face recognition
       type: 4
     - term: recognition memory for faces
-      type: 6
+      type: 4
     - term: face discrimination task
       type: 4
     - term: face perception task
@@ -16280,7 +16280,7 @@ task:
     - term: facial recognition test
       type: 1
     - term: old-new face task
-      type: 6
+      type: 4
     codes:
     - FaceRecognition
     - facerecognition
@@ -16655,13 +16655,13 @@ task:
     - term: consolidation of associative memory
       type: 1
     - term: hippocampal replay
-      type: 6
+      type: 5
     - term: memory incubation
       type: 6
     - term: memory replay
-      type: 6
+      type: 5
     - term: neural replay
-      type: 6
+      type: 5
     - term: offline consolidation
       type: 5
     - term: offline memory consolidation
@@ -17068,9 +17068,9 @@ task:
     - term: Object-object association
       type: 1
     - term: PAL task
-      type: 6
+      type: 5
     - term: Paired associate learning
-      type: 6
+      type: 5
     - term: S-S learning
       type: 1
     - term: Stimulus-stimulus association
@@ -17365,9 +17365,9 @@ task:
     description: A task assessing implicit memory for reoccurring sound patterns.
     synonyms:
     - term: auditory statistical learning
-      type: 6
+      type: 5
     - term: ASL task
-      type: 6
+      type: 5
     - term: implicit auditory learning
       type: 5
     - term: implicit sequence learning
@@ -17387,7 +17387,7 @@ task:
     - term: implicit auditory sequence learning
       type: 1
     - term: auditory statistical learning task
-      type: 6
+      type: 5
     - term: implicit tone sequence learning
       type: 4
     - term: acoustic sequence learning
@@ -17465,7 +17465,7 @@ task:
       associated with a naturally occurring response.
     synonyms:
     - term: conditioned freezing
-      type: 6
+      type: 4
     - term: fear conditioning
       type: 4
     - term: classical conditioning
@@ -17499,7 +17499,7 @@ task:
     - term: autoshaping
       type: 4
     - term: sign tracking
-      type: 6
+      type: 4
     - term: conditioned emotional response
       type: 4
     - term: CER paradigm
@@ -17627,33 +17627,33 @@ task:
       before an intervention.
     synonyms:
     - term: baseline episodic memory
-      type: 6
+      type: 5
     - term: episodic memory baseline
-      type: 6
+      type: 5
     - term: pre-test episodic memory
-      type: 6
+      type: 5
     - term: episodic memory pre-test
-      type: 6
+      type: 5
     - term: pre-training episodic memory
-      type: 6
+      type: 5
     - term: episodic memory pre-training
-      type: 6
+      type: 5
     - term: pre-intervention episodic memory
-      type: 6
+      type: 5
     - term: episodic memory pre-intervention
-      type: 6
+      type: 5
     - term: baseline episodic memory control
       type: 1
     - term: episodic memory control baseline
       type: 1
     - term: pre-stimulation episodic memory
-      type: 6
+      type: 5
     - term: episodic memory pre-stim
-      type: 6
+      type: 5
     - term: T1 episodic memory control
       type: 1
     - term: pre-treatment episodic memory
-      type: 6
+      type: 5
     - term: pre-intervention EM control
       type: 2
     - term: baseline EM control
@@ -18154,9 +18154,9 @@ task:
     - term: old/new recognition task
       type: 6
     - term: source memory test
-      type: 6
+      type: 5
     - term: context memory test
-      type: 6
+      type: 5
     - term: associative recognition task
       type: 6
     - term: cued recall phase
@@ -18193,9 +18193,9 @@ task:
     - term: memory recognition test
       type: 6
     - term: source memory retrieval
-      type: 6
+      type: 5
     - term: context memory test
-      type: 6
+      type: 5
     - term: final retrieval phase
       type: 1
     - term: phase 3 retrieval
@@ -18234,9 +18234,9 @@ task:
     - term: autobiographical memory task
       type: 4
     - term: episodic memory retrieval
-      type: 6
+      type: 5
     - term: episodic retrieval
-      type: 6
+      type: 5
     - term: past event retrieval
       type: 1
     - term: past mental time travel
@@ -18252,7 +18252,7 @@ task:
     - term: retrospective cognition
       type: 1
     - term: retrospective memory task
-      type: 6
+      type: 5
     - term: retrospective mental time travel
       type: 1
     - term: retrospective mind wandering
@@ -18309,9 +18309,9 @@ task:
     - term: future scenario construction
       type: 1
     - term: episodic simulation
-      type: 6
+      type: 5
     - term: episodic simulation paradigm
-      type: 6
+      type: 5
     - term: future-oriented thinking
       type: 1
     codes:
@@ -18522,17 +18522,17 @@ task:
     - term: RAND-REG paradigm
       type: 6
     - term: regularity extraction task
-      type: 6
+      type: 5
     - term: auditory regularity extraction task
-      type: 6
+      type: 5
     - term: auditory pattern detection task
-      type: 6
+      type: 5
     - term: auditory sequence learning task
       type: 5
     - term: Barascud paradigm
       type: 6
     - term: sequence regularity detection task
-      type: 6
+      type: 5
     - term: random-to-regular transition task
       type: 6
     - term: auditory sequence processing task
@@ -18838,7 +18838,7 @@ task:
     - term: virtual maze task
       type: 6
     - term: topographical orientation
-      type: 6
+      type: 5
     - term: path integration task
       type: 6
     - term: environmental exploration
@@ -18875,13 +18875,13 @@ task:
       path or sequence of locations.
     synonyms:
     - term: route finding
-      type: 6
+      type: 5
     - term: learning routes
       type: 1
     - term: route-learning
       type: 1
     - term: route-finding
-      type: 6
+      type: 5
     - term: route acquisition
       type: 1
     - term: route memory
@@ -18941,7 +18941,7 @@ task:
     - term: maze learning task
       type: 1
     - term: route finding task
-      type: 6
+      type: 5
     - term: virtual Morris water maze
       type: 4
     - term: vMWM
@@ -19423,7 +19423,7 @@ task:
     - term: impulse control
       type: 4
     - term: self-regulation
-      type: 6
+      type: 5
     - term: cognitive control
       type: 1
     - term: attentional control
@@ -19661,9 +19661,9 @@ task:
     - term: dual-tasking
       type: 1
     - term: DTC
-      type: 6
+      type: 5
     - term: DTI
-      type: 6
+      type: 5
     - term: PRP
       type: 4
     - term: PRP paradigm
@@ -19685,9 +19685,9 @@ task:
     - term: dual tasking
       type: 1
     - term: dual-task cost
-      type: 6
+      type: 5
     - term: dual-task interference
-      type: 6
+      type: 5
     - term: dual-task paradigm
       type: 1
     - term: multi-tasking
@@ -20074,7 +20074,7 @@ task:
     - term: EAST
       type: 4
     - term: Simon effect
-      type: 6
+      type: 5
     - term: Auditory Simon task
       type: 4
     - term: Emotional Simon task
@@ -20082,7 +20082,7 @@ task:
     - term: Go/No-Go Simon task
       type: 4
     - term: Simon congruency effect
-      type: 6
+      type: 5
     - term: Simon paradigm
       type: 1
     - term: Spatial compatibility task
@@ -20238,9 +20238,9 @@ task:
     - term: stop-signal procedure
       type: 1
     - term: stop signal reaction time
-      type: 6
+      type: 5
     - term: stop-signal reaction time
-      type: 6
+      type: 5
     - term: stop signal delay task
       type: 1
     - term: stop-signal delay task
@@ -20633,11 +20633,11 @@ task:
     - term: centre fixation
       type: 5
     - term: fixation baseline
-      type: 6
+      type: 5
     - term: fixation block
-      type: 6
+      type: 5
     - term: fixation condition
-      type: 6
+      type: 5
     - term: fixation cross
       type: 6
     - term: fixation cross task
@@ -20645,7 +20645,7 @@ task:
     - term: fixation dot
       type: 6
     - term: fixation only
-      type: 6
+      type: 5
     - term: fixation point
       type: 6
     - term: foveal fixation
@@ -20844,7 +20844,7 @@ task:
     - term: own name breakthrough
       type: 1
     - term: own-name effect
-      type: 6
+      type: 5
     - term: breakthrough of the unattended
       type: 1
     - term: dichotic listening SON
@@ -20883,7 +20883,7 @@ task:
     - term: chord MMN
       type: 1
     - term: chord mismatch negativity
-      type: 6
+      type: 5
     - term: chord MMN paradigm
       type: 1
     - term: major-minor chord oddball
@@ -21034,13 +21034,13 @@ task:
     - term: illusory conjunction paradigm
       type: 6
     - term: feature binding task
-      type: 6
+      type: 5
     - term: visual feature binding task
-      type: 6
+      type: 5
     - term: attentional binding task
       type: 6
     - term: feature integration task
-      type: 6
+      type: 5
     - term: conjunction search paradigm
       type: 1
     - term: color-shape conjunction task
@@ -21165,23 +21165,23 @@ task:
       within an fMRI-eye-tracking coregistration study.
     synonyms:
     - term: fMRI-ET
-      type: 6
+      type: 5
     - term: fMRI-eyetracking
-      type: 6
+      type: 5
     - term: fMRI eye tracking
-      type: 6
+      type: 5
     - term: in-scanner eye tracking
-      type: 6
+      type: 5
     - term: MR-compatible eye tracking
-      type: 6
+      type: 5
     - term: simultaneous fMRI-eyetracking
-      type: 6
+      type: 5
     - term: concurrent fMRI-eyetracking
-      type: 6
+      type: 5
     - term: eyetracking during fMRI
-      type: 6
+      type: 5
     - term: gaze tracking in fMRI
-      type: 6
+      type: 5
     - term: oculomotor task
       type: 5
     - term: oculomotor control task
@@ -22660,7 +22660,7 @@ task:
     - term: action ownership
       type: 6
     - term: sense of control
-      type: 6
+      type: 1
     - term: perceived control
       type: 6
     - term: sensory attenuation task
@@ -22750,15 +22750,15 @@ task:
     - term: uncoerced agency
       type: 1
     - term: voluntary action task
-      type: 6
+      type: 5
     - term: voluntary agency task
       type: 1
     - term: self-generated action task
-      type: 6
+      type: 5
     - term: endogenous action task
-      type: 6
+      type: 5
     - term: free decision task
-      type: 6
+      type: 5
     - term: feeling of agency task
       type: 5
     codes:
@@ -23191,15 +23191,15 @@ task:
     - term: attention modulated MMN
       type: 1
     - term: passive MMN task
-      type: 6
+      type: 4
     - term: active MMN task
-      type: 6
+      type: 4
     - term: unattended MMN task
-      type: 6
+      type: 4
     - term: attended MMN task
-      type: 6
+      type: 4
     - term: preattentive MMN task
-      type: 6
+      type: 4
     - term: MMN distraction paradigm
       type: 1
     - term: auditory attention MMN paradigm
@@ -23211,9 +23211,9 @@ task:
     - term: mismatch negativity attention task
       type: 1
     - term: passive auditory oddball task
-      type: 6
+      type: 4
     - term: active auditory oddball task
-      type: 6
+      type: 4
     - term: visual distraction auditory MMN
       type: 4
     - term: MMN attention paradigm
@@ -23403,9 +23403,9 @@ task:
     - term: social attention paradigm
       type: 5
     - term: gaze following task
-      type: 6
+      type: 5
     - term: gaze-following task
-      type: 6
+      type: 5
     - term: directional cueing task
       type: 5
     - term: directional cuing task
@@ -24965,7 +24965,7 @@ task:
     - term: Panamath task
       type: 4
     - term: Numerical distance effect paradigm
-      type: 6
+      type: 5
     - term: Magnitude effect paradigm
       type: 1
     - term: Reward magnitude comparison task
@@ -25997,11 +25997,11 @@ task:
     - term: savings
       type: 6
     - term: savings effect
-      type: 6
+      type: 5
     - term: memory savings
-      type: 6
+      type: 5
     - term: relearning savings
-      type: 6
+      type: 5
     - term: Re-acq
       type: 2
     - term: response reacquisition
@@ -27963,7 +27963,7 @@ task:
     - term: effector transfer task
       type: 5
     - term: effector-independent sequence learning
-      type: 6
+      type: 5
     - term: motor sequence transfer task
       type: 5
     codes:
@@ -28043,9 +28043,9 @@ task:
     - term: 6-min walk test
       type: 1
     - term: 6MWD
-      type: 6
+      type: 5
     - term: Six-Minute Walk Distance
-      type: 6
+      type: 5
     - term: 6 minute walk
       type: 1
     - term: timed walk test
@@ -29920,9 +29920,9 @@ task:
     - term: sequential finger movements
       type: 6
     - term: finger-tapping task
-      type: 6
+      type: 5
     - term: fingertapping task
-      type: 6
+      type: 5
     - term: FTT
       type: 6
     - term: FOT
@@ -29975,9 +29975,9 @@ task:
       system, typically involving observation and execution of actions.
     synonyms:
     - term: AOT
-      type: 6
+      type: 4
     - term: action observation task
-      type: 6
+      type: 4
     - term: action observation-execution task
       type: 1
     - term: action perception task
@@ -29985,7 +29985,7 @@ task:
     - term: action understanding task
       type: 6
     - term: action-observation paradigm
-      type: 6
+      type: 4
     - term: imitation task
       type: 4
     - term: intention understanding task
@@ -30842,7 +30842,7 @@ task:
     - term: finger chord task
       type: 4
     - term: finger motor sequence task
-      type: 6
+      type: 5
     - term: finger sequence learning task
       type: 6
     - term: instructed finger sequence task
@@ -31030,11 +31030,11 @@ task:
     - term: oculomotor paradigm
       type: 1
     - term: eye-tracking task
-      type: 6
+      type: 5
     - term: eyetracking task
-      type: 6
+      type: 5
     - term: eye tracking task
-      type: 6
+      type: 5
     - term: eye movement paradigm
       type: 1
     - term: eye-movement paradigm
@@ -31243,17 +31243,17 @@ task:
     - term: vibratory proprioceptive stimulation
       type: 1
     - term: proprioceptive illusion
-      type: 6
+      type: 5
     - term: kinesthetic illusion
-      type: 6
+      type: 5
     - term: kinaesthetic illusion
-      type: 6
+      type: 5
     - term: illusory limb movement
-      type: 6
+      type: 5
     - term: movement illusion paradigm
-      type: 6
+      type: 5
     - term: vibratory illusion
-      type: 6
+      type: 5
     - term: vibrotactile tendon stimulation
       type: 1
     dataset_codes:
@@ -31486,9 +31486,9 @@ task:
     - term: complex gait task
       type: 5
     - term: adaptive locomotion
-      type: 6
+      type: 5
     - term: adaptive walking
-      type: 6
+      type: 5
     - term: visually guided walking
       type: 6
     - term: targeted stepping task
@@ -31892,7 +31892,7 @@ task:
     - term: lower limb MI localizer
       type: 5
     - term: Cast dataset leg MI
-      type: 6
+      type: 5
     - term: half-imagery leg localizer
       type: 1
     - term: leg imagery task
@@ -31904,7 +31904,7 @@ task:
     - term: lower extremity imagery localizer
       type: 5
     - term: Cast study leg MI
-      type: 6
+      type: 5
     - term: leg movement imagery localizer
       type: 5
     - term: leg somatomotor imagery task
@@ -31932,13 +31932,13 @@ task:
     - term: Cast leg localizer half LM
       type: 1
     - term: half leg movement localizer
-      type: 6
+      type: 1
     - term: half leg motor localizer
       type: 1
     - term: leg movement localizer half LM
       type: 1
     - term: lower extremity motor localizer Cast
-      type: 6
+      type: 5
     - term: Cast dataset half LM
       type: 1
     - term: half-LM leg motor task
@@ -31956,7 +31956,7 @@ task:
     - term: half-LM lower limb localizer
       type: 1
     - term: half leg movement task
-      type: 6
+      type: 1
     - term: task-legloc_acq-halflm
       type: 1
     - term: task-leglocalizer_halflm
@@ -32548,9 +32548,9 @@ task:
     - term: right foot mechanical stimulation
       type: 4
     - term: right foot SSEP
-      type: 6
+      type: 4
     - term: right foot SEP
-      type: 6
+      type: 4
     - term: right pedal somatosensory stimulation
       type: 1
     - term: right toe stimulation
@@ -32599,9 +32599,9 @@ task:
     - term: right hand mechanical stimulation
       type: 4
     - term: right hand SSEP
-      type: 6
+      type: 4
     - term: right hand SEP
-      type: 6
+      type: 4
     - term: right index finger stimulation
       type: 4
     - term: right digit stimulation
@@ -32880,9 +32880,9 @@ task:
     - term: glenohumeral abduction task
       type: 1
     - term: deltoid motor task
-      type: 6
+      type: 5
     - term: deltoid activation task
-      type: 6
+      type: 5
     - term: isometric shoulder abduction task
       type: 4
     - term: shoulder abduction movement task
@@ -32890,7 +32890,7 @@ task:
     - term: shoulder elevation task
       type: 6
     - term: arm elevation task
-      type: 6
+      type: 5
     - term: shoulder abduction motor paradigm
       type: 1
     - term: active shoulder abduction task
@@ -33088,13 +33088,13 @@ task:
     - term: 15-second posturography
       type: 1
     - term: 15s body sway
-      type: 6
+      type: 5
     - term: 15-second body sway
-      type: 6
+      type: 5
     - term: 15s postural sway
-      type: 6
+      type: 5
     - term: 15-second postural sway
-      type: 6
+      type: 5
     - term: 15-sec static balance
       type: 1
     - term: 15-second static balance
@@ -33228,17 +33228,17 @@ task:
     - term: axial motor imagery task
       type: 5
     - term: imagined trunk flexion
-      type: 6
+      type: 4
     - term: imagined trunk extension
-      type: 6
+      type: 4
     - term: imaginary trunk movement
       type: 5
     - term: covert trunk movement
       type: 5
     - term: trunk kinesthetic motor imagery
-      type: 6
+      type: 4
     - term: trunk kinaesthetic motor imagery
-      type: 6
+      type: 4
     - term: CAST trunk MI
       type: 2
     - term: CAST torso MI
@@ -33288,9 +33288,9 @@ task:
     - term: trunk somatotopy task
       type: 5
     - term: abdominal motor task
-      type: 6
+      type: 4
     - term: paraspinal motor task
-      type: 6
+      type: 4
     - term: trunk contraction task
       type: 5
     - term: trunk motor fMRI task
@@ -33322,7 +33322,7 @@ task:
     - term: Torso movement and imagery localizer (Cast)
       type: 1
     - term: Cast dataset trunk motor mapper
-      type: 6
+      type: 5
     - term: Core motor imagery/execution task (Cast)
       type: 1
     - term: Cast half imagery trunk motor localizer
@@ -33352,17 +33352,17 @@ task:
       trunk movement, specific to the Cast Dataset.
     synonyms:
     - term: Cast trunk motor localizer
-      type: 6
+      type: 5
     - term: Cast torso motor localizer
-      type: 6
+      type: 5
     - term: Cast dataset trunk motor task
-      type: 6
+      type: 5
     - term: Trunk motor execution task (Cast)
       type: 1
     - term: Torso motor execution task (Cast)
       type: 1
     - term: Axial motor localizer (Cast)
-      type: 6
+      type: 5
     - term: Overt trunk movement localizer (Cast)
       type: 1
     - term: Half-movement torso localizer (Cast)
@@ -33378,9 +33378,9 @@ task:
     - term: Torso movement execution (Cast)
       type: 1
     - term: Cast trunk task
-      type: 6
+      type: 5
     - term: Cast torso task
-      type: 6
+      type: 5
     - term: Physical trunk movement localizer (Cast)
       type: 1
     - term: Actual torso movement task (Cast)
@@ -34761,13 +34761,13 @@ task:
       related to laryngeal function.
     synonyms:
     - term: overt speech task
-      type: 6
+      type: 5
     - term: overt vocalization
       type: 1
     - term: overt vocalisation
       type: 1
     - term: speech articulation task
-      type: 6
+      type: 5
     - term: phonation task
       type: 4
     - term: vocal production task
@@ -34783,7 +34783,7 @@ task:
     - term: vocalisation paradigm
       type: 1
     - term: overt speech production
-      type: 6
+      type: 5
     - term: phonation paradigm
       type: 4
     - term: speech motor control task
@@ -34807,9 +34807,9 @@ task:
     description: A task involving the motor act of producing speech sounds or words.
     synonyms:
     - term: overt speech task
-      type: 6
+      type: 5
     - term: overt speech production
-      type: 6
+      type: 5
     - term: overt articulation
       type: 1
     - term: articulatory task
@@ -34821,9 +34821,9 @@ task:
     - term: articulatory motor task
       type: 1
     - term: vocalization task
-      type: 6
+      type: 5
     - term: overt vocalization
-      type: 6
+      type: 5
     - term: motor speech task
       type: 1
     - term: speech execution task
@@ -34835,7 +34835,7 @@ task:
     - term: articulatory paradigm
       type: 1
     - term: overt speech paradigm
-      type: 6
+      type: 5
     - term: phonetic production
       type: 1
     - term: speech motor paradigm
@@ -35025,7 +35025,7 @@ task:
     - term: silent speech task
       type: 5
     - term: speech neuroprosthesis
-      type: 6
+      type: 5
     - term: subvocal speech recognition
       type: 1
     - term: thought-to-speech
@@ -36164,7 +36164,7 @@ task:
     - term: functional localizer for semantics
       type: 1
     - term: language localiser
-      type: 6
+      type: 5
     - term: language network localizer
       type: 6
     - term: meaning processing localizer
@@ -36702,9 +36702,9 @@ task:
     - term: RSVP stream
       type: 5
     - term: attentional blink language task
-      type: 6
+      type: 4
     - term: linguistic attentional blink
-      type: 6
+      type: 4
     - term: serial reading task
       type: 1
     - term: serial visual word presentation
@@ -36785,9 +36785,9 @@ task:
     - term: animate inanimate task
       type: 4
     - term: concrete-abstract task
-      type: 6
+      type: 4
     - term: concrete abstract task
-      type: 6
+      type: 4
     - term: semantic categorization paradigm
       type: 1
     - term: semantic classification paradigm
@@ -36864,9 +36864,9 @@ task:
     - term: spoken language semantics
       type: 1
     - term: auditory sentence processing
-      type: 6
+      type: 5
     - term: auditory sentence comprehension
-      type: 6
+      type: 5
     - term: auditory language comprehension
       type: 5
     - term: continuous speech comprehension
@@ -37178,7 +37178,7 @@ task:
     - term: alphabetical sequence task
       type: 6
     - term: letter categorization task
-      type: 6
+      type: 5
     - term: letter identification task
       type: 6
     - term: alphabet task
@@ -37282,7 +37282,7 @@ task:
     - term: Rule Abstraction Task
       type: 5
     - term: Statistical Grammar Learning
-      type: 6
+      type: 5
     - term: Synthetic Grammar Learning
       type: 1
     dataset_codes:
@@ -37628,7 +37628,7 @@ task:
     - term: DAF task
       type: 2
     - term: Lee effect
-      type: 6
+      type: 5
     - term: auditory feedback delay
       type: 1
     - term: auditory feedback perturbation
@@ -37715,7 +37715,7 @@ task:
       with a focus on cortical responses.
     synonyms:
     - term: cortical entrainment to diotic speech
-      type: 6
+      type: 5
     - term: diotic auditory attention task
       type: 1
     - term: diotic connected speech paradigm
@@ -37737,15 +37737,15 @@ task:
     - term: diotic speech attention task
       type: 1
     - term: diotic speech entrainment
-      type: 6
+      type: 5
     - term: diotic speech envelope reconstruction
-      type: 6
+      type: 5
     - term: diotic speech envelope tracking
-      type: 6
+      type: 5
     - term: diotic story listening
       type: 4
     - term: neural tracking of diotic speech
-      type: 6
+      type: 5
     dataset_codes:
     - raw: exp1DioticCortex
       datasets:
@@ -37760,37 +37760,37 @@ task:
       with a focus on subcortical responses.
     synonyms:
     - term: Speech ABR
-      type: 6
+      type: 5
     - term: cABR
-      type: 6
+      type: 5
     - term: Speech-evoked ABR
-      type: 6
+      type: 5
     - term: Auditory brainstem response to speech
-      type: 6
+      type: 5
     - term: Frequency-following response to speech
-      type: 6
+      type: 5
     - term: Speech FFR
-      type: 6
+      type: 5
     - term: Brainstem encoding of speech
-      type: 6
+      type: 5
     - term: Subcortical encoding of speech
-      type: 6
+      type: 5
     - term: Envelope following response to speech
-      type: 6
+      type: 5
     - term: Speech EFR
-      type: 6
+      type: 5
     - term: Neural phase-locking to speech
-      type: 6
+      type: 5
     - term: Subcortical representation of speech
-      type: 6
+      type: 5
     - term: Inferior colliculus speech processing
-      type: 6
+      type: 5
     - term: Brainstem speech representation
-      type: 6
+      type: 5
     - term: Binaural speech ABR
-      type: 6
+      type: 5
     - term: Human auditory brainstem response to speech
-      type: 6
+      type: 5
     dataset_codes:
     - raw: exp1DioticSubcortex
       datasets:
@@ -39049,9 +39049,9 @@ task:
     - term: meaning coherence judgement task
       type: 4
     - term: N400 paradigm
-      type: 6
+      type: 5
     - term: P600 paradigm
-      type: 6
+      type: 5
     - term: phrase structure violation task
       type: 4
     - term: semantic anomaly detection task
@@ -39270,9 +39270,9 @@ task:
     - term: RTA
       type: 4
     - term: verbal protocol analysis
-      type: 6
+      type: 5
     - term: VPA
-      type: 6
+      type: 5
     - term: process tracing
       type: 5
     codes:
@@ -39676,15 +39676,15 @@ task:
     - term: point-light walker task
       type: 6
     - term: animate/inanimate task
-      type: 6
+      type: 4
     - term: animate vs inanimate task
-      type: 6
+      type: 4
     - term: living/non-living task
-      type: 6
+      type: 4
     - term: living/nonliving task
-      type: 6
+      type: 4
     - term: living vs nonliving task
-      type: 6
+      type: 4
     - term: animate event perception
       type: 1
     - term: agency detection task
@@ -39909,13 +39909,13 @@ task:
       to investigate somatosensory processing or pain perception.
     synonyms:
     - term: CHEPs
-      type: 6
+      type: 4
     - term: contact cold stimulation
       type: 4
     - term: contact heat
       type: 4
     - term: contact heat evoked potentials
-      type: 6
+      type: 4
     - term: contact heat stimulation
       type: 4
     - term: innocuous thermal stimulation
@@ -39967,39 +39967,39 @@ task:
     - term: brain taste map
       type: 1
     - term: cortical taste representation
-      type: 6
+      type: 5
     - term: gustatory chemotopy
       type: 1
     - term: gustatory coding
-      type: 6
+      type: 5
     - term: gustatory localizer
       type: 1
     - term: gustatory mapping
       type: 1
     - term: gustatory quality coding
-      type: 6
+      type: 5
     - term: gustatory quality representation
-      type: 6
+      type: 5
     - term: gustatory representation
-      type: 6
+      type: 5
     - term: gustatory topography
       type: 1
     - term: neural coding of taste
-      type: 6
+      type: 5
     - term: neural representation of taste
-      type: 6
+      type: 5
     - term: taste coding
-      type: 6
+      type: 5
     - term: taste localizer
       type: 1
     - term: taste quality coding
-      type: 6
+      type: 5
     - term: taste quality localization
       type: 1
     - term: taste quality representation
-      type: 6
+      type: 5
     - term: taste representation
-      type: 6
+      type: 5
     - term: tastant mapping
       type: 1
     codes:
@@ -40075,11 +40075,11 @@ task:
     - term: chemosensory social processing
       type: 1
     - term: chemosignal perception
-      type: 6
+      type: 5
     - term: emotional olfaction
       type: 1
     - term: human chemosignal processing
-      type: 6
+      type: 5
     - term: odor-cued social judgment task
       type: 4
     - term: olfactory aggression task
@@ -40420,7 +40420,7 @@ task:
     - term: pRF ring mapping
       type: 1
     - term: population receptive field eccentricity
-      type: 6
+      type: 5
     - term: ring localizer
       type: 1
     - term: visual field eccentricity mapping
@@ -40681,9 +40681,9 @@ task:
     - term: auditory spelling task
       type: 4
     - term: phoneme-grapheme correspondence
-      type: 6
+      type: 5
     - term: phoneme to grapheme correspondence
-      type: 6
+      type: 5
     dataset_codes:
     - raw: audortho
       datasets:
@@ -40915,13 +40915,13 @@ task:
     - term: gustatory hedonic task
       type: 1
     - term: flavor reward paradigm
-      type: 6
+      type: 5
     - term: flavour reward paradigm
-      type: 6
+      type: 5
     - term: taste reward paradigm
-      type: 6
+      type: 5
     - term: taste reward task
-      type: 6
+      type: 5
     - term: flavor rating task
       type: 5
     - term: flavour rating task
@@ -41475,7 +41475,7 @@ task:
     - term: faces task
       type: 1
     - term: face stimuli
-      type: 6
+      type: 5
     - term: face processing
       type: 1
     - term: face processing task
@@ -41922,7 +41922,7 @@ task:
     - term: three-dimensional motion discrimination
       type: 4
     - term: dynamic stereopsis
-      type: 6
+      type: 4
     - term: kinetic depth perception
       type: 6
     - term: 3D trajectory perception
@@ -42602,7 +42602,7 @@ task:
     - term: contracting concentric rings
       type: 4
     - term: eccentricity mapping stimulus
-      type: 6
+      type: 4
     - term: eccentricity ring stimulus
       type: 1
     - term: concentric ring SSVEP
@@ -42674,7 +42674,7 @@ task:
     - term: RDS
       type: 4
     - term: SFM task
-      type: 6
+      type: 4
     - term: cloud of dots task
       type: 1
     - term: coherent motion task
@@ -42704,7 +42704,7 @@ task:
     - term: random-dot kinematogram
       type: 4
     - term: structure from motion task
-      type: 6
+      type: 4
     - term: subitizing task
       type: 4
     codes:
@@ -42744,7 +42744,7 @@ task:
     - term: interocular stimulation
       type: 1
     - term: interocular suppression
-      type: 6
+      type: 4
     - term: separate eye stimulation
       type: 1
     - term: separate-eye stimulation
@@ -43630,13 +43630,13 @@ task:
     - term: MR task
       type: 5
     - term: Shepard-Metzler task
-      type: 6
+      type: 4
     - term: Shepard Metzler task
-      type: 6
+      type: 4
     - term: Shepard-Metzler paradigm
-      type: 6
+      type: 4
     - term: mental object rotation
-      type: 6
+      type: 4
     - term: dynamic spatial imagery
       type: 1
     - term: mental spatial transformation
@@ -43646,11 +43646,11 @@ task:
     - term: dynamic motor imagery
       type: 6
     - term: body part mental rotation
-      type: 6
+      type: 4
     - term: mental rotation of body parts
-      type: 6
+      type: 4
     - term: 3D mental rotation
-      type: 6
+      type: 4
     - term: mental rotation paradigm
       type: 5
     codes:
@@ -43904,9 +43904,9 @@ task:
     - term: visual motion localiser
       type: 5
     - term: random dot motion paradigm
-      type: 6
+      type: 5
     - term: random dot motion task
-      type: 6
+      type: 5
     - term: motion perception localiser
       type: 5
     codes:
@@ -43932,9 +43932,9 @@ task:
     - term: motor rotation task
       type: 4
     - term: motor adaptation task
-      type: 6
+      type: 4
     - term: visuomotor adaptation task
-      type: 6
+      type: 4
     - term: rotational adaptation task
       type: 4
     - term: spatial rotation task
@@ -43954,7 +43954,7 @@ task:
     - term: object rotation task
       type: 4
     - term: spatial transformation task
-      type: 6
+      type: 4
     - term: full-body rotation
       type: 4
     - term: joystick rotation task
@@ -44230,7 +44230,7 @@ task:
     - term: V3 functional localiser
       type: 1
     - term: V3 retinotopic mapping
-      type: 6
+      type: 4
     - term: V3 TMS
       type: 4
     - term: V3 mapping task
@@ -44366,7 +44366,7 @@ task:
     - term: action perception
       type: 1
     - term: biological motion perception
-      type: 6
+      type: 4
     - term: biological motion recognition
       type: 4
     - term: human activity recognition
@@ -44712,7 +44712,7 @@ task:
       a deep state of consciousness, as part of a study on altered states of consciousness.
     synonyms:
     - term: AEP during sleep
-      type: 6
+      type: 4
     - term: DoC auditory paradigm
       type: 6
     - term: MMN under anesthesia
@@ -44724,7 +44724,7 @@ task:
     - term: anesthesia auditory paradigm
       type: 1
     - term: auditory oddball during sleep
-      type: 6
+      type: 4
     - term: auditory oddball under anesthesia
       type: 4
     - term: auditory processing during sleep
@@ -45584,7 +45584,7 @@ task:
     - term: RDS task
       type: 4
     - term: slant discrimination task
-      type: 6
+      type: 4
     - term: binocular depth task
       type: 1
     - term: 3D depth perception task
@@ -45660,9 +45660,9 @@ task:
     - term: comprehensive functional localizer
       type: 1
     - term: EvLab localizer
-      type: 6
+      type: 5
     - term: Fedorenko localizer
-      type: 6
+      type: 5
     - term: fMRI localizer
       type: 5
     - term: functional localiser
@@ -45678,7 +45678,7 @@ task:
     - term: kitchen sink localizer
       type: 1
     - term: MD system localizer
-      type: 6
+      type: 5
     - term: multi-contrast localizer
       type: 1
     - term: multi-domain localizer
@@ -46045,7 +46045,7 @@ task:
     - term: predictive visual processing
       type: 1
     - term: visual predictive coding
-      type: 6
+      type: 5
     - term: expectation-guided vision
       type: 1
     - term: expectation-driven visual perception
@@ -46107,9 +46107,9 @@ task:
     - term: novelty effect
       type: 6
     - term: nociceptive repetition suppression
-      type: 6
+      type: 5
     - term: pain repetition suppression
-      type: 6
+      type: 5
     - term: stimulus repetition effect
       type: 5
     dataset_codes:
@@ -47178,9 +47178,9 @@ task:
     - term: color-mass illusion
       type: 1
     - term: dark is heavy stereotype
-      type: 6
+      type: 5
     - term: dark-is-heavy bias
-      type: 6
+      type: 5
     - term: luminance-weight illusion
       type: 1
     - term: color-cued weight judgment
@@ -47204,7 +47204,7 @@ task:
     - term: color-cued mass judgment
       type: 1
     - term: dark-heavy heuristic
-      type: 6
+      type: 5
     codes:
     - masscolor
   intuitive_physics_mass_friction:
@@ -47242,9 +47242,9 @@ task:
     - term: weight estimation task
       type: 6
     - term: relative mass judgment
-      type: 6
+      type: 5
     - term: surface friction judgment
-      type: 6
+      type: 5
     - term: slipperiness estimation
       type: 6
     - term: force dynamics task
@@ -47403,9 +47403,9 @@ task:
     - term: morph categorisation task
       type: 4
     - term: categorical perception task
-      type: 6
+      type: 4
     - term: category boundary task
-      type: 6
+      type: 4
     - term: digital image morphing task
       type: 1
     - term: face morph task
@@ -47425,7 +47425,7 @@ task:
     - term: morph discrimination task
       type: 4
     - term: perceptual boundary task
-      type: 6
+      type: 4
     - term: perceptual morphing task
       type: 1
     - term: stimulus morphing paradigm
@@ -47500,9 +47500,9 @@ task:
     - term: population-receptive-field mapping
       type: 1
     - term: pRF modelling
-      type: 6
+      type: 5
     - term: population receptive field modelling
-      type: 6
+      type: 5
     - term: retinotopic mapping
       type: 5
     - term: retinotopy task
@@ -47516,7 +47516,7 @@ task:
     - term: sweeping bar task
       type: 4
     - term: wedge and ring task
-      type: 6
+      type: 4
     - term: forward-model retinotopy
       type: 1
     - term: forward modeling retinotopy
@@ -48800,7 +48800,7 @@ task:
       of a central stimulus is inhibited by the presence of surrounding stimuli.
     synonyms:
     - term: center-surround antagonism
-      type: 6
+      type: 5
     - term: center-surround interaction
       type: 5
     - term: center-surround paradigm
@@ -49102,13 +49102,13 @@ task:
     - term: rod-and-frame test
       type: 4
     - term: subjective visual vertical
-      type: 6
+      type: 4
     - term: subjective visual vertical task
-      type: 6
+      type: 4
     - term: SVV task
-      type: 6
+      type: 4
     - term: SVV paradigm
-      type: 6
+      type: 4
     - term: RFT paradigm
       type: 4
     - term: RFT task
@@ -49124,9 +49124,9 @@ task:
     - term: oculogravic illusion
       type: 6
     - term: gabor tilt task
-      type: 6
+      type: 4
     - term: grating tilt task
-      type: 6
+      type: 4
     - term: subjective visual horizontal
       type: 6
     - term: SVH task
@@ -49703,9 +49703,9 @@ task:
     - term: aversive recapitulation
       type: 1
     - term: fear memory reactivation
-      type: 6
+      type: 5
     - term: threat memory reactivation
-      type: 6
+      type: 5
     - term: punishment replay
       type: 1
     - term: avoidance learning replay
@@ -49758,7 +49758,7 @@ task:
     - term: social trait judgement task
       type: 5
     - term: facial trait judgment task
-      type: 6
+      type: 4
     - term: character evaluation task
       type: 5
     - term: reliability judgment task
@@ -49990,11 +49990,11 @@ task:
     - term: emotion-focused neurofeedback
       type: 1
     - term: affective BCI
-      type: 6
+      type: 5
     - term: emotion BCI
-      type: 6
+      type: 5
     - term: emotional brain-computer interface
-      type: 6
+      type: 5
     - term: mood regulation neurofeedback
       type: 1
     - term: limbic neurofeedback
@@ -50445,13 +50445,13 @@ task:
     - term: intertemporal choice paradigm
       type: 5
     - term: BDM auction
-      type: 6
+      type: 5
     - term: BDM auction task
-      type: 6
+      type: 5
     - term: Becker-DeGroot-Marschak auction
-      type: 6
+      type: 5
     - term: Becker-DeGroot-Marschak bidding
-      type: 6
+      type: 5
     - term: willingness-to-pay task
       type: 6
     - term: WTP paradigm
@@ -50512,7 +50512,7 @@ task:
     - term: food two-alternative forced choice task
       type: 4
     - term: food valuation task
-      type: 6
+      type: 5
     - term: food WTP task
       type: 6
     - term: food willingness-to-pay task
@@ -50701,17 +50701,17 @@ task:
     - term: operant learning
       type: 1
     - term: model-free RL
-      type: 6
+      type: 5
     - term: model-based RL
-      type: 6
+      type: 4
     - term: model-free reinforcement learning
-      type: 6
+      type: 5
     - term: model-based reinforcement learning
-      type: 6
+      type: 4
     - term: temporal difference learning
-      type: 6
+      type: 5
     - term: TD learning
-      type: 6
+      type: 5
     - term: probabilistic reinforcement learning
       type: 4
     - term: probabilistic reward learning
@@ -51111,7 +51111,7 @@ task:
     - term: Diagnostic Interview
       type: 6
     - term: Dyadic conversation
-      type: 6
+      type: 5
     - term: Forensic Interview
       type: 4
     - term: Narrative Interview
@@ -51125,7 +51125,7 @@ task:
     - term: Semi-structured Interview
       type: 4
     - term: Spoken dialogue task
-      type: 6
+      type: 5
     - term: Structured Interview
       type: 4
     - term: Unstructured Interview
@@ -51300,7 +51300,7 @@ task:
     - term: reward gambling task
       type: 1
     - term: monetary reward task
-      type: 6
+      type: 5
     - term: decision-making under risk task
       type: 5
     - term: decision making under risk task
@@ -51798,7 +51798,7 @@ task:
     description: This task involves general processing or experience of emotions.
     synonyms:
     - term: emotional arousal
-      type: 6
+      type: 5
     - term: general emotion processing
       type: 1
     - term: emotional processing
@@ -51859,11 +51859,11 @@ task:
     - term: ER
       type: 2
     - term: sad faces
-      type: 6
+      type: 4
     - term: fearful faces
-      type: 6
+      type: 4
     - term: emotional stimuli
-      type: 6
+      type: 5
     - term: emotion processing
       type: 5
     - term: emotion regulation
@@ -51948,13 +51948,13 @@ task:
     - term: Emotional pain paradigm
       type: 5
     - term: Pain empathy task
-      type: 6
+      type: 5
     - term: Pain empathy paradigm
-      type: 6
+      type: 5
     - term: Empathy for pain task
-      type: 6
+      type: 5
     - term: Empathy for pain paradigm
-      type: 6
+      type: 5
     - term: Vicarious pain task
       type: 6
     - term: Vicarious pain paradigm
@@ -52111,13 +52111,13 @@ task:
     - term: face-to-face interaction task
       type: 4
     - term: hyperscanning experiment
-      type: 6
+      type: 4
     - term: hyperscanning task
-      type: 6
+      type: 4
     - term: inter-brain coupling experiment
-      type: 6
+      type: 4
     - term: inter-brain synchrony task
-      type: 6
+      type: 4
     - term: interactive dyad paradigm
       type: 1
     - term: interpersonal interaction task
@@ -52133,7 +52133,7 @@ task:
     - term: two-person interaction
       type: 1
     - term: two-person neuroscience
-      type: 6
+      type: 5
     dataset_codes:
     - raw: SIdyads
       datasets:
@@ -52160,7 +52160,7 @@ task:
     - term: ToM localizer
       type: 6
     - term: mentalizing task
-      type: 6
+      type: 5
     - term: social animation task
       type: 4
     - term: Heider-Simmel task
@@ -52170,11 +52170,11 @@ task:
     - term: pSTS functional localizer
       type: 1
     - term: pSTS mentalizing task
-      type: 6
+      type: 5
     - term: pSTS biological motion task
       type: 6
     - term: pSTS theory of mind task
-      type: 6
+      type: 5
     - term: biological motion localiser
       type: 6
     - term: theory of mind localiser
@@ -52391,7 +52391,7 @@ task:
     - term: false belief paradigm
       type: 1
     - term: false belief performance
-      type: 6
+      type: 5
     - term: false belief stories
       type: 1
     - term: false belief story
@@ -52585,7 +52585,7 @@ task:
     - term: empathic pain task
       type: 5
     - term: perception of others' pain
-      type: 6
+      type: 5
     - term: pain attribution task
       type: 1
     - term: cognitive empathy for pain
@@ -52633,7 +52633,7 @@ task:
     - term: ambivalent decision-making
       type: 5
     - term: cost-benefit decision-making
-      type: 6
+      type: 5
     codes:
     - ARC
     - approachavoid
@@ -52975,11 +52975,11 @@ task:
     - term: SSVEP dyadic action observation
       type: 5
     - term: intermodulation of dissimilar actions
-      type: 6
+      type: 5
     - term: IM response dissimilar actions
-      type: 6
+      type: 5
     - term: nonlinear SSVEP incongruent actions
-      type: 6
+      type: 5
     - term: flicker paradigm incongruent actions
       type: 1
     - term: incongruent action binding SSVEP
@@ -53256,7 +53256,7 @@ task:
       others.
     synonyms:
     - term: compassion meditation
-      type: 6
+      type: 5
     - term: CBCT
       type: 6
     - term: cognitively-based compassion training
@@ -53484,7 +53484,7 @@ task:
     - term: Feedback-based Learning Task
       type: 6
     - term: Temporal Difference Learning Task
-      type: 6
+      type: 5
     - term: TD error task
       type: 4
     - term: Sensory Prediction Error Task
@@ -53875,7 +53875,7 @@ task:
     - term: social dilemma game
       type: 6
     - term: risky-shift paradigm
-      type: 6
+      type: 4
     codes:
     - SRC
   social_memory_cuing:
@@ -54058,7 +54058,7 @@ task:
     - term: sleep-based emotional regulation
       type: 5
     - term: sleep-based fear extinction
-      type: 6
+      type: 4
     - term: sleep-cued fear extinction
       type: 4
     - term: TMR for aversive memories
@@ -54284,7 +54284,7 @@ task:
     - term: dyadic task
       type: 5
     - term: hyperscanning task
-      type: 6
+      type: 4
     - term: interactive task
       type: 5
     - term: joint action task
@@ -54924,7 +54924,7 @@ task:
     - term: 1st vs 3rd person perspective task
       type: 1
     - term: avatar perspective task
-      type: 6
+      type: 4
     - term: egocentric vs allocentric task
       type: 6
     - term: egocentric-allocentric transformation
@@ -54940,17 +54940,17 @@ task:
     - term: self-other perspective taking
       type: 5
     - term: spatial perspective-taking task
-      type: 6
+      type: 5
     - term: viewpoint judgment task
       type: 6
     - term: viewpoint taking task
-      type: 6
+      type: 5
     - term: visual perspective taking
-      type: 6
+      type: 5
     - term: visual perspective-taking task
-      type: 6
+      type: 5
     - term: VPT
-      type: 6
+      type: 5
     dataset_codes:
     - raw: firstthird
       datasets:
@@ -55086,7 +55086,7 @@ task:
     - term: Snack lottery paradigm
       type: 4
     - term: Food probability discounting task
-      type: 6
+      type: 5
     dataset_codes:
     - raw: foodlottery
       datasets:
@@ -55151,7 +55151,7 @@ task:
       novel stimuli based on their associated value.
     synonyms:
     - term: aversive conditioning generalization
-      type: 6
+      type: 5
     - term: aversive generalization
       type: 5
     - term: aversive learning generalisation
@@ -55389,7 +55389,7 @@ task:
     - term: imaginal extinction
       type: 1
     - term: imaginal exposure
-      type: 6
+      type: 5
     - term: imagined extinction
       type: 1
     - term: imagery extinction
@@ -55482,7 +55482,7 @@ task:
     - term: affective picture localizer
       type: 4
     - term: amygdala localizer
-      type: 6
+      type: 4
     - term: emotion localizer
       type: 5
     - term: emotion mapper
@@ -55496,7 +55496,7 @@ task:
     - term: emotion recognition localizer
       type: 5
     - term: emotional face localizer
-      type: 6
+      type: 4
     - term: emotional localizer
       type: 5
     - term: emotional reactivity localizer
@@ -55504,9 +55504,9 @@ task:
     - term: IAPS localizer
       type: 4
     - term: limbic localizer
-      type: 6
+      type: 4
     - term: limbic system localizer
-      type: 6
+      type: 4
     dataset_codes:
     - raw: localizerDetection
       datasets:
@@ -56347,13 +56347,13 @@ task:
     - term: situation processing task
       type: 1
     - term: mentalizing task
-      type: 6
+      type: 5
     - term: mentalising task
-      type: 6
+      type: 5
     - term: ToM task
-      type: 6
+      type: 5
     - term: Theory of Mind task
-      type: 6
+      type: 5
     - term: social attribution task
       type: 6
     - term: social scenario task
@@ -56363,7 +56363,7 @@ task:
     - term: situation comprehension task
       type: 1
     - term: mental state attribution task
-      type: 6
+      type: 5
     - term: social interaction representation
       type: 1
     - term: Heider-Simmel task
@@ -56791,13 +56791,13 @@ task:
     - term: self LKM
       type: 2
     - term: self-compassion meditation
-      type: 6
+      type: 5
     - term: self compassion meditation
-      type: 6
+      type: 5
     - term: self-directed compassion meditation
-      type: 6
+      type: 5
     - term: self-directed compassion task
-      type: 6
+      type: 5
     - term: self-directed metta meditation
       type: 1
     - term: self-directed metta
@@ -56811,7 +56811,7 @@ task:
     - term: lovingkindness to self
       type: 1
     - term: self-compassion task
-      type: 6
+      type: 5
     - term: self-love meditation
       type: 1
     - term: self love meditation
@@ -57324,7 +57324,7 @@ task:
     - term: CO2-BOLD
       type: 1
     - term: CVR mapping
-      type: 6
+      type: 5
     - term: hypercapnic breathing
       type: 1
     - term: hypercapnic stimulus
@@ -57696,9 +57696,9 @@ task:
     - term: simultaneous TMS-EEG run 1
       type: 1
     - term: TMS-evoked potential 1
-      type: 6
+      type: 5
     - term: TEP recording 1
-      type: 6
+      type: 5
     - term: open-loop spTMS-EEG 1
       type: 2
     - term: TMS-EEG coregistration 1
@@ -57708,7 +57708,7 @@ task:
     - term: TMS/EEG v1
       type: 1
     - term: cortical excitability probe 1
-      type: 6
+      type: 5
     - term: transcranial magnetic stimulation-electroencephalography 1
       type: 1
     - term: TMS-EEG protocol 1
@@ -57716,7 +57716,7 @@ task:
     - term: spTMS-EEG block 1
       type: 2
     - term: cortical reactivity measure 1
-      type: 6
+      type: 5
     - term: TMS pulse and probe EEG 1
       type: 1
     dataset_codes:
@@ -57752,13 +57752,13 @@ task:
     - term: co-registered TMS-EEG 2
       type: 1
     - term: TEP recording 2
-      type: 6
+      type: 5
     - term: MEP recording 2
       type: 6
     - term: cortical excitability measurement 2
-      type: 6
+      type: 5
     - term: cortical reactivity mapping 2
-      type: 6
+      type: 5
     - term: navigated TMS-EEG 2
       type: 4
     - term: TMS with concurrent EEG 2
@@ -58204,19 +58204,19 @@ task:
     - term: event-related desynchronization neurofeedback
       type: 1
     - term: SMR neurofeedback
-      type: 6
+      type: 5
     - term: sensorimotor rhythm neurofeedback
-      type: 6
+      type: 5
     - term: mu rhythm neurofeedback
-      type: 6
+      type: 5
     - term: mu band neurofeedback
-      type: 6
+      type: 5
     - term: EEG-based motor imagery BCI
       type: 1
     - term: ERD training
       type: 1
     - term: SMR training
-      type: 6
+      type: 5
     - term: motor imagery brain-machine interface
       type: 1
     - term: EEG MI-NF
@@ -59035,17 +59035,17 @@ task:
     - term: SWS
       type: 2
     - term: slow oscillation
-      type: 6
+      type: 5
     - term: up and down states
-      type: 6
+      type: 5
     - term: deep sleep
       type: 1
     - term: delta sleep
       type: 1
     - term: slow-wave activity
-      type: 6
+      type: 5
     - term: SWA
-      type: 6
+      type: 5
     - term: N3 sleep
       type: 1
     - term: Stage N3
@@ -59067,7 +59067,7 @@ task:
     - term: delta-wave sleep
       type: 1
     - term: slow cortical oscillations
-      type: 6
+      type: 5
     codes:
     - sws
   sleep_state:
@@ -59104,9 +59104,9 @@ task:
     - term: NREM sleep
       type: 4
     - term: PSG
-      type: 6
+      type: 5
     - term: polysomnography
-      type: 6
+      type: 5
     - term: natural sleep
       type: 4
     - term: induced sleep
@@ -59158,7 +59158,7 @@ task:
     - term: ultrasonic hyperthermia
       type: 1
     - term: ultrasonic thermotherapy
-      type: 6
+      type: 5
     dataset_codes:
     - raw: HeatFus
       datasets:
@@ -59356,9 +59356,9 @@ task:
     - term: nonlocal healing
       type: 4
     - term: therapeutic intention
-      type: 6
+      type: 5
     - term: distant intentionality
-      type: 6
+      type: 5
     - term: directed intent therapy
       type: 1
     dataset_codes:
@@ -59386,13 +59386,13 @@ task:
     - term: BH-CVR
       type: 4
     - term: breath-holding task
-      type: 6
+      type: 5
     - term: breath holding task
-      type: 6
+      type: 5
     - term: breath-hold paradigm
-      type: 6
+      type: 5
     - term: breath hold paradigm
-      type: 6
+      type: 5
     - term: paced breathing CVR
       type: 4
     - term: controlled breathing CVR
@@ -59425,7 +59425,7 @@ task:
     - term: cortico-cortical paired-associative stimulation
       type: 1
     - term: cortico-cortical spike-timing dependent plasticity
-      type: 6
+      type: 5
     - term: cortico-cortical PAS
       type: 1
     - term: corticocortical paired associative stimulation
@@ -59451,7 +59451,7 @@ task:
     - term: intrahemispheric PAS
       type: 4
     - term: cortico-cortical STDP
-      type: 6
+      type: 5
     - term: paired cortical stimulation
       type: 5
     - term: TMS-TMS paired associative stimulation
@@ -59484,11 +59484,11 @@ task:
     - term: cortico cortical evoked potentials
       type: 1
     - term: single-pulse electrical stimulation
-      type: 6
+      type: 5
     - term: single pulse electrical stimulation
-      type: 6
+      type: 5
     - term: SPES
-      type: 6
+      type: 5
     - term: CEPs
       type: 2
     - term: direct cortical stimulation evoked potentials
@@ -59547,9 +59547,9 @@ task:
     - term: comfort evaluation
       type: 5
     - term: comfort questionnaire
-      type: 6
+      type: 4
     - term: comfort scale
-      type: 6
+      type: 4
     - term: subjective comfort rating
       type: 5
     - term: tolerability rating
@@ -59646,7 +59646,7 @@ task:
     - term: HRV bio-feedback
       type: 1
     - term: heart rate biofeedback
-      type: 6
+      type: 5
     - term: coherence biofeedback
       type: 1
     - term: HRV training
@@ -59924,7 +59924,7 @@ task:
     - term: Stroboscopic stimulation
       type: 1
     - term: Photic driving
-      type: 6
+      type: 5
     - term: VEP stimulation
       type: 6
     - term: Visual Evoked Potential stimulation
@@ -60122,13 +60122,13 @@ task:
     - term: ASL HRV paced breathing
       type: 1
     - term: HRV training during ASL
-      type: 6
+      type: 5
     - term: ASL cardiorespiratory biofeedback sim
       type: 1
     - term: respiratory biofeedback mimicry ASL
       type: 1
     - term: HRV regulation practice ASL
-      type: 6
+      type: 5
     dataset_codes:
     - raw: trainingMimickingASL
       datasets:
@@ -60467,15 +60467,15 @@ task:
     - term: varying contrast task
       type: 1
     - term: Naka-Rushton function
-      type: 6
+      type: 5
     - term: Naka-Rushton equation
-      type: 6
+      type: 5
     - term: Naka-Rushton model
-      type: 6
+      type: 5
     - term: Hyperbolic ratio function
-      type: 6
+      type: 5
     - term: contrast gain function
-      type: 6
+      type: 5
     - term: contrast curve
       type: 1
     - term: contrast discrimination task
@@ -63952,7 +63952,7 @@ task:
     - term: mind reading
       type: 1
     - term: perspective taking
-      type: 6
+      type: 5
     - term: belief attribution
       type: 4
     - term: ToM
@@ -63964,7 +63964,7 @@ task:
     - term: mindreading
       type: 1
     - term: perspective-taking
-      type: 6
+      type: 5
     - term: social inference
       type: 5
     - term: attribution of mental states
@@ -64065,7 +64065,7 @@ task:
     - term: social exchange
       type: 5
     - term: game theory
-      type: 6
+      type: 5
     - term: fairness task
       type: 4
   moral_cognition:
@@ -64205,7 +64205,7 @@ task:
     - term: sleep monitoring
       type: 1
     - term: sleep staging
-      type: 6
+      type: 5
     - term: polysomnography
       type: 4
     - term: PSG
@@ -64934,7 +64934,7 @@ suffix:
     - mri_anatomical
     synonyms:
     - term: TOF
-      type: 6
+      type: 5
     - term: MR-venography
       type: 1
     - term: BOLD MR-venography

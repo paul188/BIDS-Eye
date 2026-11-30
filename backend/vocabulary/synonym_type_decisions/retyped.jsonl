@@ -1,0 +1,456 @@
+{"column": "task", "concept": "resting_state", "term": "spontaneous activity", "from": 6, "to": 5, "note": "spontaneous-activity studies use rest data"}
+{"column": "task", "concept": "resting_state", "term": "intrinsic activity", "from": 6, "to": 5, "note": "intrinsic-activity studies use rest data"}
+{"column": "task", "concept": "resting_state", "term": "spontaneous fluctuations", "from": 6, "to": 5, "note": "spontaneous-fluctuation studies use rest data"}
+{"column": "task", "concept": "resting_state", "term": "rsFC", "from": 6, "to": 5, "note": "rsFC studies use rest data"}
+{"column": "task", "concept": "resting_state", "term": "rs-FC", "from": 6, "to": 5, "note": "rsFC studies use rest data"}
+{"column": "task", "concept": "resting_state", "term": "intrinsic brain activity", "from": 6, "to": 5, "note": "intrinsic-activity studies use rest data"}
+{"column": "task", "concept": "resting_state", "term": "intrinsic activity", "from": 6, "to": 5, "note": "intrinsic-activity studies use rest data"}
+{"column": "task", "concept": "resting_state", "term": "resting state functional connectivity", "from": 6, "to": 5, "note": "rsFC studies use rest data"}
+{"column": "task", "concept": "resting_state", "term": "resting-state functional connectivity", "from": 6, "to": 5, "note": "rsFC studies use rest data"}
+{"column": "task", "concept": "interictal_state_recording", "term": "spike mapping", "from": 6, "to": 5, "note": "spike mapping is done on interictal recordings"}
+{"column": "task", "concept": "interictal_state_recording_awake", "term": "interictal background activity awake", "from": 6, "to": 5, "note": "awake interictal background is what these recordings hold"}
+{"column": "task", "concept": "interictal_state_recording_awake", "term": "awake interictal epileptiform activity", "from": 6, "to": 5, "note": "awake IED studies use awake interictal recordings"}
+{"column": "task", "concept": "awake_state_monitoring", "term": "vigilance state", "from": 6, "to": 5, "note": "wake is one vigilance state"}
+{"column": "task", "concept": "resting_state_temporal", "term": "resting state temporal connectivity", "from": 6, "to": 5, "note": "temporal connectivity analyses use rest time series"}
+{"column": "task", "concept": "resting_state_temporal", "term": "resting-state temporal connectivity", "from": 6, "to": 5, "note": "temporal connectivity analyses use rest time series"}
+{"column": "task", "concept": "resting_state_post_intervention", "term": "post-intervention RSFC", "from": 6, "to": 5, "note": "post-intervention RSFC uses post-intervention rest scans"}
+{"column": "task", "concept": "resting_state_tms_eeg", "term": "rsTEP", "from": 6, "to": 5, "note": "resting TEP studies use resting TMS-EEG"}
+{"column": "task", "concept": "resting_state_tms_eeg", "term": "rs-TEP", "from": 6, "to": 5, "note": "resting TEP studies use resting TMS-EEG"}
+{"column": "task", "concept": "resting_state_tms_eeg", "term": "resting-state TMS-evoked potentials", "from": 6, "to": 5, "note": "resting TEP studies use resting TMS-EEG"}
+{"column": "task", "concept": "resting_state_tms_eeg", "term": "resting-state TEPs", "from": 6, "to": 5, "note": "resting TEP studies use resting TMS-EEG"}
+{"column": "task", "concept": "audiovisual_scenes_long_duration", "term": "cinematic viewing", "from": 6, "to": 5, "note": "long AV scenes are a kind of film viewing"}
+{"column": "task", "concept": "audiovisual_scenes_long_duration", "term": "film-watching task", "from": 6, "to": 5, "note": "long AV scenes are a kind of film watching"}
+{"column": "task", "concept": "audiovisual_scenes_long_duration", "term": "movie fMRI", "from": 6, "to": 5, "note": "movie fMRI covers long AV scene viewing"}
+{"column": "task", "concept": "audiovisual_scenes_long_duration", "term": "movie-watching paradigm", "from": 6, "to": 5, "note": "long AV scenes are a kind of movie watching"}
+{"column": "task", "concept": "audiovisual_scenes_long_duration", "term": "video watching task", "from": 6, "to": 5, "note": "long AV scenes are a kind of video watching"}
+{"column": "task", "concept": "audiovisual_scenes_short_duration", "term": "short video clips", "from": 6, "to": 5, "note": "short AV scenes are short video clips"}
+{"column": "task", "concept": "audiovisual_scenes_short_duration", "term": "brief video clips", "from": 6, "to": 5, "note": "short AV scenes are brief video clips"}
+{"column": "task", "concept": "audiovisual_scenes_short_duration", "term": "short movie clips", "from": 6, "to": 5, "note": "short AV scenes are short movie clips"}
+{"column": "task", "concept": "audiovisual_scenes_short_duration", "term": "brief movie clips", "from": 6, "to": 5, "note": "short AV scenes are brief movie clips"}
+{"column": "task", "concept": "video_clips_viewing", "term": "dynamic video stimuli", "from": 6, "to": 5, "note": "video clip viewing is viewing of dynamic video stimuli"}
+{"column": "task", "concept": "video_clips_viewing", "term": "film viewing task", "from": 6, "to": 5, "note": "clip viewing is a kind of film viewing"}
+{"column": "task", "concept": "video_clips_viewing", "term": "movie task", "from": 6, "to": 5, "note": "clip viewing is a kind of movie task"}
+{"column": "task", "concept": "video_clips_viewing", "term": "movie viewing task", "from": 6, "to": 5, "note": "clip viewing is a kind of movie viewing"}
+{"column": "task", "concept": "video_clips_viewing", "term": "movie watching task", "from": 6, "to": 5, "note": "clip viewing is a kind of movie watching"}
+{"column": "task", "concept": "drama_narrative_viewing", "term": "emotional film viewing", "from": 6, "to": 5, "note": "drama viewing is emotional film viewing"}
+{"column": "task", "concept": "drama_narrative_viewing", "term": "emotional movie watching", "from": 6, "to": 5, "note": "drama viewing is emotional movie watching"}
+{"column": "task", "concept": "body_video_viewing_b", "term": "biological motion viewing", "from": 6, "to": 5, "note": "body videos are biological motion stimuli"}
+{"column": "task", "concept": "body_video_viewing_b", "term": "biological motion video viewing", "from": 6, "to": 5, "note": "body videos are biological motion videos"}
+{"column": "task", "concept": "affective_music_listening", "term": "music-evoked emotional response", "from": 6, "to": 5, "note": "music-evoked emotion studies use this task"}
+{"column": "task", "concept": "affective_music_listening", "term": "music-induced emotional response", "from": 6, "to": 5, "note": "music-induced emotion studies use this task"}
+{"column": "task", "concept": "naturalistic_dialogue_monologue_long", "term": "naturalistic movie watching", "from": 6, "to": 5, "note": "long dialogue videos are naturalistic movie watching"}
+{"column": "task", "concept": "naturalistic_dialogue_monologue_long", "term": "naturalistic movie-watching", "from": 6, "to": 5, "note": "long dialogue videos are naturalistic movie watching"}
+{"column": "task", "concept": "naturalistic_dialogue_monologue_long", "term": "movie watching paradigm", "from": 6, "to": 5, "note": "a kind of movie watching paradigm"}
+{"column": "task", "concept": "naturalistic_dialogue_monologue_long", "term": "movie-watching paradigm", "from": 6, "to": 5, "note": "a kind of movie watching paradigm"}
+{"column": "task", "concept": "naturalistic_dialogue_monologue_long", "term": "naturalistic film viewing", "from": 6, "to": 5, "note": "a kind of naturalistic film viewing"}
+{"column": "task", "concept": "naturalistic_dialogue_monologue_short", "term": "short movie clip viewing", "from": 6, "to": 5, "note": "short dialogue videos are short movie clips"}
+{"column": "task", "concept": "naturalistic_dialogue_monologue_short", "term": "naturalistic movie clip task", "from": 6, "to": 5, "note": "short dialogue videos are naturalistic movie clips"}
+{"column": "task", "concept": "neural_tracking_to_go", "term": "neural entrainment", "from": 6, "to": 5, "note": "this paradigm measures neural entrainment to speech"}
+{"column": "task", "concept": "neural_tracking_to_go", "term": "cortical tracking", "from": 6, "to": 5, "note": "this paradigm measures cortical tracking"}
+{"column": "task", "concept": "neural_tracking_to_go", "term": "cortical speech tracking", "from": 6, "to": 5, "note": "this paradigm measures cortical speech tracking"}
+{"column": "task", "concept": "neural_tracking_to_go", "term": "TRF paradigm", "from": 6, "to": 5, "note": "TRF studies use continuous-stimulus tracking data"}
+{"column": "task", "concept": "neural_tracking_to_go", "term": "temporal response function paradigm", "from": 6, "to": 5, "note": "TRF studies use continuous-stimulus tracking data"}
+{"column": "task", "concept": "neural_tracking_to_go", "term": "mTRF paradigm", "from": 6, "to": 5, "note": "mTRF studies use continuous-stimulus tracking data"}
+{"column": "task", "concept": "neural_tracking_to_go", "term": "stimulus reconstruction paradigm", "from": 6, "to": 5, "note": "stimulus reconstruction uses tracking data"}
+{"column": "task", "concept": "neural_tracking_to_go", "term": "cortical entrainment", "from": 6, "to": 5, "note": "this paradigm measures cortical entrainment"}
+{"column": "task", "concept": "perception_and_working_memory", "term": "visual working memory task", "from": 6, "to": 5, "note": "this task is a visual WM task"}
+{"column": "task", "concept": "perception_and_working_memory", "term": "VWM task", "from": 6, "to": 5, "note": "this task is a visual WM task"}
+{"column": "task", "concept": "perception_and_working_memory", "term": "visual short-term memory task", "from": 6, "to": 5, "note": "this task is a visual STM task"}
+{"column": "task", "concept": "perception_and_working_memory", "term": "vSTM task", "from": 6, "to": 5, "note": "this task is a visual STM task"}
+{"column": "task", "concept": "working_memory_retro_cue", "term": "retro-cue effect", "from": 6, "to": 5, "note": "retro-cue effect studies use retro-cue tasks"}
+{"column": "task", "concept": "working_memory_retro_cue", "term": "retro-cue benefit", "from": 6, "to": 5, "note": "retro-cue benefit studies use retro-cue tasks"}
+{"column": "task", "concept": "semantic_encoding", "term": "semantic judgment task", "from": 6, "to": 5, "note": "semantic encoding is done by semantic judgments"}
+{"column": "task", "concept": "semantic_encoding", "term": "semantic decision task", "from": 6, "to": 5, "note": "semantic encoding is done by semantic decisions"}
+{"column": "task", "concept": "semantic_encoding", "term": "semantic categorization task", "from": 6, "to": 5, "note": "semantic encoding often uses semantic categorization"}
+{"column": "task", "concept": "memory_encoding", "term": "subsequent memory effect", "from": 6, "to": 5, "note": "SME studies use encoding tasks"}
+{"column": "task", "concept": "memory_encoding", "term": "study-test paradigm", "from": 6, "to": 5, "note": "encoding is the study phase of study-test paradigms"}
+{"column": "task", "concept": "memory_consolidation", "term": "memory reactivation", "from": 6, "to": 5, "note": "reactivation is studied in consolidation paradigms (TMR, sleep)"}
+{"column": "task", "concept": "memory_consolidation", "term": "memory replay", "from": 6, "to": 5, "note": "replay is studied in post-learning consolidation data"}
+{"column": "task", "concept": "reinstatement_fidelity_task", "term": "encoding-retrieval pattern similarity", "from": 6, "to": 5, "note": "ERS analyses are what this task measures"}
+{"column": "task", "concept": "reinstatement_fidelity_task", "term": "encoding retrieval pattern similarity", "from": 6, "to": 5, "note": "ERS analyses are what this task measures"}
+{"column": "task", "concept": "reinstatement_fidelity_task", "term": "multivoxel pattern reinstatement", "from": 6, "to": 5, "note": "pattern reinstatement is what this task measures"}
+{"column": "task", "concept": "reinstatement_fidelity_task", "term": "MVPA reinstatement", "from": 6, "to": 5, "note": "pattern reinstatement is what this task measures"}
+{"column": "task", "concept": "reinstatement_fidelity_task", "term": "cortical reactivation", "from": 6, "to": 5, "note": "reactivation is what this task measures"}
+{"column": "task", "concept": "reinstatement_fidelity_task", "term": "hippocampal reinstatement", "from": 6, "to": 5, "note": "reinstatement is what this task measures"}
+{"column": "task", "concept": "reinstatement_fidelity_task", "term": "distributed pattern reinstatement", "from": 6, "to": 5, "note": "pattern reinstatement is what this task measures"}
+{"column": "task", "concept": "reinstatement_fidelity_task", "term": "item-specific reinstatement", "from": 6, "to": 5, "note": "item reinstatement is what this task measures"}
+{"column": "task", "concept": "reinstatement_fidelity_task", "term": "event-specific reinstatement", "from": 6, "to": 5, "note": "event reinstatement is what this task measures"}
+{"column": "task", "concept": "word_memory_retrieval", "term": "word memory test", "from": 6, "to": 5, "note": "word retrieval tests are word memory tests"}
+{"column": "task", "concept": "verbal_free_recall", "term": "Primacy-recency task", "from": 6, "to": 5, "note": "primacy/recency is measured with list free recall"}
+{"column": "task", "concept": "verbal_free_recall", "term": "Serial position curve task", "from": 6, "to": 5, "note": "serial position curves come from list free recall"}
+{"column": "task", "concept": "retrieval_practice", "term": "testing effect", "from": 6, "to": 5, "note": "testing-effect studies use retrieval practice"}
+{"column": "task", "concept": "semantic_memory", "term": "lexical-semantic processing", "from": 6, "to": 4, "note": "word-based semantic memory tasks only"}
+{"column": "task", "concept": "semantic_memory", "term": "lexical semantic processing", "from": 6, "to": 4, "note": "word-based semantic memory tasks only"}
+{"column": "task", "concept": "face_memory_task", "term": "face recognition task", "from": 6, "to": 5, "note": "face memory tests are face recognition tests (CFMT)"}
+{"column": "task", "concept": "face_memory_task", "term": "facial recognition task", "from": 6, "to": 5, "note": "face memory tests are face recognition tests (CFMT)"}
+{"column": "task", "concept": "face_memory_task", "term": "face recognition test", "from": 6, "to": 5, "note": "face memory tests are face recognition tests (CFMT)"}
+{"column": "task", "concept": "face_memory_task", "term": "facial recognition test", "from": 6, "to": 5, "note": "face memory tests are face recognition tests (CFMT)"}
+{"column": "task", "concept": "face_recognition", "term": "recognition memory for faces", "from": 6, "to": 4, "note": "the memory kind of face recognition only"}
+{"column": "task", "concept": "face_recognition", "term": "old-new face task", "from": 6, "to": 4, "note": "old-new face memory is one kind of face recognition"}
+{"column": "task", "concept": "offline_processing_associative_learning", "term": "hippocampal replay", "from": 6, "to": 5, "note": "replay is studied in post-learning offline data"}
+{"column": "task", "concept": "offline_processing_associative_learning", "term": "memory replay", "from": 6, "to": 5, "note": "replay is studied in post-learning offline data"}
+{"column": "task", "concept": "offline_processing_associative_learning", "term": "neural replay", "from": 6, "to": 5, "note": "replay is studied in post-learning offline data"}
+{"column": "task", "concept": "associative_learning_what_on", "term": "PAL task", "from": 6, "to": 5, "note": "item-item association learning is paired-associate learning"}
+{"column": "task", "concept": "associative_learning_what_on", "term": "Paired associate learning", "from": 6, "to": 5, "note": "item-item association learning is paired-associate learning"}
+{"column": "task", "concept": "pattern_memory_implicit", "term": "auditory statistical learning", "from": 6, "to": 5, "note": "implicit sound-pattern learning is auditory statistical learning"}
+{"column": "task", "concept": "pattern_memory_implicit", "term": "ASL task", "from": 6, "to": 5, "note": "implicit sound-pattern learning is auditory statistical learning"}
+{"column": "task", "concept": "pattern_memory_implicit", "term": "auditory statistical learning task", "from": 6, "to": 5, "note": "implicit sound-pattern learning is auditory statistical learning"}
+{"column": "task", "concept": "pavlovian_conditioning", "term": "conditioned freezing", "from": 6, "to": 4, "note": "freezing is measured only in fear conditioning"}
+{"column": "task", "concept": "pavlovian_conditioning", "term": "sign tracking", "from": 6, "to": 4, "note": "sign tracking only in Pavlovian conditioned approach"}
+{"column": "task", "concept": "episodic_memory_control_pre", "term": "baseline episodic memory", "from": 6, "to": 5, "note": "this control is part of baseline episodic memory sessions"}
+{"column": "task", "concept": "episodic_memory_control_pre", "term": "episodic memory baseline", "from": 6, "to": 5, "note": "this control is part of baseline episodic memory sessions"}
+{"column": "task", "concept": "episodic_memory_control_pre", "term": "pre-test episodic memory", "from": 6, "to": 5, "note": "this control is part of pre-test episodic memory sessions"}
+{"column": "task", "concept": "episodic_memory_control_pre", "term": "episodic memory pre-test", "from": 6, "to": 5, "note": "this control is part of pre-test episodic memory sessions"}
+{"column": "task", "concept": "episodic_memory_control_pre", "term": "pre-training episodic memory", "from": 6, "to": 5, "note": "this control is part of pre-training episodic memory sessions"}
+{"column": "task", "concept": "episodic_memory_control_pre", "term": "episodic memory pre-training", "from": 6, "to": 5, "note": "this control is part of pre-training episodic memory sessions"}
+{"column": "task", "concept": "episodic_memory_control_pre", "term": "pre-intervention episodic memory", "from": 6, "to": 5, "note": "this control is part of pre-intervention episodic memory sessions"}
+{"column": "task", "concept": "episodic_memory_control_pre", "term": "episodic memory pre-intervention", "from": 6, "to": 5, "note": "this control is part of pre-intervention episodic memory sessions"}
+{"column": "task", "concept": "episodic_memory_control_pre", "term": "pre-stimulation episodic memory", "from": 6, "to": 5, "note": "this control is part of pre-stimulation episodic memory sessions"}
+{"column": "task", "concept": "episodic_memory_control_pre", "term": "episodic memory pre-stim", "from": 6, "to": 5, "note": "this control is part of pre-stimulation episodic memory sessions"}
+{"column": "task", "concept": "episodic_memory_control_pre", "term": "pre-treatment episodic memory", "from": 6, "to": 5, "note": "this control is part of pre-treatment episodic memory sessions"}
+{"column": "task", "concept": "memory_task_phase_2_ds001232_ds001430", "term": "source memory test", "from": 6, "to": 5, "note": "phase tests context (source) memory"}
+{"column": "task", "concept": "memory_task_phase_2_ds001232_ds001430", "term": "context memory test", "from": 6, "to": 5, "note": "phase tests context memory"}
+{"column": "task", "concept": "memory_task_phase_3_ds001232_ds001430", "term": "source memory retrieval", "from": 6, "to": 5, "note": "phase tests context (source) memory"}
+{"column": "task", "concept": "memory_task_phase_3_ds001232_ds001430", "term": "context memory test", "from": 6, "to": 5, "note": "phase tests context memory"}
+{"column": "task", "concept": "retrospective_thinking", "term": "episodic memory retrieval", "from": 6, "to": 5, "note": "recalling past events is one kind of episodic retrieval"}
+{"column": "task", "concept": "retrospective_thinking", "term": "episodic retrieval", "from": 6, "to": 5, "note": "recalling past events is one kind of episodic retrieval"}
+{"column": "task", "concept": "retrospective_thinking", "term": "retrospective memory task", "from": 6, "to": 5, "note": "thinking about the past is retrospective memory"}
+{"column": "task", "concept": "prospection_task", "term": "episodic simulation", "from": 6, "to": 5, "note": "future simulation is one kind of episodic simulation"}
+{"column": "task", "concept": "prospection_task", "term": "episodic simulation paradigm", "from": 6, "to": 5, "note": "future simulation is one kind of episodic simulation"}
+{"column": "task", "concept": "abseq_task", "term": "regularity extraction task", "from": 6, "to": 5, "note": "ABSeq is a sequence regularity paradigm"}
+{"column": "task", "concept": "abseq_task", "term": "auditory regularity extraction task", "from": 6, "to": 5, "note": "ABSeq is an auditory regularity paradigm"}
+{"column": "task", "concept": "abseq_task", "term": "auditory pattern detection task", "from": 6, "to": 5, "note": "ABSeq probes auditory pattern detection"}
+{"column": "task", "concept": "abseq_task", "term": "sequence regularity detection task", "from": 6, "to": 5, "note": "ABSeq is a sequence regularity paradigm"}
+{"column": "task", "concept": "geospatial_navigation", "term": "topographical orientation", "from": 6, "to": 5, "note": "topographical orientation is the ability real-world navigation tests"}
+{"column": "task", "concept": "route_learning", "term": "route finding", "from": 6, "to": 5, "note": "route learning is learning by route finding (wayfinding)"}
+{"column": "task", "concept": "route_learning", "term": "route-finding", "from": 6, "to": 5, "note": "route learning is learning by route finding (wayfinding)"}
+{"column": "task", "concept": "maze_navigation_task", "term": "route finding task", "from": 6, "to": 5, "note": "maze navigation is one kind of route finding"}
+{"column": "task", "concept": "attention_and_executive_control", "term": "self-regulation", "from": 6, "to": 5, "note": "executive tasks are the self-regulation measures"}
+{"column": "task", "concept": "dual_task", "term": "DTC", "from": 6, "to": 5, "note": "dual-task cost is measured in every dual task"}
+{"column": "task", "concept": "dual_task", "term": "DTI", "from": 6, "to": 5, "note": "dual-task interference is measured in every dual task"}
+{"column": "task", "concept": "dual_task", "term": "dual-task cost", "from": 6, "to": 5, "note": "dual-task cost is measured in every dual task"}
+{"column": "task", "concept": "dual_task", "term": "dual-task interference", "from": 6, "to": 5, "note": "dual-task interference is measured in every dual task"}
+{"column": "task", "concept": "simon_task", "term": "Simon effect", "from": 6, "to": 5, "note": "Simon effect studies use the Simon task"}
+{"column": "task", "concept": "simon_task", "term": "Simon congruency effect", "from": 6, "to": 5, "note": "Simon effect studies use the Simon task"}
+{"column": "task", "concept": "stop_signal_task", "term": "stop signal reaction time", "from": 6, "to": 5, "note": "SSRT is measured with the stop signal task"}
+{"column": "task", "concept": "stop_signal_task", "term": "stop-signal reaction time", "from": 6, "to": 5, "note": "SSRT is measured with the stop signal task"}
+{"column": "task", "concept": "gaze_fixation_attention_center_fs", "term": "fixation baseline", "from": 6, "to": 5, "note": "this central fixation task is a fixation baseline"}
+{"column": "task", "concept": "gaze_fixation_attention_center_fs", "term": "fixation block", "from": 6, "to": 5, "note": "this central fixation task is a fixation block"}
+{"column": "task", "concept": "gaze_fixation_attention_center_fs", "term": "fixation condition", "from": 6, "to": 5, "note": "this central fixation task is a fixation condition"}
+{"column": "task", "concept": "gaze_fixation_attention_center_fs", "term": "fixation only", "from": 6, "to": 5, "note": "this central fixation task is fixation only"}
+{"column": "task", "concept": "attended_speaker_own_name_ignored", "term": "own-name effect", "from": 6, "to": 5, "note": "own-name effect is measured with this paradigm"}
+{"column": "task", "concept": "auditory_oddball_chords", "term": "chord mismatch negativity", "from": 6, "to": 5, "note": "chord MMN studies use chord oddballs"}
+{"column": "task", "concept": "conjunction_selective_attention", "term": "feature binding task", "from": 6, "to": 5, "note": "conjunction tasks require feature binding"}
+{"column": "task", "concept": "conjunction_selective_attention", "term": "visual feature binding task", "from": 6, "to": 5, "note": "conjunction tasks require visual feature binding"}
+{"column": "task", "concept": "conjunction_selective_attention", "term": "feature integration task", "from": 6, "to": 5, "note": "conjunction search is the feature integration task"}
+{"column": "task", "concept": "eye_movement_magnification_attention", "term": "fMRI-ET", "from": 6, "to": 5, "note": "study is an fMRI eye-tracking coregistration"}
+{"column": "task", "concept": "eye_movement_magnification_attention", "term": "fMRI-eyetracking", "from": 6, "to": 5, "note": "study is an fMRI eye-tracking coregistration"}
+{"column": "task", "concept": "eye_movement_magnification_attention", "term": "fMRI eye tracking", "from": 6, "to": 5, "note": "study is an fMRI eye-tracking coregistration"}
+{"column": "task", "concept": "eye_movement_magnification_attention", "term": "in-scanner eye tracking", "from": 6, "to": 5, "note": "eye tracking recorded in scanner"}
+{"column": "task", "concept": "eye_movement_magnification_attention", "term": "MR-compatible eye tracking", "from": 6, "to": 5, "note": "eye tracking recorded in scanner"}
+{"column": "task", "concept": "eye_movement_magnification_attention", "term": "simultaneous fMRI-eyetracking", "from": 6, "to": 5, "note": "simultaneous fMRI-eyetracking study"}
+{"column": "task", "concept": "eye_movement_magnification_attention", "term": "concurrent fMRI-eyetracking", "from": 6, "to": 5, "note": "concurrent fMRI-eyetracking study"}
+{"column": "task", "concept": "eye_movement_magnification_attention", "term": "eyetracking during fMRI", "from": 6, "to": 5, "note": "eyetracking recorded during fMRI"}
+{"column": "task", "concept": "eye_movement_magnification_attention", "term": "gaze tracking in fMRI", "from": 6, "to": 5, "note": "gaze tracked during fMRI"}
+{"column": "task", "concept": "sense_of_agency", "term": "sense of control", "from": 6, "to": 1, "note": "used interchangeably with sense of agency"}
+{"column": "task", "concept": "agency_free_decision_making", "term": "voluntary action task", "from": 6, "to": 5, "note": "free choices are voluntary actions"}
+{"column": "task", "concept": "agency_free_decision_making", "term": "self-generated action task", "from": 6, "to": 5, "note": "free choices are self-generated actions"}
+{"column": "task", "concept": "agency_free_decision_making", "term": "endogenous action task", "from": 6, "to": 5, "note": "free choices are endogenous actions"}
+{"column": "task", "concept": "agency_free_decision_making", "term": "free decision task", "from": 6, "to": 5, "note": "this is free decision-making"}
+{"column": "task", "concept": "attention_modulation_mmn", "term": "passive MMN task", "from": 6, "to": 4, "note": "passive condition of this task"}
+{"column": "task", "concept": "attention_modulation_mmn", "term": "active MMN task", "from": 6, "to": 4, "note": "active condition of this task"}
+{"column": "task", "concept": "attention_modulation_mmn", "term": "unattended MMN task", "from": 6, "to": 4, "note": "unattended condition of this task"}
+{"column": "task", "concept": "attention_modulation_mmn", "term": "attended MMN task", "from": 6, "to": 4, "note": "attended condition of this task"}
+{"column": "task", "concept": "attention_modulation_mmn", "term": "preattentive MMN task", "from": 6, "to": 4, "note": "preattentive condition of this task"}
+{"column": "task", "concept": "attention_modulation_mmn", "term": "passive auditory oddball task", "from": 6, "to": 4, "note": "passive oddball condition of this task"}
+{"column": "task", "concept": "attention_modulation_mmn", "term": "active auditory oddball task", "from": 6, "to": 4, "note": "active oddball condition of this task"}
+{"column": "task", "concept": "arrows_and_gaze_task", "term": "gaze following task", "from": 6, "to": 5, "note": "gaze cueing is a gaze-following task"}
+{"column": "task", "concept": "arrows_and_gaze_task", "term": "gaze-following task", "from": 6, "to": 5, "note": "gaze cueing is a gaze-following task"}
+{"column": "task", "concept": "magnitude_effect_task", "term": "Numerical distance effect paradigm", "from": 6, "to": 5, "note": "magnitude comparison tasks are distance-effect paradigms"}
+{"column": "task", "concept": "learning_reacquisition_phase", "term": "savings effect", "from": 6, "to": 5, "note": "savings is measured in the reacquisition phase"}
+{"column": "task", "concept": "learning_reacquisition_phase", "term": "memory savings", "from": 6, "to": 5, "note": "savings is measured in relearning"}
+{"column": "task", "concept": "learning_reacquisition_phase", "term": "relearning savings", "from": 6, "to": 5, "note": "savings is measured in relearning"}
+{"column": "task", "concept": "motor_skill_untrained_hand_trained_sequence", "term": "effector-independent sequence learning", "from": 6, "to": 5, "note": "intermanual transfer tests effector-independent learning"}
+{"column": "task", "concept": "six_minute_walking_task", "term": "6MWD", "from": 6, "to": 5, "note": "distance walked in the 6MWT"}
+{"column": "task", "concept": "six_minute_walking_task", "term": "Six-Minute Walk Distance", "from": 6, "to": 5, "note": "distance walked in the 6MWT"}
+{"column": "task", "concept": "motor_mapping_five_fingers", "term": "finger-tapping task", "from": 6, "to": 5, "note": "five-finger tapping is a finger-tapping task"}
+{"column": "task", "concept": "motor_mapping_five_fingers", "term": "fingertapping task", "from": 6, "to": 5, "note": "five-finger tapping is a finger-tapping task"}
+{"column": "task", "concept": "mirror_neuron_task", "term": "AOT", "from": 6, "to": 4, "note": "observation condition of the task"}
+{"column": "task", "concept": "mirror_neuron_task", "term": "action observation task", "from": 6, "to": 4, "note": "observation condition of the task"}
+{"column": "task", "concept": "mirror_neuron_task", "term": "action-observation paradigm", "from": 6, "to": 4, "note": "observation condition of the task"}
+{"column": "task", "concept": "cued_multi_finger_motor_task", "term": "finger motor sequence task", "from": 6, "to": 5, "note": "cued multi-finger sequences are finger sequence tasks"}
+{"column": "task", "concept": "eye_movement_task", "term": "eye-tracking task", "from": 6, "to": 5, "note": "eye movement tasks are eye-tracking tasks"}
+{"column": "task", "concept": "eye_movement_task", "term": "eyetracking task", "from": 6, "to": 5, "note": "eye movement tasks are eye-tracking tasks"}
+{"column": "task", "concept": "eye_movement_task", "term": "eye tracking task", "from": 6, "to": 5, "note": "eye movement tasks are eye-tracking tasks"}
+{"column": "task", "concept": "tendon_vibration_stimulation", "term": "proprioceptive illusion", "from": 6, "to": 5, "note": "tendon vibration induces proprioceptive illusions"}
+{"column": "task", "concept": "tendon_vibration_stimulation", "term": "kinesthetic illusion", "from": 6, "to": 5, "note": "tendon vibration induces kinesthetic illusions"}
+{"column": "task", "concept": "tendon_vibration_stimulation", "term": "kinaesthetic illusion", "from": 6, "to": 5, "note": "tendon vibration induces kinesthetic illusions"}
+{"column": "task", "concept": "tendon_vibration_stimulation", "term": "illusory limb movement", "from": 6, "to": 5, "note": "tendon vibration induces illusory movement"}
+{"column": "task", "concept": "tendon_vibration_stimulation", "term": "movement illusion paradigm", "from": 6, "to": 5, "note": "tendon vibration is a movement-illusion paradigm"}
+{"column": "task", "concept": "tendon_vibration_stimulation", "term": "vibratory illusion", "from": 6, "to": 5, "note": "the illusion tendon vibration induces"}
+{"column": "task", "concept": "walking_uneven_terrain_high_difficulty", "term": "adaptive locomotion", "from": 6, "to": 5, "note": "uneven-terrain walking is adaptive locomotion"}
+{"column": "task", "concept": "walking_uneven_terrain_high_difficulty", "term": "adaptive walking", "from": 6, "to": 5, "note": "uneven-terrain walking is adaptive walking"}
+{"column": "task", "concept": "leg_localizer_half_imagery_cast", "term": "Cast dataset leg MI", "from": 6, "to": 5, "note": "half-imagery localizer is a Cast leg MI task"}
+{"column": "task", "concept": "leg_localizer_half_imagery_cast", "term": "Cast study leg MI", "from": 6, "to": 5, "note": "half-imagery localizer is a Cast leg MI task"}
+{"column": "task", "concept": "leg_localizer_half_lm_cast", "term": "half leg movement localizer", "from": 6, "to": 1, "note": "half LM reads as half leg movement"}
+{"column": "task", "concept": "leg_localizer_half_lm_cast", "term": "lower extremity motor localizer Cast", "from": 6, "to": 5, "note": "a condition of the Cast leg localizer"}
+{"column": "task", "concept": "leg_localizer_half_lm_cast", "term": "half leg movement task", "from": 6, "to": 1, "note": "half LM reads as half leg movement"}
+{"column": "task", "concept": "right_foot_somatosensory_stimulation", "term": "right foot SSEP", "from": 6, "to": 4, "note": "evoked-potential recordings of this stimulation"}
+{"column": "task", "concept": "right_foot_somatosensory_stimulation", "term": "right foot SEP", "from": 6, "to": 4, "note": "evoked-potential recordings of this stimulation"}
+{"column": "task", "concept": "right_hand_somatosensory_stimulation", "term": "right hand SSEP", "from": 6, "to": 4, "note": "evoked-potential recordings of this stimulation"}
+{"column": "task", "concept": "right_hand_somatosensory_stimulation", "term": "right hand SEP", "from": 6, "to": 4, "note": "evoked-potential recordings of this stimulation"}
+{"column": "task", "concept": "shoulder_abduction_motor_task", "term": "deltoid motor task", "from": 6, "to": 5, "note": "shoulder abduction is a deltoid task"}
+{"column": "task", "concept": "shoulder_abduction_motor_task", "term": "deltoid activation task", "from": 6, "to": 5, "note": "shoulder abduction activates the deltoid"}
+{"column": "task", "concept": "shoulder_abduction_motor_task", "term": "arm elevation task", "from": 6, "to": 5, "note": "abduction raises the arm"}
+{"column": "task", "concept": "standing_task_15", "term": "15s body sway", "from": 6, "to": 5, "note": "sway measured in the 15s standing task"}
+{"column": "task", "concept": "standing_task_15", "term": "15-second body sway", "from": 6, "to": 5, "note": "sway measured in the 15s standing task"}
+{"column": "task", "concept": "standing_task_15", "term": "15s postural sway", "from": 6, "to": 5, "note": "sway measured in the 15s standing task"}
+{"column": "task", "concept": "standing_task_15", "term": "15-second postural sway", "from": 6, "to": 5, "note": "sway measured in the 15s standing task"}
+{"column": "task", "concept": "trunk_motor_imagery_cast", "term": "imagined trunk flexion", "from": 6, "to": 4, "note": "one trunk movement imagined"}
+{"column": "task", "concept": "trunk_motor_imagery_cast", "term": "imagined trunk extension", "from": 6, "to": 4, "note": "one trunk movement imagined"}
+{"column": "task", "concept": "trunk_motor_imagery_cast", "term": "trunk kinesthetic motor imagery", "from": 6, "to": 4, "note": "kinesthetic form of trunk MI"}
+{"column": "task", "concept": "trunk_motor_imagery_cast", "term": "trunk kinaesthetic motor imagery", "from": 6, "to": 4, "note": "kinesthetic form of trunk MI"}
+{"column": "task", "concept": "trunk_motor_localizer_cast", "term": "abdominal motor task", "from": 6, "to": 4, "note": "abdominal part of trunk movement"}
+{"column": "task", "concept": "trunk_motor_localizer_cast", "term": "paraspinal motor task", "from": 6, "to": 4, "note": "paraspinal part of trunk movement"}
+{"column": "task", "concept": "trunk_motor_localizer_half_imagery_cast", "term": "Cast dataset trunk motor mapper", "from": 6, "to": 5, "note": "a version of the Cast trunk localizer"}
+{"column": "task", "concept": "trunk_motor_localizer_half_movement_cast", "term": "Cast trunk motor localizer", "from": 6, "to": 5, "note": "a version of the Cast trunk localizer"}
+{"column": "task", "concept": "trunk_motor_localizer_half_movement_cast", "term": "Cast torso motor localizer", "from": 6, "to": 5, "note": "a version of the Cast trunk localizer"}
+{"column": "task", "concept": "trunk_motor_localizer_half_movement_cast", "term": "Cast dataset trunk motor task", "from": 6, "to": 5, "note": "one of the Cast trunk tasks"}
+{"column": "task", "concept": "trunk_motor_localizer_half_movement_cast", "term": "Axial motor localizer (Cast)", "from": 6, "to": 5, "note": "a version of the Cast trunk localizer"}
+{"column": "task", "concept": "trunk_motor_localizer_half_movement_cast", "term": "Cast trunk task", "from": 6, "to": 5, "note": "one of the Cast trunk tasks"}
+{"column": "task", "concept": "trunk_motor_localizer_half_movement_cast", "term": "Cast torso task", "from": 6, "to": 5, "note": "one of the Cast trunk tasks"}
+{"column": "task", "concept": "articulation_vocalization", "term": "overt speech task", "from": 6, "to": 5, "note": "articulation vocalization is overt speech"}
+{"column": "task", "concept": "articulation_vocalization", "term": "speech articulation task", "from": 6, "to": 5, "note": "task involves speech articulation"}
+{"column": "task", "concept": "articulation_vocalization", "term": "overt speech production", "from": 6, "to": 5, "note": "articulation vocalization is overt speech production"}
+{"column": "task", "concept": "speech_articulation", "term": "overt speech task", "from": 6, "to": 5, "note": "speech articulation is overt speech"}
+{"column": "task", "concept": "speech_articulation", "term": "overt speech production", "from": 6, "to": 5, "note": "speech articulation is overt speech production"}
+{"column": "task", "concept": "speech_articulation", "term": "vocalization task", "from": 6, "to": 5, "note": "producing speech sounds is vocalization"}
+{"column": "task", "concept": "speech_articulation", "term": "overt vocalization", "from": 6, "to": 5, "note": "producing speech sounds is overt vocalization"}
+{"column": "task", "concept": "speech_articulation", "term": "overt speech paradigm", "from": 6, "to": 5, "note": "speech articulation is overt speech"}
+{"column": "task", "concept": "covert_speech_decoding", "term": "speech neuroprosthesis", "from": 6, "to": 5, "note": "speech decoding data serve neuroprosthesis research"}
+{"column": "task", "concept": "semantic_localizer", "term": "language localiser", "from": 6, "to": 5, "note": "a semantic localizer is one kind of language localizer"}
+{"column": "task", "concept": "rsvp_language_processing", "term": "attentional blink language task", "from": 6, "to": 4, "note": "AB with word streams is one RSVP language variant"}
+{"column": "task", "concept": "rsvp_language_processing", "term": "linguistic attentional blink", "from": 6, "to": 4, "note": "AB with word streams is one RSVP language variant"}
+{"column": "task", "concept": "semantic_categorization", "term": "concrete-abstract task", "from": 6, "to": 4, "note": "concrete/abstract classification is one semantic categorization"}
+{"column": "task", "concept": "semantic_categorization", "term": "concrete abstract task", "from": 6, "to": 4, "note": "concrete/abstract classification is one semantic categorization"}
+{"column": "task", "concept": "semantic_listening", "term": "auditory sentence processing", "from": 6, "to": 5, "note": "continuous speech comprehension is a kind of auditory sentence processing"}
+{"column": "task", "concept": "semantic_listening", "term": "auditory sentence comprehension", "from": 6, "to": 5, "note": "story listening is a kind of spoken sentence comprehension"}
+{"column": "task", "concept": "alphabetic_decision_task", "term": "letter categorization task", "from": 6, "to": 5, "note": "letter/non-letter decision is one kind of letter categorization"}
+{"column": "task", "concept": "artificial_grammar_nebula", "term": "Statistical Grammar Learning", "from": 6, "to": 5, "note": "AGL is a kind of statistical grammar learning"}
+{"column": "task", "concept": "delayed_auditory_feedback", "term": "Lee effect", "from": 6, "to": 5, "note": "the Lee effect is studied with DAF; searchers want DAF data"}
+{"column": "task", "concept": "diotic_natural_speech_cortical_attention", "term": "cortical entrainment to diotic speech", "from": 6, "to": 5, "note": "such studies use diotic speech EEG/MEG data"}
+{"column": "task", "concept": "diotic_natural_speech_cortical_attention", "term": "diotic speech entrainment", "from": 6, "to": 5, "note": "entrainment studies use this data"}
+{"column": "task", "concept": "diotic_natural_speech_cortical_attention", "term": "diotic speech envelope reconstruction", "from": 6, "to": 5, "note": "envelope reconstruction is run on this data"}
+{"column": "task", "concept": "diotic_natural_speech_cortical_attention", "term": "diotic speech envelope tracking", "from": 6, "to": 5, "note": "envelope tracking studies use this data"}
+{"column": "task", "concept": "diotic_natural_speech_cortical_attention", "term": "neural tracking of diotic speech", "from": 6, "to": 5, "note": "neural tracking studies use this data"}
+{"column": "task", "concept": "diotic_natural_speech_subcortical_attention", "term": "Speech ABR", "from": 6, "to": 5, "note": "natural-speech ABR is a kind of speech ABR"}
+{"column": "task", "concept": "diotic_natural_speech_subcortical_attention", "term": "cABR", "from": 6, "to": 5, "note": "natural-speech brainstem response is a complex-sound ABR"}
+{"column": "task", "concept": "diotic_natural_speech_subcortical_attention", "term": "Speech-evoked ABR", "from": 6, "to": 5, "note": "natural-speech ABR is a kind of speech-evoked ABR"}
+{"column": "task", "concept": "diotic_natural_speech_subcortical_attention", "term": "Auditory brainstem response to speech", "from": 6, "to": 5, "note": "this task records ABR to speech"}
+{"column": "task", "concept": "diotic_natural_speech_subcortical_attention", "term": "Frequency-following response to speech", "from": 6, "to": 5, "note": "subcortical responses to speech include FFR"}
+{"column": "task", "concept": "diotic_natural_speech_subcortical_attention", "term": "Speech FFR", "from": 6, "to": 5, "note": "subcortical responses to speech include FFR"}
+{"column": "task", "concept": "diotic_natural_speech_subcortical_attention", "term": "Brainstem encoding of speech", "from": 6, "to": 5, "note": "task measures brainstem encoding of speech"}
+{"column": "task", "concept": "diotic_natural_speech_subcortical_attention", "term": "Subcortical encoding of speech", "from": 6, "to": 5, "note": "task measures subcortical encoding of speech"}
+{"column": "task", "concept": "diotic_natural_speech_subcortical_attention", "term": "Envelope following response to speech", "from": 6, "to": 5, "note": "subcortical speech responses include EFR"}
+{"column": "task", "concept": "diotic_natural_speech_subcortical_attention", "term": "Speech EFR", "from": 6, "to": 5, "note": "subcortical speech responses include EFR"}
+{"column": "task", "concept": "diotic_natural_speech_subcortical_attention", "term": "Neural phase-locking to speech", "from": 6, "to": 5, "note": "task data shows phase-locking to speech"}
+{"column": "task", "concept": "diotic_natural_speech_subcortical_attention", "term": "Subcortical representation of speech", "from": 6, "to": 5, "note": "task measures subcortical speech representation"}
+{"column": "task", "concept": "diotic_natural_speech_subcortical_attention", "term": "Inferior colliculus speech processing", "from": 6, "to": 5, "note": "IC speech responses are part of what this task records"}
+{"column": "task", "concept": "diotic_natural_speech_subcortical_attention", "term": "Brainstem speech representation", "from": 6, "to": 5, "note": "task measures brainstem speech representation"}
+{"column": "task", "concept": "diotic_natural_speech_subcortical_attention", "term": "Binaural speech ABR", "from": 6, "to": 5, "note": "diotic presentation is binaural; records speech ABR"}
+{"column": "task", "concept": "diotic_natural_speech_subcortical_attention", "term": "Human auditory brainstem response to speech", "from": 6, "to": 5, "note": "this task records human ABR to speech"}
+{"column": "task", "concept": "sentence_semantic_syntactic_violation_detection", "term": "N400 paradigm", "from": 6, "to": 5, "note": "semantic violation sentences are the classic N400 paradigm"}
+{"column": "task", "concept": "sentence_semantic_syntactic_violation_detection", "term": "P600 paradigm", "from": 6, "to": 5, "note": "syntactic violation sentences are the classic P600 paradigm"}
+{"column": "task", "concept": "think_aloud_protocol", "term": "verbal protocol analysis", "from": 6, "to": 5, "note": "verbal protocol analysis is run on think-aloud data"}
+{"column": "task", "concept": "think_aloud_protocol", "term": "VPA", "from": 6, "to": 5, "note": "VPA (verbal protocol analysis) uses think-aloud data"}
+{"column": "task", "concept": "animate_stimuli_perception", "term": "animate/inanimate task", "from": 6, "to": 4, "note": "animate vs inanimate contrast is one variant"}
+{"column": "task", "concept": "animate_stimuli_perception", "term": "animate vs inanimate task", "from": 6, "to": 4, "note": "animate vs inanimate contrast is one variant"}
+{"column": "task", "concept": "animate_stimuli_perception", "term": "living/non-living task", "from": 6, "to": 4, "note": "living vs nonliving contrast is one variant"}
+{"column": "task", "concept": "animate_stimuli_perception", "term": "living/nonliving task", "from": 6, "to": 4, "note": "living vs nonliving contrast is one variant"}
+{"column": "task", "concept": "animate_stimuli_perception", "term": "living vs nonliving task", "from": 6, "to": 4, "note": "living vs nonliving contrast is one variant"}
+{"column": "task", "concept": "thermal_stimulation", "term": "CHEPs", "from": 6, "to": 4, "note": "CHEP recordings are the EEG variant of contact heat stimulation"}
+{"column": "task", "concept": "thermal_stimulation", "term": "contact heat evoked potentials", "from": 6, "to": 4, "note": "CHEP recordings are the EEG variant of contact heat stimulation"}
+{"column": "task", "concept": "taste_quality_mapping", "term": "cortical taste representation", "from": 6, "to": 5, "note": "taste representation studies use taste mapping data"}
+{"column": "task", "concept": "taste_quality_mapping", "term": "gustatory coding", "from": 6, "to": 5, "note": "gustatory coding studies use taste mapping data"}
+{"column": "task", "concept": "taste_quality_mapping", "term": "gustatory quality coding", "from": 6, "to": 5, "note": "quality coding is what taste mapping measures"}
+{"column": "task", "concept": "taste_quality_mapping", "term": "gustatory quality representation", "from": 6, "to": 5, "note": "quality representation is what taste mapping measures"}
+{"column": "task", "concept": "taste_quality_mapping", "term": "gustatory representation", "from": 6, "to": 5, "note": "gustatory representation studies use taste mapping data"}
+{"column": "task", "concept": "taste_quality_mapping", "term": "neural coding of taste", "from": 6, "to": 5, "note": "taste coding studies use taste mapping data"}
+{"column": "task", "concept": "taste_quality_mapping", "term": "neural representation of taste", "from": 6, "to": 5, "note": "taste representation studies use taste mapping data"}
+{"column": "task", "concept": "taste_quality_mapping", "term": "taste coding", "from": 6, "to": 5, "note": "taste coding studies use taste mapping data"}
+{"column": "task", "concept": "taste_quality_mapping", "term": "taste quality coding", "from": 6, "to": 5, "note": "quality coding is what taste mapping measures"}
+{"column": "task", "concept": "taste_quality_mapping", "term": "taste quality representation", "from": 6, "to": 5, "note": "quality representation is what taste mapping measures"}
+{"column": "task", "concept": "taste_quality_mapping", "term": "taste representation", "from": 6, "to": 5, "note": "taste representation studies use taste mapping data"}
+{"column": "task", "concept": "olfactory_social_emotional_processing", "term": "chemosignal perception", "from": 6, "to": 5, "note": "social olfactory signals are a kind of chemosignal perception"}
+{"column": "task", "concept": "olfactory_social_emotional_processing", "term": "human chemosignal processing", "from": 6, "to": 5, "note": "social olfactory signals are a kind of human chemosignal processing"}
+{"column": "task", "concept": "retinotopy_concentric_rings", "term": "population receptive field eccentricity", "from": 6, "to": 5, "note": "pRF eccentricity is estimated from ring mapping data"}
+{"column": "task", "concept": "auditory_orthographic_processing", "term": "phoneme-grapheme correspondence", "from": 6, "to": 5, "note": "this task studies phoneme-grapheme correspondence"}
+{"column": "task", "concept": "auditory_orthographic_processing", "term": "phoneme to grapheme correspondence", "from": 6, "to": 5, "note": "this task studies phoneme-grapheme correspondence"}
+{"column": "task", "concept": "flavour_pleasantness_task", "term": "flavor reward paradigm", "from": 6, "to": 5, "note": "tasting and rating flavours is a kind of flavour reward paradigm"}
+{"column": "task", "concept": "flavour_pleasantness_task", "term": "flavour reward paradigm", "from": 6, "to": 5, "note": "tasting and rating flavours is a kind of flavour reward paradigm"}
+{"column": "task", "concept": "flavour_pleasantness_task", "term": "taste reward paradigm", "from": 6, "to": 5, "note": "tasting and rating flavours is a kind of taste reward paradigm"}
+{"column": "task", "concept": "flavour_pleasantness_task", "term": "taste reward task", "from": 6, "to": 5, "note": "tasting and rating flavours is a kind of taste reward task"}
+{"column": "task", "concept": "face_perception", "term": "face stimuli", "from": 6, "to": 5, "note": "every face perception dataset uses face stimuli"}
+{"column": "task", "concept": "three_dimensional_motion_perception", "term": "dynamic stereopsis", "from": 6, "to": 4, "note": "stereomotion via binocular cues is one variant of 3D motion"}
+{"column": "task", "concept": "concentric_ring_visual_stimulation", "term": "eccentricity mapping stimulus", "from": 6, "to": 4, "note": "ring stimulation for eccentricity mapping is one use of it"}
+{"column": "task", "concept": "visual_dots_task", "term": "SFM task", "from": 6, "to": 4, "note": "dot-based structure-from-motion is one dots task variant"}
+{"column": "task", "concept": "visual_dots_task", "term": "structure from motion task", "from": 6, "to": 4, "note": "dot-based structure-from-motion is one dots task variant"}
+{"column": "task", "concept": "dichoptic_stimulation", "term": "interocular suppression", "from": 6, "to": 4, "note": "suppression studies are one use of dichoptic stimulation"}
+{"column": "task", "concept": "orientation_imagery_dynamic", "term": "Shepard-Metzler task", "from": 6, "to": 4, "note": "Shepard-Metzler objects are one mental rotation variant"}
+{"column": "task", "concept": "orientation_imagery_dynamic", "term": "Shepard Metzler task", "from": 6, "to": 4, "note": "Shepard-Metzler objects are one mental rotation variant"}
+{"column": "task", "concept": "orientation_imagery_dynamic", "term": "Shepard-Metzler paradigm", "from": 6, "to": 4, "note": "Shepard-Metzler objects are one mental rotation variant"}
+{"column": "task", "concept": "orientation_imagery_dynamic", "term": "mental object rotation", "from": 6, "to": 4, "note": "object rotation is one part (objects or body parts)"}
+{"column": "task", "concept": "orientation_imagery_dynamic", "term": "body part mental rotation", "from": 6, "to": 4, "note": "body part rotation is one part (objects or body parts)"}
+{"column": "task", "concept": "orientation_imagery_dynamic", "term": "mental rotation of body parts", "from": 6, "to": 4, "note": "body part rotation is one part (objects or body parts)"}
+{"column": "task", "concept": "orientation_imagery_dynamic", "term": "3D mental rotation", "from": 6, "to": 4, "note": "3D-object rotation is one variant"}
+{"column": "task", "concept": "random_dot_motion_localizer", "term": "random dot motion paradigm", "from": 6, "to": 5, "note": "an RDM localizer is a kind of random dot motion task"}
+{"column": "task", "concept": "random_dot_motion_localizer", "term": "random dot motion task", "from": 6, "to": 5, "note": "an RDM localizer is a kind of random dot motion task"}
+{"column": "task", "concept": "rotation_task", "term": "motor adaptation task", "from": 6, "to": 4, "note": "visuomotor-rotation part of the concept is motor adaptation"}
+{"column": "task", "concept": "rotation_task", "term": "visuomotor adaptation task", "from": 6, "to": 4, "note": "visuomotor-rotation part of the concept is visuomotor adaptation"}
+{"column": "task", "concept": "rotation_task", "term": "spatial transformation task", "from": 6, "to": 4, "note": "mental-rotation part of the concept is a spatial transformation"}
+{"column": "task", "concept": "visual_cortex_v3_stimulation", "term": "V3 retinotopic mapping", "from": 6, "to": 4, "note": "retinotopic V3 mapping is one way to stimulate/localize V3"}
+{"column": "task", "concept": "action_recognition", "term": "biological motion perception", "from": 6, "to": 4, "note": "point-light biological motion is one action-perception variant"}
+{"column": "task", "concept": "auditory_task_deep_state", "term": "AEP during sleep", "from": 6, "to": 4, "note": "AEPs in deep sleep are one variant of this deep-state task"}
+{"column": "task", "concept": "auditory_task_deep_state", "term": "auditory oddball during sleep", "from": 6, "to": 4, "note": "oddball in deep sleep is one variant of this deep-state task"}
+{"column": "task", "concept": "visual_disparity_task", "term": "slant discrimination task", "from": 6, "to": 4, "note": "slant from disparity is one variant"}
+{"column": "task", "concept": "high_level_visual_auditory_cognitive_localizer", "term": "EvLab localizer", "from": 6, "to": 5, "note": "the multifunction localizer is an EvLab localizer"}
+{"column": "task", "concept": "high_level_visual_auditory_cognitive_localizer", "term": "Fedorenko localizer", "from": 6, "to": 5, "note": "the multifunction localizer is a Fedorenko-lab localizer"}
+{"column": "task", "concept": "high_level_visual_auditory_cognitive_localizer", "term": "MD system localizer", "from": 6, "to": 5, "note": "it includes the MD contrast, so it serves as an MD localizer"}
+{"column": "task", "concept": "expectation_visual_perception", "term": "visual predictive coding", "from": 6, "to": 5, "note": "visual predictive coding is tested with expectation paradigms"}
+{"column": "task", "concept": "repetition_suppression_expectation", "term": "nociceptive repetition suppression", "from": 6, "to": 5, "note": "this task is pain repetition suppression (with expectation)"}
+{"column": "task", "concept": "repetition_suppression_expectation", "term": "pain repetition suppression", "from": 6, "to": 5, "note": "this task is pain repetition suppression (with expectation)"}
+{"column": "task", "concept": "intuitive_physics_mass_color", "term": "dark is heavy stereotype", "from": 6, "to": 5, "note": "this task measures the dark-is-heavy stereotype"}
+{"column": "task", "concept": "intuitive_physics_mass_color", "term": "dark-is-heavy bias", "from": 6, "to": 5, "note": "this task measures the dark-is-heavy bias"}
+{"column": "task", "concept": "intuitive_physics_mass_color", "term": "dark-heavy heuristic", "from": 6, "to": 5, "note": "this task measures the dark-heavy heuristic"}
+{"column": "task", "concept": "intuitive_physics_mass_friction", "term": "relative mass judgment", "from": 6, "to": 5, "note": "every trial set includes relative mass judgments"}
+{"column": "task", "concept": "intuitive_physics_mass_friction", "term": "surface friction judgment", "from": 6, "to": 5, "note": "the task includes surface friction judgments"}
+{"column": "task", "concept": "visual_morphing_task", "term": "categorical perception task", "from": 6, "to": 4, "note": "morph-continuum categorization is one categorical perception variant (overlap)"}
+{"column": "task", "concept": "visual_morphing_task", "term": "category boundary task", "from": 6, "to": 4, "note": "morph continua are one way to find category boundaries (overlap)"}
+{"column": "task", "concept": "visual_morphing_task", "term": "perceptual boundary task", "from": 6, "to": 4, "note": "morph continua are one way to find perceptual boundaries (overlap)"}
+{"column": "task", "concept": "population_receptive_field_mapping", "term": "pRF modelling", "from": 6, "to": 5, "note": "pRF modelling is run on pRF mapping data"}
+{"column": "task", "concept": "population_receptive_field_mapping", "term": "population receptive field modelling", "from": 6, "to": 5, "note": "pRF modelling is run on pRF mapping data"}
+{"column": "task", "concept": "population_receptive_field_mapping", "term": "wedge and ring task", "from": 6, "to": 4, "note": "wedge/ring phase-encoded mapping is one retinotopic mapping variant"}
+{"column": "task", "concept": "surround_suppression_task", "term": "center-surround antagonism", "from": 6, "to": 5, "note": "surround suppression tasks study center-surround antagonism"}
+{"column": "task", "concept": "tilt_illusion_perception", "term": "subjective visual vertical", "from": 6, "to": 4, "note": "rod-and-frame datasets are SVV judgments; only part of SVV"}
+{"column": "task", "concept": "tilt_illusion_perception", "term": "subjective visual vertical task", "from": 6, "to": 4, "note": "rod-and-frame datasets are SVV judgments; only part of SVV"}
+{"column": "task", "concept": "tilt_illusion_perception", "term": "SVV task", "from": 6, "to": 4, "note": "rod-and-frame datasets are SVV judgments; only part of SVV"}
+{"column": "task", "concept": "tilt_illusion_perception", "term": "SVV paradigm", "from": 6, "to": 4, "note": "rod-and-frame datasets are SVV judgments; only part of SVV"}
+{"column": "task", "concept": "tilt_illusion_perception", "term": "gabor tilt task", "from": 6, "to": 4, "note": "grating tilt illusion is reported as a gabor tilt judgment (partial)"}
+{"column": "task", "concept": "tilt_illusion_perception", "term": "grating tilt task", "from": 6, "to": 4, "note": "grating tilt illusion is reported as a grating tilt judgment (partial)"}
+{"column": "task", "concept": "aversive_learning_replay", "term": "fear memory reactivation", "from": 6, "to": 5, "note": "replay of threat states is a kind of fear memory reactivation"}
+{"column": "task", "concept": "aversive_learning_replay", "term": "threat memory reactivation", "from": 6, "to": 5, "note": "replay of threat states is a kind of threat memory reactivation"}
+{"column": "task", "concept": "trustworthiness_judgment_task", "term": "facial trait judgment task", "from": 6, "to": 4, "note": "facial trustworthiness rating is one facial trait judgment; behaviour-based part is not"}
+{"column": "task", "concept": "emotion_neurofeedback", "term": "affective BCI", "from": 6, "to": 5, "note": "emotion neurofeedback is a closed-loop affective BCI"}
+{"column": "task", "concept": "emotion_neurofeedback", "term": "emotion BCI", "from": 6, "to": 5, "note": "emotion neurofeedback is a closed-loop emotion BCI"}
+{"column": "task", "concept": "emotion_neurofeedback", "term": "emotional brain-computer interface", "from": 6, "to": 5, "note": "emotion neurofeedback is a closed-loop emotional BCI"}
+{"column": "task", "concept": "delay_discounting_bidding", "term": "BDM auction", "from": 6, "to": 5, "note": "the task's bids are BDM-style auctions for delayed rewards"}
+{"column": "task", "concept": "delay_discounting_bidding", "term": "BDM auction task", "from": 6, "to": 5, "note": "the task's bids are BDM-style auctions for delayed rewards"}
+{"column": "task", "concept": "delay_discounting_bidding", "term": "Becker-DeGroot-Marschak auction", "from": 6, "to": 5, "note": "the task's bids are BDM-style auctions for delayed rewards"}
+{"column": "task", "concept": "delay_discounting_bidding", "term": "Becker-DeGroot-Marschak bidding", "from": 6, "to": 5, "note": "the task's bids are BDM-style bidding for delayed rewards"}
+{"column": "task", "concept": "food_choice_task", "term": "food valuation task", "from": 6, "to": 5, "note": "value-based food choice is a kind of food valuation task"}
+{"column": "task", "concept": "reinforcement_learning", "term": "model-free RL", "from": 6, "to": 5, "note": "model-free models fit any RL task's data"}
+{"column": "task", "concept": "reinforcement_learning", "term": "model-based RL", "from": 6, "to": 4, "note": "model-based RL needs two-step-like designs: some RL datasets"}
+{"column": "task", "concept": "reinforcement_learning", "term": "model-free reinforcement learning", "from": 6, "to": 5, "note": "model-free models fit any RL task's data"}
+{"column": "task", "concept": "reinforcement_learning", "term": "model-based reinforcement learning", "from": 6, "to": 4, "note": "model-based RL needs two-step-like designs: some RL datasets"}
+{"column": "task", "concept": "reinforcement_learning", "term": "temporal difference learning", "from": 6, "to": 5, "note": "TD models are fit to RL task data"}
+{"column": "task", "concept": "reinforcement_learning", "term": "TD learning", "from": 6, "to": 5, "note": "TD models are fit to RL task data"}
+{"column": "task", "concept": "interview_task", "term": "Dyadic conversation", "from": 6, "to": 5, "note": "an interview is one kind of dyadic conversation"}
+{"column": "task", "concept": "interview_task", "term": "Spoken dialogue task", "from": 6, "to": 5, "note": "an interview is one kind of spoken dialogue"}
+{"column": "task", "concept": "monetary_gambling_task", "term": "monetary reward task", "from": 6, "to": 5, "note": "monetary gambling is one kind of monetary reward task"}
+{"column": "task", "concept": "emotion_general", "term": "emotional arousal", "from": 6, "to": 5, "note": "construct emotion tasks elicit/measure"}
+{"column": "task", "concept": "emotion_processing_regulation", "term": "sad faces", "from": 6, "to": 4, "note": "stimulus set used in some emotion processing tasks"}
+{"column": "task", "concept": "emotion_processing_regulation", "term": "fearful faces", "from": 6, "to": 4, "note": "stimulus set used in some emotion processing tasks"}
+{"column": "task", "concept": "emotion_processing_regulation", "term": "emotional stimuli", "from": 6, "to": 5, "note": "emotion processing tasks all present emotional stimuli"}
+{"column": "task", "concept": "emotional_pain_ibc", "term": "Pain empathy task", "from": 6, "to": 5, "note": "IBC emotional pain stories probe empathy for others' pain"}
+{"column": "task", "concept": "emotional_pain_ibc", "term": "Pain empathy paradigm", "from": 6, "to": 5, "note": "IBC emotional pain stories probe empathy for others' pain"}
+{"column": "task", "concept": "emotional_pain_ibc", "term": "Empathy for pain task", "from": 6, "to": 5, "note": "IBC emotional pain stories probe empathy for others' pain"}
+{"column": "task", "concept": "emotional_pain_ibc", "term": "Empathy for pain paradigm", "from": 6, "to": 5, "note": "IBC emotional pain stories probe empathy for others' pain"}
+{"column": "task", "concept": "social_interaction_dyads", "term": "hyperscanning experiment", "from": 6, "to": 4, "note": "dyadic interaction recorded in both partners: a variant"}
+{"column": "task", "concept": "social_interaction_dyads", "term": "hyperscanning task", "from": 6, "to": 4, "note": "dyadic interaction recorded in both partners: a variant"}
+{"column": "task", "concept": "social_interaction_dyads", "term": "inter-brain coupling experiment", "from": 6, "to": 4, "note": "dyadic interaction analysed for inter-brain coupling: a variant"}
+{"column": "task", "concept": "social_interaction_dyads", "term": "inter-brain synchrony task", "from": 6, "to": 4, "note": "dyadic interaction analysed for inter-brain synchrony: a variant"}
+{"column": "task", "concept": "social_interaction_dyads", "term": "two-person neuroscience", "from": 6, "to": 5, "note": "two-person neuroscience covers dyadic interaction studies"}
+{"column": "task", "concept": "social_interaction_psts", "term": "mentalizing task", "from": 6, "to": 5, "note": "social animations are a mentalizing task"}
+{"column": "task", "concept": "social_interaction_psts", "term": "pSTS mentalizing task", "from": 6, "to": 5, "note": "social animations engage pSTS mentalizing"}
+{"column": "task", "concept": "social_interaction_psts", "term": "pSTS theory of mind task", "from": 6, "to": 5, "note": "social animations are a ToM task"}
+{"column": "task", "concept": "theory_of_mind_false_belief", "term": "false belief performance", "from": 6, "to": 5, "note": "searchers want false-belief task data"}
+{"column": "task", "concept": "theory_of_mind_pain_scenarios", "term": "perception of others' pain", "from": 6, "to": 5, "note": "construct the pain-scenario ToM task probes"}
+{"column": "task", "concept": "approach_avoidance_conflict", "term": "cost-benefit decision-making", "from": 6, "to": 5, "note": "AAC weighs reward against aversive cost"}
+{"column": "task", "concept": "frequency_tagging_dissimilar_actions", "term": "intermodulation of dissimilar actions", "from": 6, "to": 5, "note": "the response this paradigm is built to measure"}
+{"column": "task", "concept": "frequency_tagging_dissimilar_actions", "term": "IM response dissimilar actions", "from": 6, "to": 5, "note": "the response this paradigm is built to measure"}
+{"column": "task", "concept": "frequency_tagging_dissimilar_actions", "term": "nonlinear SSVEP incongruent actions", "from": 6, "to": 5, "note": "the response this paradigm is built to measure"}
+{"column": "task", "concept": "loving_kindness_meditation_other", "term": "compassion meditation", "from": 6, "to": 5, "note": "LKM is grouped under compassion-based meditation"}
+{"column": "task", "concept": "prediction_error_task", "term": "Temporal Difference Learning Task", "from": 6, "to": 5, "note": "PE tasks elicit TD errors"}
+{"column": "task", "concept": "social_risky_choice_task", "term": "risky-shift paradigm", "from": 6, "to": 4, "note": "group risky shift is one social risky choice variant"}
+{"column": "task", "concept": "emotional_arousal_tmr", "term": "sleep-based fear extinction", "from": 6, "to": 4, "note": "fear-extinction TMR is a variant of this task"}
+{"column": "task", "concept": "collaborative_task", "term": "hyperscanning task", "from": 6, "to": 4, "note": "collaboration recorded in both partners: a variant"}
+{"column": "task", "concept": "first_third_person_perspective_task", "term": "avatar perspective task", "from": 6, "to": 4, "note": "avatar-based 1PP/3PP judgment is a variant"}
+{"column": "task", "concept": "first_third_person_perspective_task", "term": "spatial perspective-taking task", "from": 6, "to": 5, "note": "1PP vs 3PP is a perspective-taking contrast"}
+{"column": "task", "concept": "first_third_person_perspective_task", "term": "viewpoint taking task", "from": 6, "to": 5, "note": "1PP vs 3PP is a viewpoint-taking contrast"}
+{"column": "task", "concept": "first_third_person_perspective_task", "term": "visual perspective taking", "from": 6, "to": 5, "note": "1PP vs 3PP is a visual perspective taking contrast"}
+{"column": "task", "concept": "first_third_person_perspective_task", "term": "visual perspective-taking task", "from": 6, "to": 5, "note": "1PP vs 3PP is a visual perspective taking contrast"}
+{"column": "task", "concept": "first_third_person_perspective_task", "term": "VPT", "from": 6, "to": 5, "note": "1PP vs 3PP is a visual perspective taking contrast"}
+{"column": "task", "concept": "food_lottery_task", "term": "Food probability discounting task", "from": 6, "to": 5, "note": "risky food choice is what food probability discounting measures"}
+{"column": "task", "concept": "value_generalization_avoidance_learning", "term": "aversive conditioning generalization", "from": 6, "to": 5, "note": "avoidance learning is aversive (instrumental) conditioning"}
+{"column": "task", "concept": "imagined_fear_extinction", "term": "imaginal exposure", "from": 6, "to": 5, "note": "imagined extinction is lab imaginal exposure"}
+{"column": "task", "concept": "affective_detection_localizer", "term": "amygdala localizer", "from": 6, "to": 4, "note": "emotion localizer aimed at amygdala: a variant"}
+{"column": "task", "concept": "affective_detection_localizer", "term": "emotional face localizer", "from": 6, "to": 4, "note": "face-based emotion localizer: a variant"}
+{"column": "task", "concept": "affective_detection_localizer", "term": "limbic localizer", "from": 6, "to": 4, "note": "emotion localizer aimed at limbic regions: a variant"}
+{"column": "task", "concept": "affective_detection_localizer", "term": "limbic system localizer", "from": 6, "to": 4, "note": "emotion localizer aimed at limbic regions: a variant"}
+{"column": "task", "concept": "situation_representation", "term": "mentalizing task", "from": 6, "to": 5, "note": "representing mental states is mentalizing"}
+{"column": "task", "concept": "situation_representation", "term": "mentalising task", "from": 6, "to": 5, "note": "representing mental states is mentalizing"}
+{"column": "task", "concept": "situation_representation", "term": "ToM task", "from": 6, "to": 5, "note": "representing mental states is ToM"}
+{"column": "task", "concept": "situation_representation", "term": "Theory of Mind task", "from": 6, "to": 5, "note": "representing mental states is ToM"}
+{"column": "task", "concept": "situation_representation", "term": "mental state attribution task", "from": 6, "to": 5, "note": "representing mental states is mental state attribution"}
+{"column": "task", "concept": "loving_kindness_meditation_self", "term": "self-compassion meditation", "from": 6, "to": 5, "note": "self-directed LKM is a self-compassion practice"}
+{"column": "task", "concept": "loving_kindness_meditation_self", "term": "self compassion meditation", "from": 6, "to": 5, "note": "self-directed LKM is a self-compassion practice"}
+{"column": "task", "concept": "loving_kindness_meditation_self", "term": "self-directed compassion meditation", "from": 6, "to": 5, "note": "self-directed LKM is a self-compassion practice"}
+{"column": "task", "concept": "loving_kindness_meditation_self", "term": "self-directed compassion task", "from": 6, "to": 5, "note": "self-directed LKM is a self-compassion practice"}
+{"column": "task", "concept": "loving_kindness_meditation_self", "term": "self-compassion task", "from": 6, "to": 5, "note": "self-directed LKM is a self-compassion practice"}
+{"column": "task", "concept": "hypercapnia_challenge", "term": "CVR mapping", "from": 6, "to": 5, "note": "CVR mapping uses hypercapnia data"}
+{"column": "task", "concept": "tms_eeg_stimulation_variant1", "term": "TMS-evoked potential 1", "from": 6, "to": 5, "note": "spTMS-EEG records TEPs"}
+{"column": "task", "concept": "tms_eeg_stimulation_variant1", "term": "TEP recording 1", "from": 6, "to": 5, "note": "spTMS-EEG records TEPs"}
+{"column": "task", "concept": "tms_eeg_stimulation_variant1", "term": "cortical excitability probe 1", "from": 6, "to": 5, "note": "TMS-EEG probes cortical excitability"}
+{"column": "task", "concept": "tms_eeg_stimulation_variant1", "term": "cortical reactivity measure 1", "from": 6, "to": 5, "note": "TMS-EEG measures cortical reactivity"}
+{"column": "task", "concept": "tms_eeg_stimulation_variant2", "term": "TEP recording 2", "from": 6, "to": 5, "note": "spTMS-EEG records TEPs"}
+{"column": "task", "concept": "tms_eeg_stimulation_variant2", "term": "cortical excitability measurement 2", "from": 6, "to": 5, "note": "TMS-EEG probes cortical excitability"}
+{"column": "task", "concept": "tms_eeg_stimulation_variant2", "term": "cortical reactivity mapping 2", "from": 6, "to": 5, "note": "TMS-EEG measures cortical reactivity"}
+{"column": "task", "concept": "eeg_motor_imagery_neurofeedback", "term": "SMR neurofeedback", "from": 6, "to": 5, "note": "MI-NF trains sensorimotor rhythms"}
+{"column": "task", "concept": "eeg_motor_imagery_neurofeedback", "term": "sensorimotor rhythm neurofeedback", "from": 6, "to": 5, "note": "MI-NF trains sensorimotor rhythms"}
+{"column": "task", "concept": "eeg_motor_imagery_neurofeedback", "term": "mu rhythm neurofeedback", "from": 6, "to": 5, "note": "MI-NF trains mu rhythm"}
+{"column": "task", "concept": "eeg_motor_imagery_neurofeedback", "term": "mu band neurofeedback", "from": 6, "to": 5, "note": "MI-NF trains mu rhythm"}
+{"column": "task", "concept": "eeg_motor_imagery_neurofeedback", "term": "SMR training", "from": 6, "to": 5, "note": "MI-NF trains sensorimotor rhythms"}
+{"column": "task", "concept": "slow_wave_sleep", "term": "slow oscillation", "from": 6, "to": 5, "note": "SO studies use SWS recordings"}
+{"column": "task", "concept": "slow_wave_sleep", "term": "up and down states", "from": 6, "to": 5, "note": "up/down states occur in SWS recordings"}
+{"column": "task", "concept": "slow_wave_sleep", "term": "slow-wave activity", "from": 6, "to": 5, "note": "SWA studies use SWS recordings"}
+{"column": "task", "concept": "slow_wave_sleep", "term": "SWA", "from": 6, "to": 5, "note": "SWA studies use SWS recordings"}
+{"column": "task", "concept": "slow_wave_sleep", "term": "slow cortical oscillations", "from": 6, "to": 5, "note": "slow cortical oscillations studied in SWS recordings"}
+{"column": "task", "concept": "sleep_state", "term": "PSG", "from": 6, "to": 5, "note": "sleep recordings are polysomnography"}
+{"column": "task", "concept": "sleep_state", "term": "polysomnography", "from": 6, "to": 5, "note": "sleep recordings are polysomnography"}
+{"column": "task", "concept": "heat_focused_ultrasound_stimulation", "term": "ultrasonic thermotherapy", "from": 6, "to": 5, "note": "ultrasonic heating is ultrasonic thermotherapy"}
+{"column": "task", "concept": "biofield_therapy_directed_intent", "term": "therapeutic intention", "from": 6, "to": 5, "note": "directed intent is therapeutic intention"}
+{"column": "task", "concept": "biofield_therapy_directed_intent", "term": "distant intentionality", "from": 6, "to": 5, "note": "distant healing intent is one kind of distant intentionality"}
+{"column": "task", "concept": "breath_modulation_cvr", "term": "breath-holding task", "from": 6, "to": 5, "note": "breath-hold CVR is one breath-holding task"}
+{"column": "task", "concept": "breath_modulation_cvr", "term": "breath holding task", "from": 6, "to": 5, "note": "breath-hold CVR is one breath-holding task"}
+{"column": "task", "concept": "breath_modulation_cvr", "term": "breath-hold paradigm", "from": 6, "to": 5, "note": "breath-hold CVR is one breath-holding task"}
+{"column": "task", "concept": "breath_modulation_cvr", "term": "breath hold paradigm", "from": 6, "to": 5, "note": "breath-hold CVR is one breath-holding task"}
+{"column": "task", "concept": "cortico_cortical_paired_associative_stimulation", "term": "cortico-cortical spike-timing dependent plasticity", "from": 6, "to": 5, "note": "ccPAS is built to induce cortico-cortical STDP"}
+{"column": "task", "concept": "cortico_cortical_paired_associative_stimulation", "term": "cortico-cortical STDP", "from": 6, "to": 5, "note": "ccPAS is built to induce cortico-cortical STDP"}
+{"column": "task", "concept": "cortico_cortical_evoked_potentials", "term": "single-pulse electrical stimulation", "from": 6, "to": 5, "note": "CCEPs are recorded with SPES"}
+{"column": "task", "concept": "cortico_cortical_evoked_potentials", "term": "single pulse electrical stimulation", "from": 6, "to": 5, "note": "CCEPs are recorded with SPES"}
+{"column": "task", "concept": "cortico_cortical_evoked_potentials", "term": "SPES", "from": 6, "to": 5, "note": "CCEPs are recorded with SPES"}
+{"column": "task", "concept": "comfort_assessment_sleep_monitoring", "term": "comfort questionnaire", "from": 6, "to": 4, "note": "questionnaire-based comfort assessment: a variant"}
+{"column": "task", "concept": "comfort_assessment_sleep_monitoring", "term": "comfort scale", "from": 6, "to": 4, "note": "scale-based comfort assessment: a variant"}
+{"column": "task", "concept": "heart_rate_variability_biofeedback", "term": "heart rate biofeedback", "from": 6, "to": 5, "note": "HRV biofeedback is one heart rate biofeedback"}
+{"column": "task", "concept": "photostimulation_with_markers", "term": "Photic driving", "from": 6, "to": 5, "note": "photic driving studies use IPS recordings"}
+{"column": "task", "concept": "heart_rate_variability_biofeedback_mimicking_training_asl", "term": "HRV training during ASL", "from": 6, "to": 5, "note": "paced resonance breathing is HRV training"}
+{"column": "task", "concept": "heart_rate_variability_biofeedback_mimicking_training_asl", "term": "HRV regulation practice ASL", "from": 6, "to": 5, "note": "paced resonance breathing is HRV regulation practice"}
+{"column": "task", "concept": "contrast_response_function", "term": "Naka-Rushton function", "from": 6, "to": 5, "note": "model fitted to CRF data"}
+{"column": "task", "concept": "contrast_response_function", "term": "Naka-Rushton equation", "from": 6, "to": 5, "note": "model fitted to CRF data"}
+{"column": "task", "concept": "contrast_response_function", "term": "Naka-Rushton model", "from": 6, "to": 5, "note": "model fitted to CRF data"}
+{"column": "task", "concept": "contrast_response_function", "term": "Hyperbolic ratio function", "from": 6, "to": 5, "note": "model fitted to CRF data"}
+{"column": "task", "concept": "contrast_response_function", "term": "contrast gain function", "from": 6, "to": 5, "note": "contrast gain is read from CRF data"}
+{"column": "task", "concept": "theory_of_mind_group", "term": "perspective taking", "from": 6, "to": 5, "note": "ToM is cognitive perspective taking"}
+{"column": "task", "concept": "theory_of_mind_group", "term": "perspective-taking", "from": 6, "to": 5, "note": "ToM is cognitive perspective taking"}
+{"column": "task", "concept": "economic_games", "term": "game theory", "from": 6, "to": 5, "note": "economic games are game-theory tasks"}
+{"column": "task", "concept": "sleep", "term": "sleep staging", "from": 6, "to": 5, "note": "sleep staging is done on sleep recordings"}

@@ -68,7 +68,8 @@ class EvidenceBranch:
 
     @property
     def searches_short_fields_only(self) -> bool:
-        """Its text searches, without the word-form guards, read only the name and description."""
+        """Its text searches, without the word-form guards, read only the name and
+        short fields (text_sources.SHORT_WEIGHTS)."""
         queries = [search.query for search in self.clause.find(negated=False, outer=True)]
         return bool(queries) and all(short_fields_only(q) for q in queries)
 
@@ -114,7 +115,7 @@ def _from_dataset_text(branch: EvidenceBranch) -> Optional[ConfirmedEvidence]:
         if any(isinstance(a, sql_tree.TEXT_MATCHES) for a in sql_tree.ancestors(column, sql_branch.node)):
             sources.append(source)
     if Source.TEXT in sources and branch.searches_short_fields_only:
-        return ConfirmedInDatasetTextEvidence(sql_branch.sql, source=Source.SHORT_TEXT)
+        return ConfirmedInDatasetTextEvidence(sql_branch.sql, source=Source.SHORT_FIELDS)
     for source in (Source.TEXT, Source.SHORT_TEXT, Source.README):
         if source in sources:
             return ConfirmedInDatasetTextEvidence(sql_branch.sql, source=source)

@@ -66,7 +66,7 @@ def test_real_query_sample_covers_the_known_shapes() -> None:
     "SELECT d.id FROM bids_datasets AS d LEFT JOIN bids_dataset_sites AS s ON s.dataset_id = d.id",
     # functions a search does use
     "SELECT d.id FROM bids_datasets AS d WHERE LOWER(d.name) LIKE '%rest%' AND COALESCE(d.species, '') !~* 'human' "
-    "AND d.publish_date >= NOW() - INTERVAL '1 year' AND d.search_tsv @@ TO_TSQUERY('english', 'memory')",
+    "AND d.publish_date >= NOW() - INTERVAL '1 year' AND d.search_tsv @@ TO_TSQUERY('bidseye_english', 'memory')",
     "SELECT d.id FROM bids_datasets AS d WHERE GREATEST(d.age_min, 0) < 12 AND UNNEST(d.institutions) IS NOT NULL",
     # a CTE that is not recursive
     "WITH matched AS (SELECT 'task' AS field) SELECT d.id FROM bids_datasets AS d CROSS JOIN LATERAL "
@@ -89,8 +89,8 @@ def test_sql_postgres_accepts_but_sqlglot_cannot_parse_is_refused() -> None:
 
 def test_cross_join_to_literal_tsquery_cte_is_safe() -> None:
     sql = (
-        "WITH terms AS (SELECT TO_TSQUERY('english', 'memory:AB') AS q0, "
-        "TO_TSQUERY('simple', 'memory') AS q1) "
+        "WITH terms AS (SELECT TO_TSQUERY('bidseye_english', 'memory:AB') AS q0, "
+        "TO_TSQUERY('bidseye_simple', 'memory') AS q1) "
         "SELECT d.id FROM bids_datasets AS d CROSS JOIN terms AS q "
         "WHERE d.search_tsv @@ q.q0"
     )
