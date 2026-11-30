@@ -340,7 +340,7 @@ def build_knowledge_base(yaml_path: str, ca_constructs_path: Optional[str] = Non
     Dict[str, Dict[str, List[str]]],
     Dict[str, Dict[str, List[str]]],
     Dict[str, Dict],
-    Dict[str, Dict[str, float]],
+    Dict[str, Dict[str, int]],
 ]:
     """Parse the flat SKOS value_mappings.yaml into six lookup structures.
 
