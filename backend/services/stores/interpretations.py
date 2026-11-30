@@ -85,6 +85,7 @@ _VERSION_FILES = (
     _BACKEND / "services" / "translate" / "value_check.py",
     _BACKEND / "services" / "sql_tree.py",
     _BACKEND / "services" / "asked.py",
+    _BACKEND / "services" / "schema" / "value_types.py",
     _BACKEND / "services" / "switches.py",
     _BACKEND / "services" / "uncertain" / "tier.py",
     _BACKEND / "services" / "uncertain" / "classify.py",

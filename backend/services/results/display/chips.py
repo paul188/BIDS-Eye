@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import logging
 import re
-from typing import List, Optional, Tuple
+from typing import Iterable, List, Optional, Tuple
 
 from sqlglot import exp
 
@@ -36,15 +36,30 @@ from routers.schemas import ChipKind, QueryFilterSchema as Chip
 from services import asked, sql_tree
 from services.fulltext.text_search import Clause, read_clauses
 from services.results.display.values import (
-    Age, Codes, Counted, Listed, Ordering, Patients, Phrases, Plain, Quantity, Size, Value,
-    PHRASES_SHOWN, capitalised, words_of,
+    Age, Codes, Counted, Listed, Ordering, OtherThan, Patients, Phrases, Plain, Quantity, Size,
+    Value, PHRASES_SHOWN, capitalised, words_of,
 )
 from services.schema import tables as _tables
 from services.schema.tables import About
+from services.schema.value_types import FIELD_STRENGTH
 from services.translate.sql_rewriter import FALLBACK_SQL
 
 
 log = logging.getLogger(__name__)
+
+
+def _asked_values(node, column_names: Iterable[str]) -> Tuple[List[str], bool]:
+    """The values compared with these columns, and False; when only <> compares
+    them, those values and True: the condition asks for any value but them."""
+    values = sql_tree.compared_values(node, list(column_names))
+    if values:
+        return values, False
+    others = sql_tree.compared_values(node, list(column_names), not_equal=True)
+    return others, bool(others)
+
+
+def _other_than(value: Value, other: bool) -> Value:
+    return OtherThan(value) if other else value
 
 
 _COUNTED = {"subject": "Subjects", "participant_id": "Subjects", "session": "Sessions", "run": "Runs"}
@@ -64,7 +79,7 @@ def _venue_words(node) -> List[str]:
     sex = asked.sex(node)
     if sex:
         words.extend(tier_sex.text_words(sex))
-    words.extend(f"{strength:g}T" for strength in asked.field_strengths(node))
+    words.extend(FIELD_STRENGTH.written(strength) for strength in asked.field_strengths(node))
     for key in ("Manufacturer", "ManufacturerModelName"):
         values = sql_tree.compared_values(node, json_key=key)
         if values:
@@ -131,10 +146,14 @@ def describe_condition(clause: Clause) -> Chip:
             return chip(ChipKind.SUBJECTS, Counted(count))
         return chip(ChipKind.COUNT, Counted(count), field_name=counted)
 
-    diagnoses = sql_tree.compared_values(node, ["diagnosis", "dx_status"])
+    diagnoses, other = _asked_values(node, ["diagnosis"])
     if diagnoses:
-        return chip(ChipKind.DIAGNOSIS, Codes("diagnosis", diagnoses, shown=1, capitals=True),
-                    "A diagnosis coded in the participant list.")
+        # The uploader's free-text diagnosis is an alternative, not a code.
+        uploader = sql_tree.compared_values(node, ["dx_status"])
+        also = f" Or the uploader's diagnosis names: {', '.join(uploader[:6])}." if uploader else ""
+        return chip(ChipKind.DIAGNOSIS,
+                    _other_than(Codes("diagnosis", diagnoses, shown=1, capitals=True), other),
+                    "A diagnosis coded in the participant list." + also)
 
     if asked.is_topic(clause):
         names = Codes("task", sql_tree.compared_values(node, ["task"]), capitals=True).names()
@@ -142,18 +161,19 @@ def describe_condition(clause: Clause) -> Chip:
                     " ".join(filter(None, ("One subject, its words close together.",
                                            coded_tasks(names)))))
 
-    tasks = sql_tree.compared_values(node, ["task"])
+    tasks, other = _asked_values(node, ["task"])
     if tasks:
         # Task concepts expand to dozens of codes; the words read better.
         coded = Codes("task", tasks, shown=1, capitals=True)
-        if phrases:
+        if phrases and not other:
             return chip(ChipKind.TASK, Plain(phrases[0]), coded_tasks(coded.names()))
-        return chip(ChipKind.TASK, coded, "A task coded in the dataset's files.")
+        return chip(ChipKind.TASK, _other_than(coded, other), "A task coded in the dataset's files.")
 
-    modalities = [name for column in ("datatype", "suffix")
-                  for name in Codes(column, sql_tree.compared_values(node, [column])).names()]
+    found = [(column, *_asked_values(node, [column])) for column in ("datatype", "suffix")]
+    modalities = [name for column, codes, _ in found for name in Codes(column, codes).names()]
     if modalities:
-        return chip(ChipKind.MODALITY, Listed(modalities))
+        other = all(other for _, codes, other in found if codes)
+        return chip(ChipKind.MODALITY, _other_than(Listed(modalities), other))
 
     age = asked.age_bounds(node)
     if age:
@@ -169,15 +189,15 @@ def describe_condition(clause: Clause) -> Chip:
     if species is not None:
         return chip(ChipKind.COLUMN, Plain(" or ".join(species) or "any animal"), field_name="Species")
 
-    sexes = sql_tree.compared_values(node, ["sex"])
+    sexes, other = _asked_values(node, ["sex"])
     if sexes:
         from participant_codes import sex_code   # RAG/, the vocabulary's spellings
-        return chip(ChipKind.SEX, Codes("sex", [sex_code(s) or s for s in sexes]))
+        return chip(ChipKind.SEX, _other_than(Codes("sex", [sex_code(s) or s for s in sexes]), other))
 
-    hands = sql_tree.compared_values(node, ["handedness"])
+    hands, other = _asked_values(node, ["handedness"])
     if hands:
         # Without this the chip showed the raw SQL ("Condition · EXISTS(SELECT 1 …").
-        return chip(ChipKind.COLUMN, Codes("handedness", [h.lower() for h in hands]),
+        return chip(ChipKind.COLUMN, _other_than(Codes("handedness", [h.lower() for h in hands]), other),
                     field_name="Handedness")
 
     size = asked.size_bounds(node)
@@ -193,11 +213,11 @@ def describe_condition(clause: Clause) -> Chip:
                     field_name=field_name)
 
     for column, field_name in _tables.COLUMN_SHOWN_AS.items():
-        values = sql_tree.compared_values(node, [column])
+        values, other = _asked_values(node, [column])
         if values:
             section = _tables.COLUMN_VOCABULARY.get(column)
             value = Codes(section, [v.lower() for v in values]) if section else Listed(values)
-            return chip(ChipKind.COLUMN, value, field_name=field_name)
+            return chip(ChipKind.COLUMN, _other_than(value, other), field_name=field_name)
 
     if phrases:
         # The phrases of one text search are its alternatives ('drawings | art');

@@ -26,6 +26,7 @@ from sqlglot import exp
 
 from services import asked
 from services.schema import tables as _tables
+from services.schema.value_types import AGE
 from services.sql_tree import Bounds, OrderKey
 
 # How many values a label names before "+N".
@@ -118,6 +119,16 @@ class Codes(Value):
         return Listed(self.names(), shown=self.shown).format()
 
 
+@dataclass(frozen=True)
+class OtherThan(Value):
+    """Values a condition rules out with <>: "other than Healthy control"
+    (EXISTS(... p2.diagnosis <> 'healthy_control') asks for patients)."""
+    excluded: Value
+
+    def format(self) -> Label:
+        return self.excluded.format().after("other than ")
+
+
 # ── Numbers ───────────────────────────────────────────────────────────────────
 
 @dataclass(frozen=True)
@@ -158,10 +169,14 @@ class Age(Value):
 
     @staticmethod
     def years(value: float) -> str:
-        return f"{round(value * 12)} months" if 0 < value < 1 else f"{value:g}"
+        if AGE.recorded(value) and value < AGE.months_below:
+            return f"{round(value * 12)} months"
+        return f"{value:g}"
 
     def format(self) -> Label:
         low, high, years = self.bounds.low, self.bounds.high, self.years
+        if self.bounds.exact is not None:
+            return Label(years(self.bounds.exact))
         if low is not None and high is not None:
             return Label(f"{years(low)}–{years(high)}")
         if low is not None:

@@ -27,6 +27,7 @@ from services.evidence.probable import ProbableNamedInTextEvidence
 from services.sources import dataset_text, file_metadata, query
 from services.uncertain.conditions import ClauseEvidence, possible_enabled
 from services.schema.tables import objects as _objects
+from services.schema.value_types import FIELD_STRENGTH
 
 
 # Sidecar keys a README states as often as the sidecars do ("acquired on a
@@ -34,7 +35,7 @@ from services.schema.tables import objects as _objects
 # record no field strength; 52 of them name one in their text. 26 without a
 # recorded manufacturer name it. Echo and repetition times are not here: a
 # README states them in too many forms to read reliably.
-FIELD_STRENGTH_KEY = asked.FIELD_STRENGTH_KEY
+FIELD_STRENGTH_KEY = FIELD_STRENGTH.key
 
 
 def _tesla_number(value: float) -> str:
@@ -184,11 +185,7 @@ def _strength_tsquery(strengths: Sequence[float]) -> str:
     Checked against the regex on Postgres (tests/test_scanner_sex_venues_postgres.py)."""
     words: List[str] = []
     for value in strengths:
-        number = f"{value:g}"
-        forms = [number, f"{value:.1f}"]
-        if "." in number:
-            forms.append(number.replace(".", ","))
-        for form in dict.fromkeys(forms):
+        for form in FIELD_STRENGTH.number_forms(value):
             words.extend((form, f"{form}t", f"{form}tesla"))
     return " | ".join(dict.fromkeys(words))
 
@@ -293,7 +290,7 @@ class ProbableScannerValueNamedEvidence(ProbableNamedInTextEvidence):
         return query.sql(recorded if possible_enabled() else named_first)
 
     def reason(self) -> str:
-        named = (" or ".join(f"{s:g} T" for s in self.strengths) if self.key == FIELD_STRENGTH_KEY
+        named = (" or ".join(FIELD_STRENGTH.shown(s) for s in self.strengths) if self.key == FIELD_STRENGTH_KEY
                  else " or ".join(self.values))
         not_recorded = PossibleNotInFileMetadataEvidence(_SIDECAR_LABELS[self.key]).reason()
         return f"{not_recorded}; the title, description or README names {named}"

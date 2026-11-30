@@ -17,6 +17,7 @@ from services.fulltext.text_search import Clause, read_clauses
 from routers.schemas import ChipKind
 from services import asked
 from services.results.display.chips import describe
+from services.schema.value_types import FIELD_STRENGTH
 from services.uncertain.scanner import field_strength_regex
 
 _WORD_RE = re.compile(r"[A-Za-z0-9]+")
@@ -129,9 +130,6 @@ def _asked_clauses(sql: Optional[str]) -> List[Clause]:
 # the strength as "7T", "7 T", "7-Tesla", "3.0T", "1.5 Tesla". These are the
 # strengths scanners are sold at; a range marks the ones inside it.
 
-_NUMBER = r"\d+(?:\.\d+)?"
-# A searched phrase that is itself a strength: "7T", "7 tesla", "7tesla".
-_STRENGTH_PHRASE_RE = re.compile(rf"^\s*({_NUMBER})\s*-?\s*(?:t|tesla)\s*$", re.IGNORECASE)
 
 
 def highlight_field_strengths(sql: Optional[str]) -> List[float]:
@@ -144,9 +142,10 @@ def highlight_field_strengths(sql: Optional[str]) -> List[float]:
         if chip.negated:
             continue
         for phrase in chip.text_words:
-            found = _STRENGTH_PHRASE_RE.match(phrase)
-            if found:
-                strengths.append(float(found.group(1)))
+            # A searched phrase that is itself a strength: "7T", "7 tesla".
+            named = FIELD_STRENGTH.written_value(phrase)
+            if named is not None:
+                strengths.append(named)
     return list(dict.fromkeys(strengths))
 
 
