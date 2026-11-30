@@ -118,7 +118,9 @@ def main() -> None:
     preprocess.run_pipeline = recording_pipeline
     setattr(t2s, generate_name, recording_generate)
     asyncio.run(eval_recall._run(load_questions(args.queries, args.prefix), args.out,
-                                 args.backend_dir, args.label))
+                                 args.backend_dir, args.label,
+                                 {"code_commit": code_commit(Path(args.backend_dir).parent),
+                                  "llm_mode": "live"}))
 
 
 if __name__ == "__main__":

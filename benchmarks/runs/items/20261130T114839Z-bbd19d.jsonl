@@ -1,0 +1,60 @@
+{"id": "demand:qr_pmc13183803_1_n:music->musical@p090", "ok": true, "result": "right", "expected": {"match": true, "by": "p090"}, "score": null}
+{"id": "demand:qr_pmc13183803_1_n:temporal->temporally@p065", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p065"}, "score": null}
+{"id": "demand:qr_pmc11885225_1_n:task->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}
+{"id": "demand:qr_pmc13441295_1_n:functional->functioning@p189", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p189"}, "score": null}
+{"id": "recall:g24_visual_search:tasks->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}
+{"id": "demand:qr_pmc13243401_1_n:structural->structured@p182", "ok": true, "result": "right", "expected": {"match": false, "by": "p182"}, "score": null}
+{"id": "demand:qr_pmc13243401_1_n:structural->structure/structures@p185 overridden", "ok": true, "result": "right", "expected": {"match": false, "by": "p185 overridden"}, "score": null}
+{"id": "demand:qr_pmc13243401_1_n:depression->depressed@p023", "ok": true, "result": "right", "expected": {"match": true, "by": "p023"}, "score": null}
+{"id": "demand:qr_pmc13243401_1_n:depression->depressive@p125", "ok": true, "result": "right", "expected": {"match": true, "by": "p125"}, "score": null}
+{"id": "demand:qr_pmc11811888_1_n:functional->functioning@p189", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p189"}, "score": null}
+{"id": "demand:qr_pmc9522791_1_n:comprehension->comprehensive@p013", "ok": true, "result": "right", "expected": {"match": false, "by": "p013"}, "score": null}
+{"id": "easy:e_task_reading:task->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}
+{"id": "demand:qr_pmc11627503_1_n:mixed->mix@p011", "ok": true, "result": "right", "expected": {"match": true, "by": "p011"}, "score": null}
+{"id": "demand:qr_pmc11627503_1_n:task->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}
+{"id": "recall:g36_musicians_training:musical->music@p090", "ok": true, "result": "right", "expected": {"match": true, "by": "p090"}, "score": null}
+{"id": "demand:qr_pmc9433326_1_n:tasks->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}
+{"id": "demand:qr_pmc9433326_1_n:clinical->clinic/clinics@p044", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p044"}, "score": null}
+{"id": "demand:qr_pmc7426775_1_n:weighted->weight/weights@p188", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p188"}, "score": null}
+{"id": "demand:qr_pmc7426775_1_n:structural->structured@p182", "ok": true, "result": "right", "expected": {"match": false, "by": "p182"}, "score": null}
+{"id": "demand:qr_pmc7426775_1_n:structural->structure/structures@p185 overridden", "ok": true, "result": "right", "expected": {"match": false, "by": "p185 overridden"}, "score": null}
+{"id": "demand:qr_pmc7426775_1_n:age->aging@p018", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p018"}, "score": null}
+{"id": "demand:qr_pmc13168294_1_n:task->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}
+{"id": "demand:qr_pmc13168294_1_n:emotion->emotionally@p168", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p168"}, "score": null}
+{"id": "demand:qr_pmc11679919_1_n:positive->position/positions@p091", "ok": true, "result": "right", "expected": {"match": false, "by": "p091"}, "score": null}
+{"id": "demand:qr_pmc11679919_1_n:emotion->emotionally@p168", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p168"}, "score": null}
+{"id": "demand:qr_pmc11679919_1_n:depressed->depressive@p016", "ok": true, "result": "right", "expected": {"match": true, "by": "p016"}, "score": null}
+{"id": "demand:qr_pmc11679919_1_n:depressed->depression@p023", "ok": true, "result": "right", "expected": {"match": true, "by": "p023"}, "score": null}
+{"id": "demand:qr_pmc11679919_1_n:depression->depressed@p023", "ok": true, "result": "right", "expected": {"match": true, "by": "p023"}, "score": null}
+{"id": "demand:qr_pmc11679919_1_n:depression->depressive@p125", "ok": true, "result": "right", "expected": {"match": true, "by": "p125"}, "score": null}
+{"id": "demand:qf43_eeg_emotion_like_deap:emotion->emotionally@p168", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p168"}, "score": null}
+{"id": "demand:qr_pmc13241809_1_n:typically->typical@p150", "ok": true, "result": "right", "expected": {"match": true, "by": "p150"}, "score": null}
+{"id": "demand:qr_pmc13241809_1_n:aging->age/ages@p018", "ok": true, "result": "right", "expected": {"match": false, "by": "p018"}, "score": null}
+{"id": "demand:qr_pmc13241809_1_n:aging->aged@p086", "ok": true, "result": "right", "expected": {"match": false, "by": "p086"}, "score": null}
+{"id": "demand:qr_pmc13241809_1_n:age->aging@p018", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p018"}, "score": null}
+{"id": "demand:qr_pmc7613101_1_n:direction->directed@p181", "ok": true, "result": "right", "expected": {"match": false, "by": "p181"}, "score": null}
+{"id": "demand:qr_pmc7613101_1_n:weighted->weight/weights@p188", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p188"}, "score": null}
+{"id": "recall:g71_dense_single_subject:scanning->scanned@p184", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p184"}, "score": null}
+{"id": "recall:g71_dense_single_subject:functional->functioning@p189", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p189"}, "score": null}
+{"id": "demand:qr_pmc13316611_1_n:functional->functioning@p189", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p189"}, "score": null}
+{"id": "easy:e_task_attention:attention->attentional@p045", "ok": true, "result": "right", "expected": {"match": true, "by": "p045"}, "score": null}
+{"id": "easy:e_task_attention:task->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}
+{"id": "demand:qr_pmc12895553_1_n:clinical->clinic/clinics@p044", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p044"}, "score": null}
+{"id": "demand:qr_pmc12895553_1_n:behavioural->behaviour@p012", "ok": true, "result": "right", "expected": {"match": true, "by": "p012"}, "score": null}
+{"id": "demand:qr_pmc12895553_1_n:task->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}
+{"id": "demand:qr_pmc12895553_1_n:behaviour->behavioural@p012", "ok": true, "result": "right", "expected": {"match": true, "by": "p012"}, "score": null}
+{"id": "recall:g18_delay_discounting:experiments->experience/experiences@p072", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p072"}, "score": null}
+{"id": "demand:qr_pmc6898452_1_s:task->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}
+{"id": "demand:qr_pmc6898452_1_s:attention->attentional@p045", "ok": true, "result": "right", "expected": {"match": true, "by": "p045"}, "score": null}
+{"id": "recall:g23_habit_goal_directed:directed->directional@p029", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p029"}, "score": null}
+{"id": "recall:g23_habit_goal_directed:directed->direction/directions@p181", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p181"}, "score": null}
+{"id": "demand:qr_pmc11940034_1_n:structural->structured@p182", "ok": true, "result": "right", "expected": {"match": false, "by": "p182"}, "score": null}
+{"id": "demand:qr_pmc11940034_1_n:structural->structure/structures@p185 overridden", "ok": true, "result": "right", "expected": {"match": false, "by": "p185 overridden"}, "score": null}
+{"id": "recall:u09_qmri_ageing:ageing->age/ages@p171 overridden", "ok": true, "result": "right", "expected": {"match": false, "by": "p171 overridden"}, "score": null}
+{"id": "recall:d12_eeg_fmri_confidence:subjective->subjected@p017", "ok": true, "result": "right", "expected": {"match": false, "by": "p017"}, "score": null}
+{"id": "recall:d12_eeg_fmri_confidence:task->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}
+{"id": "demand:qr_pmc9021021_1_s:structural->structured@p182", "ok": true, "result": "right", "expected": {"match": false, "by": "p182"}, "score": null}
+{"id": "demand:qr_pmc9021021_1_s:structural->structure/structures@p185 overridden", "ok": true, "result": "right", "expected": {"match": false, "by": "p185 overridden"}, "score": null}
+{"id": "demand:qr_pmc9954172_1_s:structural->structured@p182", "ok": true, "result": "right", "expected": {"match": false, "by": "p182"}, "score": null}
+{"id": "demand:qr_pmc9954172_1_s:structural->structure/structures@p185 overridden", "ok": true, "result": "right", "expected": {"match": false, "by": "p185 overridden"}, "score": null}
+{"id": "demand:qr_pmc12140569_2_s:task->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}

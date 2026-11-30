@@ -79,7 +79,8 @@ def ndcg(returned: List[str], relevant: set, partial: set, depth: int = NDCG_DEP
 
 # ── run ───────────────────────────────────────────────────────────────────────
 
-async def _run(questions: List[dict], out: Path, backend_dir: str, label: str) -> None:
+async def _run(questions: List[dict], out: Path, backend_dir: str, label: str,
+               extra_meta: Optional[Dict[str, Any]] = None) -> None:
     sys.path.insert(0, backend_dir)
     from services_layout import use_either_layout  # older backends: flat services/
     use_either_layout()
@@ -138,7 +139,9 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str) -
         "database": f"{settings_obj.METADATA_DB_HOST}:{settings_obj.METADATA_DB_PORT}/{settings_obj.METADATA_DB_NAME}",
         "started": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "rerank_enabled": bool(rerank_settings and rerank_settings()["enabled"]),
+        **(extra_meta or {}),
     }
+    meta["database_state"] = await _database_state(engine)
     print(f"label={label!r} database={meta['database']}", file=sys.stderr, flush=True)
     # Warm up the same read-only capabilities as app startup without calling
     # main.lifespan().
@@ -222,6 +225,20 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str) -
               f"{record['seconds']}s", file=sys.stderr, flush=True)
         out.write_text(json.dumps({"meta": meta, "results": results}, indent=1))
     print(f"wrote {out}", file=sys.stderr)
+
+
+async def _database_state(engine) -> Optional[Dict[str, Any]]:
+    """Which catalogue the run searched (benchmarks/tracking/state.py), so a
+    new crawl is not mistaken for a code change. None when it cannot be read."""
+    from dataclasses import asdict
+    sys.path.insert(0, str(HERE.parent))
+    try:
+        from tracking.state import StateError, database_state
+        async with engine.connect() as conn:
+            return asdict(await conn.run_sync(database_state))
+    except (ImportError, StateError) as exc:
+        print(f"database state not recorded: {exc}", file=sys.stderr)
+        return None
 
 
 # ── score ─────────────────────────────────────────────────────────────────────

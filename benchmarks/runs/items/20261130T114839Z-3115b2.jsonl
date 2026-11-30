@@ -1,0 +1,52 @@
+{"id": "demand:qr_pmc7947240_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": [], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc13183803_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["music", "temporal"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc11955038_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": [], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc11885225_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["task"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc13601398_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": [], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc13441295_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["functional"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "recall:g24_visual_search", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["tasks"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc13243401_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["structural", "depression"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc11811888_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["functional"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc9522791_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["comprehension"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "easy:e_task_reading", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["reading", "task"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc11627503_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["mixed", "task"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "recall:g36_musicians_training", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["musical"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc9433326_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["cognitive", "tasks", "clinical"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc7426775_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["weighted", "structural", "age"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc13168294_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["task", "emotion"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc11679919_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["positive", "emotion", "depressed", "depression"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc11449702_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": [], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qf43_eeg_emotion_like_deap", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["emotion"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc13099961_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": [], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc13241809_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["typically", "developing", "aging", "age"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qp03_t1w_healthy_children_2_12", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": [], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc12808925_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["cognition", "cognitive"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "recall:d13_music_improv_eeg", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": [], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc7613101_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["direction", "weighted"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "recall:g71_dense_single_subject", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["scanning", "functional"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc12589806_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": [], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc13316611_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["functional"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc13337974_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": [], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc10883417_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": [], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "easy:e_task_attention", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["attention", "task"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc12895553_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["clinical", "behavioural", "task", "behaviour"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "recall:g18_delay_discounting", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["experiments"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc6898452_1_s", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["task", "reading", "attention"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc10264898_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["timing"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "recall:g23_habit_goal_directed", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["directed", "instrumental"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc11940034_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["structural"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc13094013_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": [], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "recall:u09_qmri_ageing", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["ageing"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc12047393_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": [], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "recall:d12_eeg_fmri_confidence", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["subjective", "speeded", "task"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc9021021_1_s", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["structural"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qf19_videos_people_talking", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["conversations"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc9954172_1_s", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["structural"], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qp14_eeg_200hz_redistributable", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": [], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc11828889_1_n", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": [], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "recall:u08_motor_imagery", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": [], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qx06_fmriprep_version", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": [], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "easy:e_age_teens", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": [], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc12589806_1_s", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": [], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "easy:e_dx_ms", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": [], "must_look_up": [], "must_not_look_up": []}, "score": null}
+{"id": "demand:qr_pmc12140569_2_s", "ok": true, "result": {"missed": [], "trap_failures": []}, "expected": {"search_words": ["task"], "must_look_up": [], "must_not_look_up": []}, "score": null}
