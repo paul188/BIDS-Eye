@@ -51,8 +51,7 @@ class RunLog:
 
     def baseline(self, run: Run) -> Optional[Run]:
         """The latest logged run *run* can be compared with case by case: same
-        component, split, switches and model, and its item rows at hand (they
-        are not in git, so a fresh checkout has none)."""
+        component, split, switches and model, and its item rows at hand."""
         def same(old: Run) -> bool:
             return (old.run_id != run.run_id and old.data.split == run.data.split
                     and dict(old.switches) == dict(run.switches) and _model(old) == _model(run))

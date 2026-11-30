@@ -1,0 +1,92 @@
+{"id": "demand:qf32_connectomes_consciousness:functional->functioning@p189", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p189"}, "score": null}
+{"id": "easy:e_task_flanker:task->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}
+{"id": "demand:qr_pmc12179274_1_n:functional->functioning@p189", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p189"}, "score": null}
+{"id": "demand:qr_pmc13058653_1_n:weighted->weight/weights@p188", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p188"}, "score": null}
+{"id": "demand:qr_pmc12272199_1_s:localizer->localize@p154", "ok": true, "result": "right", "expected": {"match": false, "by": "p154"}, "score": null}
+{"id": "demand:qr_pmc12272199_1_s:localizer->localization@p158", "ok": true, "result": "right", "expected": {"match": false, "by": "p158"}, "score": null}
+{"id": "demand:qr_pmc11839765_1_n:task->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}
+{"id": "demand:qr_pmc10374932_1_n:task->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}
+{"id": "demand:qr_pmc10374932_1_n:structural->structured@p182", "ok": true, "result": "right", "expected": {"match": false, "by": "p182"}, "score": null}
+{"id": "demand:qr_pmc10374932_1_n:structural->structure/structures@p185 overridden", "ok": true, "result": "right", "expected": {"match": false, "by": "p185 overridden"}, "score": null}
+{"id": "demand:qr_pmc10374932_1_n:functional->functioning@p189", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p189"}, "score": null}
+{"id": "demand:qr_pmc10945772_1_n:recalling->recalled@p066", "ok": true, "result": "right", "expected": {"match": true, "by": "p066"}, "score": null}
+{"id": "demand:qr_pmc10945772_1_n:recalling->recall@p176", "ok": true, "result": "right", "expected": {"match": true, "by": "p176"}, "score": null}
+{"id": "demand:qr_pmc10945772_1_n:production->products/product@p022", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p022"}, "score": null}
+{"id": "demand:qr_pmc13476689_1_n:depressive->depressed@p016", "ok": true, "result": "right", "expected": {"match": true, "by": "p016"}, "score": null}
+{"id": "demand:qr_pmc13476689_1_n:depressive->depression@p125", "ok": true, "result": "right", "expected": {"match": true, "by": "p125"}, "score": null}
+{"id": "demand:qr_pmc13476689_1_n:structural->structured@p182", "ok": true, "result": "right", "expected": {"match": false, "by": "p182"}, "score": null}
+{"id": "demand:qr_pmc13476689_1_n:structural->structure/structures@p185 overridden", "ok": true, "result": "right", "expected": {"match": false, "by": "p185 overridden"}, "score": null}
+{"id": "demand:qr_pmc13476689_1_n:depression->depressed@p023", "ok": true, "result": "right", "expected": {"match": true, "by": "p023"}, "score": null}
+{"id": "demand:qr_pmc13476689_1_n:depression->depressive@p125", "ok": true, "result": "right", "expected": {"match": true, "by": "p125"}, "score": null}
+{"id": "demand:qr_pmc6898452_1_n:task->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}
+{"id": "demand:qr_pmc6898452_1_n:attention->attentional@p045", "ok": true, "result": "right", "expected": {"match": true, "by": "p045"}, "score": null}
+{"id": "demand:qr_pmc9712307_1_n:typically->typical@p150", "ok": true, "result": "right", "expected": {"match": true, "by": "p150"}, "score": null}
+{"id": "demand:qr_pmc10006907_1_n:structural->structured@p182", "ok": true, "result": "right", "expected": {"match": false, "by": "p182"}, "score": null}
+{"id": "demand:qr_pmc10006907_1_n:structural->structure/structures@p185 overridden", "ok": true, "result": "right", "expected": {"match": false, "by": "p185 overridden"}, "score": null}
+{"id": "demand:qr_pmc10006907_1_n:personality->personal@p020", "ok": true, "result": "right", "expected": {"match": false, "by": "p020"}, "score": null}
+{"id": "demand:qr_pmc10006907_1_n:personality->person/persons@p135", "ok": true, "result": "right", "expected": {"match": false, "by": "p135"}, "score": null}
+{"id": "demand:qr_pmc10006907_1_n:personality->personalized@p165", "ok": true, "result": "right", "expected": {"match": false, "by": "p165"}, "score": null}
+{"id": "demand:qr_pmc10203791_1_n:weighted->weight/weights@p188", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p188"}, "score": null}
+{"id": "demand:qr_pmc10203791_1_n:structural->structured@p182", "ok": true, "result": "right", "expected": {"match": false, "by": "p182"}, "score": null}
+{"id": "demand:qr_pmc10203791_1_n:structural->structure/structures@p185 overridden", "ok": true, "result": "right", "expected": {"match": false, "by": "p185 overridden"}, "score": null}
+{"id": "demand:qr_pmc10203791_1_n:age->aging@p018", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p018"}, "score": null}
+{"id": "demand:qr_pmc11436828_1_n:functional->functioning@p189", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p189"}, "score": null}
+{"id": "demand:qr_pmc11436828_1_n:task->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}
+{"id": "demand:qr_pmc11436828_1_n:tasks->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}
+{"id": "demand:qr_pmc7591251_1_n:clinical->clinic/clinics@p044", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p044"}, "score": null}
+{"id": "demand:qr_pmc13657052_1_n:format->formation@p080", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p080"}, "score": null}
+{"id": "demand:qr_pmc12907821_1_s:structural->structured@p182", "ok": true, "result": "right", "expected": {"match": false, "by": "p182"}, "score": null}
+{"id": "demand:qr_pmc12907821_1_s:structural->structure/structures@p185 overridden", "ok": true, "result": "right", "expected": {"match": false, "by": "p185 overridden"}, "score": null}
+{"id": "demand:qr_pmc12065794_1_n:task->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}
+{"id": "demand:qr_pmc12065794_1_n:behavioural->behaviour@p012", "ok": true, "result": "right", "expected": {"match": true, "by": "p012"}, "score": null}
+{"id": "demand:qr_pmc9120726_1_n:functional->functioning@p189", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p189"}, "score": null}
+{"id": "demand:qr_pmc9120726_1_n:structured->structural@p182", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p182"}, "score": null}
+{"id": "demand:qr_pmc8048089_1_n:weighted->weight/weights@p188", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p188"}, "score": null}
+{"id": "demand:qr_pmc12219618_1_n:structure->structurally@p137", "ok": true, "result": "right", "expected": {"match": true, "by": "p137"}, "score": null}
+{"id": "demand:qr_pmc12219618_1_n:structure->structural@p185", "ok": true, "result": "right", "expected": {"match": true, "by": "p185"}, "score": null}
+{"id": "demand:qr_pmc12219618_1_n:weighted->weight/weights@p188", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p188"}, "score": null}
+{"id": "demand:qr_pmc7263312_1_n:functional->functioning@p189", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p189"}, "score": null}
+{"id": "demand:qr_pmc12025957_1_n:medication->medical@p039", "ok": true, "result": "right", "expected": {"match": false, "by": "p039"}, "score": null}
+{"id": "demand:qr_pmc12025957_1_n:medication->medically@p079", "ok": true, "result": "right", "expected": {"match": false, "by": "p079"}, "score": null}
+{"id": "easy:e_des_long:longitudinal->longitudinally@p054", "ok": true, "result": "right", "expected": {"match": true, "by": "p054"}, "score": null}
+{"id": "demand:qr_pmc9618087_1_n:task->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}
+{"id": "recall:p02_reward:reward->rewarded@p145", "ok": true, "result": "right", "expected": {"match": true, "by": "p145"}, "score": null}
+{"id": "recall:p02_reward:tasks->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}
+{"id": "demand:qr_pmc6361838_1_n:task->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}
+{"id": "demand:qr_pmc6361838_1_n:functional->functioning@p189", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p189"}, "score": null}
+{"id": "demand:qr_pmc6361838_1_n:behavioral->behavior/behaviors@p133", "ok": true, "result": "right", "expected": {"match": true, "by": "p133"}, "score": null}
+{"id": "demand:qr_pmc7898243_3_n:weighted->weight/weights@p188", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p188"}, "score": null}
+{"id": "demand:qr_pmc10919484_1_n:weighted->weight/weights@p188", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p188"}, "score": null}
+{"id": "demand:qr_pmc10919484_1_n:structural->structured@p182", "ok": true, "result": "right", "expected": {"match": false, "by": "p182"}, "score": null}
+{"id": "demand:qr_pmc10919484_1_n:structural->structure/structures@p185 overridden", "ok": true, "result": "right", "expected": {"match": false, "by": "p185 overridden"}, "score": null}
+{"id": "demand:qr_pmc10919484_1_n:emotional->emotionally@p005", "ok": true, "result": "right", "expected": {"match": true, "by": "p005"}, "score": null}
+{"id": "demand:qr_pmc10919484_1_n:intelligence->intelligent@p175", "ok": true, "result": "right", "expected": {"match": true, "by": "p175"}, "score": null}
+{"id": "demand:qr_pmc10945772_2_s:recall->recalling@p176", "ok": true, "result": "right", "expected": {"match": true, "by": "p176"}, "score": null}
+{"id": "demand:qr_pmc10945772_2_s:recall->recalled@p180", "ok": true, "result": "right", "expected": {"match": true, "by": "p180"}, "score": null}
+{"id": "recall:d15_reward_learning_value:reward->rewarded@p145", "ok": true, "result": "right", "expected": {"match": true, "by": "p145"}, "score": null}
+{"id": "recall:d15_reward_learning_value:task->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}
+{"id": "demand:qr_pmc12272199_1_n:localizer->localize@p154", "ok": true, "result": "right", "expected": {"match": false, "by": "p154"}, "score": null}
+{"id": "demand:qr_pmc12272199_1_n:localizer->localization@p158", "ok": true, "result": "right", "expected": {"match": false, "by": "p158"}, "score": null}
+{"id": "demand:qr_pmc12137705_1_n:functional->functioning@p189", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p189"}, "score": null}
+{"id": "demand:qr_pmc12137705_1_n:tasks->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}
+{"id": "demand:qr_pmc12137705_1_n:intelligence->intelligent@p175", "ok": true, "result": "right", "expected": {"match": true, "by": "p175"}, "score": null}
+{"id": "demand:qr_pmc12137705_1_n:structural->structured@p182", "ok": true, "result": "right", "expected": {"match": false, "by": "p182"}, "score": null}
+{"id": "demand:qr_pmc12137705_1_n:structural->structure/structures@p185 overridden", "ok": true, "result": "right", "expected": {"match": false, "by": "p185 overridden"}, "score": null}
+{"id": "demand:qf29_simple_visual_task_20_subjects:task->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}
+{"id": "demand:qf29_simple_visual_task_20_subjects:randomized->random/randoms@p071", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p071"}, "score": null}
+{"id": "demand:qf29_simple_visual_task_20_subjects:randomized->randomly@p155", "ok": true, "result": "right", "expected": {"match": true, "by": "p155"}, "score": null}
+{"id": "demand:qr_pmc12319750_1_n:task->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}
+{"id": "demand:qp10_task_fmri_with_paper:task->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}
+{"id": "demand:qp10_task_fmri_with_paper:publication->public@p163", "ok": false, "result": "wrong_merge", "expected": {"match": false, "by": "p163"}, "score": null}
+{"id": "demand:qp10_task_fmri_with_paper:results->resulting@p162", "ok": true, "result": "right", "expected": {"match": true, "by": "p162"}, "score": null}
+{"id": "demand:qp10_task_fmri_with_paper:results->resulted@p170", "ok": true, "result": "right", "expected": {"match": true, "by": "p170"}, "score": null}
+{"id": "demand:qr_pmc12497652_1_n:task->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}
+{"id": "demand:qf03_rest_fmri_alcohol_questionnaires:dependence->depending@p004", "ok": false, "result": "wrong_split", "expected": {"match": true, "by": "p004"}, "score": null}
+{"id": "demand:qf03_rest_fmri_alcohol_questionnaires:dependence->dependent@p115", "ok": false, "result": "wrong_split", "expected": {"match": true, "by": "p115"}, "score": null}
+{"id": "demand:qr_pmc12104373_1_s:structural->structured@p182", "ok": true, "result": "right", "expected": {"match": false, "by": "p182"}, "score": null}
+{"id": "demand:qr_pmc12104373_1_s:structural->structure/structures@p185 overridden", "ok": true, "result": "right", "expected": {"match": false, "by": "p185 overridden"}, "score": null}
+{"id": "recall:u05_sickle_cell:structural->structured@p182", "ok": true, "result": "right", "expected": {"match": false, "by": "p182"}, "score": null}
+{"id": "recall:u05_sickle_cell:structural->structure/structures@p185 overridden", "ok": true, "result": "right", "expected": {"match": false, "by": "p185 overridden"}, "score": null}
+{"id": "demand:qr_pmc10945565_1_n:task->tasked@p075", "ok": true, "result": "right", "expected": {"match": true, "by": "p075"}, "score": null}
+{"id": "demand:qr_pmc10945565_1_n:structural->structured@p182", "ok": true, "result": "right", "expected": {"match": false, "by": "p182"}, "score": null}
+{"id": "demand:qr_pmc10945565_1_n:structural->structure/structures@p185 overridden", "ok": true, "result": "right", "expected": {"match": false, "by": "p185 overridden"}, "score": null}
