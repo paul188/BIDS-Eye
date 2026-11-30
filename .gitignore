@@ -85,3 +85,6 @@ benchmarks/*/work/
 .agents/
 .aws/
 .codex/
+
+# Real visitors' searches, never committed
+LIVE_SEARCH_TODO.md
