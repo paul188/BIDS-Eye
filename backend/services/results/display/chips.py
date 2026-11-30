@@ -146,11 +146,14 @@ def describe_condition(clause: Clause) -> Chip:
             return chip(ChipKind.SUBJECTS, Counted(count))
         return chip(ChipKind.COUNT, Counted(count), field_name=counted)
 
-    diagnoses, other = _asked_values(node, ["diagnosis", "dx_status"])
+    diagnoses, other = _asked_values(node, ["diagnosis"])
     if diagnoses:
+        # The uploader's free-text diagnosis is an alternative, not a code.
+        uploader = sql_tree.compared_values(node, ["dx_status"])
+        also = f" Or the uploader's diagnosis names: {', '.join(uploader[:6])}." if uploader else ""
         return chip(ChipKind.DIAGNOSIS,
                     _other_than(Codes("diagnosis", diagnoses, shown=1, capitals=True), other),
-                    "A diagnosis coded in the participant list.")
+                    "A diagnosis coded in the participant list." + also)
 
     if asked.is_topic(clause):
         names = Codes("task", sql_tree.compared_values(node, ["task"]), capitals=True).names()

@@ -482,3 +482,13 @@ def test_a_value_ruled_out_with_not_equal_reads_as_any_other():
                 "AND NOT p2.diagnosis IS NULL AND p2.diagnosis <> 'healthy_control')")
     chip = _by_id(_sql(patients))["w0"]
     assert (chip.field, chip.label, chip.negated) == ("Diagnosis", "other than Healthy control", False)
+
+
+def test_the_uploaders_diagnosis_is_free_text_not_a_code():
+    # "Diagnosis · Patient" for d.dx_status ILIKE '%patient%' (2026-11-26).
+    alone = _by_id(_sql("d.dx_status ILIKE '%patient%'"))["w0"]
+    assert (alone.field, alone.label) == ("Uploader's diagnosis", "patient")
+    coded = ("(EXISTS(SELECT 1 FROM bids_participants AS p2 WHERE p2.dataset_id = d.id "
+             "AND p2.diagnosis IN ('adhd')) OR d.dx_status ILIKE '%hyperactivity%')")
+    chip = _by_id(_sql(coded))["w0"]
+    assert chip.values == ["ADHD"] and "uploader's diagnosis names: hyperactivity" in chip.detail
