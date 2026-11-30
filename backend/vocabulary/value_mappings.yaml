@@ -64934,7 +64934,7 @@ suffix:
     - mri_anatomical
     synonyms:
     - term: TOF
-      type: 6
+      type: 5
     - term: MR-venography
       type: 1
     - term: BOLD MR-venography

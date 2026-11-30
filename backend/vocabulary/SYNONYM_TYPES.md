@@ -14,8 +14,24 @@ lookup never read).
 | 5 | broader | a more general thing that includes the concept | "mood disorder" for depression |
 | 6 | related | connected but not the same; a dataset with it is not an answer | "chronic widespread pain" for fibromyalgia |
 
-How the lookup should use them (not built yet): 1 and 4 match normally, 0 and 2 only
-exactly, 3 matches but is never shown, 5 and 6 never make a match on their own.
+How the lookup uses them (yaml_to_llamaindex.MATCHING_TYPES, FUZZY_TYPES). A search
+for the name wants...
+
+| type | so the concept's datasets are | match |
+|---|---|---|
+| 1 exact | the answer | exactly and fuzzily |
+| 5 broader | all part of the answer: the concept is a kind of what was asked ("lexical decision" → Glass lexical decision task) | exactly and fuzzily |
+| 4 narrower | only partly the answer ("2-back" → n-back): the closest concept there is | only exactly* |
+| 0, 2, 3 | the answer, but a near-miss on an old name, a short form or a misspelling says nothing | only exactly* |
+| 6 related | not the answer | never |
+
+\* "Exactly" includes spellings that differ only in case, spaces and hyphens ("rs-fMRI" /
+"rsfMRI"). The diagnosis text search (text_terms.diagnosis_alternatives) searches the
+names of types 0 to 4, not broader or related ones: a text about mood disorders is not
+about depression.
+
+So a name of a neighbouring concept is 5 when this concept is a kind of it (a breath-hold
+CVR task under "breath-holding task"), and 6 only when it is something else.
 
 Names that do not belong to the concept at all (another concept's name, a dataset id, a
 fragment) are removed; each removal is listed in `removed_synonyms.yaml` with the reason.
