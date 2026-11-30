@@ -510,7 +510,6 @@ def shorthand_meanings(term: str) -> List[str]:
     the question, so that it does not guess ("APT" as "Arterial Perfusion
     Tagging", 2026-11-23).
     """
-    from text_terms import _lookup_strings
     kinds = (("diagnosis", "diagnosis"), ("task", "task"), ("suffix", "scan type"), ("datatype", "scan type"))
     key = _normalize_term(term)
     meanings: List[str] = []
@@ -521,17 +520,25 @@ def shorthand_meanings(term: str) -> List[str]:
         # The entry that lists the shorthand names it; a group's first task
         # does not ("DBS" was "Deep Brain Stimulation (high frequency)").
         labels = list(shorthand_label_db.get(field, {}).get(key, []))
+        if field == "diagnosis" and _listed_diagnoses(term):
+            labels = [_code_label(code) for code in codes]   # each listed meaning
         if not labels and key in entry_label_db.get(field, {}):
             labels = [entry_label_db[field][key]]       # the shorthand is the entry's key ("mri")
         if not labels:
-            label = (hierarchy_db.get(codes[0]) or {}).get("label")
-            if not label:
-                strings = _lookup_strings(codes[0])
-                label = strings[0][0] if strings else codes[0].replace("_", " ")
-            labels = [label]
+            labels = [_code_label(codes[0])]
         meanings.extend(f"{label} ({kind})" for label in labels)
     meanings.extend(_shorthands.written_out(term))
     return list(dict.fromkeys(meanings))
+
+
+def _code_label(code: str) -> str:
+    """The name of *code*: its entry's label, else its first listed name."""
+    from text_terms import _lookup_strings
+    label = (hierarchy_db.get(code) or {}).get("label")
+    if label:
+        return label
+    strings = _lookup_strings(code)
+    return strings[0][0] if strings else code.replace("_", " ")
 
 
 def _match_shorthand(field: str, term: str) -> List[tuple[str, float]]:
@@ -544,6 +551,9 @@ def _match_shorthand(field: str, term: str) -> List[tuple[str, float]]:
     Atlas constructs); several listings all count, each with its share.
     """
     key = _normalize_term(term)
+    listed = _listed_diagnoses(term) if field == "diagnosis" else []
+    if listed:
+        return _shared(listed)
     plural = term.strip().endswith("s") and term.strip()[:-1].isupper()   # "EEGs", "CTs"
     forms = [key] + ([key[:-1]] if plural else [])
     for form in forms:
@@ -556,6 +566,12 @@ def _match_shorthand(field: str, term: str) -> List[tuple[str, float]]:
     if field == "diagnosis":
         return _reference.match("diagnosis", term)
     return []
+
+
+def _listed_diagnoses(term: str) -> List[str]:
+    """The codes backend/vocabulary/diagnosis_shorthands.yaml lists for *term*
+    typed with capitals ("HD"; "hd" is not looked up)."""
+    return _shorthands.diagnosis_codes(term) if _looks_like_shorthand(term) else []
 
 
 def _plural_variants(term: str) -> List[str]:

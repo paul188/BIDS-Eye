@@ -1,0 +1,90 @@
+# The diagnoses a shorthand stands for (backend/vocabulary/shorthands.py
+# diagnosis_codes), typed with capitals: "HD" is Huntington's disease.
+#
+# The curated vocabulary (value_mappings.yaml) lists the shorthands of the
+# diagnoses OpenNeuro datasets record; the reference vocabulary (generated
+# from MeSH, not edited by hand) has almost none: MeSH rarely lists them.
+# This list fills that gap. Where it lists a shorthand it decides alone, with
+# every diagnosis the shorthand can mean ("CP": cerebral palsy and
+# developmental prosopagnosia), each a code of value_mappings.yaml or, when
+# that has none, of reference_vocabulary.yaml.
+#
+# Written 2026-11-30 from the shorthands of neurology and psychiatry that the
+# vocabulary did not resolve or resolved wrongly; not reviewed by Paul yet.
+#
+# Left out on purpose:
+# - shorthands whose usual meaning in neuroimaging is not a disease: the
+#   planner is told what a shorthand stands for, and would move the question
+#   to the diagnoses. SMA (supplementary motor area), FA (fractional
+#   anisotropy), ET (eye tracking), SE (spin echo), HD (HD-EEG, high-density),
+#   ID (subject ID), CBD (cannabidiol), VS (versus), CH (channel),
+#   PCS (principal components, "PCs").
+# - stop words, which a question uses as words: AN (anorexia nervosa),
+#   HE (hepatic encephalopathy), DID (dissociative identity disorder),
+#   AS (Asperger/Angelman syndrome), ME (myalgic encephalomyelitis).
+
+ADEM: [acute_disseminated_encephalomyelitis]
+AUD: [alcoholism]
+AVM: [intracranial_arteriovenous_malformations]
+BDD: [body_dysmorphic_disorders]
+BED: [binge_eating_disorder]
+BN: [bulimia_nervosa]
+CAE: [childhood_absence_epilepsy]
+CBS: [corticobasal_degeneration]
+CD: [conduct_disorder]
+CFS: [chronic_fatigue_syndrome]
+CJD: [creutzfeldt_jakob_syndrome]
+CMT: [charcot_marie_tooth_disease]
+CP: [cerebral_palsy, prosopagnosia]
+CRPS: [complex_regional_pain_syndromes]
+CSVD: [cerebral_small_vessel_diseases]
+CTE: [chronic_traumatic_encephalopathy]
+CUD: [cocaine_related_disorders, marijuana_abuse]
+DCD: [developmental_coordination_disorder]
+DLB: [lewy_body_disease]
+DLD: [language_development_disorders]
+DMD: [duchenne_muscular_dystrophy]
+DS: [down_syndrome]
+FND: [conversion_disorder]
+GBS: [guillain_barre_syndrome]
+GTS: [tourette_syndrome]
+HAND: [aids_dementia_complex]
+HSP: [hereditary_spastic_paraplegia]
+iRBD: [rem_sleep_behavior_disorder]
+JME: [juvenile_myoclonic_epilepsy]
+LBD: [lewy_body_disease]
+LGS: [lennox_gastaut_syndrome]
+MCS: [minimally_conscious_state]
+MG: [myasthenia_gravis]
+MOH: [analgesic_overuse_headache]
+MSA: [multiple_system_atrophy]
+NF1: [neurofibromatosis_type_1]
+NMO: [neuromyelitis_optica]
+NMOSD: [neuromyelitis_optica]
+NPH: [normal_pressure_hydrocephalus]
+NT1: [narcolepsy]
+ODD: [oppositional_defiant_disorder]
+OSA: [obstructive_sleep_apnea]
+OUD: [opioid_related_disorders]
+PKU: [phenylketonurias]
+PML: [progressive_multifocal_leukoencephalopathy]
+PNES: [psychogenic_nonepileptic_seizures]
+PSP: [progressive_supranuclear_palsy]
+PWS: [prader_willi_syndrome]
+RBD: [rem_sleep_behavior_disorder]
+RLS: [restless_legs_syndrome]
+RTT: [rett_syndrome]
+SAD: [social_phobia, seasonal_affective_disorder]
+SAH: [subarachnoid_hemorrhage]
+SCI: [spinal_cord_injuries]
+SLI: [specific_language_disorder]
+SUD: [substance_related_disorders]
+SZ: [schizophrenia]
+TIA: [transient_ischemic_attack]
+TN: [trigeminal_neuralgia]
+TS: [tourette_syndrome]
+TSC: [tuberous_sclerosis]
+TTH: [tension_type_headache]
+UWS: [persistent_vegetative_state]
+VaD: [vascular_dementia]
+WS: [williams_syndrome]

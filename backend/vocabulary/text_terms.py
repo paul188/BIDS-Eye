@@ -275,6 +275,7 @@ def _mentions_population(text: str) -> bool:
 # Broader and related names are not searched: a text about mood disorders is
 # not about depression.
 _EXACT = 1
+_ABBREVIATION = 2
 _TEXT_ORDER = (1, 2, 4, 0, 3)
 
 
@@ -304,14 +305,26 @@ def _vocabulary_strings() -> Dict[str, List[Tuple[str, int]]]:
 
 
 def _lookup_strings(code: str) -> List[Tuple[str, int]]:
-    curated = _vocabulary_strings().get(code, [])
-    if curated:
-        return curated
-    # A disease no dataset has yet (backend/vocabulary/reference_vocabulary.py): its official
-    # terms ("rasmussen" also searches "rasmussen encephalitis"). Without its
-    # file, reference_vocabulary answers [].
-    import reference_vocabulary
-    return reference_vocabulary.strings(code)
+    """Label and names of a diagnosis code, label first, each with its synonym type.
+
+    The shorthands backend/vocabulary/diagnosis_shorthands.yaml lists for the
+    code come last, as abbreviations: "PSP" is a name of progressive
+    supranuclear palsy, so diagnosis_qualifier does not require the letters
+    in the dataset text.
+    """
+    import shorthands
+    strings = _vocabulary_strings().get(code, [])
+    if not strings:
+        # A disease no dataset has yet (backend/vocabulary/reference_vocabulary.py): its official
+        # terms ("rasmussen" also searches "rasmussen encephalitis"). Without its
+        # file, reference_vocabulary answers [].
+        import reference_vocabulary
+        strings = reference_vocabulary.strings(code)
+    if not strings:
+        return []
+    known = {string.lower() for string, _type in strings}
+    return strings + [(shorthand, _ABBREVIATION) for shorthand in shorthands.shorthands_of_diagnosis(code)
+                      if shorthand not in known]
 
 
 # Words a diagnosis term may carry beyond the label it matched: which course,
@@ -405,8 +418,13 @@ def diagnosis_alternatives(
     lookup = lookup or _lookup_strings
     candidates: List[Tuple[Term, int]] = []   # (words, minimum longest part)
 
+    import shorthands
     for term in term_to_codes:
-        candidates.append((_label_words(term), _MIN_TRUSTED_PART))
+        # A shorthand of diagnosis_shorthands.yaml is searched by what it
+        # stands for, as the vocabulary's abbreviations are: "SAD", "BED" and
+        # "ODD" are words in a dataset's title ("happy and sad faces").
+        own = _MIN_SYNONYM_PART if shorthands.diagnosis_codes(term) else _MIN_TRUSTED_PART
+        candidates.append((_label_words(term), own))
 
     other_labels: List[Tuple[Term, int]] = []
     for codes in term_to_codes.values():
