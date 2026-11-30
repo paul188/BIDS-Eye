@@ -60,6 +60,8 @@ from sqlalchemy import bindparam, text
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.types import String
 
+import text_sources
+
 from .dataset_links import SITE_ETHICS, clean_site_names, replace_sites
 
 log = logging.getLogger(__name__)
@@ -112,31 +114,18 @@ SNAPSHOT_COLUMNS: Dict[str, str] = {
 }
 REMOVED_REASON = "No longer available on OpenNeuro"
 
-# What bids_datasets.search_tsv is generated from. The column itself comes
-# from the migrations (backend/migrations/) and PostgreSQL keeps it current;
-# backend/tests/test_migrations_postgres.py checks that the two agree.
-# "/" becomes a space because PostgreSQL reads "ADD/ADHD" as one file path.
-# bidseye_english is 'english' with accents removed first, as a question is
-# folded (backend/migrations/versions/0006_unaccent_search_vectors.py).
-SEARCH_VECTOR_EXPRESSION = (
-    "setweight(to_tsvector('bidseye_english'::regconfig, "
-    "translate(coalesce(name, '')::text, '/', ' ')), 'A') || "
-    "setweight(to_tsvector('bidseye_english'::regconfig, translate("
-    "coalesce(dx_status, '') || ' ' || coalesce(study_domain, '') || ' ' || "
-    "coalesce(study_design, '') || ' ' || coalesce(description_text, '') || ' ' || "
-    "coalesce(llm_conditions, ''), '/', ' ')), 'B') || "
-    "setweight(to_tsvector('bidseye_english'::regconfig, "
-    "translate(coalesce(llm_profile, ''), '/', ' ')), 'C') || "
-    "setweight(to_tsvector('bidseye_english'::regconfig, "
-    "translate(coalesce(readme_text, ''), '/', ' ')), 'D')"
-)
+# What bids_datasets.search_tsv is generated from: the text columns and
+# weights declared in backend/vocabulary/text_sources.py. The column itself
+# comes from the migrations (backend/migrations/) and PostgreSQL keeps it
+# current; backend/tests/test_migrations_postgres.py checks that the two agree.
+SEARCH_VECTOR_EXPRESSION = text_sources.vector_expression(text_sources.DATASET_TEXT)
 
 # The same vector without stemming, for searched words that must match in
 # the form they were asked for: with the stemmer, "ageing" also finds "age"
 # (backend/services/fulltext/text_search.py).
 EXACT_SEARCH_COLUMN = "search_tsv_exact"
-EXACT_SEARCH_VECTOR_EXPRESSION = SEARCH_VECTOR_EXPRESSION.replace(
-    "'bidseye_english'::regconfig", "'bidseye_simple'::regconfig")
+EXACT_SEARCH_VECTOR_EXPRESSION = text_sources.vector_expression(
+    text_sources.DATASET_TEXT, text_sources.EXACT_CONFIG)
 
 # Selection shared by every query in this module.
 METADATA_SELECTION = """

@@ -122,6 +122,10 @@ jobs:
       - name: Run tests
         working-directory: backend
         run: python -m pytest -q tests --cov --cov-report=term:skip-covered
+      # The scorers' own tests; benchmark runs (--bench) stay local
+      # (benchmarks/conftest.py).
+      - name: Run benchmark scorer tests
+        run: python -m pytest -q -p no:cacheprovider benchmarks
 
   semgrep:
     name: Semgrep (new findings only)

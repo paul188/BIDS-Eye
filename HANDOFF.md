@@ -172,7 +172,10 @@ source). Before deploying, delete on the server every path deleted or renamed be
 
 - **Free replay** (no model calls; for compiler, rewriter, text search and tier changes):
   `benchmarks/demand/replay_run.py --recording <recording.json>`. Recordings come from
-  `benchmarks/demand/record_run.py` and are kept privately (section 8).
+  `benchmarks/demand/record_run.py` and are kept privately (section 8). Score and log the
+  result with `python -m pytest benchmarks/demand --bench --demand-run <result.json> --record`:
+  it compares each request with the last logged run and fails when one finds fewer right
+  datasets (`benchmarks/demand/gold/README.md`).
 - **Gold run** (about 140 model calls): `benchmarks/recall/eval_recall.py run`, then
   `score … --truth benchmarks/demand/gold/requests_truth.json --held-out-file <empty file>`.
   It runs on the server against the live database, with the candidate code mounted.

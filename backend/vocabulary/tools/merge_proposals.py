@@ -115,13 +115,13 @@ def main() -> None:
             skipped += 1
             continue
 
-        # Normalise to [{term, weight}] dicts
+        # Normalise to [{term, type}] dicts (SYNONYM_TYPES.md; 1 = exact when not given)
         new_terms: List[dict] = []
         for entry in new_terms_raw:
             if isinstance(entry, str):
-                new_terms.append({"term": entry, "weight": 1.0})
+                new_terms.append({"term": entry, "type": 1})
             elif isinstance(entry, dict) and "term" in entry:
-                new_terms.append({"term": entry["term"], "weight": float(entry.get("weight", 1.0))})
+                new_terms.append({"term": entry["term"], "type": int(entry.get("type", 1))})
 
         if args.mode == "replace":
             final = new_terms
@@ -137,16 +137,13 @@ def main() -> None:
             additions = [t for t in new_terms if t["term"].lower() not in existing_lower]
             final = list(existing) + additions
 
-        # Format: plain string when weight ≥ 1.0, weighted dict otherwise
+        # Format: every synonym as {term, type}
         formatted: List[Any] = []
         for t in final:
             if isinstance(t, dict):
-                if t.get("weight", 1.0) >= 1.0:
-                    formatted.append(t["term"])
-                else:
-                    formatted.append({"term": t["term"], "weight": round(t["weight"], 2)})
+                formatted.append({"term": t["term"], "type": int(t.get("type", 1))})
             else:
-                formatted.append(str(t))
+                formatted.append({"term": str(t), "type": 1})
 
         if args.dry_run:
             old_syns = node.get("synonyms", [])

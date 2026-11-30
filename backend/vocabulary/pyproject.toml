@@ -39,6 +39,7 @@ py-modules = [
     "text_formula",
     "sql_text",
     "text_fold",
+    "text_sources",
     "text_terms",
     "stem_collisions",
     "yaml_to_llamaindex",

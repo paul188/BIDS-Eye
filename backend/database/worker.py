@@ -16,11 +16,13 @@ services/fulltext/word_form_counts.py) asks the installed WorkerDb instead:
                            its own; the default, for entry points that skip
                            main.py (one-off containers, scripts, benchmarks)
 
-Every failure the database can cause (an error, a refused connection, a
-timeout, the loop shutting down) is raised as WorkerDbError, and so is a call
-from an event loop, where waiting would block that loop. Callers catch only
-WorkerDbError and go on without the answer. Anything else raised is a bug and
-is not caught.
+When the database is down or too slow (refused or lost connection, timeout,
+server shutting down, too many connections), run() raises WorkerDbError.
+Callers catch only that and go on without the answer.
+
+Everything else is raised as it is, because it is a bug: wrong SQL, a column
+missing because a migration was not run, a call from an event loop
+(OnEventLoopError). Those should be fixed, not skipped.
 """
 from __future__ import annotations
 
@@ -29,9 +31,7 @@ import concurrent.futures
 from abc import ABC, abstractmethod
 from typing import Any, Awaitable, Callable, TypeVar
 
-from sqlalchemy.exc import SQLAlchemyError
-
-from exceptions.expected import ExpectedError
+from sqlalchemy.exc import DBAPIError, OperationalError
 
 T = TypeVar("T")
 
@@ -39,19 +39,37 @@ T = TypeVar("T")
 Query = Callable[[Any], Awaitable[T]]
 
 
-class WorkerDbError(ExpectedError):
-    """The database could not answer a query from a worker thread."""
+class WorkerDbError(Exception):
+    """The database is down or too slow to answer (not a bug)."""
 
 
-class OnEventLoopError(WorkerDbError):
-    """Called from an event loop: waiting for the answer would block it."""
+class OnEventLoopError(Exception):
+    """A bug: called from an event loop, where waiting would block it."""
 
 
-# A database error; a refused connection (asyncpg raises ConnectionRefusedError,
+# Always an outage: a refused connection (asyncpg raises ConnectionRefusedError,
 # an OSError, unwrapped at connect); a timeout (asyncio's and concurrent's are
 # separate classes before Python 3.11); the loop cancelling the task at shutdown.
-_FAILURES = (SQLAlchemyError, OSError, asyncio.TimeoutError,
-             concurrent.futures.TimeoutError, concurrent.futures.CancelledError)
+_OUTAGES = (OSError, asyncio.TimeoutError,
+            concurrent.futures.TimeoutError, concurrent.futures.CancelledError)
+
+# Postgres error codes (SQLSTATE) whose first two characters mean an outage:
+# 08 connection lost, 53 too many connections / out of resources, 57 query
+# cancelled by a timeout or server shutting down, 58 server I/O error.
+# Everything else (42 wrong SQL or missing column, 22 bad data, ...) is a bug.
+_OUTAGE_SQLSTATE_CLASSES = {"08", "53", "57", "58"}
+
+
+def _is_outage(exc: Exception) -> bool:
+    if isinstance(exc, _OUTAGES):
+        return True
+    if not isinstance(exc, DBAPIError):
+        return False  # CompileError, ArgumentError, ...: a bug in our code
+    # asyncpg's errors reach SQLAlchemy as plain DBAPIError; the SQLSTATE is
+    # on .orig. OperationalError is what other drivers raise for an outage.
+    sqlstate = getattr(exc.orig, "sqlstate", None) or ""
+    return (exc.connection_invalidated or isinstance(exc, OperationalError)
+            or sqlstate[:2] in _OUTAGE_SQLSTATE_CLASSES)
 
 
 def _error(exc: BaseException) -> WorkerDbError:
@@ -89,8 +107,10 @@ class PooledWorkerDb(WorkerDb):
         future = asyncio.run_coroutine_threadsafe(with_connection(), self._loop)
         try:
             return future.result(timeout=timeout)
-        except _FAILURES as exc:
+        except Exception as exc:
             future.cancel()
+            if not _is_outage(exc):
+                raise
             raise _error(exc) from exc
 
 
@@ -99,14 +119,22 @@ class OwnConnectionWorkerDb(WorkerDb):
 
     Also raises WorkerDbError when the app's database settings cannot be
     loaded (a one-off container without METADATA_DB_*: importing db.db fails
-    with pydantic's ValidationError).
+    with pydantic's ValidationError) or the asyncpg driver is not installed.
     """
 
     def _run(self, query: Query[T], timeout: float) -> T:
+        from pydantic import ValidationError
         try:
             from db.db import engine as app_engine
-        # pydantic.ValidationError of the settings is a ValueError.
-        except (ImportError, ValueError) as exc:
+        # Only the settings' own error: any other ValueError while importing
+        # db.db is a bug and is raised as it is.
+        except ValidationError as exc:
+            raise _error(exc) from exc
+        # No asyncpg driver installed: db.db's create_async_engine imports it.
+        # Any other missing module is a bug (a rename, a broken install).
+        except ModuleNotFoundError as exc:
+            if exc.name != "asyncpg":
+                raise
             raise _error(exc) from exc
         from sqlalchemy.ext.asyncio import create_async_engine
         from sqlalchemy.pool import NullPool
@@ -122,7 +150,9 @@ class OwnConnectionWorkerDb(WorkerDb):
 
         try:
             return asyncio.run(asyncio.wait_for(with_connection(), timeout))
-        except _FAILURES as exc:
+        except Exception as exc:
+            if not _is_outage(exc):
+                raise
             raise _error(exc) from exc
 
 

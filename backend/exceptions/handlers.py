@@ -1,19 +1,19 @@
 """
 exceptions/handlers.py
 ----------------------
-Where an error becomes an HTTP response. main.py adds these to the app;
+Turns errors into HTTP responses. main.py adds these handlers to the app;
 tests add them to their own small apps.
 
-- DomainError (exceptions/domain.py): the error's own status, ``detail`` and
-  headers. Its message is logged here: a warning for a 4xx, an error with
-  the traceback for a 5xx.
-- Any other exception: a bug or an outage nobody planned an answer for. The
-  client gets UNEXPECTED_STATUS and UNEXPECTED_DETAIL below, never the
-  exception's message. Starlette still raises the exception again after the
-  response is sent, so the server logs it with its traceback as before.
+- DomainError (exceptions/domain.py): its own status, ``detail`` and
+  headers. Logged here as a warning (4xx) or as an error with traceback
+  (5xx).
+- Anything else (a bug, or an internal failure no caller handled):
+  a plain 500 with INTERNAL_ERROR_DETAIL, never the exception's message.
+  Starlette re-raises it after answering, so the server still logs the
+  traceback.
 
-FastAPI's own answers stay as they are: 404/405 for unknown routes and 422
-for a request body that fails validation.
+FastAPI's own answers are unchanged: 404/405 for unknown routes, 422 for an
+invalid request body.
 """
 from __future__ import annotations
 
@@ -25,8 +25,8 @@ from fastapi.responses import JSONResponse
 import request_log
 from exceptions.domain import DomainError
 
-UNEXPECTED_STATUS = 500
-UNEXPECTED_DETAIL = "The request could not be completed."
+INTERNAL_ERROR_STATUS = 500
+INTERNAL_ERROR_DETAIL = "The request could not be completed."
 
 log = logging.getLogger(__name__)
 
@@ -45,12 +45,12 @@ async def domain_error_response(request: Request, exc: DomainError) -> JSONRespo
     )
 
 
-async def unexpected_error_response(request: Request, exc: Exception) -> JSONResponse:
-    """The answer for an exception no class planned for."""
+async def internal_error_response(request: Request, exc: Exception) -> JSONResponse:
+    """The plain 500 for any exception that is not a DomainError."""
     # Sent outside the request-ID middleware, so the header is added here.
     return JSONResponse(
-        status_code=UNEXPECTED_STATUS,
-        content={"detail": UNEXPECTED_DETAIL},
+        status_code=INTERNAL_ERROR_STATUS,
+        content={"detail": INTERNAL_ERROR_DETAIL},
         headers=request_log.id_header(request.scope),
     )
 
@@ -59,4 +59,4 @@ def add_error_handlers(app: FastAPI) -> None:
     # Starlette types every handler as taking any Exception; it calls this one
     # only for a DomainError.
     app.add_exception_handler(DomainError, domain_error_response)  # type: ignore[arg-type]
-    app.add_exception_handler(Exception, unexpected_error_response)
+    app.add_exception_handler(Exception, internal_error_response)

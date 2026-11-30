@@ -269,9 +269,16 @@ def _mentions_population(text: str) -> bool:
     )
 
 
+# Synonym types (SYNONYM_TYPES.md), in the order diagnosis_alternatives tries
+# them: exact names, abbreviations, narrower kinds, old names, misspellings,
+# and broader or related names last (the cap usually cuts them).
+_EXACT = 1
+_TEXT_ORDER = (1, 2, 4, 0, 3, 5, 6)
+
+
 @lru_cache(maxsize=1)
-def _vocabulary_strings() -> Dict[str, List[Tuple[str, float]]]:
-    """code → [(label or synonym, weight)], the label first.
+def _vocabulary_strings() -> Dict[str, List[Tuple[str, int]]]:
+    """code → [(label or synonym, synonym type)], the label first.
 
     Reuses the knowledge base the retriever has already parsed; parsing
     value_mappings.yaml a second time would cost several seconds. Without it
@@ -279,20 +286,20 @@ def _vocabulary_strings() -> Dict[str, List[Tuple[str, float]]]:
     search keeps the user's own words.
     """
     try:
-        from yaml_to_llamaindex import display_db, weight_db
+        from yaml_to_llamaindex import display_db, synonym_type_db
     except ImportError as exc:
         log.warning("curated vocabulary not available (%s); diagnoses are searched "
                     "without their synonyms", exc)
         return {}
 
-    weights = weight_db.get("diagnosis", {})
-    by_code: Dict[str, List[Tuple[str, float]]] = {}
+    types = synonym_type_db.get("diagnosis", {})
+    by_code: Dict[str, List[Tuple[str, int]]] = {}
     for string, code in display_db.get("diagnosis", {}).items():
-        by_code.setdefault(code, []).append((string, float(weights.get(string, 1.0))))
+        by_code.setdefault(code, []).append((string, int(types.get(string, _EXACT))))
     return by_code
 
 
-def _lookup_strings(code: str) -> List[Tuple[str, float]]:
+def _lookup_strings(code: str) -> List[Tuple[str, int]]:
     curated = _vocabulary_strings().get(code, [])
     if curated:
         return curated
@@ -345,7 +352,7 @@ def diagnosis_words(text: str) -> set:
 def diagnosis_qualifier(
     term: str,
     codes: Sequence[str],
-    lookup: Optional[Callable[[str], List[Tuple[str, float]]]] = None,
+    lookup: Optional[Callable[[str], List[Tuple[str, int]]]] = None,
 ) -> List[str]:
     """Words of *term* that name the disease but occur in no label or synonym of *codes*.
 
@@ -364,7 +371,7 @@ def diagnosis_qualifier(
     for code in codes:
         strings = lookup(code)
         found = found or bool(strings)
-        for string, _weight in strings:
+        for string, _type in strings:
             covered |= diagnosis_words(string)
         covered |= diagnosis_words(code)
     if not found:
@@ -377,7 +384,7 @@ def diagnosis_qualifier(
 
 def diagnosis_alternatives(
     term_to_codes: Mapping[str, Sequence[str]],
-    lookup: Optional[Callable[[str], List[Tuple[str, float]]]] = None,
+    lookup: Optional[Callable[[str], List[Tuple[str, int]]]] = None,
     limit: int = MAX_DIAGNOSIS_ALTERNATIVES,
 ) -> List[str]:
     """Search terms that back up a structured diagnosis filter.
@@ -408,7 +415,7 @@ def diagnosis_alternatives(
                 other_labels.append((_label_words(label), _MIN_TRUSTED_PART))
                 continue
             candidates.append((_label_words(label), _MIN_TRUSTED_PART))
-            for synonym, _weight in sorted(synonyms, key=lambda item: -item[1]):
+            for synonym, _type in sorted(synonyms, key=lambda item: _TEXT_ORDER.index(item[1])):
                 if not _mentions_population(synonym):
                     candidates.append((_label_words(synonym), _MIN_SYNONYM_PART))
     candidates.extend(other_labels)

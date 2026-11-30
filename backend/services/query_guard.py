@@ -53,7 +53,6 @@ from typing import Any, AsyncIterator, Optional
 
 from config.settings import Settings, settings_obj
 from exceptions.domain import DomainError
-from exceptions.expected import ExpectedError
 
 from sqlglot import exp, parse
 from sqlglot.errors import SqlglotError
@@ -64,7 +63,7 @@ from services.schema.tables import datasets as _datasets, objects as _objects, p
 log = logging.getLogger(__name__)
 
 
-class QueryRefusedError(ExpectedError):
+class QueryRefusedError(Exception):
     """A generated query that must not run; the message says why."""
 
 

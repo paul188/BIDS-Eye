@@ -31,6 +31,7 @@ from sqlalchemy import bindparam, text
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.types import String
 
+import text_sources
 from remote import paper_links as links_mod
 from remote import paper_lookup
 from remote.openneuro_metadata import OpenNeuroAPIError, post_graphql
@@ -53,22 +54,16 @@ TEXT_PARTS: Tuple[str, ...] = ("title", "abstract", "mesh", "keywords")
 _MESH_NOISE = frozenset({"Humans", "Male", "Female"})
 
 # What bids_datasets.search_tsv_papers is generated from: search_tsv plus the
-# paper text at the lowest weight. The column itself comes from the migrations
-# (backend/migrations/); backend/tests/test_migrations_postgres.py checks that
-# the two agree.
-from remote.openneuro_metadata import SEARCH_VECTOR_EXPRESSION  # noqa: E402
-
+# paper text at the lowest weight (backend/vocabulary/text_sources.py). The
+# column itself comes from the migrations (backend/migrations/);
+# backend/tests/test_migrations_postgres.py checks that the two agree.
 PAPER_SEARCH_COLUMN = "search_tsv_papers"
-PAPER_SEARCH_VECTOR_EXPRESSION = (
-    f"{SEARCH_VECTOR_EXPRESSION} || "
-    "setweight(to_tsvector('bidseye_english'::regconfig, "
-    "translate(coalesce(paper_text, ''), '/', ' ')), 'D')"
-)
+PAPER_SEARCH_VECTOR_EXPRESSION = text_sources.paper_vector_expression()
 
 # The same vector without stemming.
 PAPER_EXACT_SEARCH_COLUMN = "search_tsv_exact_papers"
-PAPER_EXACT_SEARCH_VECTOR_EXPRESSION = PAPER_SEARCH_VECTOR_EXPRESSION.replace(
-    "'bidseye_english'::regconfig", "'bidseye_simple'::regconfig")
+PAPER_EXACT_SEARCH_VECTOR_EXPRESSION = text_sources.paper_vector_expression(
+    text_sources.EXACT_CONFIG)
 
 
 # ── OpenNeuro fields the crawler does not store ───────────────────────────────
