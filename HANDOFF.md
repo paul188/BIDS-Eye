@@ -97,9 +97,6 @@ The ready PRs were merged on 2026-11-30 (section 3). Still open:
 | #83 | `bench-schema` | one record format for benchmark runs (section 5) | **draft**: no benchmark uses it yet |
 | #14 | `remove-outdated-material` | removes unused material | conflicting. Decide what still goes (list in section 7), redo as a fresh PR or close |
 
-`docs/plans/OpenNeuro metadata plan.md` still names the server's SSH alias in its rollout
-section; remove it when that plan is next touched.
-
 ## 5. Benchmark pipeline: decided design and next steps
 
 Paul's goal (2026-11-29): one benchmarking pipeline instead of one-off sessions that test

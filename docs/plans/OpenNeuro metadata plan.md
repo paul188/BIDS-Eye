@@ -227,7 +227,7 @@ prompt; the only difference is that SQL mentioning `readme_text` stops failing
 once the column exists.
 
 ```bash
-H=HetznerServer_BidsEye
+H=<server ssh alias>   # from the private notes
 C="docker compose -f docker-compose-prod.yml"
 PSQL='docker exec -i bids_postgres sh -c "psql -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" -v ON_ERROR_STOP=1"'
 
