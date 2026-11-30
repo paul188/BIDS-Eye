@@ -119,14 +119,22 @@ class OwnConnectionWorkerDb(WorkerDb):
 
     Also raises WorkerDbError when the app's database settings cannot be
     loaded (a one-off container without METADATA_DB_*: importing db.db fails
-    with pydantic's ValidationError).
+    with pydantic's ValidationError) or the asyncpg driver is not installed.
     """
 
     def _run(self, query: Query[T], timeout: float) -> T:
+        from pydantic import ValidationError
         try:
             from db.db import engine as app_engine
-        # pydantic.ValidationError of the settings is a ValueError.
-        except (ImportError, ValueError) as exc:
+        # Only the settings' own error: any other ValueError while importing
+        # db.db is a bug and is raised as it is.
+        except ValidationError as exc:
+            raise _error(exc) from exc
+        # No asyncpg driver installed: db.db's create_async_engine imports it.
+        # Any other missing module is a bug (a rename, a broken install).
+        except ModuleNotFoundError as exc:
+            if exc.name != "asyncpg":
+                raise
             raise _error(exc) from exc
         from sqlalchemy.ext.asyncio import create_async_engine
         from sqlalchemy.pool import NullPool

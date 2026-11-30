@@ -58,6 +58,34 @@ def test_a_slow_database_is_a_worker_db_error(pooled) -> None:
         pooled.run(slow, timeout=0.05)
 
 
+def test_a_timed_out_query_is_cancelled_on_the_app_loop(loop) -> None:
+    """After the caller gives up, the query does not keep running on the app's
+    loop: it is cancelled and its connection goes back."""
+    events: list[str] = []
+    released = threading.Event()
+
+    class Engine:
+        @asynccontextmanager
+        async def connect(self):
+            try:
+                yield "connection"
+            finally:
+                events.append("released")
+                released.set()
+
+    async def slow(connection):
+        try:
+            await asyncio.sleep(5)
+        except asyncio.CancelledError:
+            events.append("cancelled")
+            raise
+
+    with pytest.raises(WorkerDbError):
+        worker_db.PooledWorkerDb(Engine(), loop).run(slow, timeout=0.05)
+    assert released.wait(timeout=2)
+    assert events == ["cancelled", "released"]
+
+
 def test_a_bug_is_raised_as_it_is(pooled) -> None:
     async def buggy(connection):
         raise TypeError("a bug")
@@ -127,6 +155,65 @@ def test_an_own_connection_to_an_unreachable_database_is_a_worker_db_error(monke
     with pytest.raises(WorkerDbError) as caught:
         worker_db.OwnConnectionWorkerDb().run(query, timeout=5)
     assert isinstance(caught.value.__cause__, (OSError, OperationalError)), repr(caught.value.__cause__)
+
+
+def _importing_db_raises(monkeypatch, exc: Exception) -> None:
+    """The next `from db.db import ...` raises *exc*, as a module-level error would."""
+    import importlib.abc
+    import sys
+
+    class Raises(importlib.abc.MetaPathFinder):
+        def find_spec(self, name, path, target=None):
+            if name == "db.db":
+                raise exc
+            return None
+
+    monkeypatch.delitem(sys.modules, "db.db", raising=False)
+    monkeypatch.setattr(sys, "meta_path", [Raises(), *sys.meta_path])
+
+
+def _missing_settings_error() -> Exception:
+    from pydantic import BaseModel, ValidationError
+
+    class Settings(BaseModel):
+        METADATA_DB_NAME: str
+    try:
+        Settings()
+    except ValidationError as exc:
+        return exc
+    raise AssertionError("expected a ValidationError")
+
+
+async def _never_runs(connection):
+    pytest.fail("ran without a database")
+
+
+def test_missing_database_settings_are_a_worker_db_error(monkeypatch) -> None:
+    _importing_db_raises(monkeypatch, _missing_settings_error())
+    with pytest.raises(WorkerDbError, match="ValidationError"):
+        worker_db.OwnConnectionWorkerDb().run(_never_runs, timeout=5)
+
+
+def test_another_value_error_while_importing_db_is_a_bug(monkeypatch) -> None:
+    _importing_db_raises(monkeypatch, ValueError("a bug at import time"))
+    with pytest.raises(ValueError, match="a bug at import time") as caught:
+        worker_db.OwnConnectionWorkerDb().run(_never_runs, timeout=5)
+    assert not isinstance(caught.value, WorkerDbError)
+
+
+def test_a_missing_asyncpg_driver_is_a_worker_db_error(monkeypatch) -> None:
+    _importing_db_raises(monkeypatch, ModuleNotFoundError("No module named 'asyncpg'",
+                                                          name="asyncpg"))
+    with pytest.raises(WorkerDbError, match="asyncpg"):
+        worker_db.OwnConnectionWorkerDb().run(_never_runs, timeout=5)
+
+
+def test_another_missing_module_while_importing_db_is_a_bug(monkeypatch) -> None:
+    _importing_db_raises(monkeypatch, ModuleNotFoundError("No module named 'db.renamed'",
+                                                          name="db.renamed"))
+    with pytest.raises(ModuleNotFoundError) as caught:
+        worker_db.OwnConnectionWorkerDb().run(_never_runs, timeout=5)
+    assert not isinstance(caught.value, WorkerDbError)
 
 
 def test_entry_points_that_skip_startup_get_an_own_connection() -> None:
