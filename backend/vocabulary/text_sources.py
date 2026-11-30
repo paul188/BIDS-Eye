@@ -20,6 +20,12 @@ which weights a name-only or short-fields search reads (NAME_WEIGHT,
 SHORT_WEIGHTS, used by services/fulltext/tsquery.py), and how a card names
 the texts a match came from (shown_as, used by services/evidence/).
 
+Which texts are also embedded, to find datasets by meaning (embedded,
+EMBEDDED_TEXT, used by services/indexing/text_embeddings.py): the title and
+the LLM's README profile, short texts in standard terms. Not the README
+itself: one vector for a long text mixes its topic with scanner settings
+and file lists.
+
 Plain Python with no imports, so both the crawler image and the backend can
 import it (installed with backend/vocabulary/, like text_terms.py).
 
@@ -66,18 +72,19 @@ class TextSource:
     shown_as: str          # how a result card names it: "named in the <shown_as>"
     short: bool            # a title, label or list, not running text
     varchar: bool = False  # stored as VARCHAR, so the SQL casts it to text
+    embedded: bool = False  # also stored as an embedding (services/indexing/text_embeddings.py)
 
 
 # In vector order. Neighbours with the same weight are indexed as one text,
 # joined by spaces (one to_tsvector call), as the migrations created them.
 DATASET_TEXT: Tuple[TextSource, ...] = (
-    TextSource("name", "A", Origin.UPLOADER, "title", short=True, varchar=True),
+    TextSource("name", "A", Origin.UPLOADER, "title", short=True, varchar=True, embedded=True),
     TextSource("dx_status", "B", Origin.UPLOADER, "labels", short=True),
     TextSource("study_domain", "B", Origin.UPLOADER, "labels", short=True),
     TextSource("study_design", "B", Origin.UPLOADER, "labels", short=True),
     TextSource("description_text", "B", Origin.UPLOADER, "description", short=True),
     TextSource("llm_conditions", "B", Origin.LLM, "README summary", short=True),
-    TextSource("llm_profile", "C", Origin.LLM, "README summary", short=False),
+    TextSource("llm_profile", "C", Origin.LLM, "README summary", short=False, embedded=True),
     TextSource("readme_text", "D", Origin.README, "README", short=False),
 )
 
@@ -86,6 +93,18 @@ DATASET_TEXT: Tuple[TextSource, ...] = (
 PAPER_TEXT: Tuple[TextSource, ...] = (
     TextSource("paper_text", "D", Origin.PAPERS, "linked paper", short=False),
 )
+
+
+# The texts that are also embedded, in vector order.
+EMBEDDED_TEXT: Tuple[TextSource, ...] = tuple(s for s in DATASET_TEXT + PAPER_TEXT if s.embedded)
+
+
+def source_named(column: str) -> TextSource:
+    """The text source of *column*; KeyError for a column that is none."""
+    for source in DATASET_TEXT + PAPER_TEXT:
+        if source.column == column:
+            return source
+    raise KeyError(column)
 
 
 def _weights(sources: Iterable[TextSource]) -> str:
