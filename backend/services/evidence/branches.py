@@ -18,13 +18,14 @@ from sqlglot import exp
 
 from services import sql_tree
 from services.evidence.base import Source
-from services.evidence.confirmed import (ConfirmedByDefaultEvidence, ConfirmedEvidence,
+from services.evidence.confirmed import (ConfirmedAtSiteEvidence, ConfirmedByDefaultEvidence, ConfirmedEvidence,
                                          ConfirmedInDatasetColumnEvidence, ConfirmedInDatasetTextEvidence,
                                          ConfirmedInFileTablesEvidence, ConfirmedInPaperEvidence,
                                          ConfirmedInParticipantListEvidence)
 from services.fulltext.text_search import Clause
 from services.fulltext.tsquery import short_fields_only
 from services.fulltext.vectors import EXACT_FTS_COLUMN, EXACT_PAPER_FTS_COLUMN, FTS_COLUMN, PAPER_FTS_COLUMN
+from services.schema import tables as _tables
 from services.schema.tables import COLUMN_TEXT, LABELS_IN_TEXT, TABLE_ABOUT, About, TextKind
 
 log = logging.getLogger(__name__)
@@ -48,6 +49,8 @@ _KIND_SOURCES = {
 _TABLE_SOURCES = {table: _ABOUT_SOURCES[about] for table, about in TABLE_ABOUT.items()
                   if about in _ABOUT_SOURCES}
 _TEXT_COLUMNS = {column: _KIND_SOURCES[kind] for column, kind in COLUMN_TEXT.items()}
+# bids_site_places columns a card shows after a site's name, broadest last.
+_PLACE_COLUMNS = ("institution", "city", "region", "country")
 # A vector that holds the papers too -> the same vector without them.
 _WITHOUT_PAPERS = {PAPER_FTS_COLUMN: FTS_COLUMN, EXACT_PAPER_FTS_COLUMN: EXACT_FTS_COLUMN}
 
@@ -134,6 +137,8 @@ def _from_subquery(branch: EvidenceBranch) -> Optional[ConfirmedEvidence]:
             continue
         if sources[0] == Source.PAPERS:
             return ConfirmedInPaperEvidence(sql_branch.sql)
+        if sources[0] == Source.SITES:
+            return _at_site(sql_branch.sql, select)
         if sources[0] != Source.PARTICIPANTS:
             return ConfirmedInFileTablesEvidence(sql_branch.sql, source=sources[0])
         # One row is one participant only while the SELECT reads the
@@ -149,6 +154,25 @@ def _from_subquery(branch: EvidenceBranch) -> Optional[ConfirmedEvidence]:
                                age_column=age,
                                reads_diagnosis=any(c.name.lower() == "diagnosis" for c in columns))
     return None
+
+
+def _at_site(branch_sql: str, select: exp.Select) -> ConfirmedAtSiteEvidence:
+    """A site of the dataset holds the value; the card names the sites the
+    SELECT finds, with the place columns it compares (sp.city = 'Bonn')."""
+    aliases = {t.name.lower(): t.alias_or_name for t in select.find_all(exp.Table)}
+    site_alias = aliases.get(_tables.dataset_sites.name)
+    place_alias = aliases.get(_tables.site_places.name)
+    readable = (site_alias is not None and isinstance(select.parent, exp.Exists)
+                and not select.args.get("group") and not select.args.get("having"))
+    if not readable:
+        return ConfirmedAtSiteEvidence(branch_sql)
+    where = select.args.get("where")
+    compared = list(where.find_all(exp.Column)) if where is not None else []
+    shown = [name for name in _PLACE_COLUMNS
+             if any(c.table == place_alias and c.name.lower() == name for c in compared)]
+    return ConfirmedAtSiteEvidence(
+        branch_sql, site_rows=select, site_name=exp.column("name_raw", table=site_alias),
+        place_columns=tuple(exp.column(name, table=place_alias) for name in shown))
 
 
 def _from_dataset_columns(sql_branch: sql_tree.SqlBranch) -> Optional[ConfirmedEvidence]:

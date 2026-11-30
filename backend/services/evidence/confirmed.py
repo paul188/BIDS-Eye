@@ -14,7 +14,7 @@ from __future__ import annotations
 from abc import abstractmethod
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import ClassVar, Dict, Iterable, List, Optional, Tuple
+from typing import ClassVar, Dict, Iterable, List, Optional, Sequence, Tuple
 
 import text_sources
 from sqlglot import exp
@@ -33,6 +33,7 @@ class CardColumn(str, Enum):
     YOUNGEST = "lo"   # their lowest age; per suffix
     OLDEST = "hi"     # their highest age; per suffix
     FIELD = "f_"      # a dataset column as text; per column name
+    SITES = "st"      # the sites it holds at, with their places; per suffix
 
     def of(self, key: str) -> str:
         """The column for *key*: a branch's suffix ("0_1") or a column name."""
@@ -75,7 +76,8 @@ class ConfirmedEvidence(PieceOfEvidence):
         return ()
 
     def number_columns(self, suffix: str) -> List[str]:
-        """SQL columns for the numbers the card text shows, named with *suffix*."""
+        """SQL columns for the values the card text shows (counts, ages, site
+        names), named with *suffix*."""
         return []
 
     @abstractmethod
@@ -137,8 +139,58 @@ class ConfirmedInFileTablesEvidence(_ConfirmedWhereFound):
     TEXTS: ClassVar[Dict[Source, str]] = {
         Source.FILES: "in the dataset's files",
         Source.DERIVATIVES: "in its derivatives",
-        Source.SITES: "at a listed site",
     }
+
+
+@dataclass(frozen=True)
+class ConfirmedAtSiteEvidence(ConfirmedEvidence):
+    """Confirmed by a site of the dataset (bids_dataset_sites) or the place
+    it was matched to (bids_site_places); card names the sites and the
+    places the search asked about: "at McConnell Brain Imaging Centre,
+    McGill University, Montreal"."""
+    # The site rows the evidence holds for, as a SELECT whose projection
+    # number_columns replaces; None: the sites cannot be read back (a
+    # GROUP BY, not an EXISTS) and the card says only "at a listed site".
+    site_rows: Optional[exp.Select] = None
+    site_name: Optional[exp.Column] = None   # bids_dataset_sites.name_raw of that SELECT
+    # The place columns the SELECT compares (sp.city), shown after the name.
+    place_columns: Tuple[exp.Column, ...] = ()
+    source: Source = field(default=Source.SITES, kw_only=True)
+    SHOWN: ClassVar[int] = 2   # sites named on the card; more are counted
+    FALLBACK: ClassVar[str] = "at a listed site"
+
+    def number_columns(self, suffix: str) -> List[str]:
+        if self.site_rows is None or self.site_name is None:
+            return []
+        assert not (self.site_rows.args.get("group") or self.site_rows.args.get("having"))
+        select = self.site_rows.copy()
+        values = exp.Array(expressions=[c.copy() for c in (self.site_name, *self.place_columns)])
+        select.set("expressions", [exp.ArrayAgg(this=exp.Distinct(expressions=[values]))])
+        for key in ("order", "limit", "offset", "distinct"):
+            select.set(key, None)
+        return [f"({select.sql(dialect='postgres')}) AS {CardColumn.SITES.of(suffix)}"]
+
+    def reason(self, row: dict, suffix: str, total: Optional[int] = None) -> Optional[str]:
+        sites = sorted({self._site(values) for values in row.get(CardColumn.SITES.of(suffix)) or ()
+                        if values and values[0]})
+        if not sites:
+            return self.FALLBACK
+        shown = " and ".join(sites[:self.SHOWN])
+        more = len(sites) - self.SHOWN
+        return f"at {shown}" + (f" and {more} more site{'s' if more > 1 else ''}" if more > 0 else "")
+
+    @staticmethod
+    def _site(values: Sequence[Optional[str]]) -> str:
+        """'McGill University, Montreal': the name, then each place it does not already name."""
+        name = str(values[0]).strip()
+        if len(name) > _MAX_VALUE_CHARS:
+            name = name[:_MAX_VALUE_CHARS].rstrip() + "…"
+        parts = [name]
+        for place in values[1:]:
+            place = (place or "").strip()
+            if place and not any(place.lower() in part.lower() for part in parts):
+                parts.append(place)
+        return ", ".join(parts)
 
 
 @dataclass(frozen=True)

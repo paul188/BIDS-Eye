@@ -446,3 +446,48 @@ def test_reason_for_an_excluded_diagnosis_that_holds_by_default():
     assert mr.reasons_for(plans, {"h0_0": True}, None) == [
         f"{field}: no diagnosis recorded, assumed absent"]
     assert mr.reasons_for(plans, {"h0_0": False}, None) == []
+
+
+LOCATION = (
+    "(EXISTS(SELECT 1 FROM bids_dataset_sites AS s JOIN bids_site_places AS sp "
+    "ON sp.name_raw = s.name_raw WHERE s.dataset_id = d.id AND sp.city = 'Montreal') "
+    "OR d.search_tsv @@ to_tsquery('bidseye_english', 'montreal:AB'))"
+)
+
+
+def test_a_site_match_names_the_site_and_the_place_asked_for():
+    plan = next(iter(_plans(LOCATION).values()))
+    site = plan.branches[0]
+    assert site.source == Source.SITES
+    sql = mr.build_sql("d", [plan])
+    assert "ARRAY_AGG(DISTINCT ARRAY[s.name_raw, sp.city])" in sql
+    assert "AS st0_0" in sql
+    row = {"h0_0": True,
+           "st0_0": [["McConnell Brain Imaging Centre, McGill University", "Montreal"]]}
+    assert mr.reasons_for([plan], row, None) == [
+        f"{plan.field}: at McConnell Brain Imaging Centre, McGill University, Montreal"]
+    # A place the name already gives is not repeated.
+    row = {"h0_0": True, "st0_0": [["Montreal Neurological Institute", "Montreal"]]}
+    assert mr.reasons_for([plan], row, None) == [f"{plan.field}: at Montreal Neurological Institute"]
+
+
+def test_many_sites_are_counted_and_no_site_read_back_says_a_listed_site():
+    site = next(iter(_plans(LOCATION).values())).branches[0]
+    sites = [[f"Site {n}", "Montreal"] for n in "CAB"] + [["Site A", "Montreal"]]
+    assert site.reason({"st0": sites}, "0") == "at Site A, Montreal and Site B, Montreal and 1 more site"
+    assert site.reason({"st0": None}, "0") == "at a listed site"
+    assert site.reason({"st0": [[None, "Montreal"]]}, "0") == "at a listed site"
+
+
+def test_a_site_name_without_places_and_a_grouped_site_query():
+    by_name = ("(EXISTS(SELECT 1 FROM bids_dataset_sites AS s2 WHERE s2.dataset_id = d.id "
+               "AND s2.name_raw ILIKE '%McGill%') "
+               "OR d.search_tsv @@ to_tsquery('bidseye_english', 'mcgill:AB'))")
+    site = next(iter(_plans(by_name).values())).branches[0]
+    assert site.place_columns == () and site.site_name.sql() == "s2.name_raw"
+    assert site.reason({"st0": [["McGill University"]]}, "0") == "at McGill University"
+    grouped = ("(d.id IN (SELECT s.dataset_id FROM bids_dataset_sites AS s GROUP BY s.dataset_id "
+               "HAVING COUNT(*) > 1) OR d.search_tsv @@ to_tsquery('bidseye_english', 'multisite:AB'))")
+    site = next(iter(_plans(grouped).values())).branches[0]
+    assert site.site_rows is None and site.number_columns("0") == []
+    assert site.reason({}, "0") == "at a listed site"
