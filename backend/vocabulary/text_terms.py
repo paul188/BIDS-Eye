@@ -75,9 +75,10 @@ _STOPWORDS = frozenset({
     "the", "to", "with",
 })
 
-# Every word PostgreSQL's 'english' configuration drops from a text and from
-# a query (english.stop). split_words() keeps most of them, so a term can
-# read as more than is searched: "after seizure" is searched as "seizure".
+# Every word PostgreSQL's 'english' configuration drops from a query
+# (english.stop). The stored text keeps them (migration 0007). split_words()
+# keeps most of them, so a term can read as more than is searched: "after
+# seizure" is searched as "seizure".
 POSTGRES_STOPWORDS = frozenset("""
     i me my myself we our ours ourselves you your yours yourself yourselves he
     him his himself she her hers herself it its itself they them their theirs
