@@ -416,9 +416,33 @@ site_places = Table(
     info=_created_by(_BASELINE) | {ABOUT: About.SITES},
 )
 
+# A local copy of the Research Organization Registry: one row per name of
+# each active organisation (display name, labels in other languages,
+# aliases, acronyms), with its place. bids_site_places is matched against
+# it (remote/site_places.py); remote/ror_registry.py loads a ROR release.
+ror_names = Table(
+    "bids_ror_names", metadata,
+    # institution_index.normalize() of the name: what a site name is compared by.
+    Column("key", Text),
+    Column("ror_id", Text),
+    # 'name' (display name, label or alias) or 'acronym'.
+    Column("kind", Text),
+    # The rest as in bids_site_places.
+    Column("institution", Text),
+    Column("city", Text),
+    Column("region", Text),
+    Column("country", Text),
+    Column("country_code", Text),
+    Column("lat", Double),
+    Column("lng", Double),
+    # The ROR release, e.g. 'v2.16-2026-11-19'.
+    Column("release", Text),
+    info=_created_by("0008") | {ABOUT: About.SITES},
+)
+
 # What check_schema checks: in each table, the columns a migration creates.
 MIGRATED_TABLES = (datasets, dataset_facets, word_forms, papers, dataset_papers, derivatives,
-                   dataset_sites, site_places)
+                   dataset_sites, site_places, ror_names)
 
 # Every table declared here or taken from BIDS-SQL.
 CATALOGUE_TABLES = (objects, participants, *MIGRATED_TABLES)

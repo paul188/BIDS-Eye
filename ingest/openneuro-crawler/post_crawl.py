@@ -21,8 +21,10 @@ Steps that run after a crawl cycle, for the datasets the cycle indexed:
                 were checked more than PAPER_RECHECK_DAYS ago (default 30).
   -. affiliations  institutions of the first and last author of each primary
                 paper, from OpenAlex (remote/paper_affiliations.refresh).
-  -. places    city, region and country of each new site name, from the
-                Research Organization Registry (remote/site_places.match_new).
+  -. places    city, region and country of every site name, matched against
+                the local copy of the Research Organization Registry
+                (remote/site_places.match_all; load a release with
+                python -m remote.ror_registry).
   -. profiles  what each README says: a short profile, the conditions with
                 their role (patients, controls, excluded, ...) and the
                 paradigms, each with a checked quote
@@ -322,14 +324,14 @@ async def run_post_crawl(accessions: Sequence[str],
         except Exception as exc:
             log.error("[post-crawl] Paper affiliations failed: %s", exc, exc_info=True)
 
-    # Where the sites are: names not matched yet go to ROR once
+    # Where the sites are: every name matched against the local ROR copy
     # (remote/site_places.py); questions that name a place read the result.
     if (accessions or files) and wanted("places", "CRAWL_SITE_PLACES"):
         try:
             from remote import site_places
 
             async with engine.begin() as conn:
-                stats = await site_places.match_new(conn)
+                stats = await site_places.match_all(conn)
             log.info("[post-crawl] Site places: %s", stats)
         except Exception as exc:
             log.error("[post-crawl] Site places failed: %s", exc, exc_info=True)
