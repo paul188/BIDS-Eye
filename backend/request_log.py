@@ -10,6 +10,10 @@ One ID per HTTP request, on every log line written while it is handled.
   query string (the GitHub callback carries the sign-in code there).
 - The ID is kept in a context variable, so code that never sees the request
   logs it too, including the translation in asyncio.to_thread.
+- after_response() lets code handling a request run something once the
+  answer is sent, with what only the middleware knows: the ID, the status
+  and how long the request took (services/stores/query_log.py writes a
+  search's query_log row this way).
 - configure() sets up logging for the whole process. LOG_FORMAT chooses the
   lines: "text" (the default) or "json", one object per line. uvicorn's own
   messages and SQLAlchemy's echoed SQL get the same format; uvicorn's access
@@ -25,7 +29,9 @@ import logging
 import re
 import time
 import uuid
+from collections.abc import Awaitable, Callable
 from contextvars import ContextVar
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any
@@ -48,6 +54,33 @@ _request_id: ContextVar[str | None] = ContextVar("request_id", default=None)
 def current() -> str | None:
     """The ID of the request being handled, or None outside a request."""
     return _request_id.get()
+
+
+@dataclass(frozen=True)
+class Finished:
+    """How a request ended, as an after_response hook gets it."""
+    request_id: str
+    started_at: datetime          # UTC
+    status: int | None            # 500 when the app raised; None when it sent no answer
+    duration_ms: int
+
+
+AfterResponse = Callable[[Finished], Awaitable[None]]
+
+# Where after_response() keeps a request's hooks: in its scope["state"],
+# which every layer of the app shares (request.state reads the same dict).
+_HOOKS = "after_response"
+
+
+def after_response(scope: Scope, hook: AfterResponse) -> None:
+    """Run *hook* when the request is done: after its answer is sent, or
+    after the error the app raised was logged (the plain 500 is sent after
+    that, by Starlette's outermost layer).
+
+    Only under RequestIdMiddleware; without it (a test's own small app) the
+    hook never runs. A hook that raises is logged and does not change the
+    answer."""
+    scope.setdefault("state", {}).setdefault(_HOOKS, []).append(hook)
 
 
 def id_header(scope: Scope) -> dict[str, str]:
@@ -158,6 +191,7 @@ class RequestIdMiddleware:
         request_id = _incoming_id(scope) or uuid.uuid4().hex
         scope.setdefault("state", {})["request_id"] = request_id
         token = _request_id.set(request_id)
+        started_at = datetime.now(timezone.utc)
         started = time.perf_counter()
         status: int | None = None
 
@@ -175,14 +209,25 @@ class RequestIdMiddleware:
             fields = _fields(scope, 500, started)
             log.exception("%s %s -> failed after %d ms",
                           fields["method"], fields["path"], fields["duration_ms"], extra=fields)
+            await _run_hooks(scope, Finished(request_id, started_at, 500, fields["duration_ms"]))
             raise
         else:
             fields = _fields(scope, status, started)
             log.info("%s %s -> %s in %d ms",
                      fields["method"], fields["path"], status or "no response",
                      fields["duration_ms"], extra=fields)
+            await _run_hooks(scope, Finished(request_id, started_at, status, fields["duration_ms"]))
         finally:
             _request_id.reset(token)
+
+
+async def _run_hooks(scope: Scope, finished: Finished) -> None:
+    """The request's after_response hooks, still with its ID on their log lines."""
+    for hook in scope.get("state", {}).get(_HOOKS, ()):
+        try:
+            await hook(finished)
+        except Exception:
+            log.exception("after-response hook %r failed", getattr(hook, "__qualname__", hook))
 
 
 def _incoming_id(scope: Scope) -> str | None:

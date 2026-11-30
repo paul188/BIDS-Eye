@@ -13,11 +13,21 @@ import routers.search as query_router
 from security.rate_limits import RateLimitError
 from routers.schemas import QueryRequest, QueryResponse
 from services.search import search
+from services.stores import query_log
+from services.stores.saved_sql import SavedSql
 
 
-def _response(total: int) -> QueryResponse:
-    return QueryResponse(message=f"{total}", translation=None, datasets=[], query_id="q",
-                         total=total, page=1, page_size=20, has_more=False)
+def _answered(total: int) -> search.Answered:
+    response = QueryResponse(message=f"{total}", translation=None, datasets=[], query_id="q",
+                             total=total, page=1, page_size=20, has_more=False)
+    facts = query_log.SearchFacts(SavedSql(sql="SELECT 1"), total, from_cache=False,
+                                  relaxed=False, self_corrected=False, fallback=False)
+    return search.Answered(response, facts)
+
+
+def _ask(question: str):
+    """The route called directly, without HTTP (so no query_log row is written)."""
+    return query_router.query_datasets(QueryRequest(question=question), None, None, query_log.Entry())
 
 
 def _counting_search(monkeypatch, *, fail_with: Exception | None = None) -> list[str]:
@@ -29,7 +39,7 @@ def _counting_search(monkeypatch, *, fail_with: Exception | None = None) -> list
         await asyncio.sleep(0.05)
         if fail_with is not None:
             raise fail_with
-        return _response(len(runs))
+        return _answered(len(runs))
 
     monkeypatch.setattr(search, "answer_question", fake)
     return runs
@@ -40,10 +50,10 @@ def test_the_same_question_while_it_runs_is_answered_by_the_running_search(monke
 
     async def scenario():
         return await asyncio.gather(
-            query_router.query_datasets(QueryRequest(question="drawings or art"), None, None),
+            _ask("drawings or art"),
             # Case, spacing and end punctuation do not make it another question.
-            query_router.query_datasets(QueryRequest(question="  Drawings  or art?"), None, None),
-            query_router.query_datasets(QueryRequest(question="drawings or art"), None, None),
+            _ask("  Drawings  or art?"),
+            _ask("drawings or art"),
         )
 
     first, second, third = asyncio.run(scenario())
@@ -57,8 +67,8 @@ def test_another_user_asking_the_same_question_shares_the_search(monkeypatch):
 
     async def scenario():
         return await asyncio.gather(
-            query_router.query_datasets(QueryRequest(question="art"), None, None),
-            query_router.query_datasets(QueryRequest(question="Art?"), None, None),
+            _ask("art"),
+            _ask("Art?"),
         )
 
     first, second = asyncio.run(scenario())
@@ -72,8 +82,8 @@ def test_other_questions_run_their_own_search(monkeypatch):
 
     async def scenario():
         await asyncio.gather(
-            query_router.query_datasets(QueryRequest(question="art"), None, None),
-            query_router.query_datasets(QueryRequest(question="music"), None, None),
+            _ask("art"),
+            _ask("music"),
         )
 
     asyncio.run(scenario())
@@ -83,7 +93,7 @@ def test_other_questions_run_their_own_search(monkeypatch):
 def test_asking_again_after_the_search_finished_runs_it_again(monkeypatch):
     runs = _counting_search(monkeypatch)
     for _ in range(2):
-        asyncio.run(query_router.query_datasets(QueryRequest(question="art"), None, None))
+        asyncio.run(_ask("art"))
     assert runs == ["art", "art"]
 
 
@@ -93,8 +103,8 @@ def test_an_error_reaches_the_waiting_request_too(monkeypatch):
 
     async def scenario():
         return await asyncio.gather(
-            query_router.query_datasets(QueryRequest(question="art"), None, None),
-            query_router.query_datasets(QueryRequest(question="art"), None, None),
+            _ask("art"),
+            _ask("art"),
             return_exceptions=True,
         )
 
