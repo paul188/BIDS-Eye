@@ -126,9 +126,11 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("decisions", type=Path, nargs="+")
     ap.add_argument("--dry-run", action="store_true", help="check only, write nothing")
+    ap.add_argument("--vocab", type=Path, default=VOCAB,
+                    help="the vocabulary file (also cognitive_atlas_constructs.yaml)")
     args = ap.parse_args()
     decisions = load_decisions(args.decisions)
-    text = VOCAB.read_text()
+    text = args.vocab.read_text()
     old = yaml.safe_load(text)
     lines, removed = rewrite(text.splitlines(), decisions)
     new_text = "\n".join(lines) + "\n"
@@ -136,7 +138,7 @@ def main() -> None:
     if args.dry_run:
         print(f"dry run: {len(decisions)} concepts, {len(removed)} removals; checks passed")
         return
-    VOCAB.write_text(new_text)
+    args.vocab.write_text(new_text)
     previous = yaml.safe_load(REMOVED.read_text()) if REMOVED.exists() else None
     entries = (previous or {}).get("removed", []) + removed
     REMOVED.write_text(

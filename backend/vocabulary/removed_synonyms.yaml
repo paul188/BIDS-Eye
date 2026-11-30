@@ -101,3 +101,91 @@ removed:
   concept: asl_reference
   term: m0ref
   reason: names sibling M0 scan
+- column: task
+  concept: movie_viewing_variant_007
+  term: james bond movie task
+  reason: 007 is the MOV007 stimulus number (ds007473), not James Bond
+- column: task
+  concept: movie_viewing_variant_007
+  term: james bond movie viewing
+  reason: 007 is the MOV007 stimulus number (ds007473), not James Bond
+- column: task
+  concept: buck_natural_language_listening
+  term: Call of the Wild listening
+  reason: 'wrong guess: ''buck'' is a Moth story in ds003020, not Call of the Wild'
+- column: task
+  concept: buck_natural_language_listening
+  term: Jack London story listening
+  reason: 'wrong guess: ''buck'' is a Moth story in ds003020, not Jack London'
+- column: task
+  concept: buck_natural_language_listening
+  term: the dog story
+  reason: wrong guess, not this story's name
+- column: task
+  concept: le_petit_prince_chinese_listening
+  term: PNI Narratives Chinese
+  reason: 'wrong corpus: LPP is not in Princeton Narratives'
+- column: task
+  concept: le_petit_prince_chinese_listening
+  term: Princeton Narratives Chinese
+  reason: 'wrong corpus: LPP is not in Princeton Narratives'
+- column: task
+  concept: le_petit_prince_chinese_listening
+  term: Hasson Narratives Chinese
+  reason: 'wrong corpus: LPP is not in Hasson Narratives'
+- column: task
+  concept: information_filtering_task
+  term: collaborative filtering
+  reason: recommender-system algorithm, unrelated
+- column: task
+  concept: information_filtering_task
+  term: content filtering
+  reason: IT content filtering, unrelated
+- column: task
+  concept: information_filtering_task
+  term: content-based filtering
+  reason: recommender-system term, unrelated
+- column: task
+  concept: information_filtering_task
+  term: data filtering task
+  reason: data-processing term, unrelated
+- column: task
+  concept: information_filtering_task
+  term: knowledge filtering task
+  reason: information-retrieval term, unrelated
+- column: task
+  concept: information_filtering_task
+  term: signal filtering task
+  reason: signal-processing term, unrelated
+- column: task
+  concept: information_filtering_task
+  term: spam filtering task
+  reason: email spam filtering, unrelated
+- column: task
+  concept: information_parsing_task
+  term: data parsing task
+  reason: computing term, unrelated
+- column: task
+  concept: communication_context_09
+  term: decaNLP communication context 09
+  reason: decaNLP is an NLP benchmark, unrelated
+- column: task
+  concept: communication_context_09
+  term: Natural Language Decathlon communication context 09
+  reason: NLP benchmark, unrelated
+- column: task
+  concept: glass_lexical_task
+  term: Glass Patterns Task
+  reason: Glass patterns are dot stimuli, not lexical
+- column: task
+  concept: imagenet_reconstruction_training
+  term: ImageNet reconstruction pretext task
+  reason: machine-learning pretext task, not this fMRI task
+- column: task
+  concept: imagenet_reconstruction_training
+  term: ImageNet image inpainting
+  reason: image inpainting is an unrelated ML task
+- column: task
+  concept: baseline_pre_control_1
+  term: pre-injury baseline
+  reason: injury baseline, unrelated to this control condition
