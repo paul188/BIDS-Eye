@@ -13,10 +13,15 @@ COPY ingest/openneuro-crawler/ /app/crawler/
 COPY backend/ /app/backend/
 COPY constraints.txt /app/constraints.txt
 
+# Every pip call is constrained to the pinned versions in constraints.txt, as
+# in the backend image. Before, BIDS-SQL and the crawler were installed without
+# it and pulled whatever was newest (botocore, aiobotocore, s3fs, fsspec).
+ENV PIP_CONSTRAINT=/app/constraints.txt
+
 RUN pip install --no-cache-dir -e /app/BIDS-SQL && \
-    pip install --no-cache-dir -c /app/constraints.txt -e /app/backend/vocabulary && \
+    pip install --no-cache-dir -e /app/backend/vocabulary && \
     pip install --no-cache-dir -e /app/crawler && \
-    pip install --no-cache-dir -c /app/constraints.txt google-genai
+    pip install --no-cache-dir google-genai
 
 WORKDIR /app/crawler
 
