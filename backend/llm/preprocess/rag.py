@@ -69,7 +69,7 @@ def _participant_conditions(plan: QueryPlan) -> List[str]:
 
     def p2(where: str) -> str:
         """Some participant row (p2) of the dataset for which *where* holds."""
-        return rows.any_row("d", where, "p2")
+        return rows.any_row_text("d", where, "p2")
     cohorts = plan.cohorts
     all_sexes = {s for s in (sex_values(g) for g in cohorts) if s}
     lines: List[str] = []
@@ -98,7 +98,7 @@ def _participant_conditions(plan: QueryPlan) -> List[str]:
         if any(g.quantifier == "all" and sex_values(g) == values for g in cohorts):
             # "Only female participants": every participant row says so. A sex
             # recorded for part of the participants is no evidence.
-            condition += f" AND NOT {rows.any_row('d', f'(p3.sex IS NULL OR p3.sex <> {values})', 'p3')}"
+            condition += f" AND NOT {rows.any_row_text('d', f'(p3.sex IS NULL OR p3.sex <> {values})', 'p3')}"
         lines.append(f"  participant sex: {condition}")
     every = [g for g in cohorts if g.quantifier == "all"
              and (g.age_min is not None or g.age_max is not None)]
@@ -145,8 +145,8 @@ def _every_age_condition(groups: List[ParticipantGroup]) -> str:
     dataset = " AND ".join(([f"d.age_min >= {number(low)}"] if low is not None else [])
                            + ([f"d.age_max <= {number(high)}"] if high is not None else []))
     rows = _catalogue.sources().participants
-    some_age = rows.any_row("d", "p2.age IS NOT NULL", "p2")
-    return (f"(({some_age} AND NOT {rows.any_row('d', f'({outside})', 'p3')}) "
+    some_age = rows.any_row_text("d", "p2.age IS NOT NULL", "p2")
+    return (f"(({some_age} AND NOT {rows.any_row_text('d', f'({outside})', 'p3')}) "
             f"OR (NOT {some_age} AND {dataset}))")
 
 

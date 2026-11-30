@@ -11,7 +11,7 @@ from services import asked, sql_tree  # noqa: E402
 from services.fulltext import tsquery, word_frequencies  # noqa: E402
 from services.fulltext.text_search import read_clauses  # noqa: E402
 from services.uncertain import text as tier_text, tier as ut  # noqa: E402
-from services.uncertain.fields import age as tier_age  # noqa: E402
+from services.uncertain.fields.age import patterns as tier_age  # noqa: E402
 from services.fulltext.ranking import RankQuery  # noqa: E402
 
 BASE = (
@@ -68,7 +68,7 @@ def test_age_condition_knows_missing_ages_and_contradictions() -> None:
     age = "(d.age_max <= 12)"
     sql = BASE.format(where=f"{MODALITY} AND {age} AND d.search_tsv @@ to_tsquery('english', 'adhd')")
     tiered = ut.apply(sql)
-    assert "d.age_min IS NOT NULL OR d.age_max IS NOT NULL" in tiered   # recorded-ages check
+    assert "NOT d.age_min IS NULL OR NOT d.age_max IS NULL" in tiered   # recorded-ages check
     assert "ages not recorded" in tiered
     assert "children" in tiered                                          # README hint for the age group
     # Recorded ages that do not fit are a contradiction (3), never "possible".

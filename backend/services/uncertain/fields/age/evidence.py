@@ -1,52 +1,28 @@
 """
-services/uncertain/fields/age.py
-------------------------------------
+services/uncertain/fields/age/evidence.py
+---------------------------------------------
 Participant ages as a field a dataset may not record (FIELD, at the end).
 About half the datasets record none (tier.py).
 
 Its text form: the dataset's own text names the age group the condition asks
-for ("infants", "older adults").
+for ("infants", "older adults"; the words: patterns.py).
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import List, Optional, Sequence, Tuple
+from typing import Optional, Tuple
 
 from services import asked
 from services.evidence.contradicted import ContradictedEvidence, ContradictedInDatasetColumnEvidence
 from services.evidence.possible import PossibleNotRecordedEvidence
 from services.evidence.probable import ProbableNamedInTextEvidence
-from services.sources import dataset_columns, dataset_text
+from services.sources import dataset_columns, dataset_text, query
+from services.uncertain.fields.age.patterns import age_group_words
 from services.uncertain.fields.base import SoftField, participant_rows_record
-import text_evidence  # backend/vocabulary/ is on the path wherever the backend runs
 
 
 LABEL = "ages"   # how a result card names the field
-
-def age_group_words(low: float, high: float) -> List[str]:
-    """README words for the age groups that overlap [low, high]."""
-    if low <= 0 and high >= 120:
-        return []
-    words: List[str] = []
-    for group_low, group_high, group_words in text_evidence.age_groups():
-        # The group must cover a good part of the asked range, or the asked
-        # range a good part of the group: "60 and over" is not about adults
-        # in general, "18 to 65" not about older adults.
-        overlap = min(group_high, high) - max(group_low, low)
-        needed = min((high - low) / 2, (group_high - group_low) / 2)
-        if overlap > 0 and overlap >= needed:
-            words.extend(group_words)
-    return list(dict.fromkeys(words))
-
-
-def tsquery_for_words(words: Sequence[str]) -> str:
-    parts = []
-    for word in words:
-        pieces = word.split("-")
-        parts.append("(" + " <-> ".join(pieces) + ")" if len(pieces) > 1 else word)
-    return " | ".join(parts)
-
 
 @dataclass(frozen=True)
 class ProbableAgeGroupNamedEvidence(ProbableNamedInTextEvidence):
@@ -55,7 +31,7 @@ class ProbableAgeGroupNamedEvidence(ProbableNamedInTextEvidence):
     words: Tuple[str, ...] = ()
 
     def sql(self) -> Optional[str]:
-        return dataset_text.has_words(self.alias, tsquery_for_words(self.words))
+        return query.sql(dataset_text.mentions(self.words, alias=self.alias))
 
     def score(self) -> float:
         # 45.7% of 92 judged rows relevant, against 86.1% of confirmed rows
@@ -75,7 +51,8 @@ def age_group_named(node, alias: str) -> Optional[ProbableAgeGroupNamedEvidence]
 
 def _recorded(alias: str) -> Tuple[ContradictedEvidence, ...]:
     """Ages are kept as the dataset's range and in the participant list."""
-    in_columns = ContradictedInDatasetColumnEvidence(dataset_columns.recorded(alias, "age_min", "age_max"))
+    in_columns = ContradictedInDatasetColumnEvidence(
+        query.sql(dataset_columns.recorded("age_min", "age_max", alias=alias)))
     return (in_columns, *participant_rows_record("age")(alias))
 
 

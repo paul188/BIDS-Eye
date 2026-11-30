@@ -1,28 +1,34 @@
-"""The fields a dataset may not record, one file each.
+"""The fields a dataset may not record, one folder each (one file for diagnosis).
 
   base.py        SoftField: what a field says about itself
-  age.py         participant ages; the text names the age group
+  age/           participant ages; the text names the age group
   diagnosis.py   diagnosis; no text form of its own
-  sex.py         participant sex; the text names participants of that sex
+  sex/           participant sex; the text names participants of that sex
+  scanner/       field strength, make and model; the text names the value
 
-A condition on one of them is uncertain for a dataset that does not record
+A field's folder splits how a text names a value (patterns.py), how its
+condition reads (conditions.py, where it has one) and the evidence built
+from both (evidence.py).
+
+A condition on age, diagnosis or sex is uncertain for a dataset that does not record
 the field (classify.soft_kind decides, classify.classify builds the states).
+Scanner values are no SoftField: they are recorded with the files, not as a
+column, and need their own lookup (scanner/evidence.sidecar).
 
-To add a field: write its file with a FIELD, list it in FIELDS below, and add
-its file to stores/saved_sql._VERSION_FILES. The words its text form looks for
+To add a field: write its folder with a FIELD in evidence.py and list it in
+FIELDS below; stores/saved_sql hashes these folders. The words its text form looks for
 belong in backend/vocabulary/value_mappings.yaml (backend/vocabulary/text_evidence.py reads them).
 Where it looks for them is a module in services/sources/.
-
-Scanner values are not here: they are recorded with the files, not as a
-column, and need their own lookup (scanner.py).
 """
 
 from __future__ import annotations
 
 from typing import Dict, Tuple
 
-from services.uncertain.fields import age, diagnosis, sex
+from services.uncertain.fields import diagnosis
+from services.uncertain.fields.age import evidence as age
 from services.uncertain.fields.base import SoftField
+from services.uncertain.fields.sex import evidence as sex
 
 FIELDS: Tuple[SoftField, ...] = (age.FIELD, diagnosis.FIELD, sex.FIELD)
 

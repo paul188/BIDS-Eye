@@ -14,10 +14,11 @@ import uuid
 import pytest
 
 from config.settings import settings_obj
-from services.uncertain import scanner as tier_scanner, tier as ut
+from services.uncertain import tier as ut
+from services.uncertain.fields.scanner import patterns as tier_scanner
 
 from tests.services.uncertain.test_scanner_sex_venues import (
-    FEMALE, GE_OR_PHILIPS, ONLY_FEMALE, PRISMA, STRENGTH_7T, STRENGTH_7T_FMRI, _HEAD)
+    FEMALE, GE_OR_PHILIPS, ONLY_FEMALE, PRISMA, STRENGTH_7T, STRENGTH_7T_FMRI, _HEAD, _rewritten)
 from tests.postgres import fresh_schema, needs_postgres, run_statements, scratch_engine
 
 pytestmark = needs_postgres
@@ -51,6 +52,7 @@ _DATASETS = {
     "readme_3t": ("Scanned on a 3T scanner.", [FUNC + ({},)], []),
     "sidecar_siemens": ("Resting state.", [FUNC + ({"Manufacturer": "Siemens"},)], []),
     "readme_prisma": ("Siemens Prisma fit, 64-channel coil.", [FUNC + ({},)], []),
+    "bids_skyra_readme_prisma": ("Pilots on a Prisma fit.", [FUNC + ({"ManufacturersModelName": "Skyra"},)], []),
     "readme_ge": ("Acquired on a GE Healthcare Discovery MR750.", [FUNC + ({},)], []),
     "sidecar_philips_readme_ge": ("Earlier pilots used GE Healthcare scanners.",
                                   [FUNC + ({"Manufacturer": "Siemens"},)], []),
@@ -116,9 +118,9 @@ def test_field_strength_from_sidecars_then_text():
             found = await _tiers(session, ids, STRENGTH_7T, hoist)
             assert found == {
                 "sidecar_7t": (0, None),
-                "readme_7t_func": (1, "field strength not in the file metadata; "
+                "readme_7t_func": (1, "magnetic field strength not in the file metadata; "
                                       "the title, description or README names 7 T"),
-                "readme_7t_anat": (1, "field strength not in the file metadata; "
+                "readme_7t_anat": (1, "magnetic field strength not in the file metadata; "
                                       "the title, description or README names 7 T"),
             }   # a recorded 3T is not overruled by "our earlier 7T study"
         fmri = await _tiers(session, ids, STRENGTH_7T_FMRI)
@@ -151,8 +153,11 @@ def test_manufacturer_and_model_from_sidecars_then_text():
         ge = await _tiers(session, ids, GE_OR_PHILIPS)
         # Text counts only where nothing is recorded: a recorded Siemens stays out.
         assert set(ge) == {"readme_ge"} and ge["readme_ge"][1].endswith("names GE or Philips")
-        model = await _tiers(session, ids, PRISMA)
-        assert set(model) == {"readme_prisma"}
+        # The model recorded under the BIDS key (Skyra) excludes, whichever key the condition reads.
+        for condition in (PRISMA, PRISMA.replace("ManufacturerModelName", "ManufacturersModelName"),
+                          _rewritten(PRISMA)):
+            model = await _tiers(session, ids, condition)
+            assert set(model) == {"readme_prisma"}
     asyncio.run(_run(check))
 
 
@@ -205,7 +210,7 @@ def test_field_strength_pattern_is_the_same_in_python_and_postgres(strengths):
     ]
     python = re.compile(tier_scanner.field_strength_regex(strengths))
     postgres = tier_scanner.field_strength_regex(strengths, postgres=True)
-    prefilter = tier_scanner._strength_tsquery(strengths)
+    prefilter = tier_scanner.strength_tsquery(strengths)
 
     async def compare():
         async with scratch_engine() as engine:
@@ -226,7 +231,7 @@ def test_field_strength_pattern_is_the_same_in_python_and_postgres(strengths):
 def test_sex_words_in_the_index_never_lose_a_match(only):
     from sqlalchemy import text
 
-    from services.uncertain.fields import sex as tier_sex
+    from services.uncertain.fields.sex import evidence as tier_sex, patterns as sex_patterns
 
     samples = [
         "22 women", "22-women", "12 healthy young women", "a 34-year-old woman", "females: 12",
@@ -237,7 +242,7 @@ def test_sex_words_in_the_index_never_lose_a_match(only):
     ]
     condition = tier_sex.ProbableSexNamedEvidence(sex="female", only=only, alias="d").sql()
     regex = condition.split(" AND ", 1)[1][:-1]
-    assert condition == f"(d.search_tsv @@ to_tsquery('english', '{tier_sex._sex_tsquery('female')}') AND {regex})"
+    assert condition == f"(d.search_tsv @@ to_tsquery('english', '{sex_patterns.sex_tsquery('female')}') AND {regex})"
     row = ("(SELECT CAST(:t AS TEXT) AS name, NULL AS description_text, NULL AS readme_text, "
            "to_tsvector('english', translate(CAST(:t AS TEXT), '/', ' ')) AS search_tsv) AS d")
 

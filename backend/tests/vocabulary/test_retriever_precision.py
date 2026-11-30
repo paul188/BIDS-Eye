@@ -399,3 +399,26 @@ def test_tdcs_is_electrical_stimulation(term: str) -> None:
     # Was a synonym of two groups: 80 tasks. No task code is tDCS alone; it
     # is electrical stimulation, with tES, tACS and tRNS.
     assert _resolve_yaml_term("task", term) == ["electrical_stimulation"]
+
+
+# Known errors (HANDOFF.md, "Known errors, not changed"). strict: once one is
+# fixed the case passes and the run fails. Then replace the case with a test
+# that the right code is there: "wrong code absent" also passes with no code.
+def _known_wrong(term: str, wrong: str, when_fixed: str):
+    return pytest.param(term, wrong, id=term, marks=pytest.mark.xfail(
+        strict=True, reason=f"known error; when fixed, assert {when_fixed}"))
+
+
+KNOWN_WRONG = [
+    _known_wrong("type 2 diabetes", "type_1_diabetes", "a type 2 diabetes code (none exists yet)"),
+    _known_wrong("type II diabetes", "type_1_diabetes", "a type 2 diabetes code (none exists yet)"),
+    _known_wrong("diabetes mellitus type 2", "type_1_diabetes", "a type 2 diabetes code (none exists yet)"),
+    _known_wrong("pain", "fibromyalgia", "a code for pain in general, not one pain disorder"),
+    # "shaking palsy" is a Parkinson's synonym
+    _known_wrong("palsy", "parkinsons_disease", "the palsy codes (cerebral, supranuclear, ...)"),
+]
+
+
+@pytest.mark.parametrize("term,wrong", KNOWN_WRONG)
+def test_known_wrong_code(term: str, wrong: str) -> None:
+    assert wrong not in _resolve_yaml_term("diagnosis", term)
