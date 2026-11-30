@@ -17,7 +17,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
-from services.schema.tables import participants as _participants  # backend/ is on the path wherever RAG runs
+from services.schema.value_types import AGE
+from services.sources import participants  # backend/ is on the path wherever RAG runs
 from text_terms import MODE_ALL, MODE_SHORT, format_text_match
 
 
@@ -308,33 +309,32 @@ def _recorded_age_in(low: float, high: Optional[float]) -> str:
     """Recorded ages that overlap [low, high): a participant row, or the dataset's range.
 
     d.age_min / d.age_max complement the participant rows; some datasets have
-    only one of the two bounds. An age of 0 is a placeholder (live database,
-    2026-11-17: 33 of 35 participants of ds006559, every participant of the
-    multiband test datasets), so it never counts as a recorded age.
+    only one of the two bounds. AGE.not_recorded (0) never counts as a recorded age.
     """
-    bounds = [f"pa.age >= {_num(low)}" if low > 0 else "pa.age > 0"]
+    unknown = _num(AGE.not_recorded)
+    bounds = [f"pa.age >= {_num(low)}" if AGE.recorded(low) else f"pa.age > {unknown}"]
     if high is not None:
         bounds.append(f"pa.age < {_num(high)}")
-    rows = (f"EXISTS (SELECT 1 FROM {_participants.name} pa WHERE pa.dataset_id = d.id AND "
-            + " AND ".join(bounds) + ")")
+    rows = participants.any_row_text("d", " AND ".join(bounds), "pa")
     if high is None:
         dataset = f"(d.age_max >= {_num(low)} OR d.age_min >= {_num(low)})"
-    elif low <= 0:
+    elif not AGE.recorded(low):
         hi = _num(high)
-        dataset = (f"((d.age_min > 0 AND d.age_min < {hi})"
-                   f" OR (d.age_max > 0 AND d.age_max < {hi}))")
+        dataset = (f"((d.age_min > {unknown} AND d.age_min < {hi})"
+                   f" OR (d.age_max > {unknown} AND d.age_max < {hi}))")
     else:
         lo, hi = _num(low), _num(high)
-        dataset = (f"((d.age_min > 0 AND d.age_min < {hi} AND d.age_max >= {lo})"
+        dataset = (f"((d.age_min > {unknown} AND d.age_min < {hi} AND d.age_max >= {lo})"
                    f" OR (d.age_max IS NULL AND d.age_min >= {lo} AND d.age_min < {hi})"
-                   f" OR ((d.age_min IS NULL OR d.age_min <= 0)"
+                   f" OR ((d.age_min IS NULL OR d.age_min <= {unknown})"
                    f" AND d.age_max >= {lo} AND d.age_max < {hi}))")
     return f"{rows} OR {dataset}"
 
 
 # No age above 0 anywhere (see _recorded_age_in).
-AGE_UNKNOWN = ("(COALESCE(d.age_min, 0) <= 0 AND COALESCE(d.age_max, 0) <= 0 AND NOT EXISTS "
-               f"(SELECT 1 FROM {_participants.name} pa WHERE pa.dataset_id = d.id AND pa.age > 0))")
+_UNKNOWN = f"{AGE.not_recorded:g}"
+AGE_UNKNOWN = (f"(COALESCE(d.age_min, {_UNKNOWN}) <= {_UNKNOWN} AND COALESCE(d.age_max, {_UNKNOWN}) "
+               f"<= {_UNKNOWN} AND NOT {participants.any_row_text('d', f'pa.age > {_UNKNOWN}', 'pa')})")
 
 # Animal ages are in days or weeks: a non-human dataset is never a human age
 # group (ds004819, pigs aged 0-14). The species default decides for datasets
@@ -410,6 +410,5 @@ def diagnosis_unknown(alias: str = "d") -> str:
     """True for a dataset that records no diagnosis at all: no coded
     participant and no dx_status. An excluded diagnosis is absent there
     because nothing is stated, not by a record (the result card says so)."""
-    return (f"(NOT EXISTS (SELECT 1 FROM {_participants.name} dx_any "
-            f"WHERE dx_any.dataset_id = {alias}.id AND dx_any.diagnosis IS NOT NULL) "
+    return (f"(NOT {participants.recorded_text(alias, 'diagnosis', 'dx_any')} "
             f"AND COALESCE(BTRIM({alias}.dx_status), '') = '')")

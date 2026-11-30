@@ -23,11 +23,11 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import os
 from typing import List, Optional
 
 log = logging.getLogger(__name__)
 
+from config.settings import settings_obj  # noqa: E402
 from routers.schemas import ScoredFilter, TextToSQLResult  # noqa: E402
 from llm_client import llm_generate, profile_available, LLMAllFailedError  # noqa: E402
 from services.translate.sql_rewriter import FALLBACK_SQL as _FALLBACK_SQL  # noqa: E402
@@ -36,11 +36,12 @@ from services.translate.sql_rewriter import finish_corrected_sql as _finish_corr
 from services.translate.sql_rewriter import rewrite_generated_sql as _rewrite_generated_sql  # noqa: E402
 from services.database_stats.database_stats import database_stats as _database_stats  # noqa: E402
 from services.translate import optional_columns as _optional_columns  # noqa: E402
+from services.sources import file_metadata as _file_metadata, query as _source_query  # noqa: E402
 from services.translate.prompt import example_families as _example_families  # noqa: E402
 from services.translate.prompt import examples as _examples  # noqa: E402
 from services.translate.prompt import instructions as _instructions  # noqa: E402
 from services.translate.prompt import schema_ddl as _schema_ddl  # noqa: E402
-from services.schema.tables import datasets as _datasets, objects as _objects  # noqa: E402
+from services.schema.tables import datasets as _datasets  # noqa: E402
 from services.translate.participant_query_compiler import (  # noqa: E402
     compile_plan as _compile_plan,
 )
@@ -112,7 +113,7 @@ def _run_local(question: str) -> TextToSQLResult:
         try:
             retriever = MetadataRetriever(
                 str(name_index_path),
-                db_url=os.getenv("DATABASE_URL"),
+                db_url=settings_obj.DATABASE_URL,
             )
         except (OSError, ValueError) as exc:  # unreadable, or not JSON
             log.warning("Could not load RAG name index: %s", exc)
@@ -248,7 +249,7 @@ def keyword_fallback(question: str, explanation: str) -> TextToSQLResult:
     sql = (
         f"SELECT {DEFAULT_DATASET_PROJECTION}\n"
         f"FROM {_datasets.name} d\n"
-        f"LEFT JOIN {_objects.name} o ON o.dataset_id = d.id AND o.subject IS NOT NULL\n"
+        f"{_source_query.sql(_file_metadata.files_join())}\n"
         f"WHERE {stemmed_match('d', query)}\n"
         "GROUP BY d.id"
     )
@@ -273,7 +274,7 @@ async def text_to_sql(question: str) -> TextToSQLResult:
         # generation). Cloudflare drops the request at ~100s; if the LLMs are
         # pathologically slow (a provider's 503 storm + slow fallback) we must return
         # *something* fast rather than let the browser see a NetworkError.
-        deadline = float(os.getenv("PIPELINE_DEADLINE_SECONDS", "80"))
+        deadline = settings_obj.PIPELINE_DEADLINE_SECONDS
         try:
             return await asyncio.wait_for(
                 asyncio.to_thread(_run_local, question),

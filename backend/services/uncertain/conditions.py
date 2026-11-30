@@ -13,6 +13,8 @@ import math
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Sequence, Tuple
 
+from sql_text import sql_string
+
 from services.evidence.base import SourceGroup, Strength, UncertainEvidence
 from services.evidence.confirmed import ConfirmedEvidence
 from services.switches import Switch
@@ -46,28 +48,6 @@ def possible_enabled() -> bool:
     return Switch.UNCERTAIN_POSSIBLE.is_on()
 
 
-
-def sql_literal(text: str) -> str:
-    return "'" + text.replace("'", "''") + "'"
-
-
-def text_from_dataset(alias: str) -> str:
-    """The dataset's own name, description and README as one text."""
-    return (f"(COALESCE({alias}.name, '') || ' ' || COALESCE({alias}.description_text, '') "
-            f"|| ' ' || COALESCE({alias}.readme_text, ''))")
-
-
-def text_from_dataset_matches(alias: str, query: str) -> str:
-    """SQL: the dataset's own text matches the tsquery *query*.
-
-    search_tsv also holds the recorded labels and the LLM-written profile, so
-    the index only finds the candidates. "/" as a space: as in search_tsv.
-    """
-    tsquery = f"TO_TSQUERY('english', {sql_literal(query)})"
-    return (f"({alias}.search_tsv @@ {tsquery} "
-            f"AND TO_TSVECTOR('english', TRANSLATE({text_from_dataset(alias)}, '/', ' ')) @@ {tsquery})")
-
-
 @dataclass
 class ClauseEvidence:
     """One condition (AND clause) of the generated query that a dataset can
@@ -80,8 +60,8 @@ class ClauseEvidence:
 
       a text search            [only in a paper,] a weaker form of the search
       a field that may be      records with other values, [only in a paper,] [the
-      missing (fields/,        text names the asked value or matches in part,]
-      scanner.py)              not recorded
+      missing (fields/)        text names the asked value or matches in part,]
+                               not recorded
       the same, where text     [only in a paper,] [a weaker form,] other
       outweighs a record       records with other values, not recorded
     """
@@ -377,9 +357,9 @@ class QueryEvidence:
                     # The last one needs no flag: nothing listed before it held.
                     flag = f" AND {self.row}.{flags[j]}" if j < len(condition.weaker) - 1 else ""
                     branches.append(f"WHEN {state} = {int(Strength.PROBABLE)}{flag} "
-                                    f"THEN {sql_literal(reason)}")
+                                    f"THEN {sql_string(reason)}")
             if condition.not_recorded is not None and (reason := condition.not_recorded.reason()):
-                branches.append(f"WHEN {state} = {int(Strength.POSSIBLE)} THEN {sql_literal(reason)}")
+                branches.append(f"WHEN {state} = {int(Strength.POSSIBLE)} THEN {sql_string(reason)}")
             if branches:
                 cases.append(f"CASE {' '.join(branches)} END")
         return f"NULLIF(CONCAT_WS('; ', {', '.join(cases)}), '')" if cases else "NULL"

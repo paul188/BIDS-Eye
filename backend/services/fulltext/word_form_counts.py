@@ -37,7 +37,8 @@ from sqlalchemy import text
 from database import worker as worker_db
 from services.schema.tables import datasets, word_forms
 from services.fulltext import vectors
-from services.fulltext.text_search import TS_CONFIG
+from services.fulltext.vectors import TS_CONFIG
+from services.sources import search_index
 
 from stem_collisions import StemCounts
 
@@ -69,7 +70,7 @@ LOOKUP_TIMEOUT_SECONDS = 3.0
 _LOOKUP_SQL = (
     "SELECT w.word, l.stem, "
     f"       (SELECT count(*) FROM {SOURCE_TABLE} d "
-    f"         WHERE d.search_tsv @@ to_tsquery('{TS_CONFIG}', w.word)) AS stem_docs, "
+    f"         WHERE {search_index.matches_tsquery('d', search_index.to_tsquery('w.word', TS_CONFIG))}) AS stem_docs, "
     f"       ARRAY(SELECT f.form || ':' || f.ndoc FROM {TABLE} f "
     "              WHERE f.stem = l.stem ORDER BY f.ndoc DESC, f.form LIMIT :limit) AS forms "
     "FROM unnest(CAST(:words AS text[])) AS w(word) "

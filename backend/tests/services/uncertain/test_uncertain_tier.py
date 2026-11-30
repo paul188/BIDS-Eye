@@ -6,11 +6,12 @@ import pytest
 
 sqlglot = pytest.importorskip("sqlglot")
 
+from config.settings import settings_obj  # noqa: E402
 from services import asked, sql_tree  # noqa: E402
 from services.fulltext import tsquery, word_frequencies  # noqa: E402
 from services.fulltext.text_search import read_clauses  # noqa: E402
 from services.uncertain import text as tier_text, tier as ut  # noqa: E402
-from services.uncertain.fields import age as tier_age  # noqa: E402
+from services.uncertain.fields.age import patterns as tier_age  # noqa: E402
 from services.fulltext.ranking import RankQuery  # noqa: E402
 
 BASE = (
@@ -28,7 +29,7 @@ def _counts(monkeypatch):
     counts = {"young": 300, "children": 120, "evaluated": 500, "resective": 30, "surgery": 90,
               "resective & surgery": 7}
     monkeypatch.setattr(word_frequencies, "_lookup_counts", lambda qs: [counts.get(q, 1000) for q in qs])
-    monkeypatch.setenv("UNCERTAIN_POSSIBLE", "true")  # the tests cover both levels
+    monkeypatch.setattr(settings_obj, "UNCERTAIN_POSSIBLE", True)  # the tests cover both levels
 
 
 def test_relax_keeps_the_rarer_half_and_drops_scope_labels() -> None:
@@ -67,7 +68,7 @@ def test_age_condition_knows_missing_ages_and_contradictions() -> None:
     age = "(d.age_max <= 12)"
     sql = BASE.format(where=f"{MODALITY} AND {age} AND d.search_tsv @@ to_tsquery('english', 'adhd')")
     tiered = ut.apply(sql)
-    assert "d.age_min IS NOT NULL OR d.age_max IS NOT NULL" in tiered   # recorded-ages check
+    assert "NOT d.age_min IS NULL OR NOT d.age_max IS NULL" in tiered   # recorded-ages check
     assert "ages not recorded" in tiered
     assert "children" in tiered                                          # README hint for the age group
     # Recorded ages that do not fit are a contradiction (3), never "possible".
@@ -75,7 +76,7 @@ def test_age_condition_knows_missing_ages_and_contradictions() -> None:
 
 
 def test_without_the_possible_tier_missing_fields_need_a_hint(monkeypatch) -> None:
-    monkeypatch.setenv("UNCERTAIN_POSSIBLE", "false")
+    monkeypatch.setattr(settings_obj, "UNCERTAIN_POSSIBLE", False)
     sql = BASE.format(where="(EXISTS(SELECT 1 FROM bids_participants AS p2 WHERE p2.dataset_id = d.id "
                             "AND p2.diagnosis = 'adhd'))")
     tiered = ut.apply(sql)
@@ -107,7 +108,7 @@ def test_weaker_form_does_not_repeat_the_file_check() -> None:
                  "OR d.search_tsv @@ to_tsquery('english', 'evaluated & resective & surgery'))")
     tiered = ut.apply(BASE.format(where=expensive))
     weaker = tiered.split("AS confirmed_0, (", 1)[1].split(") AS probable_0", 1)[0]
-    assert weaker == "d.search_tsv @@ TO_TSQUERY('english', 'resective & surgery')"
+    assert weaker == "d.search_tsv @@ to_tsquery('english', 'resective & surgery')"
 
 
 def test_paper_text_is_second_tier_evidence() -> None:

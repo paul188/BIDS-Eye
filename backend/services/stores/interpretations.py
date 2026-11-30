@@ -26,7 +26,6 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-import os
 import re
 import unicodedata
 from pathlib import Path
@@ -37,6 +36,7 @@ from sqlalchemy import select, update, func
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from config.settings import settings_obj
 from routers.schemas import ScoredFilter
 from services.fulltext.ranking import RankQuery, rank_from_json
 from services.search import search_runner
@@ -51,7 +51,9 @@ _BACKEND = Path(__file__).resolve().parents[2]
 # translated into, so all of them count, new ones included (a hand-kept list
 # missed the compiler, criteria.py, cohort_count.py, senses.yaml and
 # stem_collisions.yaml). Not recursive: __pycache__ stays out.
-_VERSION_DIRS = (_BACKEND / "llm", _BACKEND / "llm" / "preprocess",
+_FIELDS = _BACKEND / "services" / "uncertain" / "fields"
+_VERSION_DIRS = (_BACKEND / "llm", _BACKEND / "llm" / "preprocess", _BACKEND / "services" / "sources",
+                 _FIELDS, _FIELDS / "age", _FIELDS / "scanner", _FIELDS / "sex",
                  _BACKEND / "vocabulary")
 _VERSION_SUFFIXES = (".py", ".yaml", ".yml", ".json")
 # The backend modules the translation imports (text_to_sql.py and everything
@@ -85,6 +87,7 @@ _VERSION_FILES = (
     _BACKEND / "services" / "translate" / "value_check.py",
     _BACKEND / "services" / "sql_tree.py",
     _BACKEND / "services" / "asked.py",
+    _BACKEND / "services" / "schema" / "value_types.py",
     _BACKEND / "services" / "switches.py",
     _BACKEND / "services" / "uncertain" / "tier.py",
     _BACKEND / "services" / "uncertain" / "classify.py",
@@ -96,18 +99,13 @@ _VERSION_FILES = (
     _BACKEND / "services" / "evidence" / "contradicted.py",
     _BACKEND / "services" / "evidence" / "possible.py",
     _BACKEND / "services" / "evidence" / "probable.py",
-    _BACKEND / "services" / "uncertain" / "scanner.py",
-    _BACKEND / "services" / "uncertain" / "fields" / "__init__.py",
-    _BACKEND / "services" / "uncertain" / "fields" / "base.py",
-    _BACKEND / "services" / "uncertain" / "fields" / "age.py",
-    _BACKEND / "services" / "uncertain" / "fields" / "diagnosis.py",
-    _BACKEND / "services" / "uncertain" / "fields" / "sex.py",
     _BACKEND / "services" / "uncertain" / "text.py",
     _BACKEND / "services" / "fulltext" / "word_form_counts.py",
     _BACKEND / "database" / "worker.py",
+    _BACKEND / "config" / "settings.py",
 )
-_VERSION_ENV = ("UNCERTAIN_TIER", "UNCERTAIN_POSSIBLE", "UNCERTAIN_MAX_UNSURE",
-                "TEXT_SEARCH_PAPERS", "TEXT_SEARCH_EXACT")
+_VERSION_SETTINGS = ("UNCERTAIN_TIER", "UNCERTAIN_POSSIBLE", "UNCERTAIN_MAX_UNSURE",
+                     "TEXT_SEARCH_PAPERS", "TEXT_SEARCH_EXACT")
 _version: Optional[str] = None
 
 
@@ -139,8 +137,8 @@ def pipeline_version() -> str:
                 digest.update(path.read_bytes())
             except OSError:
                 digest.update(b"missing")
-        for name in _VERSION_ENV:
-            digest.update(f"{name}={os.getenv(name, '')};".encode())
+        for name in _VERSION_SETTINGS:
+            digest.update(f"{name}={getattr(settings_obj, name)};".encode())
         _version = digest.hexdigest()[:16]
     return _version
 

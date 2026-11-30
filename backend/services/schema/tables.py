@@ -175,9 +175,9 @@ datasets = extend(
     # From the OpenNeuro API; "uploader" fields are free text, often empty.
     # Sanitised README of the latest snapshot.
     _migration_column("readme_text", Text, _BASELINE, text=TextKind.README, optional=True),
-    # Uploader's diagnosis status, e.g. 'Healthy / Control'.
+    # Uploader's diagnosis status, e.g. 'Healthy / Control': free text, not codes.
     _migration_column("dx_status", Text, _BASELINE, label_in_text=True, optional=True,
-                      label="diagnosis label"),
+                      label="diagnosis label", shown_as="Uploader's diagnosis"),
     # Uploader's research topic.
     _migration_column("study_domain", Text, _BASELINE, label_in_text=True, optional=True,
                       label="study domain"),

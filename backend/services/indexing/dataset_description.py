@@ -38,7 +38,6 @@ import asyncio
 import hashlib
 import json
 import logging
-import os
 import re
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -47,14 +46,20 @@ from datetime import datetime, timezone
 from typing import IO, Any, Dict, List, Optional, Sequence, Tuple
 
 from code_names import code_name  # backend/vocabulary is on the path wherever the backend runs
+from config.settings import settings_obj
 from services.indexing.readme_profile import quote_in_source
 from services.schema.tables import dataset_papers as _dataset_papers, datasets as _datasets
+from sqlglot import exp
+
+from services.sources import dataset_text, file_metadata, papers, participants
+from services.sources.query import sql as _sql
+from services.sources.dataset_text import Part
 
 log = logging.getLogger(__name__)
 
 RELATION_PROMPT_VERSION = "1"
 SUMMARY_PROMPT_VERSION = "2"
-DEFAULT_MODEL = os.getenv("DATASET_DESCRIPTION_MODEL", "gemini-2.5-flash")
+DEFAULT_MODEL = settings_obj.DATASET_DESCRIPTION_MODEL
 FALLBACK_MODEL = "gemini-2.5-flash-lite"
 
 THIN_CHARS = 500           # README + description shorter than this: write a summary
@@ -439,48 +444,45 @@ def describe_one(source: DatasetSource, need_relation: bool, current_relation: O
 # ── Running it over the database ──────────────────────────────────────────────
 
 # Every dataset with a primary paper that has an abstract, or a thin README.
-_SELECT_SQL = """
+_THIN_TEXT = dataset_text.length("d", (Part.README, Part.DESCRIPTION))
+_HAS_ABSTRACT = exp.not_(exp.Nullif(this=exp.Anonymous(this="btrim", expressions=[exp.column("abstract", table="p")]),
+                                    expression=exp.Literal.string("")).is_(exp.null()))
+# The first primary paper with an abstract.
+_PRIMARY_WITH_ABSTRACT = (papers.primary_papers(
+    *(exp.column(column, table="p") for column in ("paper_key", "title", "abstract", "year")),
+    exp.column("role_reason", table="dp"), condition=_HAS_ABSTRACT)
+    .order_by(exp.column("position", table="dp"), exp.column("id", table="p")).limit(1))
+# The paper of a checked relation is still a primary paper.
+_PRIMARY_PAPER_IS_CHECKED = papers.primary_papers(
+    exp.Literal.number(1), condition=exp.column("paper_key", table="p").eq(papers.relation("paper_key")))
+_SELECT_SQL = f"""
     SELECT d.id, d.accession_id, d.name, d.readme_text, d.description_text,
            d.study_domain, d.study_design, d.dx_status, d.age_min, d.age_max,
            d.paper_relation, d.dataset_summary_meta,
-           (SELECT count(DISTINCT o.subject) FROM bids_objects o
-             WHERE o.dataset_id = d.id AND o.subject IS NOT NULL)            AS subject_count,
-           (SELECT array_agg(DISTINCT o.datatype) FROM bids_objects o
-             WHERE o.dataset_id = d.id AND o.datatype IS NOT NULL)           AS datatypes,
-           (SELECT array_agg(DISTINCT o.task) FROM bids_objects o
-             WHERE o.dataset_id = d.id AND o.task IS NOT NULL)               AS tasks,
-           (SELECT jsonb_object_agg(g.dx, g.n) FROM (
-                SELECT p.diagnosis AS dx, count(*) AS n FROM bids_participants p
-                WHERE p.dataset_id = d.id AND NULLIF(btrim(p.diagnosis), '') IS NOT NULL
-                GROUP BY 1) g)                                               AS diagnoses,
+           {_sql(file_metadata.subject_count(row="o"))} AS subject_count,
+           {_sql(file_metadata.distinct_values("datatype", row="o"))} AS datatypes,
+           {_sql(file_metadata.distinct_values("task", row="o"))} AS tasks,
+           {_sql(participants.value_counts("diagnosis", row="p"))} AS diagnoses,
            pp.paper_key, pp.title, pp.abstract, pp.year, pp.role_reason
-    FROM bids_datasets d
+    FROM {_datasets.name} d
     LEFT JOIN LATERAL (
-        SELECT p.paper_key, p.title, p.abstract, p.year, dp.role_reason
-        FROM bids_dataset_papers dp JOIN bids_papers p ON p.id = dp.paper_id
-        WHERE dp.dataset_id = d.id AND dp.role = 'primary'
-          AND NULLIF(btrim(p.abstract), '') IS NOT NULL
-        ORDER BY dp.position, p.id LIMIT 1) pp ON true
-    WHERE (pp.paper_key IS NOT NULL
-           OR length(coalesce(d.readme_text, '')) + length(coalesce(d.description_text, '')) < :thin)
-      {scope}
+        {_sql(_PRIMARY_WITH_ABSTRACT)}) pp ON true
+    WHERE (pp.paper_key IS NOT NULL OR {_THIN_TEXT} < :thin)
+      {{scope}}
 """
 
 # Relations whose paper is no longer a primary paper; summaries of datasets
 # that are no longer thin.
 _PRUNE_SQL = (
-    """
-    UPDATE bids_datasets d SET paper_relation = NULL
-    WHERE d.paper_relation IS NOT NULL {scope}
-      AND NOT EXISTS (
-          SELECT 1 FROM bids_dataset_papers dp JOIN bids_papers p ON p.id = dp.paper_id
-          WHERE dp.dataset_id = d.id AND dp.role = 'primary'
-            AND p.paper_key = d.paper_relation->>'paper_key')
+    f"""
+    UPDATE {_datasets.name} d SET paper_relation = NULL
+    WHERE d.paper_relation IS NOT NULL {{scope}}
+      AND NOT EXISTS ({_sql(_PRIMARY_PAPER_IS_CHECKED)})
     """,
-    """
-    UPDATE bids_datasets d SET dataset_summary = NULL, dataset_summary_meta = NULL
-    WHERE d.dataset_summary_meta IS NOT NULL {scope}
-      AND length(coalesce(d.readme_text, '')) + length(coalesce(d.description_text, '')) >= :thin
+    f"""
+    UPDATE {_datasets.name} d SET dataset_summary = NULL, dataset_summary_meta = NULL
+    WHERE d.dataset_summary_meta IS NOT NULL {{scope}}
+      AND {_THIN_TEXT} >= :thin
     """,
 )
 

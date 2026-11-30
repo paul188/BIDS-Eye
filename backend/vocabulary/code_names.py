@@ -14,6 +14,7 @@ caller that starts a line with one capitalises it itself.
 from __future__ import annotations
 
 import logging
+import re
 from functools import lru_cache
 from typing import Dict
 
@@ -38,3 +39,26 @@ def code_name(field: str, code: str) -> str:
     when the vocabulary has no entry for it."""
     code = str(code or "").strip()
     return _names().get(field, {}).get(code) or code.replace("_", " ")
+
+
+@lru_cache(maxsize=1)
+def _sidecar_entries() -> Dict[str, str]:
+    """{sidecar key, lower case: standard_code} of the sidecar_fields entries
+    (their codes and synonyms: both scanner model spellings are one entry)."""
+    import yaml
+    try:
+        from yaml_to_llamaindex import leaf_db
+    except (ImportError, OSError, yaml.YAMLError) as exc:
+        log.warning("curated vocabulary not available (%s); sidecar keys are shown as written", exc)
+        return {}
+    return leaf_db.get("sidecar_fields", {})
+
+
+def sidecar_key_name(key: str) -> str:
+    """The name of a sidecar *key* ("ManufacturersModelName" → "scanner
+    model"); the key split into words when the vocabulary has no entry for it
+    ("SliceThickness" → "slice thickness")."""
+    code = _sidecar_entries().get(str(key or "").strip().lower())
+    if code:
+        return code_name("sidecar_fields", code)
+    return re.sub(r"(?<=[a-z])(?=[A-Z])", " ", str(key or "").strip()).lower()

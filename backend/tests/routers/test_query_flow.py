@@ -148,9 +148,9 @@ def test_query_and_page_flow_reuses_cached_base_sql(monkeypatch):
         monkeypatch.setenv("GEMINI_API_KEY", "dummy-key")
 
         session = _FakeSession()
-        first = await query_router.query_datasets(
+        first = (await query_router.query_datasets(
             query_router.QueryRequest(question="find datasets"), session, None
-        )
+        )).answer
 
         assert first.total == 2
         assert first.query_id is not None

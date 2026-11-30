@@ -14,11 +14,13 @@ catches it.
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Response
+from typing import Annotated
+
+from fastapi import APIRouter, Path, Response
 
 from deps import AsyncSessionDep, GithubIdDep
 from security.rate_limits import Category, rate_limit
-from routers.schemas import QueryPageRequest, QueryRequest, QueryResponse
+from routers.schemas import QueryRequest, QueryResponse, SearchReply
 from services.search import pagination, search
 from services.stores import search_history
 
@@ -29,7 +31,7 @@ async def query_datasets(
     body: QueryRequest,
     session: AsyncSessionDep,
     github_id: GithubIdDep,
-) -> QueryResponse:
+) -> SearchReply:
     """
     Submit a natural-language question and receive the first page of matching
     BIDS datasets, plus a ``query_id`` for paging through the rest.
@@ -43,15 +45,16 @@ async def query_datasets(
     who turned their history on, is the answer saved under their account;
     ``history_id`` then names the saved entry.
     """
-    response = await search.ask(session, body.question)
-    history_id = await search_history.record(session, github_id, body.question, response)
-    # A copy: identical questions asked at once share one response object.
-    return response.model_copy(update={"history_id": history_id}) if history_id else response
+    answer = await search.ask(session, body.question)
+    history_id = await search_history.record(session, github_id, body.question, answer)
+    return SearchReply(answer=answer, history_id=history_id)
 
 
 @search_router.get("/{query_id}", dependencies=[rate_limit(Category.PAGE)])
 async def query_page(
-    query_id: str,
+    # uuid4().hex, 32 characters (services/stores/translated_queries.py);
+    # anything much longer is not one of ours.
+    query_id: Annotated[str, Path(max_length=64)],
     session: AsyncSessionDep,
     http_response: Response,
     page: int = 1,
@@ -62,13 +65,3 @@ async def query_page(
     answer = await pagination.next_page(session, query_id, page, page_size)
     http_response.headers["Cache-Control"] = "private"
     return answer
-
-
-@search_router.post("/page", deprecated=True, dependencies=[rate_limit(Category.PAGE)])
-async def query_page_old(
-    body: QueryPageRequest,
-    session: AsyncSessionDep,
-) -> QueryResponse:
-    """The former address of query_page, for tabs that still run the old
-    frontend. Remove it once the new frontend has been live for a while."""
-    return await pagination.next_page(session, body.query_id, body.page, body.page_size)

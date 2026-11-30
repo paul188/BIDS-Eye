@@ -22,6 +22,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from routers.schemas import DatasetSchema, LinkedPaperSchema, ParticipantSummarySchema
 from services.indexing import dataset_description
 from services.schema.tables import datasets as _datasets, papers as _papers, participants as _participants
+from sqlglot import exp
+
+from services.sources import papers
+from services.sources.query import sql as _sql
 
 log = logging.getLogger(__name__)
 
@@ -140,14 +144,15 @@ async def attach_descriptions(session: AsyncSession, datasets: list[DatasetSchem
     query, like deprecations_for; a failure leaves the page without them."""
     if not datasets:
         return
+    shown = _sql(exp.cast(papers.relation("shown"), "boolean"))
     sql = (
-        "SELECT d.id, d.dataset_summary, d.paper_relation->>'relation', "
+        f"SELECT d.id, d.dataset_summary, {_sql(papers.relation('relation'))}, "
         "       p.title, p.year, p.doi, p.pmid, p.pmcid, p.arxiv_id "
         f"FROM {_datasets.name} d "
-        f"LEFT JOIN {_papers.name} p ON p.paper_key = d.paper_relation->>'paper_key' "
-        "     AND (d.paper_relation->>'shown')::boolean "
+        f"LEFT JOIN {_papers.name} p ON p.paper_key = {_sql(papers.relation('paper_key'))} "
+        f"     AND {shown} "
         "WHERE d.id = ANY(:ids) "
-        "  AND (d.dataset_summary IS NOT NULL OR (d.paper_relation->>'shown')::boolean)"
+        f"  AND (d.dataset_summary IS NOT NULL OR {shown})"
     )
     try:
         async with session.begin_nested():

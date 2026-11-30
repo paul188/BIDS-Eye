@@ -11,7 +11,7 @@ has its own windows instead of one shared quota:
 
     LIGHT   120 per minute         /auth/me, /auth/logout
     LOGIN    10 per minute         /auth/github, /auth/github/callback (call GitHub)
-    PAGE     60 per minute         GET /query/{query_id} (and the old /query/page)
+    PAGE     60 per minute         GET /query/{query_id}
     SEARCH   10 per minute and DAILY_MESSAGE_LIMIT (20) per UTC day   POST /query
 
 Requests are counted per signed-in user, or per client address for the few
@@ -24,7 +24,6 @@ a Compose file would start more). A restart starts all counts from zero.
 """
 from __future__ import annotations
 
-import os
 import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -32,6 +31,7 @@ from enum import Enum
 
 from fastapi import Depends, Request
 
+from config.settings import settings_obj
 from exceptions.domain import DomainError
 
 MINUTE = 60
@@ -57,12 +57,11 @@ class Window:
 
 
 def _daily_search_limit() -> int:
-    return int(os.getenv("DAILY_MESSAGE_LIMIT", "20"))
+    return settings_obj.DAILY_MESSAGE_LIMIT
 
 
 def _admin_logins() -> frozenset[str]:
-    raw = os.getenv("ADMIN_GITHUB_LOGINS", "")
-    return frozenset(u.strip() for u in raw.split(",") if u.strip())
+    return settings_obj.admin_logins
 
 
 LIMITS: dict[Category, tuple[Window, ...]] = {

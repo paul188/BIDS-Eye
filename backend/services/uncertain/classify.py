@@ -30,8 +30,9 @@ from services.evidence.confirmed import ConfirmedEvidence
 from services.evidence.possible import PossibleNotRecordedEvidence
 from services.evidence.probable import ProbableCoreOfTermEvidence, ProbablePaperOnlyEvidence, TextSearch
 from services.schema.tables import SEARCH_VECTORS
+from services.sources import dataset_columns
 from services.uncertain import fields
-from services.uncertain.scanner import sidecar
+from services.uncertain.fields.scanner.evidence import sidecar
 
 
 # ── Which conditions may be uncertain ───────────────────────────────────────
@@ -49,7 +50,7 @@ from services.uncertain.scanner import sidecar
 
 # Sidecar values (field strength, echo times …) are recorded with the files.
 # Field strength and scanner make or model can be missing there and named in
-# the README instead: scanner.sidecar makes those three uncertain and leaves
+# the README instead: scanner.evidence.sidecar makes those three uncertain and leaves
 # the other keys hard.
 SIDECAR_COLUMN = "other_entities"
 
@@ -251,7 +252,7 @@ class ProbablePatientsNotCountedEvidence(UncertainEvidence):
 
     def sql(self) -> Optional[str]:
         from services.schema.tables import datasets
-        stored = (f"COALESCE({self.alias}.{datasets.c.n_subjects.name}, 0)"
+        stored = (dataset_columns.value(datasets.c.n_subjects.name, exp.Literal.number(0), alias=self.alias)
                   if self.stored_subject_counts else None)
         return cohort_count.unknown_sql(list(self.codes), self.minimum, self.alias, subject_count=stored)
 

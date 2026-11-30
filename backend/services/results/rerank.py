@@ -45,7 +45,6 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-import os
 import re
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence
@@ -54,8 +53,11 @@ from uuid import UUID
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
+from config.settings import settings_obj
 from services.database_stats.database_stats import database_stats
 from services.schema.tables import datasets as _datasets
+from services.sources import dataset_text, file_metadata
+from services.sources.dataset_text import Part
 from services.switches import Switch
 from services.translate import optional_columns
 
@@ -118,14 +120,14 @@ class RerankResult:
 def settings() -> Dict[str, Any]:
     # Models, thinking level and per-call timeouts are in profile rerank of
     # llm_config.yaml; RERANK_MODEL / RERANK_THINKING override them.
-    models = os.getenv("RERANK_MODEL", "")
+    models = settings_obj.RERANK_MODEL
     return {
         "enabled": Switch.RERANK_ENABLED.is_on(),
         "models": [m.strip() for m in models.split(",") if m.strip()],
-        "thinking": os.getenv("RERANK_THINKING") or None,
-        "candidates": max(2, int(os.getenv("RERANK_CANDIDATES", "40"))),
-        "batch": max(1, int(os.getenv("RERANK_BATCH", "20"))),
-        "timeout": float(os.getenv("RERANK_TIMEOUT_SECONDS", "20")),
+        "thinking": settings_obj.RERANK_THINKING,
+        "candidates": max(2, settings_obj.RERANK_CANDIDATES),
+        "batch": max(1, settings_obj.RERANK_BATCH),
+        "timeout": settings_obj.RERANK_TIMEOUT_SECONDS,
     }
 
 
@@ -145,19 +147,11 @@ def _details_sql() -> str:
             cols.append(f"d.{column}")
     cols.append(f"d.{PROFILE_COLUMN}")
     if optional_columns.usable(database_stats.coverage, "readme_text"):
-        cols.append(f"left(d.readme_text, {README_EXCERPT_CHARS}) AS readme_excerpt")
+        cols.append(f"{dataset_text.start('d', Part.README, str(README_EXCERPT_CHARS))} AS readme_excerpt")
     return f"SELECT {', '.join(cols)} FROM {_datasets.name} d WHERE d.id = ANY(:ids)"
 
 
-_FILES_SQL = text("""
-    SELECT o.dataset_id,
-           array_agg(DISTINCT o.datatype) FILTER (WHERE o.datatype IS NOT NULL) AS datatypes,
-           (array_agg(DISTINCT o.task) FILTER (WHERE o.task IS NOT NULL))[1:8] AS tasks,
-           count(DISTINCT o.subject) AS subjects
-    FROM bids_objects o
-    WHERE o.dataset_id = ANY(:ids)
-    GROUP BY o.dataset_id
-""")
+_FILES_SQL = text(file_metadata.summary(":ids", tasks=8))
 
 _SPACE_RE = re.compile(r"\s+")
 
