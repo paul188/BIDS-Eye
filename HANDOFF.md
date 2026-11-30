@@ -9,15 +9,17 @@ hook). They are in the private archive described in [section 10](#10-moving-to-a
 
 ## 1. Where things stand
 
-- **`main` is `445c818`** (merge of #79, 2026-11-29). The backend suite passes on it,
-  ruff and mypy are clean.
+- **`main`** holds every PR of section 4 that was ready on 2026-11-30: #80, #82, #85
+  (= #81 rebased onto #82), #76, #75, #66, #72, and this handoff (#84), all merged that
+  day. The backend suite passes on it, ruff and mypy are clean.
 - **Nothing is lost on the sending machine.** Every worktree and local branch was compared
-  with GitHub on 2026-11-30. Work that existed only locally is now pushed as PRs #80–#83
-  (section 4). Old-history branches hold nothing GitHub lacks (section 10).
+  with GitHub on 2026-11-30. Work that existed only locally was pushed as PRs #80–#83 and
+  is merged, except the draft #83 (section 4). Old-history branches hold nothing GitHub
+  lacks (section 10).
 - **Live is `b2bbf56`** (backend, frontend and crawler image; deployed 2026-11-28 16:52 UTC
   as `2a1efee`, the hash before the history rewrite of that evening). Database at
   Alembic revision **0005**, which is also the newest revision on `main`.
-- **Not deployed:** #71 and #79 (section 3), and everything in the open PRs.
+- **Not deployed:** everything merged since `b2bbf56` (section 3).
 - **LLM providers:** on 2026-11-27 Gemini and Anthropic both refused for billing. Not
   re-checked since. Without credit, a live search that is not in the interpretation cache
   fails at the planner, and no benchmark that calls a model can run.
@@ -69,6 +71,13 @@ Merged after the live `b2bbf56`:
 |---|---|---|
 | #71 | Sources return sqlglot expressions; the model's text stays text | no migration; prompt text byte-identical |
 | #79 | Named column comparisons; one `compare_columns()` for every source | no migration |
+| #80 | Tests of the word-form decisions; known vocabulary errors as strict xfails | tests only |
+| #82 | `value_types.py` (`AGE`, `FIELD_STRENGTH`); chip snapshot test; "other than" chips; `dx_status` as free text | chips change on 13 of 949 benchmark queries, all intended |
+| #85 | Uncertain fields in folders; scanner model under either sidecar key (bug fix); sidecar names from the vocabulary (was #81; supersedes #74, #77, #78) | chips change on 1 more query ("Scanner manufacturer: GE or Philips") |
+| #76 | Stores renamed (`saved_sql`, `open_searches`); `query_log` module | no behaviour change |
+| #75 | No home paths or owner login in files; pre-commit hook | **`.env` note below** |
+| #66 | Search response carries only the participant summary, counted in SQL | frontend and backend together |
+| #72 | Research reports, synonym measurement, summaries benchmark | benchmark/docs only; `benchmarks/synonyms` reads its database command from `BIDSEYE_PSQL` |
 
 Each deploy resets the interpretation cache once (it keys on a hash of the source). Before
 deploying, delete on the server every path deleted or renamed since the live commit, then
@@ -81,25 +90,15 @@ admin loses the daily-cap exemption (#75 makes the default empty).
 
 ## 4. Open pull requests
 
-Suggested merge order: top to bottom. All were mergeable on 2026-11-30 except #14.
+The ready PRs were merged on 2026-11-30 (section 3). Still open:
 
 | PR | Branch | What | State / what to do |
 |---|---|---|---|
-| #80 | `decision-tests` | 28 tests of the word-form decisions in the shipped lists; the three known vocabulary errors as strict xfails | ready |
-| #82 | `port-value-types` | `services/schema/value_types.py` (`AGE`, `FIELD_STRENGTH`); chip snapshot test over 949 benchmark queries; `<>` chips read "other than …"; uploader `dx_status` is free text, not diagnosis codes | ready. Chips change on 13 of 949 queries, all intended (listed in the PR) |
-| #81 | `rebuild-folders` | each uncertain field is a folder (`patterns.py`, `conditions.py`, `evidence.py`); scanner model read under either sidecar key (bug fix); sidecar names from the vocabulary | ready. **Supersedes #74, #77, #78**: close those after merging |
-| #76 | `store-names` | stores renamed for what they hold; `query_log` gets its own module | ready, no behaviour change |
-| #75 | `remove-personal-paths` | no home paths or owner login in files; pre-commit hook refuses them and non-noreply emails | ready; see the `.env` note in section 3 |
-| #72 | `research-and-synonyms` | research reports, synonym measurement, summaries benchmark; ignore rules | ready |
 | #83 | `bench-schema` | one record format for benchmark runs (section 5) | **draft**: no benchmark uses it yet |
-| #66 | `cards-participant-summary-sql` | the search response carries only the participant summary, counted in SQL | its base `sql-reader-chips-search` is already merged: retarget to `main` and check for conflicts |
-| #74, #77, #78 | | old version of #81 | close |
 | #14 | `remove-outdated-material` | removes unused material | conflicting. Decide what still goes (list in section 7), redo as a fresh PR or close |
 
-Merging #81 and #82 one after the other may need a small rebase: both touch
-`services/results/display/chips.py` and the scanner code. After both, rerun the chip
-snapshot (`UPDATE_CHIP_SNAPSHOT=1`, in a clean checkout, see section 8) and check that only
-intended chips changed.
+`docs/plans/OpenNeuro metadata plan.md` still names the server's SSH alias in its rollout
+section; remove it when that plan is next touched.
 
 ## 5. Benchmark pipeline: decided design and next steps
 
@@ -146,7 +145,7 @@ small ones (word forms, phrases). Until decided, `items/` is git-ignored.
 
 **Next steps, in order:**
 
-1. Merge #80. Keep turning findings into tests: candidates are the "Known errors" in
+1. Keep turning findings into tests (#80 started this): candidates are the "Known errors" in
    section 7, the open items in the private live-search to-do file (re-check each on the
    current pipeline first), and the clause pilot's failures (`backend/tests/services/translate/test_plan_logic.py`
    already pins three as strict xfails).
@@ -179,9 +178,9 @@ small ones (word forms, phrases). Until decided, `items/` is git-ignored.
 - **Read-only database role for generated SQL:** generated SQL runs as a superuser; the
   `bids_*` allowlist in `query_guard.py` is live. A SELECT-only role (`SET LOCAL ROLE` in
   `apply_limits()`) needs a server step with Paul's OK.
-- **Scanner, after #81:** the vocabulary's `scanner_model_name` entry lists only
-  `ManufacturersModelName` in its codes; the scanner evidence's `_SIDECAR_LABELS` is still a
-  code table.
+- **Scanner:** the vocabulary's `scanner_model_name` entry names only one of the two
+  sidecar keys (`ManufacturerModelName`, not the BIDS `ManufacturersModelName`). The
+  code table `_SIDECAR_LABELS` is gone since #85 (labels come from the vocabulary).
 - **One SQL reader, leftovers:** `uncertain/classify.py` still calls
   `cohort_count.parse_expanded` on SQL text; `text_search._dataset_alias` is a regex.
 - **Phrases:** 1,530 multi-word term candidates wait for Paul's labels
@@ -270,7 +269,7 @@ small ones (word forms, phrases). Until decided, `items/` is git-ignored.
   --split all`, then `benchmarks/demand/gold/ordering/score_ordering.py <run.json>`.
 - **Word forms:** `benchmarks/word_forms/questions/run.py --evidence
   benchmarks/word_forms/questions/evidence.json` (offline; `--model` needs a provider).
-- **Chip snapshot** (after #82): `UPDATE_CHIP_SNAPSHOT=1 python -m pytest
+- **Chip snapshot**: `UPDATE_CHIP_SNAPSHOT=1 python -m pytest
   tests/services/results/test_chip_snapshot.py`. It reads every `benchmarks/**/*.json`,
   so write it **only in a clean checkout or worktree**: in a working copy with private,
   untracked benchmark files their SQL would end up in the committed snapshot.
