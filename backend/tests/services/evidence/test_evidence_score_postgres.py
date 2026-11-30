@@ -14,11 +14,20 @@ import uuid
 import pytest
 
 from config.settings import settings_obj
+from services.fulltext import word_frequencies
 from services.uncertain import tier as ut
 
 from tests.postgres import fresh_schema, needs_postgres, run_statements
 
 pytestmark = needs_postgres
+
+
+@pytest.fixture(autouse=True)
+def _no_catalogue_counts(monkeypatch):
+    """The scores here do not depend on the catalogue's word counts. ut.apply
+    runs on the test's event loop, where a count lookup is refused
+    (OnEventLoopError); the translation calls it in its worker thread."""
+    monkeypatch.setattr(word_frequencies, "_frequency_lookup", None)
 
 _SCHEMA_SQL = """
 CREATE TABLE bids_datasets (id UUID PRIMARY KEY, name TEXT, description_text TEXT, readme_text TEXT,
