@@ -24,7 +24,9 @@ from __future__ import annotations
 
 import glob
 import json
+import os
 import re
+import shlex
 import subprocess
 import sys
 from collections import defaultdict
@@ -64,6 +66,21 @@ def tsquery(surface: str) -> str | None:
     return " <-> ".join(words) if words else None
 
 
+def psql(sql: str) -> str:
+    """Run *sql* read-only against the catalogue and return its rows, tab-separated.
+
+    The command comes from BIDSEYE_PSQL: any shell command that reads SQL on
+    stdin and prints unaligned, tab-separated rows, for example
+    psql -At -F"<TAB>" -v ON_ERROR_STOP=1 -f - (with the connection options of
+    your database). Keep the server's own command in your private notes."""
+    command = os.environ.get("BIDSEYE_PSQL")
+    if not command:
+        sys.exit("Set BIDSEYE_PSQL to a command that runs SQL from stdin read-only "
+                 "and prints tab-separated rows (see psql() in build_table.py).")
+    return subprocess.run(shlex.split(command), input=sql, capture_output=True,
+                          text=True, check=True).stdout
+
+
 def count_in_catalogue(surfaces: list[str]) -> dict[str, int]:
     """Datasets whose search_tsv matches each term (production, read-only)."""
     queries = {s: tsquery(s) for s in surfaces}
@@ -72,10 +89,7 @@ def count_in_catalogue(surfaces: list[str]) -> dict[str, int]:
                       for s, q in queries.items())
     sql = (f"SELECT v.s, (SELECT count(*) FROM bids_datasets d WHERE d.search_tsv @@ to_tsquery('english', v.q)) "
            f"FROM (VALUES {values}) v(s, q);\n")
-    cmd = ["ssh", "HetznerServer_BidsEye",
-           "docker exec -i -e PGOPTIONS='-c default_transaction_read_only=on' bids_postgres "
-           "sh -c 'psql -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\" -At -F\"\t\" -v ON_ERROR_STOP=1 -f -'"]
-    out = subprocess.run(cmd, input=sql, capture_output=True, text=True, check=True).stdout
+    out = psql(sql)
     counts = {}
     for line in out.splitlines():
         s, n = line.rsplit("\t", 1)

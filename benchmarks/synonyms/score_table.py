@@ -11,11 +11,10 @@ from __future__ import annotations
 
 import json
 import re
-import subprocess
 import sys
 from collections import Counter
 
-from build_table import NLP, NOUNISH, tsquery
+from build_table import NLP, NOUNISH, psql, tsquery
 
 D = "benchmarks/demand/"
 HERE = "benchmarks/synonyms/"
@@ -88,13 +87,6 @@ def question_keys(sql: str, rows: dict) -> list[str]:
     for phrase in searched_phrases(sql):
         keys += [k for k in phrase_keys(phrase, rows) if k not in keys]
     return keys
-
-
-def psql(sql: str) -> str:
-    cmd = ["ssh", "HetznerServer_BidsEye",
-           "docker exec -i -e PGOPTIONS='-c default_transaction_read_only=on' bids_postgres "
-           "sh -c 'psql -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\" -At -F\"\t\" -v ON_ERROR_STOP=1 -f -'"]
-    return subprocess.run(cmd, input=sql, capture_output=True, text=True, check=True).stdout
 
 
 def main(table_json: str, out_json: str | None = None) -> None:

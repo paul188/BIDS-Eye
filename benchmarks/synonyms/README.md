@@ -85,6 +85,10 @@ Two tables, both scored by rerunning the stored SQL of the 36 text-judged gold
 requests on production (read-only) with the terms added (`rerun.py`; the
 baseline reproduces every stored count).
 
+`build_table.py` and `score_table.py` count datasets in the catalogue through
+the command in `BIDSEYE_PSQL` (SQL on stdin, tab-separated rows out, read-only;
+see `psql()` in `build_table.py`).
+
 1. From Cognitive Atlas and the papers (`papers_extract.py`, `build_table.py`):
    too few relations of the kind the misses need; most paper lists come from one
    paper; co-occurrence gives related topics, not the same thing.
