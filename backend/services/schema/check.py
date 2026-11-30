@@ -12,12 +12,11 @@ from sqlalchemy import Column, bindparam, text
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
 
-from exceptions.expected import ExpectedError
 from services.schema import tables
 from services.switches import Switch
 
 
-class MissingSchemaError(ExpectedError):
+class MissingSchemaError(Exception):
     """The database lacks a table or column that tables.py declares, or has it
     with another type.
 

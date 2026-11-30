@@ -42,10 +42,11 @@ the backend, backend/vocabulary/name_index.json is the source.
 
 import logging
 import re
-import unicodedata
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 from rapidfuzz.distance import OSA
+
+from text_fold import fold
 
 log = logging.getLogger(__name__)
 
@@ -208,10 +209,8 @@ def tokens(text: str) -> Tokens:
     'Max-Planck-Institut für Kognitions_ und Neurowissenschaften'
         → ('max', 'planck', 'institut', 'fur', 'kognitions', 'und', 'neurowissenschaften')
     """
-    text = unicodedata.normalize("NFKD", (text or "").replace("ß", "ss"))
-    text = "".join(ch for ch in text if not unicodedata.combining(ch)).lower()
-    text = re.sub(r"['’`]", "", text)   # Queen's → queens
-    raw = re.findall(r"[a-z0-9]+", text)
+    # In a name the 's is part of it: Queen's = Queens (fold() would drop it).
+    raw = re.findall(r"[a-z0-9]+", fold(re.sub(r"['’`]s\b", "s", text or "")))
     merged: List[str] = []
     for token in raw:
         if token == "s" and merged:      # 'Queen s University' (apostrophe lost upstream)

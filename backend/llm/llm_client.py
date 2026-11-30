@@ -69,11 +69,11 @@ _LEGACY_ENV = ("GEMINI_MODEL_CASCADE", "ANTHROPIC_FALLBACK_MODEL", "GEMINI_SEED"
                "GEMINI_BUDGET_SECONDS", "GEMINI_RESERVE_SECONDS")
 
 
-class LLMAllFailedError(RuntimeError):
+class LLMAllFailedError(Exception):
     """Raised when every tier in the cascade fails."""
 
 
-class LLMConfigError(ValueError):
+class LLMConfigError(Exception):
     """llm_config.yaml (or a call) names something that is not defined."""
 
 

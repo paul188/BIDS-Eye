@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from routers.schemas import DatasetSchema
 from services.results.display import highlights
-from services.fulltext.vectors import EXACT_TS_CONFIG
+from services.fulltext.vectors import EXACT_TS_CONFIG, TS_CONFIG
 from services.schema.tables import datasets as _datasets
 from services.sources import dataset_text, search_index
 from services.sources.dataset_text import Part
@@ -57,7 +57,7 @@ def _cut_at_word(text_: str, limit: int) -> str:
 _MARK_RE = re.compile(f"({SNIPPET_START}[^{SNIPPET_STOP}]*{SNIPPET_STOP})")
 _SNIPPET_WORD_RE = re.compile(r"[A-Za-z0-9]+")
 # The Postgres stems of a text, space-separated.
-_LEXEMES_SQL = "array_to_string(tsvector_to_array(to_tsvector('english', {})), ' ')"
+_LEXEMES_SQL = f"array_to_string(tsvector_to_array(to_tsvector('{TS_CONFIG}', {{}})), ' ')"
 
 
 def keep_justified_marks(headline: str, mark_lexemes: Sequence[str],

@@ -21,7 +21,6 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from exceptions.expected import ExpectedError
 from routers.schemas import DatasetSchema
 from services.results.display import dataset_cards, highlights, match_reasons, readme_snippets
 from services import query_guard
@@ -49,7 +48,7 @@ def clamp_page(page: int, page_size: int) -> tuple[int, int]:
     return page, page_size
 
 
-class GeneratedQueryError(ExpectedError):
+class GeneratedQueryError(Exception):
     """A generated query the guards refused or the database rejected. The
     message is the reason, as self-correction is told it; the session's
     transaction may be aborted."""

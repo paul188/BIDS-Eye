@@ -12,8 +12,9 @@ Built by branches.py, one per OR branch of a condition.
 from abc import abstractmethod
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import ClassVar, Dict, List, Optional, Tuple
+from typing import ClassVar, Dict, Iterable, List, Optional, Tuple
 
+import text_sources
 from sqlglot import exp
 
 from services.evidence.base import PieceOfEvidence, Source, Strength
@@ -100,13 +101,24 @@ class _ConfirmedWhereFound(ConfirmedEvidence):
         return self.TEXTS[self.source]
 
 
+def _named_in(sources: Iterable[text_sources.TextSource]) -> str:
+    return f"named in the {text_sources.shown_as(sources)}"
+
+
+def _columns(*names: str) -> Tuple[text_sources.TextSource, ...]:
+    return tuple(s for s in text_sources.DATASET_TEXT if s.column in names)
+
+
 @dataclass(frozen=True)
 class ConfirmedInDatasetTextEvidence(_ConfirmedWhereFound):
-    """Confirmed by a text search in the dataset's name, description or README."""
+    """Confirmed by a text search in the dataset's text. The card names the
+    texts the search could have matched (backend/vocabulary/text_sources.py):
+    Postgres says that a vector matched, not which of its texts."""
     TEXTS: ClassVar[Dict[Source, str]] = {
-        Source.TEXT: "named in the README or description",
-        Source.SHORT_TEXT: "named in the title or description",
-        Source.README: "named in the README",
+        Source.TEXT: _named_in(text_sources.DATASET_TEXT),
+        Source.SHORT_FIELDS: _named_in(text_sources.at_weights(text_sources.SHORT_WEIGHTS)),
+        Source.SHORT_TEXT: _named_in(_columns("name", "description_text")),
+        Source.README: _named_in(_columns("readme_text")),
     }
 
 

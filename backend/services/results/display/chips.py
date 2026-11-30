@@ -10,7 +10,7 @@ subject count), becomes one chip. A typical condition is "a coded value OR
 words in the dataset text":
 
     (EXISTS(... p2.diagnosis IN ('parkinsons_disease')) OR
-     d.search_tsv @@ to_tsquery('english', 'parkinson:AB | parkinsons:AB'))
+     d.search_tsv @@ to_tsquery('bidseye_english', 'parkinson:AB | parkinsons:AB'))
 
 which becomes {field: "Diagnosis", label: "Parkinson's disease",
 text_words: ["parkinson", "parkinsons"]}.

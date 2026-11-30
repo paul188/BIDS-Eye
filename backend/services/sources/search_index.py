@@ -7,7 +7,7 @@ papers (what each holds: services/fulltext/vectors.py).
 
 They are indexed, so a search of the text itself (dataset_text.py) asks
 them first for the candidates. Every search of them is built here, as
-"d.search_tsv @@ to_tsquery('english', '…')", the form the readers of the
+"d.search_tsv @@ to_tsquery('bidseye_english', '…')", the form the readers of the
 generated SQL know (services/fulltext/text_search.py).
 
 match() and the other expression functions build the condition; matches()

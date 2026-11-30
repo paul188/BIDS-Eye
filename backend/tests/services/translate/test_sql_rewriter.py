@@ -62,7 +62,7 @@ def test_rewrite_generated_sql_strips_bad_outer_filters_and_adds_vocab_miss_clau
 
     assert "o.task = 'complex_motor_task'" not in rewritten.sql
     assert "text_match" not in rewritten.sql.lower()
-    assert "d.search_tsv @@ to_tsquery('english', 'alcohol')" in rewritten.sql
+    assert "d.search_tsv @@ to_tsquery('bidseye_english', 'alcohol')" in rewritten.sql
     assert "d.dataset_type = 'raw'" in rewritten.sql
     assert rewritten.params == {}
     assert rewritten.rank_query == RankQuery("alcohol")
@@ -262,4 +262,4 @@ def test_vocab_miss_naming_a_pipeline_is_added_without_a_derivatives_lookup() ->
 
     rewritten = SERVICE.rewrite_generated_sql(raw_sql, augmented_question)
 
-    assert "to_tsquery('english', 'mriqc" in rewritten.sql.lower()
+    assert "to_tsquery('bidseye_english', 'mriqc" in rewritten.sql.lower()

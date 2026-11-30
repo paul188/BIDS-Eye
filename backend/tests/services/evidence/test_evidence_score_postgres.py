@@ -12,11 +12,20 @@ import uuid
 import pytest
 
 from config.settings import settings_obj
+from services.fulltext import word_frequencies
 from services.uncertain import tier as ut
 
 from tests.postgres import fresh_schema, needs_postgres, run_statements
 
 pytestmark = needs_postgres
+
+
+@pytest.fixture(autouse=True)
+def _no_catalogue_counts(monkeypatch):
+    """The scores here do not depend on the catalogue's word counts. ut.apply
+    runs on the test's event loop, where a count lookup is refused
+    (OnEventLoopError); the translation calls it in its worker thread."""
+    monkeypatch.setattr(word_frequencies, "_frequency_lookup", None)
 
 _SCHEMA_SQL = """
 CREATE TABLE bids_datasets (id UUID PRIMARY KEY, name TEXT, description_text TEXT, readme_text TEXT,
@@ -36,7 +45,7 @@ _DATASETS = {
     "ages_unknown": ("Young children slept.", "", []),
 }
 _HEAD = "SELECT d.id FROM bids_datasets AS d WHERE "
-TEXT = "d.search_tsv @@ to_tsquery('english', 'young & children')"
+TEXT = "d.search_tsv @@ to_tsquery('bidseye_english', 'young & children')"
 INFANTS = ("(d.age_max < 3 OR EXISTS(SELECT 1 FROM bids_participants AS p2 "
            "WHERE p2.dataset_id = d.id AND p2.age < 3))")
 
@@ -53,7 +62,7 @@ async def _scores(condition: str, hoist: bool, possible: bool = False) -> dict:
             for key, (readme, paper, ages) in _DATASETS.items():
                 await conn.execute(text(
                     "INSERT INTO bids_datasets VALUES (:id, :name, '', :readme, NULL, NULL, "
-                    "to_tsvector('english', :readme), to_tsvector('english', :readme || ' ' || :paper))"),
+                    "to_tsvector('bidseye_english_all', :readme), to_tsvector('bidseye_english_all', :readme || ' ' || :paper))"),
                     {"id": ids[key], "name": key, "readme": readme, "paper": paper})
                 for n, age in enumerate(ages):
                     await conn.execute(text("INSERT INTO bids_participants VALUES (:id, :p, :age)"),

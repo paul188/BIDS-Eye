@@ -82,24 +82,24 @@ def test_an_exact_word_gets_a_guard_next_to_its_search(exact) -> None:
     expanded = ts.expand_text_search(_where("text_match('quantitative mri ageing')"),
                                      allowed_forms=FORMS)
     assert _condition(expanded) == (
-        "(d.search_tsv @@ to_tsquery('english', 'quantitative & mri & ageing') "
-        "AND d.search_tsv_exact @@ to_tsquery('simple', '(ageing | aging)'))")
+        "(d.search_tsv @@ to_tsquery('bidseye_english', 'quantitative & mri & ageing') "
+        "AND d.search_tsv_exact @@ to_tsquery('bidseye_simple', '(ageing | aging)'))")
     # Other words are searched as before.
     assert _condition(ts.expand_text_search(_where("text_match('memory')"), allowed_forms=FORMS)) \
-        == "d.search_tsv @@ to_tsquery('english', 'memory')"
+        == "d.search_tsv @@ to_tsquery('bidseye_english', 'memory')"
 
 
 def test_the_guard_keeps_scope_distances_and_negation(exact) -> None:
     short = ts.expand_text_search(_where("text_match('weight', 'short')"), allowed_forms=FORMS)
-    assert "to_tsquery('english', 'weight:AB')" in short.sql
-    assert "to_tsquery('simple', '(weight:AB | weights:AB)')" in short.sql
+    assert "to_tsquery('bidseye_english', 'weight:AB')" in short.sql
+    assert "to_tsquery('bidseye_simple', '(weight:AB | weights:AB)')" in short.sql
     near = _condition(ts.expand_text_search(_where("text_match('healthy ageing', 'near')"),
                                             allowed_forms=FORMS))
     assert "healthy <1> ageing" in near and near.endswith("'(ageing | aging)'))")
     negated = _condition(ts.expand_text_search(_where("NOT text_match('weight')"),
                                                allowed_forms=FORMS))
-    assert negated == ("NOT (d.search_tsv @@ to_tsquery('english', 'weight') "
-                       "AND d.search_tsv_exact @@ to_tsquery('simple', '(weight | weights)'))")
+    assert negated == ("NOT (d.search_tsv @@ to_tsquery('bidseye_english', 'weight') "
+                       "AND d.search_tsv_exact @@ to_tsquery('bidseye_simple', '(weight | weights)'))")
     # A compound stays together by adjacency; its parts get no guard.
     compound = ts.expand_text_search(_where("text_match('t1-weight')"), allowed_forms=FORMS)
     assert "search_tsv_exact" not in compound.sql
@@ -109,19 +109,19 @@ def test_alternatives_split_into_pairs_and_the_rest(exact) -> None:
     expanded = ts.expand_text_search(
         _where("text_match('obesity | body weight | adiposity', 'short')"), allowed_forms=FORMS)
     assert _condition(expanded) == (
-        "(d.search_tsv @@ to_tsquery('english', 'obesity:AB | adiposity:AB') OR "
-        "(d.search_tsv @@ to_tsquery('english', 'body:AB & weight:AB') "
-        "AND d.search_tsv_exact @@ to_tsquery('simple', '(weight:AB | weights:AB)')))")
+        "(d.search_tsv @@ to_tsquery('bidseye_english', 'obesity:AB | adiposity:AB') OR "
+        "(d.search_tsv @@ to_tsquery('bidseye_english', 'body:AB & weight:AB') "
+        "AND d.search_tsv_exact @@ to_tsquery('bidseye_simple', '(weight:AB | weights:AB)')))")
 
 
 def test_paper_text_uses_the_paper_twin_of_the_guard(exact) -> None:
     sql = _where("text_match('ageing') AND NOT text_match('weight')")
     with_papers = _condition(ts.expand_text_search(sql, papers=True, allowed_forms=FORMS))
     assert with_papers.startswith(
-        "(d.search_tsv_papers @@ to_tsquery('english', 'ageing') "
-        "AND d.search_tsv_exact_papers @@ to_tsquery('simple', '(ageing | aging)'))")
+        "(d.search_tsv_papers @@ to_tsquery('bidseye_english', 'ageing') "
+        "AND d.search_tsv_exact_papers @@ to_tsquery('bidseye_simple', '(ageing | aging)'))")
     # NOT terms stay on the dataset's own text, guard included.
-    assert "NOT (d.search_tsv @@ to_tsquery('english', 'weight') AND d.search_tsv_exact @@" \
+    assert "NOT (d.search_tsv @@ to_tsquery('bidseye_english', 'weight') AND d.search_tsv_exact @@" \
         in with_papers
     without = ts.expand_text_search(sql, papers=False, allowed_forms=FORMS).sql
     assert ts.with_paper_text(without) == ts.expand_text_search(
@@ -133,7 +133,7 @@ def test_the_reviewed_list_needs_no_decision(exact, _database_with_full_text) ->
         {"exact": [{"forms": ["severe", "severely", "severity"], "excludes": ["several"]}]}))
     stem_collisions._reviewed.cache_clear()
     expanded = ts.expand_text_search(_where("text_match('severe tbi', 'short')"))
-    assert "to_tsquery('simple', '(severe:AB | severely:AB | severity:AB)')" in expanded.sql
+    assert "to_tsquery('bidseye_simple', '(severe:AB | severely:AB | severity:AB)')" in expanded.sql
 
 
 def test_the_pair_survives_sqlglot_and_is_one_condition(exact) -> None:
@@ -150,10 +150,10 @@ def test_the_pair_survives_sqlglot_and_is_one_condition(exact) -> None:
 def test_a_guard_is_known_by_its_vector_not_its_configuration() -> None:
     tree = sqlglot.parse_one(
         "SELECT d.id FROM bids_datasets d WHERE "
-        "(d.search_tsv @@ to_tsquery('english', 'ageing') "
-        " AND d.search_tsv_exact @@ to_tsquery('simple', '(ageing | aging)')) "
+        "(d.search_tsv @@ to_tsquery('bidseye_english', 'ageing') "
+        " AND d.search_tsv_exact @@ to_tsquery('bidseye_simple', '(ageing | aging)')) "
         "AND d.search_tsv_papers @@ to_tsquery('simple') "
-        "AND d.search_tsv_exact_papers @@ to_tsquery('simple', 'mri')", read="postgres")
+        "AND d.search_tsv_exact_papers @@ to_tsquery('bidseye_simple', 'mri')", read="postgres")
     found = [(search.query, search.is_guard, search.guard.query if search.guard else None)
              for search in ts.text_searches(tree)]
     # In the order written; a one-word search for "simple" is a search; both
@@ -165,8 +165,8 @@ def test_a_guard_is_known_by_its_vector_not_its_configuration() -> None:
 def test_a_guard_goes_with_the_search_of_its_own_row() -> None:
     tree = sqlglot.parse_one(
         "SELECT 1 FROM bids_datasets d, bids_datasets e WHERE "
-        "(d.search_tsv @@ to_tsquery('english', 'ageing') "
-        " AND e.search_tsv_exact @@ to_tsquery('simple', 'aging'))", read="postgres")
+        "(d.search_tsv @@ to_tsquery('bidseye_english', 'ageing') "
+        " AND e.search_tsv_exact @@ to_tsquery('bidseye_simple', 'aging'))", read="postgres")
     assert [search.guard for search in ts.text_searches(tree)] == [None, None]
 
 
@@ -212,7 +212,7 @@ def test_counts_ask_with_the_guard_only_when_there_is_one(exact) -> None:
     tsquery.count_matches(["memory"], allowed_forms=FORMS)
     assert asked[-1] == (["memory"], None)
     sql, params = word_frequencies._count_statement(["a", "ageing"], [None, "(ageing | aging)"])
-    assert "search_tsv_exact @@ to_tsquery('simple', q.guard)" in sql
+    assert "search_tsv_exact @@ to_tsquery('bidseye_simple', q.guard)" in sql
     assert params == {"queries": ["a", "ageing"], "guards": [None, "(ageing | aging)"]}
     assert word_frequencies._count_statement(["a"], [None]) == (word_frequencies._COUNT_SQL, {"queries": ["a"]})
 
@@ -230,11 +230,11 @@ def test_a_loose_term_ranks_rarity_by_the_forms_that_count(exact) -> None:
     word_frequencies.set_frequency_lookup(lookup)
     expanded = ts.expand_text_search(_where("text_match('ageing connectome', 'loose')"),
                                      allowed_forms=FORMS)
-    core = ("(d.search_tsv @@ to_tsquery('english', 'ageing') "
-            "AND d.search_tsv_exact @@ to_tsquery('simple', '(ageing | aging)'))")
+    core = ("(d.search_tsv @@ to_tsquery('bidseye_english', 'ageing') "
+            "AND d.search_tsv_exact @@ to_tsquery('bidseye_simple', '(ageing | aging)'))")
     # The core decides the rows; both words together are what the tier confirms.
     assert _condition(expanded) == (
-        f"((d.search_tsv @@ to_tsquery('english', 'ageing & connectome') AND {core}) OR {core})")
+        f"((d.search_tsv @@ to_tsquery('bidseye_english', 'ageing & connectome') AND {core}) OR {core})")
 
 
 # ── Ranking ───────────────────────────────────────────────────────────────────
@@ -254,10 +254,10 @@ def test_exact_words_rank_on_the_unstemmed_vector(exact, monkeypatch) -> None:
     assert ranking.rank_expression("ft", RankQuery("memory")) == ranking.ts_rank_cd_expression(
         "ft", "memory")
     assert ranking.rank_expression("ft", alone.rank_query) == ranking.ts_rank_cd_expression(
-        "ft", "(ageing | aging)", "search_tsv_exact", "simple")
+        "ft", "(ageing | aging)", "search_tsv_exact", "bidseye_simple")
     both = ranking.rank_expression("ft", mixed.rank_query)
-    assert "ft.search_tsv, to_tsquery('english', 'quantitative & mri & ageing'), 0)" in both
-    assert "ft.search_tsv_exact, to_tsquery('simple', '(ageing | aging)'), 0)" in both
+    assert "ft.search_tsv, to_tsquery('bidseye_english', 'quantitative & mri & ageing'), 0)" in both
+    assert "ft.search_tsv_exact, to_tsquery('bidseye_simple', '(ageing | aging)'), 0)" in both
     assert ranking.rank_expression("ft", None) is None
     # A cached rank from before the switch went off: the exact part is ignored.
     monkeypatch.setattr(settings_obj, vectors.EXACT_ENV, False)
@@ -271,7 +271,7 @@ def test_the_page_query_orders_by_both_ranks(exact) -> None:
         "SELECT d.id FROM bids_datasets d WHERE text_match('healthy ageing') GROUP BY d.id",
         "healthy ageing", FORMS)
     assert rewritten.rank_query == RankQuery("healthy & ageing", "(ageing | aging)")
-    assert "d.search_tsv_exact @@ to_tsquery('simple', '(ageing | aging)')" in rewritten.sql
+    assert "d.search_tsv_exact @@ to_tsquery('bidseye_simple', '(ageing | aging)')" in rewritten.sql
     page, _ = build_page_sql(rewritten.sql, [], True, 20, 0, rank_query=rewritten.rank_query)
     assert "ft.search_tsv_exact" in page and "AS text_rank" in page
     sqlglot.parse_one(page, read="postgres")
@@ -318,20 +318,20 @@ def test_the_weaker_form_keeps_the_word_forms(exact, monkeypatch) -> None:
     tiered = ut.apply(sql, papers=False)
     weaker = tiered.split("AS confirmed_0, (", 1)[1].split(") AS probable_0", 1)[0]
     # The rarer half, still in the forms asked for: not every README with an age.
-    assert weaker == ("(d.search_tsv @@ to_tsquery('english', 'ageing & cohort') "
-                      "AND d.search_tsv_exact @@ to_tsquery('simple', '(ageing | aging)'))")
+    assert weaker == ("(d.search_tsv @@ to_tsquery('bidseye_english', 'ageing & cohort') "
+                      "AND d.search_tsv_exact @@ to_tsquery('bidseye_simple', '(ageing | aging)'))")
     # Confirmation is the pair as written.
-    assert ("(d.search_tsv @@ TO_TSQUERY('english', 'healthy & ageing & cohort') "
-            "AND d.search_tsv_exact @@ TO_TSQUERY('simple', '(ageing | aging)')) AS confirmed_0") in tiered
+    assert ("(d.search_tsv @@ TO_TSQUERY('bidseye_english', 'healthy & ageing & cohort') "
+            "AND d.search_tsv_exact @@ TO_TSQUERY('bidseye_simple', '(ageing | aging)')) AS confirmed_0") in tiered
 
 
 def test_scope_widening_keeps_the_guard_without_labels(exact) -> None:
     weaker = tier_text.relax_text_condition(ts.Clause.read(sqlglot.parse_one(
-        "d.search_tsv @@ TO_TSQUERY('english', 'weight:AB') "
-        "AND d.search_tsv_exact @@ TO_TSQUERY('simple', '(weight:AB | weights:AB)')",
+        "d.search_tsv @@ TO_TSQUERY('bidseye_english', 'weight:AB') "
+        "AND d.search_tsv_exact @@ TO_TSQUERY('bidseye_simple', '(weight:AB | weights:AB)')",
         read="postgres")), "d")
-    assert weaker.sql() == ("(d.search_tsv @@ to_tsquery('english', 'weight') "
-                             "AND d.search_tsv_exact @@ to_tsquery('simple', '(weight | weights)'))")
+    assert weaker.sql() == ("(d.search_tsv @@ to_tsquery('bidseye_english', 'weight') "
+                             "AND d.search_tsv_exact @@ to_tsquery('bidseye_simple', '(weight | weights)'))")
     assert [(search.weakening.value, search.words) for search in weaker.searches] == [
         ("readme_only", ("weight",))]
     assert weaker.reason() == '"weight" appears only further down in the README'
@@ -341,10 +341,10 @@ def test_paper_evidence_needs_the_word_forms_in_the_paper(exact) -> None:
     sql = _expanded(f"{MODALITY} AND text_match('ageing')", papers=False)
     tiered = ut.apply(sql, papers=True)
     assert (
-        "(d.search_tsv_papers @@ TO_TSQUERY('english', 'ageing') "
-        "AND d.search_tsv_exact_papers @@ TO_TSQUERY('simple', '(ageing | aging)')) "
-        "AND NOT (d.search_tsv @@ TO_TSQUERY('english', 'ageing') "
-        "AND d.search_tsv_exact @@ TO_TSQUERY('simple', '(ageing | aging)'))") in tiered
+        "(d.search_tsv_papers @@ TO_TSQUERY('bidseye_english', 'ageing') "
+        "AND d.search_tsv_exact_papers @@ TO_TSQUERY('bidseye_simple', '(ageing | aging)')) "
+        "AND NOT (d.search_tsv @@ TO_TSQUERY('bidseye_english', 'ageing') "
+        "AND d.search_tsv_exact @@ TO_TSQUERY('bidseye_simple', '(ageing | aging)'))") in tiered
     sqlglot.parse_one(tiered, read="postgres")
 
 
@@ -396,7 +396,7 @@ def test_the_excerpt_is_the_passage_with_the_exact_word(exact) -> None:
     asyncio.run(readme_snippets.attach_snippets(
         session, datasets, [("ageing",), ("aging",)], {"ageing", "aging"}))
     sql, params = session.calls[0]
-    assert "ts_headline('simple'" in sql and params["exact_q"] == "ageing | aging"
+    assert "ts_headline('bidseye_simple'" in sql and params["exact_q"] == "ageing | aging"
     assert datasets[0].snippet == "… a study of healthy ⟦ageing⟧ in adults …"
     assert datasets[1].snippet == "Mean age 25 years."
 
@@ -492,7 +492,7 @@ def test_the_pipeline_hands_the_decided_forms_to_the_search(exact, monkeypatch) 
     rewritten = SERVICE.rewrite_generated_sql(
         "SELECT d.id FROM bids_datasets d WHERE text_match('ageing') GROUP BY d.id",
         augmented.augmented_question, augmented.allowed_forms)
-    assert "search_tsv_exact @@ to_tsquery('simple', '(ageing | aging)')" in rewritten.sql.replace(
+    assert "search_tsv_exact @@ to_tsquery('bidseye_simple', '(ageing | aging)')" in rewritten.sql.replace(
         "TO_TSQUERY", "to_tsquery")
 
 

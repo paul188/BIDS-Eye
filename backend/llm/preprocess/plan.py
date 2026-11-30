@@ -13,6 +13,21 @@ from criteria import AGE_GROUP_CODES as _AGE_GROUP_CODES, \
 log = logging.getLogger("preprocess")
 
 
+def _log_repair(what: str, value: Any) -> None:
+    """One line per value a validator drops or changes: how often the model's
+    answer needs repair (validators fix it quietly, the search goes on)."""
+    log.info("plan repaired: %s: %r", what, value)
+
+
+def _log_unknown_codes(field: str, value: Any, normalise: Any) -> None:
+    # Synonyms ("kids" → children) are mapped, not repaired: only values that
+    # map to no code are logged.
+    values = [value] if isinstance(value, str) else list(value or ())
+    unknown = [v for v in values if not normalise([v])]
+    if unknown:
+        _log_repair(f"{field} values dropped as unknown", unknown)
+
+
 # A field the RAG layer resolves user terms for. No docstring: the plan's JSON
 # Schema, which the planner model receives, would carry it as a description.
 # Name and values are in that schema too.
@@ -141,6 +156,9 @@ class ParticipantGroup(BaseModel):
     def _no_count_of_nobody(self) -> "ParticipantGroup":
         # "At least 20 of no participant" has no meaning: the minimum is dropped.
         if self.quantifier == "none":
+            if self.min_subjects is not None:
+                _log_repair("min_subjects dropped from a group with quantifier none",
+                            self.min_subjects)
             self.min_subjects = None
         return self
 
@@ -293,14 +311,20 @@ class Ordering(BaseModel):
     @classmethod
     def _positive_limit(cls, value: Optional[int]) -> Optional[int]:
         # "top 0" or a negative number is no limit the search can honour.
-        return value if value is None or value > 0 else None
+        if value is None or value > 0:
+            return value
+        _log_repair("ordering.limit dropped (not positive)", value)
+        return None
 
     @field_validator("sort_key", mode="before")
     @classmethod
     def _known_key(cls, value: Any) -> Optional[str]:
         # An unknown key is dropped, not an error: a bad key must not fail the search.
         values = {key.value for key in SortKey}
-        return value if value is None or value in values else None
+        if value is None or value in values:
+            return value
+        _log_repair("ordering.sort_key dropped (unknown)", value)
+        return None
 
 
 class QueryPlan(BaseModel):
@@ -498,6 +522,7 @@ class QueryPlan(BaseModel):
         # Unknown words are dropped, not an error: a bad code must not fail the search.
         if value is None:
             return []
+        _log_unknown_codes("species", value, _normalise_species)
         return _normalise_species([value] if isinstance(value, str) else value)
 
     # ── Age group (backend/vocabulary/criteria.py) ───────────────────────────────────────────
@@ -518,6 +543,7 @@ class QueryPlan(BaseModel):
         # Unknown words are dropped, not an error: a bad code must not fail the search.
         if value is None:
             return []
+        _log_unknown_codes("age_groups", value, _normalise_age_groups)
         return _normalise_age_groups([value] if isinstance(value, str) else value)
 
     # ── Comparison / aggregate ────────────────────────────────────────────────
@@ -538,7 +564,10 @@ class QueryPlan(BaseModel):
     @field_validator("ordering")
     @classmethod
     def _drop_empty_ordering(cls, value: Optional[Ordering]) -> Optional[Ordering]:
-        return value if value is not None and (value.sort_key or value.limit) else None
+        if value is None or value.sort_key or value.limit:
+            return value
+        _log_repair("ordering dropped (no sort_key, no limit)", value.model_dump())
+        return None
 
     @property
     def user_ordered(self) -> bool:

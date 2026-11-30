@@ -25,7 +25,7 @@ from typing import List, Sequence
 
 from sqlglot import exp
 
-from services.fulltext.vectors import TS_CONFIG
+from services.fulltext.vectors import TEXT_CONFIG
 from services.schema.tables import datasets
 from services.sources import search_index
 
@@ -69,7 +69,7 @@ def text_of(parts: Sequence[Part] = ALL_PARTS, *, alias: str = "d") -> exp.Expre
 def has_words(query_text: str, parts: Sequence[Part] = ALL_PARTS, *, alias: str = "d") -> exp.Condition:
     """The *parts* match the tsquery *query_text*. "/" counts as a space, as in the index."""
     vector = exp.Anonymous(this="TO_TSVECTOR", expressions=[
-        exp.Literal.string(TS_CONFIG),
+        exp.Literal.string(TEXT_CONFIG),
         exp.Translate(this=text_of(parts, alias=alias), from_=exp.Literal.string("/"),
                       to=exp.Literal.string(" "))])
     in_text = exp.MatchAgainst(this=search_index.tsquery_call(exp.Literal.string(query_text)),
@@ -134,7 +134,7 @@ def present(alias: str, part: Part) -> str:
 
 
 def headline(alias: str, part: Part, tsquery_sql: str, chars: str, options: str,
-             config: str = TS_CONFIG) -> str:
+             config: str = TEXT_CONFIG) -> str:
     """SQL: ts_headline of the first *chars* characters of *part*: the passage
     where *tsquery_sql* matches, its words marked as *options* say."""
     return f"ts_headline('{config}', {start(alias, part, chars)}, {tsquery_sql}, {options})"

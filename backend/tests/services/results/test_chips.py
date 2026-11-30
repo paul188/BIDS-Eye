@@ -20,7 +20,7 @@ _HEAD = (
 DIAGNOSIS = (
     "(EXISTS(SELECT 1 FROM bids_participants AS p2 WHERE p2.dataset_id = d.id "
     "AND p2.diagnosis IN ('parkinsons_disease')) OR d.search_tsv @@ "
-    "to_tsquery('english', 'parkinson:AB | parkinsons:AB | (paralysis:AB & agitans:AB)'))"
+    "to_tsquery('bidseye_english', 'parkinson:AB | parkinsons:AB | (paralysis:AB & agitans:AB)'))"
 )
 MODALITY = (
     "EXISTS(SELECT 1 FROM bids_objects AS o2 WHERE o2.dataset_id = d.id "
@@ -33,7 +33,7 @@ NO_EEG = (
 TASK = (
     "(EXISTS(SELECT 1 FROM bids_objects AS o2 WHERE o2.dataset_id = d.id AND o2.task IN "
     "('auditory_oddball', 'deviant_detection_task', 'oddball_task')) OR d.search_tsv @@ "
-    "to_tsquery('english', 'auditory:AB & oddball:AB'))"
+    "to_tsquery('bidseye_english', 'auditory:AB & oddball:AB'))"
 )
 AGE = (
     "(EXISTS(SELECT 1 FROM bids_participants AS p2 WHERE p2.dataset_id = d.id "
@@ -43,7 +43,7 @@ ADULTS = (
     "(EXISTS(SELECT 1 FROM bids_participants AS p2 WHERE p2.dataset_id = d.id "
     "AND p2.age >= 18) OR d.age_max >= 18)"
 )
-TEXT = "d.search_tsv @@ to_tsquery('english', 'sleep & deprivation')"
+TEXT = "d.search_tsv @@ to_tsquery('bidseye_english', 'sleep & deprivation')"
 
 
 def _sql(*conditions: str, having: str = "") -> str:
@@ -210,7 +210,7 @@ def test_highlight_terms_pair_the_words_of_a_phrase():
     assert ("structural", "mri") in terms and ("MRI",) in terms and ("fMRI",) in terms
     assert ("structural",) not in terms and ("or",) not in terms
     # Text phrases: pairs without stopwords, single words alone.
-    text = "d.search_tsv @@ to_tsquery('english', '(scanning & of & one & individual) | rest')"
+    text = "d.search_tsv @@ to_tsquery('bidseye_english', '(scanning & of & one & individual) | rest')"
     terms = highlights.highlight_terms(_sql(text))
     assert terms == [("scanning", "one"), ("one", "individual"), ("rest",)]
     assert highlights.terms_tsquery(terms[:1]) == "(scanning <-> one | scanning <2> one)"
@@ -227,7 +227,7 @@ def test_field_strengths_come_from_the_chip_and_from_searched_phrases():
     assert highlights.highlight_field_strengths(_sql(at_least_3)) == [3.0, 4.0, 4.7, 7.0, 9.4, 10.5, 11.7, 14.0]
     assert highlights.highlight_field_strengths(_sql(f"NOT {FIELD_7T}")) == []
     # A typed "7tesla" that stayed a text search names a strength too.
-    text = "d.search_tsv @@ to_tsquery('english', '7tesla | (7 & tesla)')"
+    text = "d.search_tsv @@ to_tsquery('bidseye_english', '7tesla | (7 & tesla)')"
     assert highlights.highlight_field_strengths(_sql(text)) == [7.0]
     assert highlights.highlight_field_strengths(_sql(TEXT)) == []
 
@@ -245,7 +245,7 @@ def test_field_strength_pattern_finds_the_ways_readmes_write_it():
 
 
 def test_phrase_digits_pair_but_never_stand_alone():
-    text = "d.search_tsv @@ to_tsquery('english', '(7 & tesla) | 7T | (2 & back) | 7')"
+    text = "d.search_tsv @@ to_tsquery('bidseye_english', '(7 & tesla) | 7T | (2 & back) | 7')"
     assert highlights.highlight_terms(_sql(text)) == [("7", "tesla"), ("7T",), ("2", "back")]
 
 
@@ -364,7 +364,7 @@ def test_order_and_limit_become_one_chip():
 @pytest.mark.parametrize("order, label", [
     ("d.age_max DESC", "by age max, highest first"),
     ("COUNT(DISTINCT o.session) DESC", "by session count, highest first"),
-    ("ts_rank(d.search_tsv, to_tsquery('english', 'memory')) DESC", "best text match first"),
+    ("ts_rank(d.search_tsv, to_tsquery('bidseye_english', 'memory')) DESC", "best text match first"),
     ("RANDOM()", "in a computed order"),
 ])
 def test_a_sort_key_without_words_is_named_in_words(order, label):
@@ -394,8 +394,8 @@ def test_topic_chip_text_words_stay_a_list():
     from routers.schemas import QueryFilterSchema
 
     near = "(monozygotic <1> twins | twins <1> monozygotic) | (genetic <1> studies | studies <1> genetic)"
-    condition = (f"(d.search_tsv @@ TO_TSQUERY('english', 'twin & studies') "
-                 f"OR d.search_tsv @@ TO_TSQUERY('english', '{near}'))")
+    condition = (f"(d.search_tsv @@ TO_TSQUERY('bidseye_english', 'twin & studies') "
+                 f"OR d.search_tsv @@ TO_TSQUERY('bidseye_english', '{near}'))")
     chip = _by_id(_HEAD + f"WHERE {condition} GROUP BY d.id")["w0"]
     assert chip.kind == "topic"
     assert isinstance(chip.text_words, list) and "twin studies" in chip.text_words

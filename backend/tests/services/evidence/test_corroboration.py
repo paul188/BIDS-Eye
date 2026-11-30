@@ -8,7 +8,7 @@ from services.uncertain import tier
 
 HEAD = "SELECT d.id, d.name FROM bids_datasets AS d WHERE "
 DIAGNOSIS = ("(EXISTS(SELECT 1 FROM bids_participants AS p WHERE p.dataset_id = d.id "
-             "AND p.diagnosis = 'x') OR d.search_tsv @@ to_tsquery('english', 'epilepsy'))")
+             "AND p.diagnosis = 'x') OR d.search_tsv @@ to_tsquery('bidseye_english', 'epilepsy'))")
 
 
 def test_a_clause_two_groups_can_confirm_gets_the_column() -> None:
@@ -18,7 +18,7 @@ def test_a_clause_two_groups_can_confirm_gets_the_column() -> None:
 
 
 def test_a_clause_one_group_can_confirm_has_no_column() -> None:
-    tiered = tier.apply(HEAD + "d.search_tsv @@ to_tsquery('english', 'young & children')", papers=False)
+    tiered = tier.apply(HEAD + "d.search_tsv @@ to_tsquery('bidseye_english', 'young & children')", papers=False)
     assert tier.LEVEL_COLUMN in tiered and tier.CORROBORATION_COLUMN not in tiered
 
 
@@ -34,7 +34,7 @@ def test_the_default_ranker_puts_it_after_the_strength_and_before_the_score() ->
 
 
 def test_a_label_the_text_search_also_holds_is_not_a_second_witness() -> None:
-    label = ("(d.dx_status ILIKE '%epilepsy%' OR d.search_tsv @@ to_tsquery('english', 'epilepsy'))")
+    label = ("(d.dx_status ILIKE '%epilepsy%' OR d.search_tsv @@ to_tsquery('bidseye_english', 'epilepsy'))")
     assert tier.CORROBORATION_COLUMN not in tier.apply(HEAD + label, papers=False)
 
 
@@ -54,7 +54,7 @@ def test_the_labels_counted_with_the_text_are_those_of_the_search_vector() -> No
 
 
 def test_the_default_order_is_unchanged_without_a_second_witness() -> None:
-    sql = HEAD + "d.search_tsv @@ to_tsquery('english', 'young & children')"
+    sql = HEAD + "d.search_tsv @@ to_tsquery('bidseye_english', 'young & children')"
     tiered = tier.apply(sql, papers=False)
     page, _ = build_page_sql(tiered, [], True, 20, 0, rank_query=RankQuery("young"))
     before, _ = build_page_sql(tiered, [], True, 20, 0, rank_query=RankQuery("young"),

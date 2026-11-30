@@ -51,17 +51,17 @@ from typing import Any, AsyncIterator, Optional
 
 from config.settings import Settings, settings_obj
 from exceptions.domain import DomainError
-from exceptions.expected import ExpectedError
 
 from sqlglot import exp, parse
 from sqlglot.errors import SqlglotError
 
+from services.fulltext.vectors import TS_CONFIGS
 from services.schema.tables import datasets as _datasets, objects as _objects, participants as _participants
 
 log = logging.getLogger(__name__)
 
 
-class QueryRefusedError(ExpectedError):
+class QueryRefusedError(Exception):
     """A generated query that must not run; the message says why."""
 
 
@@ -92,8 +92,8 @@ _PER_ROW_TABLES = (_objects.name, _participants.name)
 
 # The only tables generated SQL may read: the dataset catalogue, which is the
 # bids_* tables plus object_associations. The app keeps its own tables in the
-# same database (other users' questions in query_log, stored translations;
-# database/app_tables.py), and a question can steer the
+# same database (other users' questions in query_log, the translation cache;
+# database/tables/), and a question can steer the
 # model into a subquery on them. tests/test_query_guard.py checks that none of
 # the app's tables match this rule.
 _CATALOGUE_PREFIX = "bids_"
@@ -218,7 +218,7 @@ def _singleton_tsquery_ctes(root: Any) -> set[str]:
             arguments = expression.expressions
             if (len(arguments) != 2 or any(not isinstance(arg, exp.Literal) or not arg.is_string
                                           for arg in arguments)
-                    or str(arguments[0].this).lower() not in {"english", "simple"}):
+                    or str(arguments[0].this).lower() not in TS_CONFIGS):
                 valid = False
                 break
         if valid:

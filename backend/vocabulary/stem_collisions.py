@@ -8,7 +8,9 @@ configuration), so "depression" also finds "depressive". Usually that is
 wanted. Sometimes the stem merges words that mean different things: "ageing"
 shares the stem of "age" and "aged", "weight" that of "T1-weighted", "severe"
 that of "several". A search for the first then returns every dataset with the
-second.
+second. (Stemming raises recall and lowers precision: Manning, Raghavan &
+Schütze, Introduction to Information Retrieval, §2.2.4, where Porter merges
+"operating system" with every "operate".)
 
 For such a word the search can require the forms that may match
 (backend/services/fulltext/text_search.py writes the condition). This module decides
@@ -45,6 +47,7 @@ from typing import Callable, Dict, FrozenSet, Iterable, List, Mapping, Optional,
 
 import yaml
 
+from text_fold import fold
 from text_terms import POSTGRES_STOPWORDS
 
 log = logging.getLogger(__name__)
@@ -90,13 +93,14 @@ class StemCounts:
 def question_words(question: str) -> List[str]:
     """The words of *question* worth looking up, in order, without repeats.
 
-    A token with anything but a-z in it ("sjögren", "t1w", "mp2rage") is left
-    out whole: it has no forms in bids_word_forms and is searched by stem.
+    The question is folded as the stored text is (text_fold.fold: "Sjögren"
+    is "sjogren"). A token with anything but a-z in it ("t1w", "mp2rage") is
+    left out whole: it has no forms in bids_word_forms and is searched by stem.
     PostgreSQL's stopwords are left out before the cap, so they cannot crowd
     out the words searched for: they have no stem and the lookup finds nothing
     for them.
     """
-    words = [w for w in _QUESTION_TOKEN_RE.findall(question.lower())
+    words = [w for w in _QUESTION_TOKEN_RE.findall(fold(question))
              if len(w) >= 3 and _WORD_RE.fullmatch(w) and w not in POSTGRES_STOPWORDS]
     return list(dict.fromkeys(words))[:MAX_QUESTION_WORDS]
 

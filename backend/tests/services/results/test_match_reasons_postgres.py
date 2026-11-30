@@ -17,6 +17,11 @@ from services.results.display import highlights, match_reasons, readme_snippets
 
 from tests.postgres import fresh_schema, needs_postgres, run_statements
 
+# What a card says for a text match (backend/vocabulary/text_sources.py):
+# a search of the short fields (:AB), and of the whole text.
+NAMED_IN_SHORT_FIELDS = "named in the title, labels, description or README summary"
+NAMED_IN_TEXT = "named in the title, labels, description, README summary or README"
+
 pytestmark = needs_postgres
 
 _SCHEMA_SQL = """
@@ -31,9 +36,9 @@ CREATE TABLE bids_datasets (
     -- The weights of production (SEARCH_VECTOR_EXPRESSION): a
     -- word labelled A or B matches the name and description, not the README.
     search_tsv TSVECTOR GENERATED ALWAYS AS (
-        setweight(to_tsvector('english', coalesce(name, '')), 'A') ||
-        setweight(to_tsvector('english', coalesce(description_text, '')), 'B') ||
-        setweight(to_tsvector('english', coalesce(readme_text, '')), 'D')) STORED
+        setweight(to_tsvector('bidseye_english_all', coalesce(name, '')), 'A') ||
+        setweight(to_tsvector('bidseye_english_all', coalesce(description_text, '')), 'B') ||
+        setweight(to_tsvector('bidseye_english_all', coalesce(readme_text, '')), 'D')) STORED
 );
 CREATE TABLE bids_participants (
     dataset_id UUID, participant_id TEXT, age DOUBLE PRECISION, diagnosis TEXT, sex TEXT
@@ -73,7 +78,7 @@ _DATASETS = {
 DIAGNOSIS = (
     "(EXISTS(SELECT 1 FROM bids_participants AS p2 WHERE p2.dataset_id = d.id "
     "AND p2.diagnosis IN ('parkinsons_disease')) OR d.search_tsv @@ "
-    "to_tsquery('english', 'parkinson:AB | parkinsons:AB'))"
+    "to_tsquery('bidseye_english', 'parkinson:AB | parkinsons:AB'))"
 )
 
 
@@ -129,7 +134,7 @@ def test_infant_search_explains_each_match():
         assert set(page) == {"ages", "range", "words"}
         assert page["ages"].match_reasons == ["Age: 3 of 5 participants aged 4–23 months"]
         assert page["range"].match_reasons == ["Age: dataset age range 0.5–2 years"]
-        assert page["words"].match_reasons == ["Age: named in the title or description"]
+        assert page["words"].match_reasons == [f"Age: {NAMED_IN_SHORT_FIELDS}"]
     asyncio.run(_run(check))
 
 
@@ -138,17 +143,17 @@ def test_diagnosis_and_species_venues():
         _, page = await _page(session, ids, DIAGNOSIS)
         assert set(page) == {"parkinson", "pd_text"}
         assert page["parkinson"].match_reasons == ["Diagnosis: coded for 2 of 3 participants"]
-        assert page["pd_text"].match_reasons == ["Diagnosis: named in the title or description"]
+        assert page["pd_text"].match_reasons == [f"Diagnosis: {NAMED_IN_SHORT_FIELDS}"]
         # Without weight labels the search reads the README too.
         anywhere = DIAGNOSIS.replace(":AB", "")
         _, page = await _page(session, ids, anywhere)
         assert set(page) == {"parkinson", "pd_text", "pd_readme"}
         assert page["parkinson"].match_reasons == [
-            "Diagnosis: coded for 2 of 3 participants; named in the README or description"]
-        assert page["pd_readme"].match_reasons == ["Diagnosis: named in the README or description"]
+            f"Diagnosis: coded for 2 of 3 participants; {NAMED_IN_TEXT}"]
+        assert page["pd_readme"].match_reasons == [f"Diagnosis: {NAMED_IN_TEXT}"]
         _, page = await _page(session, ids, species_condition(["mouse"]))
         assert set(page) == {"mice"}
-        assert page["mice"].match_reasons == ["Species: named in the title or description"]
+        assert page["mice"].match_reasons == [f"Species: {NAMED_IN_SHORT_FIELDS}"]
     asyncio.run(_run(check))
 
 
@@ -195,16 +200,16 @@ def test_a_paper_is_named_only_where_the_text_from_dataset_does_not_match():
         condition = DIAGNOSIS.replace(":AB", "").replace("search_tsv", "search_tsv_papers")
         _, page = await _page(session, ids, condition)
         assert set(page) == {"parkinson", "pd_text", "pd_readme", "adults"}
-        assert page["pd_readme"].match_reasons == ["Diagnosis: named in the README or description"]
+        assert page["pd_readme"].match_reasons == [f"Diagnosis: {NAMED_IN_TEXT}"]
         assert page["adults"].match_reasons == ["Diagnosis: named in a linked paper"]
     asyncio.run(_run(check))
 
 
 _SHAPES = [
-    "d.search_tsv @@ to_tsquery('english', 'parkinson')",
-    "d.search_tsv @@ to_tsquery('english', 'parkinson:AB')",
-    "NOT d.search_tsv @@ to_tsquery('english', 'parkinson')",
-    "(d.search_tsv @@ to_tsquery('english', 'parkinson')) IS FALSE",
+    "d.search_tsv @@ to_tsquery('bidseye_english', 'parkinson')",
+    "d.search_tsv @@ to_tsquery('bidseye_english', 'parkinson:AB')",
+    "NOT d.search_tsv @@ to_tsquery('bidseye_english', 'parkinson')",
+    "(d.search_tsv @@ to_tsquery('bidseye_english', 'parkinson')) IS FALSE",
     "d.description_text ILIKE '%parkinson%'",
     "d.description_text NOT ILIKE '%parkinson%'",
     "LOWER(d.description_text) LIKE '%parkinson%'",
@@ -219,7 +224,7 @@ _SHAPES = [
     "d.species IS NULL OR d.species = 'Other'",
     "d.species IS NOT NULL",
     "d.age_min < 3 OR d.description_text NOT ILIKE '%a%'",
-    "d.species IS NULL AND NOT d.search_tsv @@ to_tsquery('english', 'mouse')",
+    "d.species IS NULL AND NOT d.search_tsv @@ to_tsquery('bidseye_english', 'mouse')",
     DIAGNOSIS,
 ]
 

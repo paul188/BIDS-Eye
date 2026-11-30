@@ -123,3 +123,28 @@ def test_the_columns_the_crawler_writes_exist(migrated_database: str) -> None:
     written = {"institutions", *openneuro_metadata.METADATA_COLUMNS,
                *openneuro_metadata.STATUS_COLUMNS, *openneuro_metadata.SNAPSHOT_COLUMNS}
     assert written <= rolled_back(migrated_database, columns)
+
+
+@needs_postgres
+def test_the_stemmed_vector_keeps_the_stop_words(migrated_database: str) -> None:
+    """'english' drops "down", "who" and "i" from a text; the stored text keeps
+    them (migration 0007), while a query that drops them matches as before."""
+    readme = "Down syndrome and WHO grade II glioma in bipolar I. Sjögren's syndrome."
+
+    async def vector(conn):
+        await conn.execute(text(
+            "INSERT INTO bids_datasets (id, root_path, description, name, bids_version, "
+            "dataset_type, source_type, readme_text) VALUES (gen_random_uuid(), 'x', '{}', "
+            "'Probe', '1.8.0', 'raw', 'openneuro', :readme)"), {"readme": readme})
+        return (await conn.execute(text(
+            "SELECT search_tsv::text, "
+            "search_tsv @@ to_tsquery('bidseye_english', 'down <-> syndrome'), "
+            "search_tsv @@ to_tsquery('bidseye_english_all', 'down <-> syndrome'), "
+            "search_tsv @@ to_tsquery('bidseye_english', 'grade <-> ii <-> glioma'), "
+            "search_tsv @@ to_tsquery('bidseye_english', 'sjogren') "
+            "FROM bids_datasets WHERE root_path = 'x'"))).one()
+
+    stored, *matches = rolled_back(migrated_database, vector)
+    assert matches == [True, True, True, True]
+    for word in ("'down'", "'who'", "'i'", "'and'", "'in'", "'sjogren'"):
+        assert word in stored

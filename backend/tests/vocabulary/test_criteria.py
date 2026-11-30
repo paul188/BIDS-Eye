@@ -136,7 +136,7 @@ def test_human_condition_is_hard_in_the_tier_and_a_human_chip() -> None:
     expanded = text_search.expand_text_search(base.format(cond=species_condition([HUMAN])),
                                               papers=True).sql
     # The animal words stay negated on the name and description.
-    assert "AND NOT d.search_tsv @@ to_tsquery('english', 'mouse:AB | mice:AB" in expanded
+    assert "AND NOT d.search_tsv @@ to_tsquery('bidseye_english', 'mouse:AB | mice:AB" in expanded
     assert uncertain_tier.apply(expanded, papers=True) == expanded
     assert ("Species", "human") in [(c.field, c.label) for c in describe(expanded)]
 

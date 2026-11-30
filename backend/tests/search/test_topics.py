@@ -190,9 +190,9 @@ def test_near_relaxes_to_all_words_never_to_the_head_alone() -> None:
 
 
 def test_excluded_meaning_demotes_instead_of_removing() -> None:
-    sql = ("(d.search_tsv @@ TO_TSQUERY('english', '" + NEAR + "') OR "
-           "(d.search_tsv @@ TO_TSQUERY('english', 'aggression') AND NOT "
-           "d.search_tsv @@ TO_TSQUERY('english', 'stroop')))")
+    sql = ("(d.search_tsv @@ TO_TSQUERY('bidseye_english', '" + NEAR + "') OR "
+           "(d.search_tsv @@ TO_TSQUERY('bidseye_english', 'aggression') AND NOT "
+           "d.search_tsv @@ TO_TSQUERY('bidseye_english', 'stroop')))")
     weaker = tier_text.relax_text_condition(Clause.read(sql_tree.parse(sql)), "d")
     relaxed = weaker.sql()
     assert "'(social & conflict)'" in relaxed
@@ -202,11 +202,11 @@ def test_excluded_meaning_demotes_instead_of_removing() -> None:
 
 
 def test_only_the_phrase_of_a_topic_is_loosened() -> None:
-    sql = ("(d.search_tsv @@ TO_TSQUERY('english', '" + NEAR + "') OR "
-           "d.search_tsv @@ TO_TSQUERY('english', '(interpersonal <1> conflict | "
+    sql = ("(d.search_tsv @@ TO_TSQUERY('bidseye_english', '" + NEAR + "') OR "
+           "d.search_tsv @@ TO_TSQUERY('bidseye_english', '(interpersonal <1> conflict | "
            "conflict <1> interpersonal)'))")
     relaxed = tier_text.relax_text_condition(Clause.read(sql_tree.parse(sql)), "d").sql()
-    assert relaxed == "d.search_tsv @@ to_tsquery('english', '(social & conflict)')"
+    assert relaxed == "d.search_tsv @@ to_tsquery('bidseye_english', '(social & conflict)')"
 
 
 # ── Chips ─────────────────────────────────────────────────────────────────────

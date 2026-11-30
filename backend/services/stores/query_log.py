@@ -23,7 +23,7 @@ async def record(session: AsyncSession, question: str, payload: SavedSql, total:
     A database error is logged and the search answers anyway; anything else
     (a payload json cannot encode) is a bug and is raised.
     """
-    from database.app_tables import QueryLog
+    from database.tables.query_log import QueryLog
     row = QueryLog(
         question=question, pipeline_version=pipeline_version(),
         payload=payload.to_json(), total=total,
