@@ -69,6 +69,8 @@ from rapidfuzz import fuzz as _fuzz
 from rapidfuzz import process as _process
 from rapidfuzz.distance import Levenshtein as _Levenshtein
 
+from text_fold import fold
+
 from yaml_to_llamaindex import (
     leaf_db,
     display_db,
@@ -862,9 +864,7 @@ _NOT_NAME_WORDS = frozenset({
 
 
 def _name_words(text: str) -> List[str]:
-    import unicodedata
-    text = unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode().lower()
-    return [w for w in re.findall(r"[a-z]+", text) if w not in _NOT_NAME_WORDS]
+    return [w for w in re.findall(r"[a-z]+", fold(text)) if w not in _NOT_NAME_WORDS]
 
 
 def _same_name(typed: str, name: str) -> bool:

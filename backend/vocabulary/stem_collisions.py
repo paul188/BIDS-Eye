@@ -8,7 +8,9 @@ configuration), so "depression" also finds "depressive". Usually that is
 wanted. Sometimes the stem merges words that mean different things: "ageing"
 shares the stem of "age" and "aged", "weight" that of "T1-weighted", "severe"
 that of "several". A search for the first then returns every dataset with the
-second.
+second. (Stemming raises recall and lowers precision: Manning, Raghavan &
+Schütze, Introduction to Information Retrieval, §2.2.4, where Porter merges
+"operating system" with every "operate".)
 
 For such a word the search can require the forms that may match
 (backend/services/fulltext/text_search.py writes the condition). This module decides
