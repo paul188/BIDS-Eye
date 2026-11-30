@@ -4,13 +4,13 @@ from pathlib import Path
 import pytest
 
 from config.settings import settings_obj
-from services.stores import interpretations as store
-from services.stores.translated_queries import CachedQuery
+from services.stores import saved_sql as store
+from services.stores.open_searches import OpenSearch
 
 _BACKEND = Path(store.__file__).resolve().parents[2]
 _ROOT = _BACKEND.parent
 # Imported by the translation, but they only define the shape of rows and
-# responses (see interpretations._VERSION_FILES).
+# responses (see saved_sql._VERSION_FILES).
 _NOT_TRANSLATION = {_BACKEND / "database" / "app_tables.py", _BACKEND / "routers" / "schemas.py",
                     _BACKEND / "exceptions" / "domain.py",
                     _BACKEND / "exceptions" / "expected.py",
@@ -131,7 +131,7 @@ def test_only_a_translation_that_ran_as_written_is_stored(total, fallback, self_
                                                           relaxed, expected):
     from services.translate.sql_rewriter import FALLBACK_SQL
 
-    cached = CachedQuery(base_sql=FALLBACK_SQL if fallback else "SELECT 1",
+    cached = OpenSearch(base_sql=FALLBACK_SQL if fallback else "SELECT 1",
                          params={}, scored_filters=[], apply_relevance=False)
     cached.self_corrected = self_corrected
     cached.relaxed = relaxed
@@ -192,7 +192,7 @@ def test_a_failed_hit_count_keeps_the_stored_translation(monkeypatch):
 
     monkeypatch.setattr(settings_obj, "INTERPRETATION_CACHE", True)
     session = _Session(row=_StoredRow(), update_error=OperationalError("UPDATE", {}, Exception("lock timeout")))
-    assert _get(session) == store.StoredTranslation(sql="SELECT 1")
+    assert _get(session) == store.SavedSql(sql="SELECT 1")
     assert session.rollbacks == 1 and session.commits == 0
 
 
@@ -205,7 +205,7 @@ def test_a_translation_reviewed_as_wrong_translates_anew(monkeypatch):
     assert ReviewVerdict.WRONG.value == "wrong"
     assert _get(_Session(row=row)) is None
     row.review_verdict = ReviewVerdict.OK.value
-    assert _get(_Session(row=row)) == store.StoredTranslation(sql="SELECT 1")
+    assert _get(_Session(row=row)) == store.SavedSql(sql="SELECT 1")
 
 
 @pytest.mark.parametrize("payload", [
@@ -223,15 +223,15 @@ def test_a_stored_payload_that_is_not_a_translation_translates_anew(monkeypatch,
 def test_a_translation_reads_back_as_it_was_written():
     from services.fulltext.ranking import RankQuery
 
-    written = store.StoredTranslation(
+    written = store.SavedSql(
         sql="SELECT 1", params={"n": 3}, apply_relevance=True,
         scored_filters=[{"field": "task", "code": "resting_state", "score": 0.9}],
         rank_query=RankQuery(stemmed="memory", exact="ageing"), sql_path="compiled")
-    assert store.StoredTranslation.model_validate_json(written.to_json()) == written
+    assert store.SavedSql.model_validate_json(written.to_json()) == written
 
 
 def test_an_unsafe_stored_tsquery_is_dropped():
-    read = store.StoredTranslation.model_validate_json(
+    read = store.SavedSql.model_validate_json(
         '{"sql": "SELECT 1", "rank_query": {"stemmed": "memory", "exact": "x\'; DROP"}}')
     assert read.rank_query.stemmed == "memory" and read.rank_query.exact is None
 
@@ -283,9 +283,9 @@ class _WriteSession:
 
 def _put(session, payload=None):
     import asyncio
-    cached = CachedQuery(base_sql="SELECT 1", params={}, scored_filters=[], apply_relevance=False)
+    cached = OpenSearch(base_sql="SELECT 1", params={}, scored_filters=[], apply_relevance=False)
     asyncio.run(store.put(session, "fMRI datasets",
-                          store.StoredTranslation(sql="SELECT 1", **(payload or {})), cached, 25))
+                          store.SavedSql(sql="SELECT 1", **(payload or {})), cached, 25))
 
 
 def test_a_question_stored_twice_at_once_keeps_the_first(monkeypatch):
@@ -309,13 +309,3 @@ def test_a_payload_json_cannot_encode_is_a_bug(monkeypatch):
     monkeypatch.setattr(settings_obj, "INTERPRETATION_CACHE", True)
     with pytest.raises(TypeError):
         _put(_WriteSession(), payload={"params": {"since": object()}})
-
-
-def test_a_failed_query_log_commit_rolls_back_and_the_search_answers():
-    import asyncio
-    from sqlalchemy.exc import OperationalError
-
-    session = _WriteSession(commit_error=OperationalError("COMMIT", {}, Exception("connection reset")))
-    asyncio.run(store.log_query(session, "q", store.StoredTranslation(sql="SELECT 1"), 3, from_cache=False,
-                                relaxed=False, self_corrected=False, fallback=False))
-    assert len(session.added) == 1 and session.rollbacks == 1

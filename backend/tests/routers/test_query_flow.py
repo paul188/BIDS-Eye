@@ -10,7 +10,7 @@ import routers.search as query_router
 from routers.schemas import DatasetSchema, TextToSQLResult
 from services.results.display import dataset_cards
 from services.search import search, search_runner
-from services.stores.translated_queries import query_cache
+from services.stores.open_searches import open_search_store
 
 
 class _FakeMappingsResult:
@@ -160,7 +160,7 @@ def test_query_and_page_flow_reuses_cached_base_sql(monkeypatch):
         assert first.translation.sql.startswith("SELECT")
         assert len(first.datasets) == 1
 
-        cached = query_cache.get(first.query_id)
+        cached = open_search_store.get(first.query_id)
         assert cached is not None
         assert cached.self_corrected is True
         assert "d.id" in cached.base_sql

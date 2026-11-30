@@ -16,7 +16,7 @@ Scanner values are no SoftField: they are recorded with the files, not as a
 column, and need their own lookup (scanner/evidence.sidecar).
 
 To add a field: write its folder with a FIELD in evidence.py and list it in
-FIELDS below; stores/interpretations hashes these folders. The words its text form looks for
+FIELDS below; stores/saved_sql hashes these folders. The words its text form looks for
 belong in backend/vocabulary/value_mappings.yaml (backend/vocabulary/text_evidence.py reads them).
 Where it looks for them is a module in services/sources/.
 """

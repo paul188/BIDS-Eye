@@ -1,7 +1,7 @@
 """
-services/stores/translated_queries.py
--------------------------------------
-In-memory store for translated queries, keyed by an opaque ``query_id``.
+services/stores/open_searches.py
+--------------------------------
+Searches being paged through, in memory, keyed by an opaque ``query_id``.
 
 The Text-To-SQL pipeline (LLM intent + RAG + SQL generation) is expensive and
 non-deterministic, so we run it once per question and cache the resulting base
@@ -37,7 +37,7 @@ _MAX_ENTRIES = 500      # hard cap; oldest entries evicted first (LRU-ish)
 
 
 @dataclass
-class CachedQuery:
+class OpenSearch:
     """Everything needed to re-run any page of a translated query."""
     base_sql: str
     params: Dict[str, Any]
@@ -71,12 +71,12 @@ class CachedQuery:
 
 
 class SavedQuery(BaseModel):
-    """A CachedQuery after its first page, as a saved search keeps it
+    """An OpenSearch after its first page, as a saved search keeps it
     (services/stores/search_history.py), so that its later pages can be served
     again in the same order without a language-model call.
 
     *pipeline_version* is the translating code's version it was written by
-    (services/stores/interpretations.py pipeline_version)."""
+    (services/stores/saved_sql.py pipeline_version)."""
     pipeline_version: str
     base_sql: str
     params: Dict[str, Any] = {}
@@ -99,7 +99,7 @@ class SavedQuery(BaseModel):
         return value if isinstance(value, RankQuery) else rank_from_json(value)
 
     @classmethod
-    def of(cls, cached: CachedQuery, pipeline_version: str) -> Optional[SavedQuery]:
+    def of(cls, cached: OpenSearch, pipeline_version: str) -> Optional[SavedQuery]:
         """*cached* as saved; None before its first page has run."""
         if cached.total is None or not cached.rerank_done:
             return None
@@ -113,10 +113,10 @@ class SavedQuery(BaseModel):
             ranking_skipped=cached.ranking_skipped,
         )
 
-    def to_cached(self) -> CachedQuery:
+    def to_cached(self) -> OpenSearch:
         """A query for the cache that serves the pages as they were then: counted,
         re-ranked and, if it was, relaxed already."""
-        return CachedQuery(
+        return OpenSearch(
             base_sql=self.base_sql, params=self.params, scored_filters=self.scored_filters,
             apply_relevance=self.apply_relevance, rank_query=self.rank_query,
             explanation=self.explanation, rerank_done=True,
@@ -127,14 +127,14 @@ class SavedQuery(BaseModel):
         )
 
 
-class _QueryCache:
+class _OpenSearchStore:
     def __init__(self, ttl: float = _TTL_SECONDS, max_entries: int = _MAX_ENTRIES):
         self._ttl = ttl
         self._max = max_entries
-        self._store: "Dict[str, CachedQuery]" = {}
+        self._store: "Dict[str, OpenSearch]" = {}
         self._lock = threading.Lock()
 
-    def _expired(self, entry: CachedQuery, now: float) -> bool:
+    def _expired(self, entry: OpenSearch, now: float) -> bool:
         return (now - entry.created_at) > self._ttl
 
     def _evict(self, now: float) -> None:
@@ -147,14 +147,14 @@ class _QueryCache:
             ]:
                 self._store.pop(key, None)
 
-    def put(self, entry: CachedQuery) -> str:
+    def put(self, entry: OpenSearch) -> str:
         query_id = uuid4().hex
         with self._lock:
             self._store[query_id] = entry
             self._evict(time.monotonic())
         return query_id
 
-    def get(self, query_id: str) -> Optional[CachedQuery]:
+    def get(self, query_id: str) -> Optional[OpenSearch]:
         now = time.monotonic()
         with self._lock:
             entry = self._store.get(query_id)
@@ -165,7 +165,7 @@ class _QueryCache:
                 return None
             return entry
 
-    def update(self, query_id: str, entry: CachedQuery) -> None:
+    def update(self, query_id: str, entry: OpenSearch) -> None:
         """Persist an in-place change (e.g. a self-corrected base SQL)."""
         with self._lock:
             if query_id in self._store:
@@ -173,4 +173,4 @@ class _QueryCache:
 
 
 # Module-level singleton used by the query router.
-query_cache = _QueryCache()
+open_search_store = _OpenSearchStore()

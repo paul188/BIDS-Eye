@@ -87,7 +87,8 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str) -
     from settings import settings_obj
     from sqlalchemy import text
     from db.db import async_session_maker, engine
-    from services.stores.translated_queries import CachedQuery, query_cache
+    from services_layout import open_search_parts
+    open_search_type, open_search_store = open_search_parts()
     from services.translate.sql_rewriter import FALLBACK_SQL, build_page_sql
     from services.translate.text_to_sql import text_to_sql
     try:
@@ -162,7 +163,7 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str) -
         record: Dict[str, Any] = {"id": q["id"], "question": q["question"]}
         try:
             translation = await text_to_sql(q["question"])
-            cached = CachedQuery(
+            cached = open_search_type(
                 base_sql=translation.sql,
                 params=translation.params,
                 scored_filters=translation.scored_filters,
@@ -173,7 +174,7 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str) -
             for name in ("rank_query", "rank_tsquery", "relaxed_sql"):  # newer versions carry more ranking input
                 if hasattr(translation, name) and hasattr(cached, name):
                     setattr(cached, name, getattr(translation, name))
-            query_id = query_cache.put(cached)
+            query_id = open_search_store.put(cached)
             async with async_session_maker() as session:
                 await session.execute(text("SET TRANSACTION READ ONLY"))
                 total = await count_with_base_correction(

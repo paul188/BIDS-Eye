@@ -2,7 +2,7 @@
 services/search/pagination.py
 -----------------------------
 Further pages of a search that services/search/search.py has already answered, from
-its cached query (services/stores/translated_queries.py) and without another
+its cached query (services/stores/open_searches.py) and without another
 language-model call.
 """
 
@@ -14,7 +14,7 @@ from exceptions.domain import DomainError
 from routers.schemas import QueryResponse
 from services.search import search_runner
 from services.results.display import result_page
-from services.stores.translated_queries import query_cache
+from services.stores.open_searches import open_search_store
 
 
 class SearchExpiredError(
@@ -30,7 +30,7 @@ async def next_page(session: AsyncSession, query_id: str, page: int, page_size: 
     Raises SearchExpiredError when the query left the cache, and
     query_guard.SearchBusyError when no slot for generated SQL frees up.
     """
-    cached = query_cache.get(query_id)
+    cached = open_search_store.get(query_id)
     if cached is None:
         raise SearchExpiredError(query_id)
 

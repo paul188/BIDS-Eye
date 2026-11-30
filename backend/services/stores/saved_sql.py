@@ -1,6 +1,6 @@
 """
-services/stores/interpretations.py
-----------------------------------
+services/stores/saved_sql.py
+----------------------------
 Durable record of how each question was translated into SQL.
 
 Why: the translation is made by language models and is not repeatable. The
@@ -40,7 +40,7 @@ from config.settings import settings_obj
 from routers.schemas import ScoredFilter
 from services.fulltext.ranking import RankQuery, rank_from_json
 from services.search import search_runner
-from services.stores.translated_queries import CachedQuery
+from services.stores.open_searches import OpenSearch
 from services.switches import Switch
 from services.translate.sql_rewriter import FALLBACK_SQL
 
@@ -57,7 +57,7 @@ _VERSION_DIRS = (_BACKEND / "llm", _BACKEND / "llm" / "preprocess", _BACKEND / "
                  _BACKEND / "vocabulary")
 _VERSION_SUFFIXES = (".py", ".yaml", ".yml", ".json")
 # The backend modules the translation imports (text_to_sql.py and everything
-# it reaches; test_interpretations.py checks this list against the
+# it reaches; test_saved_sql.py checks this list against the
 # imports), and the few-shot examples. database/app_tables.py and routers/schemas.py are left out:
 # they define the shape of rows and responses, not the translation; so is
 # exceptions/domain.py (query_guard's SearchBusyError), which only sets HTTP answers,
@@ -172,7 +172,7 @@ def _key(question: str) -> str:
     return hashlib.sha256(f"{pipeline_version()}\n{normalize(question)}".encode()).hexdigest()
 
 
-class StoredTranslation(BaseModel):
+class SavedSql(BaseModel):
     """A translation as the payload column holds it (models.QueryInterpretation,
     models.QueryLog). The field names are the JSON keys of the rows already
     written, so a rename here needs the old name kept as an alias."""
@@ -199,7 +199,7 @@ class StoredTranslation(BaseModel):
         return json.dumps(self.model_dump(), ensure_ascii=False)
 
 
-async def get(session: AsyncSession, question: str) -> Optional[StoredTranslation]:
+async def get(session: AsyncSession, question: str) -> Optional[SavedSql]:
     """The stored translation of *question* for the running code version, or None.
 
     A database error reading it gives None (the question is translated anew);
@@ -220,7 +220,7 @@ async def get(session: AsyncSession, question: str) -> Optional[StoredTranslatio
         return None
     key = row.key
     try:
-        payload = StoredTranslation.model_validate_json(row.payload)
+        payload = SavedSql.model_validate_json(row.payload)
     except ValidationError as exc:  # written by put(), so never expected
         log.error("interpretation cache: stored payload of %s is not a translation: %s", key, exc)
         return None
@@ -236,31 +236,7 @@ async def get(session: AsyncSession, question: str) -> Optional[StoredTranslatio
     return payload
 
 
-async def log_query(session: AsyncSession, question: str, payload: StoredTranslation, total: int,
-                    *, from_cache: bool, relaxed: bool, self_corrected: bool, fallback: bool) -> None:
-    """Write one row to query_log for a search that was run. Always on.
-
-    A database error is logged and the search answers anyway; anything else
-    (a payload json cannot encode) is a bug and is raised.
-    """
-    from database.app_tables import QueryLog
-    row = QueryLog(
-        question=question, pipeline_version=pipeline_version(),
-        payload=payload.to_json(), total=total,
-        from_cache=from_cache, relaxed=relaxed, self_corrected=self_corrected, fallback=fallback,
-    )
-    try:
-        # A savepoint keeps a failed insert from breaking the response; the
-        # commit makes the row last (get_db never commits).
-        async with session.begin_nested():
-            session.add(row)
-        await session.commit()
-    except SQLAlchemyError:
-        log.warning("query log: insert failed", exc_info=True)
-        await session.rollback()  # a failed commit leaves the session unusable until then
-
-
-def worth_storing(cached: CachedQuery, total: int) -> bool:
+def worth_storing(cached: OpenSearch, total: int) -> bool:
     """Whether a new translation becomes the stored answer to its question.
 
     Only one that ran as written and found a real result. The stored SQL is
@@ -276,8 +252,8 @@ def worth_storing(cached: CachedQuery, total: int) -> bool:
             and not cached.relaxed)
 
 
-async def put(session: AsyncSession, question: str, payload: StoredTranslation,
-              cached: CachedQuery, total: int) -> None:
+async def put(session: AsyncSession, question: str, payload: SavedSql,
+              cached: OpenSearch, total: int) -> None:
     """Store a translation that is worth storing (worth_storing).
 
     The first translation of a question stays: when two workers store the
