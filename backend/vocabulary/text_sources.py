@@ -15,6 +15,11 @@ the search (backend/services/fulltext/) no longer keep their own copies.
     weight D  readme_text                           README
     weight D  paper_text (search_tsv_papers only)   the dataset's papers
 
+What the search and the result cards say about the text comes from here too:
+which weights a name-only or short-fields search reads (NAME_WEIGHT,
+SHORT_WEIGHTS, used by services/fulltext/tsquery.py), and how a card names
+the texts a match came from (shown_as, used by services/evidence/).
+
 Plain Python with no imports, so both the crawler image and the backend can
 import it (installed with backend/vocabulary/, like text_terms.py).
 
@@ -54,27 +59,55 @@ class TextSource:
     column: str
     weight: str            # 'A' (highest) to 'D'
     origin: Origin
+    shown_as: str          # how a result card names it: "named in the <shown_as>"
+    short: bool            # a title, label or list, not running text
     varchar: bool = False  # stored as VARCHAR, so the SQL casts it to text
 
 
 # In vector order. Neighbours with the same weight are indexed as one text,
 # joined by spaces (one to_tsvector call), as the migrations created them.
 DATASET_TEXT: Tuple[TextSource, ...] = (
-    TextSource("name", "A", Origin.UPLOADER, varchar=True),
-    TextSource("dx_status", "B", Origin.UPLOADER),
-    TextSource("study_domain", "B", Origin.UPLOADER),
-    TextSource("study_design", "B", Origin.UPLOADER),
-    TextSource("description_text", "B", Origin.UPLOADER),
-    TextSource("llm_conditions", "B", Origin.LLM),
-    TextSource("llm_profile", "C", Origin.LLM),
-    TextSource("readme_text", "D", Origin.README),
+    TextSource("name", "A", Origin.UPLOADER, "title", short=True, varchar=True),
+    TextSource("dx_status", "B", Origin.UPLOADER, "labels", short=True),
+    TextSource("study_domain", "B", Origin.UPLOADER, "labels", short=True),
+    TextSource("study_design", "B", Origin.UPLOADER, "labels", short=True),
+    TextSource("description_text", "B", Origin.UPLOADER, "description", short=True),
+    TextSource("llm_conditions", "B", Origin.LLM, "README summary", short=True),
+    TextSource("llm_profile", "C", Origin.LLM, "README summary", short=False),
+    TextSource("readme_text", "D", Origin.README, "README", short=False),
 )
 
 # Appended to DATASET_TEXT in search_tsv_papers (TEXT_SEARCH_PAPERS), as a
 # text of its own even at the README's weight (paper_vector_expression).
 PAPER_TEXT: Tuple[TextSource, ...] = (
-    TextSource("paper_text", "D", Origin.PAPERS),
+    TextSource("paper_text", "D", Origin.PAPERS, "linked paper", short=False),
 )
+
+
+def _weights(sources: Iterable[TextSource]) -> str:
+    return "".join(sorted({source.weight for source in sources}))
+
+
+# The weight of the dataset's name: a tsquery word "x:A" matches the name only.
+NAME_WEIGHT = _weights(s for s in DATASET_TEXT if s.column == "name")
+
+# The weights that hold short texts only: a tsquery word "x:AB" matches
+# titles, labels and lists, never running text such as the README.
+SHORT_WEIGHTS = _weights(s for s in DATASET_TEXT
+                         if all(o.short for o in DATASET_TEXT if o.weight == s.weight))
+
+
+def at_weights(weights: str, sources: Iterable[TextSource] = DATASET_TEXT) -> Tuple[TextSource, ...]:
+    """The *sources* a tsquery word labelled with *weights* ("AB") can match."""
+    return tuple(source for source in sources if source.weight in weights)
+
+
+def shown_as(sources: Iterable[TextSource]) -> str:
+    """How a card names *sources*: "title, labels, description or README summary"."""
+    names = list(dict.fromkeys(source.shown_as for source in sources))
+    if len(names) < 2:
+        return "".join(names)
+    return f"{', '.join(names[:-1])} or {names[-1]}"
 
 
 def _coalesced(source: TextSource) -> str:
