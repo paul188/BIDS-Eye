@@ -1,7 +1,5 @@
 """Which source group a piece of evidence belongs to (services/evidence/SCORING.md)."""
 
-from __future__ import annotations
-
 import dataclasses
 import inspect
 

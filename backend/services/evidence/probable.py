@@ -10,8 +10,6 @@ The kinds of one field are written with the field: the age group
 (fields/scanner/), the patient count (uncertain/classify.py).
 """
 
-from __future__ import annotations
-
 from abc import abstractmethod
 from dataclasses import dataclass, field
 from enum import Enum

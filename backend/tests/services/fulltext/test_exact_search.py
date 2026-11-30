@@ -4,8 +4,6 @@ uncertain tier, ranking, README excerpts) plus the intent prompt.
 
 Switched on with TEXT_SEARCH_EXACT; services/fulltext/text_search.py has the design."""
 
-from __future__ import annotations
-
 import asyncio
 import json
 from uuid import UUID

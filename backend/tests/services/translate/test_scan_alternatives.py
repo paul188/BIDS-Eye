@@ -1,8 +1,6 @@
 """Scan terms the user offers as alternatives ("X, Y or Z") become one OR
 condition built in code, so the SQL model does not decide between AND and OR."""
 
-from __future__ import annotations
-
 import re
 import sys
 from pathlib import Path

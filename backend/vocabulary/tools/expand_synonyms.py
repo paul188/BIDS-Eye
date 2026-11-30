@@ -35,8 +35,6 @@ Usage (replace, in batches):
 Review the proposal file, then run merge_proposals.py to apply it atomically.
 """
 
-from __future__ import annotations
-
 import argparse
 import http.client
 import json

@@ -22,8 +22,6 @@ rebuild bids_word_forms
 from search_tsv_exact.
 """
 
-from __future__ import annotations
-
 from alembic import op
 from sqlalchemy import text
 

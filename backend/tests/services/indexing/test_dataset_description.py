@@ -1,8 +1,6 @@
 """Paper relations and thin-README summaries (services/indexing/dataset_description.py),
 how the API attaches them, and the crawler's post-crawl step."""
 
-from __future__ import annotations
-
 import asyncio
 import json
 import sys

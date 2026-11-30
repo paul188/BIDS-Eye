@@ -10,8 +10,6 @@ The schema text comes from schema_ddl.py and the examples from examples.py;
 text_to_sql.py sends the prompts.
 """
 
-from __future__ import annotations
-
 import logging
 import textwrap
 from typing import List

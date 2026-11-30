@@ -21,8 +21,6 @@ belong in backend/vocabulary/value_mappings.yaml (backend/vocabulary/text_eviden
 Where it looks for them is a module in services/sources/.
 """
 
-from __future__ import annotations
-
 from typing import Dict, Tuple
 
 from services.uncertain.fields import diagnosis

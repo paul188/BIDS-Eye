@@ -6,8 +6,6 @@ a bound (AtLeast(18)), a set of values (OneOf), or whether it is recorded at all
 (RECORDED) or not (NOT_RECORDED). compare() turns one into a condition on a column.
 """
 
-from __future__ import annotations
-
 from dataclasses import dataclass
 from typing import Tuple, Union
 

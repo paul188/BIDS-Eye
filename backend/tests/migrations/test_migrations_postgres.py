@@ -4,8 +4,6 @@ expects.
 Skipped unless BIDSEYE_TEST_PG_DSN names a scratch server (tests/postgres.py).
 """
 
-from __future__ import annotations
-
 import sys
 from pathlib import Path
 

@@ -4,8 +4,6 @@ services/uncertain/fields/base.py
 What every field a dataset may not record has in common: SoftField.
 """
 
-from __future__ import annotations
-
 from dataclasses import dataclass
 from typing import Callable, Optional, Tuple
 

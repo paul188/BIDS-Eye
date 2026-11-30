@@ -1,5 +1,4 @@
 """The deterministic compiler for cohort plans (services/translate/participant_query_compiler.py)."""
-from __future__ import annotations
 
 import pytest
 

@@ -8,8 +8,6 @@ listed, not asked from the language model. The forms listed here are searched
 as its other words (backend/llm/preprocess/topics.py).
 """
 
-from __future__ import annotations
-
 from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List

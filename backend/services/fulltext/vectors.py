@@ -20,8 +20,6 @@ text without stemming, for words that must match in the form asked for
 How a search uses them: services/fulltext/text_search.py.
 """
 
-from __future__ import annotations
-
 import text_sources
 
 from services.schema import tables

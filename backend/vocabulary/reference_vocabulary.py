@@ -15,7 +15,6 @@ The curated vocabulary decides first. backend/vocabulary/retriever.py asks this 
 for a diagnosis term the curated one could not resolve, and
 backend/vocabulary/text_terms.py only for the synonyms of a code the curated one lacks.
 """
-from __future__ import annotations
 
 import logging
 import re

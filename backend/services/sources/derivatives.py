@@ -6,8 +6,6 @@ output, such as fmriprep or freesurfer. Conditions are sqlglot expressions
 (see dataset_text.py).
 """
 
-from __future__ import annotations
-
 from sqlglot import exp
 
 from services.schema.tables import derivatives

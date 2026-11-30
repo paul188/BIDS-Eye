@@ -1,8 +1,6 @@
 """apply_fields against the real bids_datasets table: the UPDATE must run on
 asyncpg (every parameter typed) and fill a name only where one is missing."""
 
-from __future__ import annotations
-
 import sys
 from pathlib import Path
 

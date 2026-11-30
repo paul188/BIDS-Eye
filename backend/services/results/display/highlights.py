@@ -5,8 +5,6 @@ The words a search marks in a dataset's README, read from its chips
 (services/results/display/chips.py). frontend/src/highlight.ts mirrors them.
 """
 
-from __future__ import annotations
-
 import re
 from typing import FrozenSet, Iterable, List, Optional, Tuple
 

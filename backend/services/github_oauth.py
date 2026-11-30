@@ -7,7 +7,6 @@ membership check, and revoking the token again. Every answer from GitHub is
 checked before it is used; a missing or odd one becomes one of the errors
 below. routers/auth.py keeps the routes, the OAuth state and the session.
 """
-from __future__ import annotations
 
 import logging
 from dataclasses import dataclass

@@ -17,8 +17,6 @@ Usage (needs the PostgreSQL database):
 The file is updated in-place; a .bak backup is created first.
 """
 
-from __future__ import annotations
-
 import argparse
 import json
 import os

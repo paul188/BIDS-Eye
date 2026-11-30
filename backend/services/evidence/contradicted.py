@@ -6,8 +6,6 @@ about, with other values. One kind per place the record is kept, as for
 confirmed evidence.
 """
 
-from __future__ import annotations
-
 from dataclasses import dataclass, field
 from typing import Optional
 

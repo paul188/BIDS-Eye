@@ -7,8 +7,6 @@ diagnosis, sex, scanner fields, matches only in a paper the dataset names
 (patient_count).
 """
 
-from __future__ import annotations
-
 import dataclasses
 from dataclasses import dataclass
 from typing import Optional, Tuple

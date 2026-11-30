@@ -1,5 +1,4 @@
 """Topics: a qualified subject, searched as one unit; description alternatives."""
-from __future__ import annotations
 
 import logging
 import os

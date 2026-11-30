@@ -1,5 +1,4 @@
 """The plan the model returns (QueryPlan) and the plan after RAG (AugmentedQueryPlan)."""
-from __future__ import annotations
 
 import logging
 from enum import Enum

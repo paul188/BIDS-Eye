@@ -3,7 +3,6 @@
 The editable installs (Dockerfile, CI, README.md) make a top-level module
 importable only when it is listed, so one left out would fail at import in
 the image."""
-from __future__ import annotations
 
 from pathlib import Path
 

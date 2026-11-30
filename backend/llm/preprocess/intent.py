@@ -4,7 +4,6 @@ What the prompt carries besides the question (shorthands, stem collisions)
 comes from prompt_context.py; this module builds the prompt, calls the model
 and reads the answer.
 """
-from __future__ import annotations
 
 import json
 import logging

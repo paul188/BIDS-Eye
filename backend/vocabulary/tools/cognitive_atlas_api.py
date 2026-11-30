@@ -10,7 +10,6 @@ scripts used to get None for both, and wrote a concept without its
 hierarchy, or a task without its constructs, into a file they overwrite in
 full.
 """
-from __future__ import annotations
 
 import http.client
 import json

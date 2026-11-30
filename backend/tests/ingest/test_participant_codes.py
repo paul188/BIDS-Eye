@@ -3,8 +3,6 @@
 Uses the real vocabulary (backend/vocabulary/value_mappings.yaml).
 """
 
-from __future__ import annotations
-
 import asyncio
 import sys
 from pathlib import Path

@@ -1,7 +1,6 @@
 """The offline tools that write the name lists the retriever falls back on
 (backend/vocabulary/tools/build_name_index.py, backend/vocabulary/tools/patch_metadata_index.py)
 never replace good values with an empty list after a failed query."""
-from __future__ import annotations
 
 import importlib.util
 import json

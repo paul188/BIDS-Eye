@@ -6,8 +6,6 @@ asks of the files, and the parts of each EXISTS on bids_objects (the
 sidecar comparison, the file part such as "fMRI files").
 """
 
-from __future__ import annotations
-
 from typing import List, Optional, Tuple
 
 try:  # sqlglot is a backend dependency; keep the module importable without it

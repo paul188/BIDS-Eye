@@ -12,8 +12,6 @@ their lines. Afterwards the file is parsed again and every concept's synonyms ar
 checked against the old ones and the decisions.
 """
 
-from __future__ import annotations
-
 import argparse
 import json
 import re

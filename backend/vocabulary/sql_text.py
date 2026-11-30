@@ -1,7 +1,5 @@
 """Values written into generated SQL as string literals."""
 
-from __future__ import annotations
-
 import re
 from typing import Optional
 

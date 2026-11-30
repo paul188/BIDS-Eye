@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 from config.settings import settings_obj
 import re
 import sys

@@ -30,8 +30,6 @@ built here matches what the database holds. Changing this list therefore
 needs a migration that regenerates the columns.
 """
 
-from __future__ import annotations
-
 from dataclasses import dataclass
 from enum import Enum
 from itertools import groupby

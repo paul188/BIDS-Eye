@@ -4,8 +4,6 @@ Skipped unless BIDSEYE_TEST_PG_DSN names a scratch database
 (tests/postgres.py); works in a schema of its own.
 """
 
-from __future__ import annotations
-
 import asyncio
 import json
 import re

@@ -7,8 +7,6 @@ database. A deliberate change to the text sources needs a migration and new
 pins here.
 """
 
-from __future__ import annotations
-
 from sqlalchemy import Text
 
 import text_sources

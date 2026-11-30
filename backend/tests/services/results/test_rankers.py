@@ -1,8 +1,6 @@
 """The order of the results is a ranker's (services/results/rankers.py); the
 page query only writes its sort key."""
 
-from __future__ import annotations
-
 from services.fulltext.ranking import RankQuery
 from services.results import rankers
 from services.results.rankers import ResultColumns, SortTerm

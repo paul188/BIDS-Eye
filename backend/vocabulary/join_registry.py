@@ -20,8 +20,6 @@ Public API
   build_join_context_block()  -> str
 """
 
-from __future__ import annotations
-
 import logging
 from functools import lru_cache
 from pathlib import Path

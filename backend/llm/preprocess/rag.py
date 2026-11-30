@@ -1,5 +1,4 @@
 """What to look up in the vocabulary for a plan, and the scored filters that come back."""
-from __future__ import annotations
 
 import logging
 import re

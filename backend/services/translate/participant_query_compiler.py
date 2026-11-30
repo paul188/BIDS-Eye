@@ -22,8 +22,6 @@ is a whitelist: a plan field this module does not know must hold its default,
 so a field added later never compiles by accident.
 """
 
-from __future__ import annotations
-
 import re
 from dataclasses import dataclass
 from typing import Any, Dict, Iterable, List, Optional, Tuple

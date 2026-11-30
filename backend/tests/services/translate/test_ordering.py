@@ -3,7 +3,6 @@
 The compiler writes them as the base query's own ORDER BY and LIMIT; the
 rewriter and the page builder keep both.
 """
-from __future__ import annotations
 
 import pytest
 

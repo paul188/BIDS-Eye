@@ -40,8 +40,6 @@ at startup and again when they changed
 the backend, backend/vocabulary/name_index.json is the source.
 """
 
-from __future__ import annotations
-
 import logging
 import re
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple

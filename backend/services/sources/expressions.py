@@ -5,8 +5,6 @@ Small sqlglot pieces the modules here share: a value as a literal, one key
 of a JSON column as text.
 """
 
-from __future__ import annotations
-
 from typing import Union
 
 from sqlglot import exp

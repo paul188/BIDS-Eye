@@ -14,8 +14,6 @@ Changes to the query are written back to the query cache, so later pages
 reuse them.
 """
 
-from __future__ import annotations
-
 import asyncio
 import logging
 

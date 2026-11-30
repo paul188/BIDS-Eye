@@ -5,7 +5,6 @@ Both sides are guarded: a domain such as language keeps its parts, and a
 process such as set shifting or decision making is not widened by its
 sub-steps again (they reached 153 and 147 tasks when every PARTOF link was
 followed)."""
-from __future__ import annotations
 
 from pathlib import Path
 

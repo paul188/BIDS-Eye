@@ -28,8 +28,6 @@ Rewrites every row of bids_datasets (seconds for ~1,600 datasets); the old
 backend keeps working on the new columns.
 """
 
-from __future__ import annotations
-
 from alembic import op
 from sqlalchemy import text
 

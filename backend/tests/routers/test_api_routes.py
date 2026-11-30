@@ -5,7 +5,6 @@ The login is asked for twice: RequireLoginMiddleware refuses a signed-out
 request before routing (security/middleware.py), and each route names require_auth.
 Either alone would do; a route that loses one is still closed.
 """
-from __future__ import annotations
 
 import importlib
 import re

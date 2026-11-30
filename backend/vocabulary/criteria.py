@@ -12,7 +12,6 @@ became the text search 'animal & studies' in some runs and a d.species filter
 in others: the README/paper tier then returned two human studies whose papers
 mention "animal studies".
 """
-from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple

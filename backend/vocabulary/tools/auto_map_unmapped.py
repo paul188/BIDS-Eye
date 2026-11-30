@@ -49,8 +49,6 @@ Optional flags:
   --generate-only                             # skip applying after each batch
 """
 
-from __future__ import annotations
-
 import argparse
 import json
 import sys

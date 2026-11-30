@@ -32,8 +32,6 @@ only what changed. ingest/backfill/describe_datasets.py runs this over the datab
 the crawler runs it for the datasets it indexed (post_crawl.py).
 """
 
-from __future__ import annotations
-
 import asyncio
 import hashlib
 import json

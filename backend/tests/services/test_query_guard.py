@@ -9,8 +9,6 @@ that the real queries users get still pass. Generated SQL also may read only
 the dataset catalogue, not the app's own tables in the same database.
 """
 
-from __future__ import annotations
-
 import asyncio
 import json
 from pathlib import Path

@@ -7,8 +7,6 @@ backend/llm/ can use them too; tests/services/schema/test_schema_tables.py
 checks the tables and columns named here against services/schema/tables.py.
 """
 
-from __future__ import annotations
-
 from enum import Enum
 from typing import NamedTuple, Optional
 

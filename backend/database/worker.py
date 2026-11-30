@@ -24,7 +24,6 @@ Everything else is raised as it is, because it is a bug: wrong SQL, a column
 missing because a migration was not run, a call from an event loop
 (OnEventLoopError). Those should be fixed, not skipped.
 """
-from __future__ import annotations
 
 import asyncio
 import concurrent.futures

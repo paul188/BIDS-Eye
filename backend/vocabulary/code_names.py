@@ -11,8 +11,6 @@ written as they read inside a sentence (tools/label_case.py), so a
 caller that starts a line with one capitalises it itself.
 """
 
-from __future__ import annotations
-
 import logging
 import re
 from functools import lru_cache

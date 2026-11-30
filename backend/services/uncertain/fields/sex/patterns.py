@@ -6,8 +6,6 @@ vocabulary), the regex that finds them said of participants, and the
 indexed words that prefilter it.
 """
 
-from __future__ import annotations
-
 from typing import Tuple
 
 import text_evidence  # backend/vocabulary/ is on the path wherever the backend runs

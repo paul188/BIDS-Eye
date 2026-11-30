@@ -10,8 +10,6 @@ Not a SoftField: the values are recorded with the files, not in a column,
 so a condition is taken apart and rebuilt branch by branch (sidecar).
 """
 
-from __future__ import annotations
-
 from dataclasses import dataclass
 from typing import Optional, Tuple
 

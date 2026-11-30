@@ -7,7 +7,6 @@ what the question is about, a question can belong to several families at once
 (most real requests mix two to four), and the plan model has one field less to
 get wrong. Nothing else reads them.
 """
-from __future__ import annotations
 
 from typing import Any, Iterable, List
 

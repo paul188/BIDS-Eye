@@ -1,5 +1,4 @@
 """The system prompt of the intent-extraction call."""
-from __future__ import annotations
 
 import logging
 import textwrap

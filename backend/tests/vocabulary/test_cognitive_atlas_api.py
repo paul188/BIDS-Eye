@@ -1,6 +1,5 @@
 """backend/vocabulary/tools/cognitive_atlas_api.py: a missing page is None, an API that cannot
 be read is CognitiveAtlasFetchError, never None."""
-from __future__ import annotations
 
 import io
 import sys

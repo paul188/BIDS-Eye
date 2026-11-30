@@ -4,7 +4,6 @@ GitHub and the database are faked. Everything else is the real stack from
 middleware.install_security_middleware: CORS, CSRF, the signed HttpOnly
 session cookie and RequireLogin, in front of the real auth router.
 """
-from __future__ import annotations
 
 import time
 from urllib.parse import parse_qs, urlsplit

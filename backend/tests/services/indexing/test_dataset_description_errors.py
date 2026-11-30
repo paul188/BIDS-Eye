@@ -1,6 +1,5 @@
 """describe_one (services/indexing/dataset_description.py): a model that fails
 on every tier is recorded per dataset; a bug stops the batch."""
-from __future__ import annotations
 
 import pytest
 

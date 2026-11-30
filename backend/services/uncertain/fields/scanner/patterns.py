@@ -6,8 +6,6 @@ How a dataset's text names a scanner value: a field strength ("7T",
 tsquery (the make phrases come from the vocabulary).
 """
 
-from __future__ import annotations
-
 import re
 from typing import Iterable, List, Optional, Sequence, Tuple
 

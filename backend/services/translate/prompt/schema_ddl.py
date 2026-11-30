@@ -11,8 +11,6 @@ the model is told about but that is missing or empty produces failing or
 empty queries.
 """
 
-from __future__ import annotations
-
 from typing import Any, Collection, Dict, List, Tuple
 
 from sqlalchemy import Boolean, Column, DateTime, Float, Integer, BigInteger, JSON, String, Table, Uuid

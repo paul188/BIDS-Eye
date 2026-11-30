@@ -5,8 +5,6 @@ PieceOfEvidence: one way a dataset can meet a condition of a search. What the ki
 of evidence are and who uses them: services/evidence/__init__.py.
 """
 
-from __future__ import annotations
-
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import Enum, IntEnum

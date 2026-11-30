@@ -33,7 +33,6 @@ client sees only ``detail``. When the answer depends on the case
 (RateLimitError: which limit, when to retry), pass ``detail`` and
 ``headers`` when raising.
 """
-from __future__ import annotations
 
 from typing import Any
 

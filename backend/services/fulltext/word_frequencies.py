@@ -10,8 +10,6 @@ The counts decide which words of a 'loose' term a dataset must contain
 guard on search_tsv_exact (exact word forms, text_search.py).
 """
 
-from __future__ import annotations
-
 import logging
 from typing import Any, Callable, List, Optional, Sequence
 

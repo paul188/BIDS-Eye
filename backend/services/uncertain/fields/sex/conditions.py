@@ -7,8 +7,6 @@ condition split in two (keep_only_sex_pairs). Which sex a condition asks
 for: services/asked.py.
 """
 
-from __future__ import annotations
-
 try:  # sqlglot is a backend dependency; keep the module importable without it
     from sqlglot import exp
 except ImportError:  # pragma: no cover

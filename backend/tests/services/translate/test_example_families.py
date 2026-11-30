@@ -1,7 +1,5 @@
 """Which few-shot example families a plan asks for (services/translate/prompt/example_families.py)."""
 
-from __future__ import annotations
-
 import json
 
 from preprocess import MetadataFilter, ParticipantGroup, QueryPlan, ScanRequirement

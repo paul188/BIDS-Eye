@@ -8,8 +8,6 @@ the plan asks for (example_families.plan_families); format_examples() writes
 the chosen ones as the prompt shows them.
 """
 
-from __future__ import annotations
-
 from functools import lru_cache
 import json
 import logging

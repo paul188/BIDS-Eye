@@ -1,7 +1,6 @@
 """Database queries from a worker thread (database/worker.py): the database being
 down or slow is WorkerDbError, a bug (wrong SQL, a missing column, a call from an
 event loop) is raised as it is."""
-from __future__ import annotations
 
 import asyncio
 import threading

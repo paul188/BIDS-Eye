@@ -22,7 +22,6 @@ like the query cache and the in-flight searches in services/search/search.py), s
 dict sees every request (tests/test_single_process.py fails if the Dockerfile or
 a Compose file would start more). A restart starts all counts from zero.
 """
-from __future__ import annotations
 
 import time
 from dataclasses import dataclass

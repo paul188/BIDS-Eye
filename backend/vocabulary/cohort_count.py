@@ -34,8 +34,6 @@ Whatever reads the query afterwards (the uncertain tier, the filter chips)
 finds the expanded count with find(), on the syntax tree.
 """
 
-from __future__ import annotations
-
 import re
 from typing import Any, List, NamedTuple, Optional, Sequence
 

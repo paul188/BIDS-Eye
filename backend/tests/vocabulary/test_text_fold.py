@@ -5,8 +5,6 @@ the stored vectors hold for the same text (configuration of migration 0006),
 so the two sides meet word for word.
 """
 
-from __future__ import annotations
-
 import asyncio
 import re
 from pathlib import Path

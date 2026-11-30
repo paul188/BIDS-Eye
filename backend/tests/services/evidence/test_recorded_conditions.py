@@ -6,8 +6,6 @@ that changes, in this code or in a new sqlglot; it does not say the reading
 was right.
 """
 
-from __future__ import annotations
-
 import json
 from pathlib import Path
 

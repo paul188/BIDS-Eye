@@ -7,8 +7,6 @@ start. Matched words are wrapped in SNIPPET_START/SNIPPET_STOP, which READMEs
 do not use, so the page can bold them without HTML.
 """
 
-from __future__ import annotations
-
 import logging
 import re
 from typing import Collection, Optional, Sequence

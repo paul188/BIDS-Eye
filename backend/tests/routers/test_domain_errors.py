@@ -5,7 +5,6 @@ plain 500 without its message; and identical questions sent at the same time
 over HTTP still share one search (services/search/search.py ``_in_flight``).
 
 Needs the backend image (routers.search imports the db package)."""
-from __future__ import annotations
 
 import asyncio
 

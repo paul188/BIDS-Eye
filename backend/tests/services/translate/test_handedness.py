@@ -5,8 +5,6 @@ Four real requests for left-handed participants found 0 datasets
 p.handedness ~* '\\mleft\\M', the database stores 'left_handed'.
 """
 
-from __future__ import annotations
-
 import pytest
 
 from services.translate.prompt.schema_ddl import build_schema_ddl

@@ -18,8 +18,6 @@ gives each its own. any_row_text() and recorded_text() write the same as
 text, for the filter and hint lines the model reads.
 """
 
-from __future__ import annotations
-
 from typing import Optional, Sequence
 
 import sqlglot

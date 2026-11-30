@@ -2,8 +2,6 @@
 
 Needs the backend image (routers.search imports the db package)."""
 
-from __future__ import annotations
-
 import asyncio
 
 import pytest

@@ -3,7 +3,6 @@ services/results/display/result_page.py
 ---------------------------------------
 The API's answer for one page of a search.
 """
-from __future__ import annotations
 
 from typing import List, Optional, Sequence
 

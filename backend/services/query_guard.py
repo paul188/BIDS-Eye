@@ -42,8 +42,6 @@ Settings (environment):
   SEARCH_MAX_PLAN_ROWS       default: 3 × the row estimate of the largest table
 """
 
-from __future__ import annotations
-
 import asyncio
 import contextlib
 import json

@@ -6,8 +6,6 @@ line (backend/llm/preprocess/), the 'near' text search
 topic chips. See docs/research/Qualified topics plan.md.
 """
 
-from __future__ import annotations
-
 import pytest
 
 sqlglot = pytest.importorskip("sqlglot")

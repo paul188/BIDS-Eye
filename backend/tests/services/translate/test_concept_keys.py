@@ -1,7 +1,5 @@
 """Broad vocabulary keys in generated SQL are expanded to the codes they stand for."""
 
-from __future__ import annotations
-
 import pytest
 
 from services.translate.prompt.schema_ddl import build_schema_ddl

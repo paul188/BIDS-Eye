@@ -24,8 +24,6 @@ Not for text that must stay exact: the key of a stored question
 (services/stores/saved_sql.normalize) and ids built from names.
 """
 
-from __future__ import annotations
-
 import re
 import unicodedata
 

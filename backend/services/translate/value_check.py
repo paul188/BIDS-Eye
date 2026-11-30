@@ -27,8 +27,6 @@ An unknown value is
 LIKE / ILIKE patterns that match no known value are dropped the same way.
 """
 
-from __future__ import annotations
-
 import logging
 import re
 from functools import lru_cache

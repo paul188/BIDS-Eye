@@ -6,8 +6,6 @@ columns (d.id, ..., COUNT(DISTINCT o.subject)) over the tier's wrapper, whose
 outer query has no table d: every repaired tiered query failed and the search
 showed the 200-dataset sample (qf12, qf27 of the gold requests)."""
 
-from __future__ import annotations
-
 import pytest
 
 pytest.importorskip("sqlglot")

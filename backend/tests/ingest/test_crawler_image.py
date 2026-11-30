@@ -4,7 +4,6 @@ post_crawl.py only logs a step it cannot import, so a file missing from
 ingest/openneuro-crawler/Dockerfile would go unnoticed. The test copies what
 the Dockerfile copies into an empty folder and imports the steps there.
 """
-from __future__ import annotations
 
 import os
 import re

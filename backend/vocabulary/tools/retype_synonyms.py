@@ -11,8 +11,6 @@ again afterwards and every other synonym checked unchanged. Each change is liste
 synonym_type_decisions/retyped.jsonl with its note.
 """
 
-from __future__ import annotations
-
 import argparse
 import json
 import re

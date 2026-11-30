@@ -2,7 +2,6 @@
 while it runs, whoever asks it (services/search/search.py ``_in_flight``), and no
 blank questions (schemas.QueryRequest). Who asked is not recorded:
 tests/test_query_logging.py."""
-from __future__ import annotations
 
 import asyncio
 

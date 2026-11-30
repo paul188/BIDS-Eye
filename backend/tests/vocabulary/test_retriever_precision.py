@@ -5,8 +5,6 @@ one. The tests run against the real value_mappings.yaml; none of these terms
 reaches the embedding fallback.
 """
 
-from __future__ import annotations
-
 import pytest
 
 import retriever

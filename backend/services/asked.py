@@ -11,8 +11,6 @@ bounds, JSON keys, ORDER BY and LIMIT) and services/fulltext/ (text
 searches, Clause.queries and Clause.guard_forms, tsqueries).
 """
 
-from __future__ import annotations
-
 import re
 from dataclasses import dataclass
 from typing import Any, List, Optional, Tuple

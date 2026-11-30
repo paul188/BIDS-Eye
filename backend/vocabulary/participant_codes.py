@@ -11,8 +11,6 @@ from a literal the SQL model wrote, for a chip) asks stored_code(), so that
 no module keeps its own list of spellings.
 """
 
-from __future__ import annotations
-
 import logging
 import re
 from functools import lru_cache

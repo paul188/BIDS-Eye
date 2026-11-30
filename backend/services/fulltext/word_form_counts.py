@@ -25,8 +25,6 @@ the word counts in services/fulltext/text_search.py they are called from the
 translation worker thread, so they reach the database through database/worker.py.
 """
 
-from __future__ import annotations
-
 import logging
 import re
 import time

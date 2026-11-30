@@ -21,8 +21,6 @@ branch on the participant list also counts the participants it holds for,
 with their ages when it reads ages.
 """
 
-from __future__ import annotations
-
 import logging
 import dataclasses
 from dataclasses import dataclass

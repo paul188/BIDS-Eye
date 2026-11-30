@@ -16,7 +16,6 @@ key; the others wait for it.
 The running calls live in a dict in memory, so this holds within one process
 only (tests/test_single_process.py keeps the API at one).
 """
-from __future__ import annotations
 
 import asyncio
 from collections.abc import Awaitable, Callable, Hashable

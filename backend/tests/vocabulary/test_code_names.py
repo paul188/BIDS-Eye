@@ -1,7 +1,5 @@
 """Names of stored codes (backend/vocabulary/code_names.py) and how the labels are written."""
 
-from __future__ import annotations
-
 import importlib.util
 from pathlib import Path
 

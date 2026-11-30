@@ -18,8 +18,6 @@ translation stack has a clean separation between "generate SQL" and "rewrite
 SQL".
 """
 
-from __future__ import annotations
-
 import logging
 import re
 from dataclasses import dataclass, field as _field

@@ -4,7 +4,6 @@ The types were judged one name at a time; a weight, an untyped dict or a type
 outside 0-6 means an edit bypassed that (a tool still writing weights, a
 hand-added synonym).
 """
-from __future__ import annotations
 
 from pathlib import Path
 

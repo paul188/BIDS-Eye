@@ -39,8 +39,6 @@ services/translate/prompt/schema_ddl.py, which fails on a column not declared
 here.
 """
 
-from __future__ import annotations
-
 from enum import Enum
 from typing import Any, NamedTuple, cast
 

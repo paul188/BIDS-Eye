@@ -1,5 +1,4 @@
 """Words of the question the plan must not lose: plain "adults", and scans the user only allows."""
-from __future__ import annotations
 
 import pytest
 

@@ -6,8 +6,6 @@ checks that the decisions themselves still hold. A case that fails means a
 list edit changed a decision: fix the list, or change the case on purpose.
 """
 
-from __future__ import annotations
-
 import pytest
 
 import stem_collisions

@@ -24,8 +24,6 @@ excludes other meanings of the word, those meanings ("Not meant · stroop,
 flanker +5") with the id of the topic plus "n" ("w0n").
 """
 
-from __future__ import annotations
-
 import logging
 import re
 from typing import Iterable, List, Optional, Tuple

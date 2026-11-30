@@ -16,8 +16,6 @@ the model keys, LLM_CONFIG_PATH and TOPIC_MAX_ALTERNATIVE_MATCHES by backend/llm
 the CRAWL_* variables by the crawler.
 """
 
-from __future__ import annotations
-
 from typing import Annotated, Literal, Optional
 
 from pydantic import BeforeValidator, SecretStr, field_validator

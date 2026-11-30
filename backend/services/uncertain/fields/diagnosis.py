@@ -9,8 +9,6 @@ search for the diagnosis, and the weaker forms of that search (text.py) are
 its text evidence.
 """
 
-from __future__ import annotations
-
 from services.uncertain.fields.base import SoftField, participant_rows_record
 
 

@@ -1,7 +1,5 @@
 """The species criterion (backend/vocabulary/criteria.py): one fixed filter line per question."""
 
-from __future__ import annotations
-
 import pytest
 
 from criteria import (ANY_ANIMAL, HUMAN, HUMAN_SPECIES, SPECIES, SPECIES_ASSUMED_HUMAN,

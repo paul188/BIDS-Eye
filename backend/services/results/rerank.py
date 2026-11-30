@@ -40,8 +40,6 @@ Config (env):
   RERANK_TIMEOUT_SECONDS  wall-clock limit for the whole step (default 20)
 """
 
-from __future__ import annotations
-
 import asyncio
 import json
 import logging

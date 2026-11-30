@@ -15,8 +15,6 @@ The strings consist of [a-z0-9] words and tsquery operators only
 as literals.
 """
 
-from __future__ import annotations
-
 import itertools
 import re
 from typing import List, Mapping, Optional, Sequence, Tuple

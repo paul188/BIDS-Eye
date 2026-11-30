@@ -5,8 +5,6 @@ The startup check that the database has what services/schema/tables.py
 declares.
 """
 
-from __future__ import annotations
-
 from collections.abc import Mapping
 from typing import Any
 

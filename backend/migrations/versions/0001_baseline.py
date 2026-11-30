@@ -8,8 +8,6 @@ this revision but marked as being at it: alembic stamp 0001
 (migrations/README.md).
 """
 
-from __future__ import annotations
-
 from pathlib import Path
 
 from alembic import op

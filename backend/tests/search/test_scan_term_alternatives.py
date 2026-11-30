@@ -7,8 +7,6 @@ catalogue and searches them next to the term's own text search, as 'also':
 a dataset that has only them ranks after those with the user's words.
 """
 
-from __future__ import annotations
-
 import pytest
 
 sqlglot = pytest.importorskip("sqlglot")

@@ -1,7 +1,6 @@
 """The backend's exception classes derive from Exception, not from ValueError,
 KeyError and the like, so an ``except ValueError`` meant for something else
 cannot swallow them (see exceptions/__init__.py)."""
-from __future__ import annotations
 
 import ast
 import builtins

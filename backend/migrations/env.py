@@ -8,8 +8,6 @@ The database is the backend's own (settings_obj.DATABASE_URL), unless the
 caller set sqlalchemy.url (the tests do, services/schema/revision.py).
 """
 
-from __future__ import annotations
-
 import asyncio
 from logging.config import fileConfig
 
