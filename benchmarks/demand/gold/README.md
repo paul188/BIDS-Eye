@@ -111,3 +111,23 @@ and of the inputs that cannot be regenerated.
 A new catalogue snapshot changes the facts, so steps 1, 3 and 5 are enough
 when no new datasets need judging; new candidates show up in
 `tools/status.py --todo`.
+
+## Scoring a run as a benchmark run
+
+`replay_run.py` and `record_run.py` (in `..`) run the requests on the server, where the
+database is. Their result file says which code ran, which recording or live models it used,
+and the state of the database. Score it on any machine:
+
+```
+python -m pytest benchmarks/demand --bench --demand-run result.json            # dev split
+python -m pytest benchmarks/demand --bench --demand-run result.json --record   # and log it
+```
+
+Each request is one case; its score is its recall. The requests are split by id
+(`HashSplit`, salt `demand.gold`: 42 dev, 18 validation, 9 test); `--split` picks
+one. The run is compared with the last logged run of the same split and the same
+recording (or live models). The test fails when a request finds fewer right datasets than
+there, and lists the requests whose results changed. The averages match
+`../../recall/eval_recall.py score` (checked on the 2026-11-18 replays). A result file
+written before 2026-11-30 does not say which code ran and is refused.
+

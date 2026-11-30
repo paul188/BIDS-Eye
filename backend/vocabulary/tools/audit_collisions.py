@@ -3,7 +3,7 @@ Synonym collision detector for value_mappings.yaml.
 
 For every synonym string of concept A, compute WRatio against:
   - The label of every other concept B in the same field
-  - The high-weight (w >= 0.7) synonyms of every other concept B
+  - The exact and abbreviation synonyms (type 1, 2; SYNONYM_TYPES.md) of every other concept B
 
 Severity:
   CRITICAL  score == 100  (exact string — will always steal queries)
@@ -67,9 +67,10 @@ def _extract_synonyms(raw: Any) -> List[Tuple[str, float]]:
                 result.append((term, 1.0))
         elif isinstance(s, dict) and "term" in s:
             term = str(s["term"]).strip()
-            weight = float(s.get("weight", 1.0))
+            # Names that should match: exact (1) and abbreviation (2) count as 1.0.
+            matching = int(s.get("type", 1)) in (1, 2)
             if term:
-                result.append((term, max(0.0, min(1.0, weight))))
+                result.append((term, 1.0 if matching else 0.0))
     return result
 
 

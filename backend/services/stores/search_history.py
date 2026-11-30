@@ -20,9 +20,9 @@ The rules, all enforced here:
 
 With each search its query is kept too (query_state), so a reopened search
 gets a fresh query_id and its later pages, as long as the translating code
-has not changed since (interpretations.pipeline_version).
+has not changed since (saved_sql.pipeline_version).
 
-query_log (database/app_tables.py QueryLog) stays anonymous: nothing here points at it.
+query_log (database/tables/query_log.py) stays anonymous: nothing here points at it.
 """
 from __future__ import annotations
 
@@ -39,10 +39,10 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from exceptions.domain import DomainError
-from database.app_tables import SearchHistoryConsent, SearchHistoryEntry
+from database.tables.search_history import SearchHistoryConsent, SearchHistoryEntry
 from routers.schemas import HistoryEntry, HistoryEntrySummary, QueryResponse
-from services.stores.interpretations import pipeline_version
-from services.stores.translated_queries import SavedQuery, query_cache
+from services.stores.saved_sql import pipeline_version
+from services.stores.open_searches import SavedQuery, open_search_store
 
 log = logging.getLogger(__name__)
 
@@ -167,7 +167,7 @@ async def record(
 
 def _query_state(query_id: Optional[str]) -> Optional[str]:
     """JSON of the cached query *query_id* names; None when there is none."""
-    cached = query_cache.get(query_id) if query_id else None
+    cached = open_search_store.get(query_id) if query_id else None
     saved = SavedQuery.of(cached, pipeline_version()) if cached else None
     return saved.model_dump_json() if saved else None
 
@@ -184,7 +184,7 @@ def _query_id_again(query_state: Optional[str]) -> Optional[str]:
         return None
     if saved.pipeline_version != pipeline_version():
         return None
-    return query_cache.put(saved.to_cached())
+    return open_search_store.put(saved.to_cached())
 
 
 async def list_entries(

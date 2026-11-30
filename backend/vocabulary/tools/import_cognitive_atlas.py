@@ -98,10 +98,11 @@ def main(out_path: str) -> None:
             definition_text = full.get("definition_text") or definition_text
             alias_raw = full.get("alias") or alias_raw
 
-        # Aliases → weighted synonyms (CA community-contributed, so weight 0.7)
+        # Aliases → synonyms; a Cognitive Atlas alias names the same task (type 1,
+        # SYNONYM_TYPES.md). Check the type when reviewing the import.
         aliases = [a.strip() for a in alias_raw.split(",") if a.strip()]
         synonyms = [
-            {"term": a, "weight": 0.7}
+            {"term": a, "type": 1}
             for a in aliases
             if a.lower() != name.lower()
         ]

@@ -175,9 +175,9 @@ datasets = extend(
     # From the OpenNeuro API; "uploader" fields are free text, often empty.
     # Sanitised README of the latest snapshot.
     _migration_column("readme_text", Text, _BASELINE, text=TextKind.README, optional=True),
-    # Uploader's diagnosis status, e.g. 'Healthy / Control'.
+    # Uploader's diagnosis status, e.g. 'Healthy / Control': free text, not codes.
     _migration_column("dx_status", Text, _BASELINE, label_in_text=True, optional=True,
-                      label="diagnosis label"),
+                      label="diagnosis label", shown_as="Uploader's diagnosis"),
     # Uploader's research topic.
     _migration_column("study_domain", Text, _BASELINE, label_in_text=True, optional=True,
                       label="study domain"),
@@ -213,6 +213,10 @@ datasets = extend(
     # Written by an LLM; read by the API itself, never by generated SQL.
     # Short README profile in standard terms; in search_tsv and read by the re-ranker.
     _migration_column("llm_profile", Text, _BASELINE),
+    # The studied conditions named in the README, comma-separated; in search_tsv at weight B.
+    _migration_column("llm_conditions", Text, _BASELINE),
+    # Title, abstract and keywords of the dataset's own papers; only in search_tsv_papers.
+    _migration_column("paper_text", Text, _BASELINE, PAPERS_FLAG),
     # How the primary paper relates to the dataset, with evidence quote and shown flag.
     _migration_column("paper_relation", JSONB, _BASELINE),
     # Two or three sentences, only where README and description are under 500 chars.

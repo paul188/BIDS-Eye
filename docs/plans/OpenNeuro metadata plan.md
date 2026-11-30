@@ -331,8 +331,6 @@ should match the old image again.
   that filled it has been removed; the crawler fills it per dataset with one
   `UPDATE` (`remote/openneuro.py`, `_stamp_dataset`), which also serves for a
   database where it is still empty.
-- **`.gitmodules`** points BIDS-SQL at `github.com/<owner>/…`; the repository
-  lives at `<owner>`. A fresh clone cannot initialise the submodule.
 - **Not yet using the new text:** the `description_search` and vocabulary-miss
   paths still search `name` and `description_text` only. Pointing them at the
   README belongs with full-text search and ranking (step 4), where noisy

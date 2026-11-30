@@ -27,7 +27,7 @@ class Switch(str, Enum):
     UNCERTAIN_HOIST_TERMS = "UNCERTAIN_HOIST_TERMS"
     # Let a language model reorder the first results (results/rerank.py).
     RERANK_ENABLED = "RERANK_ENABLED"
-    # Answer a repeated question with its stored translation (stores/interpretations.py).
+    # Answer a repeated question with its stored translation (stores/saved_sql.py).
     INTERPRETATION_CACHE = "INTERPRETATION_CACHE"
 
     def __str__(self) -> str:

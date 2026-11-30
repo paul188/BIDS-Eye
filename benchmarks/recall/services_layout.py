@@ -7,8 +7,9 @@ container. Two kinds of older layout are handled:
   services/fulltext/text_search.py): after use_either_layout(), an import such
   as `from services.fulltext import text_search` loads services/text_search.py;
 - a module that has since been renamed (OLD_NAMES): `from services.stores
-  import translated_queries` loads services/stores/query_cache.py, or
-  services/query_cache.py from a flat backend.
+  import open_searches` loads services/stores/translated_queries.py or
+  services/stores/query_cache.py, or services/query_cache.py from a flat backend.
+  open_search_parts() finds the classes inside it under either name.
 
 Both names then refer to the same module object, so patching one patches the
 other. With a current backend nothing changes.
@@ -33,25 +34,25 @@ GROUPS = {
     "catalogue": ("catalogue", "schema_capabilities", "catalogue_values"),
     "schema": ("tables", "check"),
     "results": ("rerank",),
-    "stores": ("interpretations", "translated_queries"),
+    "stores": ("saved_sql", "open_searches", "query_log"),
     "indexing": ("readme_profile", "dataset_description"),
 }
 
-# Current module name -> (its group before the rename, its name before the rename).
+# Current module name -> its (group, name) before each rename, newest first.
 OLD_NAMES = {
-    "word_form_counts": ("catalogue", "word_form_store"),
-    "interpretations": ("stores", "interpretation_store"),
-    "translated_queries": ("stores", "query_cache"),
-    "tables": ("catalogue", "tables"),
+    "word_form_counts": (("catalogue", "word_form_store"),),
+    "saved_sql": (("stores", "interpretations"), ("stores", "interpretation_store")),
+    "open_searches": (("stores", "translated_queries"), ("stores", "query_cache")),
+    "tables": (("catalogue", "tables"),),
     # check_schema was part of catalogue.py.
-    "check": ("catalogue", "catalogue"),
+    "check": (("catalogue", "catalogue"),),
     # The uncertain tier was part of fulltext/, its parts named tier_*.
-    "tier": ("fulltext", "uncertain_tier"),
-    "classify": ("fulltext", "tier_classify"),
-    "conditions": ("fulltext", "tier_conditions"),
-    "scanner": ("fulltext", "tier_scanner"),
-    "sex": ("fulltext", "tier_sex"),
-    "text": ("fulltext", "tier_text"),
+    "tier": (("fulltext", "uncertain_tier"),),
+    "classify": (("fulltext", "tier_classify"),),
+    "conditions": (("fulltext", "tier_conditions"),),
+    "scanner": (("fulltext", "tier_scanner"),),
+    "sex": (("fulltext", "tier_sex"),),
+    "text": (("fulltext", "tier_text"),),
 }
 
 
@@ -64,11 +65,11 @@ class _OlderLayout(importlib.abc.MetaPathFinder, importlib.abc.Loader):
         self._own_specs = {}
 
     def _target(self, group: str, module: str) -> str | None:
-        old_group, old_name = OLD_NAMES.get(module, (None, None))
+        old = OLD_NAMES.get(module, ())
         if self._flat:
-            candidates = [f"services.{module}"] + ([f"services.{old_name}"] if old_name else [])
+            candidates = [f"services.{module}"] + [f"services.{name}" for _, name in old]
         else:
-            candidates = [f"services.{old_group}.{old_name}"] if old_name else []
+            candidates = [f"services.{group}.{name}" for group, name in old]
         return next((c for c in candidates if importlib.util.find_spec(c) is not None), None)
 
     def find_spec(self, name, path=None, target=None):
@@ -111,6 +112,15 @@ def use_either_layout() -> bool:
     flat = importlib.util.find_spec("services.translate") is None
     sys.meta_path.append(_OlderLayout(flat))
     return flat
+
+
+def open_search_parts():
+    """(OpenSearch, open_search_store) of the backend on sys.path; older ones
+    call them CachedQuery and query_cache."""
+    from services.stores import open_searches
+    if hasattr(open_searches, "OpenSearch"):
+        return open_searches.OpenSearch, open_searches.open_search_store
+    return open_searches.CachedQuery, open_searches.query_cache
 
 
 def set_setting(name: str, value: str) -> None:

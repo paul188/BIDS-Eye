@@ -11,7 +11,8 @@ import sqlglot
 from sqlglot import exp
 
 from config.settings import settings_obj
-from services.uncertain import classify as tier_classify, scanner as tier_scanner, tier as ut
+from services.uncertain import classify as tier_classify, tier as ut
+from services.uncertain.fields.scanner import patterns as tier_scanner
 from services import asked
 from services.results.display import highlights
 from services.results.display.chips import describe
@@ -114,12 +115,13 @@ def test_field_strength_condition_gets_a_text_venue():
     assert select.startswith("SELECT DISTINCT o2.dataset_id FROM bids_objects AS o2 WHERE")
     assert "dataset_id = d.id" not in select and "MagneticFieldStrength" in select
     # Indexed words first, then the regex over the dataset's own text.
-    assert soft.probable.startswith("(d.search_tsv @@ to_tsquery('english', '7 | 7t | 7tesla | 7.0")
+    assert soft.probable.startswith("(d.search_tsv @@ to_tsquery('bidseye_english', '7 | 7t | 7tesla | 7.0")
     assert "readme_text" in soft.probable and "(7([.]0+)?)" in soft.probable
     assert "bids_objects" not in soft.probable   # no file part to keep
     # Recorded or not is asked only where the text names the value.
     assert soft.known.startswith(f"(({soft.probable}) AND EXISTS(SELECT 1 FROM bids_objects AS uk")
-    assert soft.weaker[-1].reason() == "field strength not in the file metadata; the title, description or README names 7 T"
+    assert soft.weaker[-1].reason() == ("magnetic field strength not in the file metadata; "
+                                       "the title, description or README names 7 T")
 
 
 def test_field_strength_with_a_file_part_keeps_it():
@@ -160,6 +162,26 @@ def test_manufacturer_and_model_conditions():
     assert _classify(unknown) is None
 
 
+def _rewritten(condition: str) -> str:
+    """*condition* as the rewriter leaves it: the scanner model under both keys."""
+    from services.translate.sql_rewriter import SqlRewriteService
+    sql = SqlRewriteService()._unify_scanner_model_key(_HEAD + condition)
+    assert "COALESCE" in sql
+    return sql[len(_HEAD):]
+
+
+@pytest.mark.parametrize("condition", [
+    PRISMA, PRISMA.replace("ManufacturerModelName", "ManufacturersModelName"), _rewritten(PRISMA)])
+def test_the_model_has_text_evidence_under_either_key_and_after_the_rewriter(condition):
+    model = _classify(condition)
+    assert model.kind == "sidecar" and "'(prisma <-> fit)'" in model.probable
+    # A model recorded under either key is a record: the README does not count then.
+    assert model.known.count("ModelName") == 2
+    assert model.weaker[-1].reason().endswith("names Prisma_fit")
+    [chip] = describe(_HEAD + condition)
+    assert (chip.field, chip.label, chip.text_words) == ("Scanner model", "Prisma_fit", ["Prisma fit"])
+
+
 @pytest.mark.parametrize("condition", [
     # Two files of one subject (a session at each strength): no text can say that.
     (f"EXISTS(SELECT 1 FROM bids_objects AS o_low WHERE o_low.dataset_id = d.id AND "
@@ -172,7 +194,7 @@ def test_manufacturer_and_model_conditions():
     # Negated: the dataset must not have it.
     f"NOT {STRENGTH_7T}",
     # A sidecar test mixed with something that is not a file subquery.
-    f"({STRENGTH_7T} OR d.search_tsv @@ to_tsquery('english', '7t'))",
+    f"({STRENGTH_7T} OR d.search_tsv @@ to_tsquery('bidseye_english', '7t'))",
 ])
 def test_other_sidecar_shapes_stay_hard(condition):
     assert _classify(condition) is None

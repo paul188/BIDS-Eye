@@ -163,7 +163,7 @@ def test_an_or_has_no_weaker_form_in_the_tier() -> None:
     sql = text_search.expand_text_search(
         "SELECT d.id FROM bids_datasets AS d WHERE text_match('drawings | art') GROUP BY d.id",
         papers=False).sql
-    assert "to_tsquery('english', 'drawings | art')" in sql
+    assert "to_tsquery('bidseye_english', 'drawings | art')" in sql
     # Its weaker form is the same search: no single word ("art") on its own.
     weaker = tier_text.relax_text_condition(text_search.Clause.read(sql_tree.parse(sql)), "d")
     assert weaker is None or "'(drawings | art)'" in weaker.sql()
@@ -326,7 +326,7 @@ def _rewrite(monkeypatch, description: str, model_where: Optional[str] = None, t
 def _negated_only(sql: str, word: str) -> bool:
     """Every full-text search for *word* in *sql* stands directly under a NOT."""
     import re
-    search = rf"d\.search_tsv @@ to_tsquery\('english', '{word}'\)"
+    search = rf"d\.search_tsv @@ to_tsquery\('bidseye_english', '{word}'\)"
     every = len(re.findall(search, sql, re.IGNORECASE))
     negated = len(re.findall(rf"\bNOT\s+\(?\s*{search}", sql, re.IGNORECASE))
     return every > 0 and every == negated
@@ -337,7 +337,7 @@ def test_a_negation_stays_hard_through_the_rewrite(monkeypatch, full_text, tier)
     sql, result, chips = _rewrite(monkeypatch, "memory but not sleep", tier=tier)
     # Also inside the tier's CASE: a sleep dataset is never "probably relevant".
     assert _negated_only(sql, "sleep")
-    assert "to_tsquery('english', 'memory')" in sql.lower()
+    assert "to_tsquery('bidseye_english', 'memory')" in sql.lower()
     labels = {(c.label, c.negated) for c in chips}
     assert ("“memory”", False) in labels and ("“sleep”", True) in labels
 
@@ -353,12 +353,12 @@ def test_the_fallback_for_an_empty_result_keeps_the_negation(monkeypatch, full_t
     _, result, _ = _rewrite(monkeypatch, "memory but not sleep", model_where=where, tier=False)
     relaxed = " ".join((result.relaxed_sql or "").split()).lower()
     assert "'memory'" not in relaxed            # the free-text part is what the fallback drops
-    assert "not d.search_tsv @@ to_tsquery('english', 'sleep')" in relaxed
+    assert "not d.search_tsv @@ to_tsquery('bidseye_english', 'sleep')" in relaxed
 
 
 def test_an_or_is_one_search_with_one_chip(monkeypatch, full_text) -> None:
     sql, result, chips = _rewrite(monkeypatch, "drawings or art")
-    assert "to_tsquery('english', 'drawings | art')" in sql.lower()
+    assert "to_tsquery('bidseye_english', 'drawings | art')" in sql.lower()
     assert "& art" not in sql and "drawings &" not in sql
     # No "matches only part of the search" tier: neither word alone is weaker.
     assert "missing:" not in sql
@@ -368,8 +368,8 @@ def test_an_or_is_one_search_with_one_chip(monkeypatch, full_text) -> None:
 
 def test_an_and_of_two_ors_is_two_conditions(monkeypatch, full_text) -> None:
     sql, _, chips = _rewrite(monkeypatch, "(drawings or art) and (music or dance)", tier=False)
-    assert ("d.search_tsv @@ to_tsquery('english', 'drawings | art') AND "
-            "d.search_tsv @@ to_tsquery('english', 'music | dance')") in sql
+    assert ("d.search_tsv @@ to_tsquery('bidseye_english', 'drawings | art') AND "
+            "d.search_tsv @@ to_tsquery('bidseye_english', 'music | dance')") in sql
     assert sorted(c.label for c in chips) == ["“drawings” or “art”", "“music” or “dance”"]
 
 

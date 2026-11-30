@@ -42,9 +42,10 @@ from __future__ import annotations
 
 import logging
 import re
-import unicodedata
 from functools import lru_cache
 from typing import Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
+
+from text_fold import fold
 
 log = logging.getLogger(__name__)
 
@@ -66,8 +67,6 @@ Word = List[str]
 Term = List[Word]
 
 _PART_RE = re.compile(r"[a-z0-9]+")
-_POSSESSIVE_RE = re.compile(r"['’`]s\b")
-_APOSTROPHE_RE = re.compile(r"['’`]")
 _PARENTHESES_RE = re.compile(r"\([^)]*\)")
 
 # Function words carry no search value; PostgreSQL drops them as well.
@@ -76,9 +75,10 @@ _STOPWORDS = frozenset({
     "the", "to", "with",
 })
 
-# Every word PostgreSQL's 'english' configuration drops from a text and from
-# a query (english.stop). split_words() keeps most of them, so a term can
-# read as more than is searched: "after seizure" is searched as "seizure".
+# Every word PostgreSQL's 'english' configuration drops from a query
+# (english.stop). The stored text keeps them (migration 0007). split_words()
+# keeps most of them, so a term can read as more than is searched: "after
+# seizure" is searched as "seizure".
 POSTGRES_STOPWORDS = frozenset("""
     i me my myself we our ours ourselves you your yours yourself yourselves he
     him his himself she her hers herself it its itself they them their theirs
@@ -163,21 +163,13 @@ MAX_DIAGNOSIS_ALTERNATIVES = 16
 
 # ── Tokenising ────────────────────────────────────────────────────────────────
 
-def _fold(text: str) -> str:
-    """Lower-case and strip accents, possessives and apostrophes."""
-    text = unicodedata.normalize("NFKD", text or "")
-    text = "".join(ch for ch in text if not unicodedata.combining(ch)).lower()
-    text = _POSSESSIVE_RE.sub("", text)
-    return _APOSTROPHE_RE.sub("", text)
-
-
 def split_words(term: str) -> Term:
     """Split one search term into words, each a list of alphanumeric parts.
 
     "Resting-state fMRI of the brain" → [["resting", "state"], ["fmri"], ["brain"]]
     """
     words: Term = []
-    for chunk in _fold(term).split():
+    for chunk in fold(term).split():
         parts = _PART_RE.findall(chunk)
         if not parts or (len(parts) == 1 and parts[0] in _STOPWORDS):
             continue
@@ -278,9 +270,17 @@ def _mentions_population(text: str) -> bool:
     )
 
 
+# Synonym types (SYNONYM_TYPES.md), in the order diagnosis_alternatives tries
+# them: exact names, abbreviations, narrower kinds, old names, misspellings.
+# Broader and related names are not searched: a text about mood disorders is
+# not about depression.
+_EXACT = 1
+_TEXT_ORDER = (1, 2, 4, 0, 3)
+
+
 @lru_cache(maxsize=1)
-def _vocabulary_strings() -> Dict[str, List[Tuple[str, float]]]:
-    """code → [(label or synonym, weight)], the label first.
+def _vocabulary_strings() -> Dict[str, List[Tuple[str, int]]]:
+    """code → [(label or synonym, synonym type)], the label first.
 
     Reuses the knowledge base the retriever has already parsed; parsing
     value_mappings.yaml a second time would cost several seconds. Without it
@@ -288,20 +288,22 @@ def _vocabulary_strings() -> Dict[str, List[Tuple[str, float]]]:
     search keeps the user's own words.
     """
     try:
-        from yaml_to_llamaindex import display_db, weight_db
+        from yaml_to_llamaindex import display_db, synonym_type_db
     except ImportError as exc:
         log.warning("curated vocabulary not available (%s); diagnoses are searched "
                     "without their synonyms", exc)
         return {}
 
-    weights = weight_db.get("diagnosis", {})
-    by_code: Dict[str, List[Tuple[str, float]]] = {}
+    types = synonym_type_db.get("diagnosis", {})
+    by_code: Dict[str, List[Tuple[str, int]]] = {}
     for string, code in display_db.get("diagnosis", {}).items():
-        by_code.setdefault(code, []).append((string, float(weights.get(string, 1.0))))
+        kind = int(types.get(string, _EXACT))
+        if kind in _TEXT_ORDER:
+            by_code.setdefault(code, []).append((string, kind))
     return by_code
 
 
-def _lookup_strings(code: str) -> List[Tuple[str, float]]:
+def _lookup_strings(code: str) -> List[Tuple[str, int]]:
     curated = _vocabulary_strings().get(code, [])
     if curated:
         return curated
@@ -354,7 +356,7 @@ def diagnosis_words(text: str) -> set:
 def diagnosis_qualifier(
     term: str,
     codes: Sequence[str],
-    lookup: Optional[Callable[[str], List[Tuple[str, float]]]] = None,
+    lookup: Optional[Callable[[str], List[Tuple[str, int]]]] = None,
 ) -> List[str]:
     """Words of *term* that name the disease but occur in no label or synonym of *codes*.
 
@@ -373,7 +375,7 @@ def diagnosis_qualifier(
     for code in codes:
         strings = lookup(code)
         found = found or bool(strings)
-        for string, _weight in strings:
+        for string, _type in strings:
             covered |= diagnosis_words(string)
         covered |= diagnosis_words(code)
     if not found:
@@ -386,7 +388,7 @@ def diagnosis_qualifier(
 
 def diagnosis_alternatives(
     term_to_codes: Mapping[str, Sequence[str]],
-    lookup: Optional[Callable[[str], List[Tuple[str, float]]]] = None,
+    lookup: Optional[Callable[[str], List[Tuple[str, int]]]] = None,
     limit: int = MAX_DIAGNOSIS_ALTERNATIVES,
 ) -> List[str]:
     """Search terms that back up a structured diagnosis filter.
@@ -417,7 +419,8 @@ def diagnosis_alternatives(
                 other_labels.append((_label_words(label), _MIN_TRUSTED_PART))
                 continue
             candidates.append((_label_words(label), _MIN_TRUSTED_PART))
-            for synonym, _weight in sorted(synonyms, key=lambda item: -item[1]):
+            searched = [item for item in synonyms if item[1] in _TEXT_ORDER]
+            for synonym, _type in sorted(searched, key=lambda item: _TEXT_ORDER.index(item[1])):
                 if not _mentions_population(synonym):
                     candidates.append((_label_words(synonym), _MIN_SYNONYM_PART))
     candidates.extend(other_labels)

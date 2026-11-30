@@ -19,8 +19,6 @@ from alembic.script import ScriptDirectory
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from exceptions.expected import ExpectedError
-
 _BACKEND = Path(__file__).resolve().parents[2]
 # The table in which Alembic records the revision of a database.
 _VERSION_TABLE = "alembic_version"
@@ -38,7 +36,7 @@ def declared_only(obj: Any, name: str | None, type_: str, reflected: bool,
     return not (reflected and compare_to is None)
 
 
-class SchemaRevisionError(ExpectedError):
+class SchemaRevisionError(Exception):
     """The database is not at the newest migration of this code.
 
     Raised at startup and not caught: the backend does not start until

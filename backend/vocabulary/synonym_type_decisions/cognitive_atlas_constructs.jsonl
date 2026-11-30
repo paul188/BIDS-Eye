@@ -1,0 +1,108 @@
+{"column": "cognitive_construct", "concept": "altruism", "synonyms": [{"term": "selflessness", "type": 1}]}
+{"column": "cognitive_construct", "concept": "anticipation", "synonyms": [{"term": "intuition", "type": 6, "note": "a different construct"}, {"term": "foreknowledge", "type": 6, "note": "knowing in advance, not expecting"}, {"term": "prescience", "type": 6, "note": "knowing in advance, not expecting"}, {"term": "foresight", "type": 6, "note": "ability to plan for the future, a different construct"}, {"term": "prediction", "type": 6, "note": "a different construct"}, {"term": "imaginative speculation", "type": 6, "note": "a different construct"}]}
+{"column": "cognitive_construct", "concept": "apparent_motion", "synonyms": [{"term": "apparent movement", "type": 1}]}
+{"column": "cognitive_construct", "concept": "audition", "synonyms": [{"term": "auditory", "type": 1}]}
+{"column": "cognitive_construct", "concept": "cognitive_effort", "synonyms": [{"term": "mental effort", "type": 1}]}
+{"column": "cognitive_construct", "concept": "cognitive_load", "synonyms": [{"term": "cognitive effort", "type": 6, "note": "a different construct (also its own concept)"}, {"term": "processing capacity", "type": 6, "note": "capacity, not the load placed on it"}]}
+{"column": "cognitive_construct", "concept": "consciousness", "synonyms": [{"term": "awareness", "type": 1}]}
+{"column": "cognitive_construct", "concept": "feedback_processing", "synonyms": [{"term": "feedback", "type": 1}]}
+{"column": "cognitive_construct", "concept": "fluid_intelligence", "synonyms": [{"term": "fluid reasoning", "type": 1}]}
+{"column": "cognitive_construct", "concept": "induction", "synonyms": [{"term": "inductive reasoning", "type": 6, "note": "a separate concept in the vocabulary"}]}
+{"column": "cognitive_construct", "concept": "inductive_reasoning", "synonyms": [{"term": "inductive inference", "type": 1}]}
+{"column": "cognitive_construct", "concept": "instrumental_conditioning", "synonyms": [{"term": "instrumental learning", "type": 1}, {"term": "operant conditioning", "type": 1}]}
+{"column": "cognitive_construct", "concept": "intermediate_term_memory", "synonyms": [{"term": "ITM", "type": 2, "note": "abbreviation"}]}
+{"column": "cognitive_construct", "concept": "kinaesthetic_representation", "synonyms": [{"term": "kinesthetic representation", "type": 1}]}
+{"column": "cognitive_construct", "concept": "kinesthesia", "synonyms": [{"term": "kinaesthesia", "type": 1}]}
+{"column": "cognitive_construct", "concept": "lexicon", "synonyms": [{"term": "vocabulary", "type": 1}]}
+{"column": "cognitive_construct", "concept": "long_term_memory", "synonyms": [{"term": "LTM", "type": 2, "note": "abbreviation"}]}
+{"column": "cognitive_construct", "concept": "melody", "synonyms": [{"term": "tune", "type": 1}]}
+{"column": "cognitive_construct", "concept": "motor_planning", "synonyms": [{"term": "movement planning", "type": 1}]}
+{"column": "cognitive_construct", "concept": "object_recognition", "synonyms": [{"term": "object identification", "type": 1}]}
+{"column": "cognitive_construct", "concept": "pavlovian_conditioning", "synonyms": [{"term": "classical conditioning", "type": 1}, {"term": "respondent conditioning", "type": 1}]}
+{"column": "cognitive_construct", "concept": "response_inhibition", "synonyms": [{"term": "motor inhibition", "type": 4, "note": "inhibition of motor responses specifically"}]}
+{"column": "cognitive_construct", "concept": "response_selection", "synonyms": [{"term": "action selection", "type": 1}, {"term": "motor execution", "type": 6, "note": "carrying out the response, a different stage"}]}
+{"column": "cognitive_construct", "concept": "retroactive_interference", "synonyms": [{"term": "retroactive inhibition", "type": 0, "note": "older name"}]}
+{"column": "cognitive_construct", "concept": "selective_attention", "synonyms": [{"term": "controlled attention", "type": 6, "note": "top-down/controlled attention, a different construct"}, {"term": "directed attention", "type": 6, "note": "voluntary (Kaplan) attention, a different construct"}]}
+{"column": "cognitive_construct", "concept": "sensory_memory", "synonyms": [{"term": "sensory-information store; sensory register", "type": 1}]}
+{"column": "cognitive_construct", "concept": "serial_processing", "synonyms": [{"term": "intermittent processing", "type": 6, "note": "a different construct"}, {"term": "sequential processing", "type": 1}]}
+{"column": "cognitive_construct", "concept": "short_term_memory", "synonyms": [{"term": "STM", "type": 2, "note": "abbreviation"}]}
+{"column": "cognitive_construct", "concept": "skill_acquisition", "synonyms": [{"term": "skill learning", "type": 1}]}
+{"column": "cognitive_construct", "concept": "somatosensation", "synonyms": [{"term": "somatosensory perception", "type": 1}]}
+{"column": "cognitive_construct", "concept": "theory_of_mind", "synonyms": [{"term": "mentalizing", "type": 1}]}
+{"column": "cognitive_construct", "concept": "optical_illusion", "synonyms": [{"term": "visual illusion", "type": 1}]}
+{"column": "cognitive_construct", "concept": "visual_masking", "synonyms": [{"term": "masking", "type": 5, "note": "masking in any modality"}]}
+{"column": "cognitive_construct", "concept": "word_generation", "synonyms": [{"term": "word production", "type": 5, "note": "any word production, incl. reading aloud and repetition"}]}
+{"column": "cognitive_construct", "concept": "word_repetition", "synonyms": [{"term": "overt repetition", "type": 5, "note": "overt repetition of anything, not only words"}]}
+{"column": "cognitive_construct", "concept": "set_shifting", "synonyms": [{"term": "mental set shifting", "type": 1}, {"term": "task set reconfiguration", "type": 4, "note": "the reconfiguration part of set shifting"}]}
+{"column": "cognitive_construct", "concept": "fear", "synonyms": [{"term": "acute threat", "type": 1}]}
+{"column": "cognitive_construct", "concept": "encoding", "synonyms": [{"term": "memory encoding", "type": 1}]}
+{"column": "cognitive_construct", "concept": "gustation_processing", "synonyms": [{"term": "gustation", "type": 1}]}
+{"column": "cognitive_construct", "concept": "articulatory_loop", "synonyms": [{"term": "phonological loop", "type": 1}]}
+{"column": "cognitive_construct", "concept": "cognitive_control", "synonyms": [{"term": "executive control", "type": 1}, {"term": "executive function", "type": 5, "note": "executive function is the wider set (planning, updating, ...)"}]}
+{"column": "cognitive_construct", "concept": "reward_processing", "synonyms": [{"term": "reinforcement", "type": 6, "note": "reinforcement learning concept, not reward processing"}, {"term": "reward", "type": 1}]}
+{"column": "cognitive_construct", "concept": "joint_attention", "synonyms": [{"term": "mutual knowledge", "type": 6, "note": "a different construct"}]}
+{"column": "cognitive_construct", "concept": "interference_resolution", "synonyms": [{"term": "interference control", "type": 1}]}
+{"column": "cognitive_construct", "concept": "semantic_information", "synonyms": [{"term": "semantic knowledge", "type": 1}]}
+{"column": "cognitive_construct", "concept": "deliberation", "synonyms": [{"term": "consideration", "type": 1}]}
+{"column": "cognitive_construct", "concept": "crossmodal", "synonyms": [{"term": "cross-modal", "type": 1}]}
+{"column": "cognitive_construct", "concept": "pain_habituation", "synonyms": [{"term": "pain adaptation", "type": 1}]}
+{"column": "cognitive_construct", "concept": "expectancy", "synonyms": [{"term": "expectation", "type": 1}, {"term": "reward prediction error", "type": 6, "note": "a learning signal, a different construct"}]}
+{"column": "cognitive_construct", "concept": "self_control", "synonyms": [{"term": "Self-regulation", "type": 5, "note": "self-regulation includes non-effortful regulation"}, {"term": "willpower", "type": 1}, {"term": "ego strength", "type": 6, "note": "a psychoanalytic construct, different"}, {"term": "self-discipline", "type": 1}]}
+{"column": "cognitive_construct", "concept": "curiosity", "synonyms": [{"term": "inquisitiveness", "type": 1}]}
+{"column": "cognitive_construct", "concept": "imagination", "synonyms": [{"term": "envisagement", "type": 0, "note": "rare name"}, {"term": "representation", "type": 5, "note": "mental representation, the parent concept"}, {"term": "mental conception", "type": 1}]}
+{"column": "cognitive_construct", "concept": "addiction", "synonyms": [{"term": "dependency", "type": 6, "note": "dependency is contrasted with addiction in the definition"}]}
+{"column": "cognitive_construct", "concept": "worldview", "synonyms": [{"term": "perspective", "type": 6, "note": "a different, generic concept"}]}
+{"column": "cognitive_construct", "concept": "inattentional_blindness", "synonyms": [{"term": "perceptual blindness", "type": 1}]}
+{"column": "cognitive_construct", "concept": "difference_threshold", "synonyms": [{"term": "just noticeable difference", "type": 1}, {"term": "JND", "type": 2, "note": "abbreviation"}]}
+{"column": "cognitive_construct", "concept": "attentional_blink", "synonyms": [{"term": "AB", "type": 2, "note": "abbreviation"}]}
+{"column": "cognitive_construct", "concept": "autonoesis", "synonyms": [{"term": "autonoetic consciousness", "type": 1}]}
+{"column": "cognitive_construct", "concept": "psychological_refractory_period", "synonyms": [{"term": "PRP", "type": 2, "note": "abbreviation"}]}
+{"column": "cognitive_construct", "concept": "noesis", "synonyms": [{"term": "noetic consciousness", "type": 1}]}
+{"column": "cognitive_construct", "concept": "impulsivity", "synonyms": [{"term": "impulsiveness", "type": 1}]}
+{"column": "cognitive_construct", "concept": "spontaneous_recovery", "synonyms": [{"term": "recovery", "type": 5, "note": "recovery of any kind"}]}
+{"column": "cognitive_construct", "concept": "blindsight", "synonyms": [{"term": "blind sight", "type": 1}]}
+{"column": "cognitive_construct", "concept": "attentional_bias", "synonyms": [{"term": "Attention bias", "type": 1}]}
+{"column": "cognitive_construct", "concept": "offensive_aggression", "synonyms": [{"term": "proactive aggression", "type": 1}]}
+{"column": "cognitive_construct", "concept": "effort_valuation", "synonyms": [{"term": "willingness to work", "type": 1}]}
+{"column": "cognitive_construct", "concept": "semantic_network", "synonyms": [{"term": "ontology", "type": 6, "note": "a formal knowledge structure, not the cognitive network"}]}
+{"column": "cognitive_construct", "concept": "restricted_behavior", "synonyms": [{"term": "repetitive behavior", "type": 6, "note": "the repetitive half of restricted/repetitive behaviors"}, {"term": "stereotyped behavior", "type": 1}]}
+{"column": "cognitive_construct", "concept": "irritability", "synonyms": [{"term": "anger", "type": 6, "note": "a different emotion"}, {"term": "agitation", "type": 6, "note": "a different state"}, {"term": "moodiness", "type": 6, "note": "mood swings, a different construct"}, {"term": "testy", "type": 1}, {"term": "grumpy", "type": 1}, {"term": "short tempered", "type": 1}]}
+{"column": "cognitive_construct", "concept": "lethargy", "synonyms": [{"term": "slow", "type": 6, "note": "slowness, not lack of energy"}, {"term": "socially withdrawn", "type": 6, "note": "social withdrawal, a different construct"}]}
+{"column": "cognitive_construct", "concept": "hyperactivity", "synonyms": [{"term": "restlessness", "type": 6, "note": "close but also inner/anxious restlessness"}, {"term": "movement", "type": 6, "note": "movement in general, not hyperactivity"}, {"term": "non-compliance", "type": 6, "note": "a different behavior"}]}
+{"column": "cognitive_construct", "concept": "internalizing", "synonyms": [{"term": "worry", "type": 4, "note": "one internalizing symptom"}, {"term": "anxiety", "type": 4, "note": "one internalizing symptom"}, {"term": "negativity", "type": 6, "note": "vague negative affect, not internalizing"}, {"term": "depression", "type": 4, "note": "one internalizing symptom"}]}
+{"column": "cognitive_construct", "concept": "externalizing", "synonyms": [{"term": "attribution bias", "type": 6, "note": "a different construct"}]}
+{"column": "cognitive_construct", "concept": "conduct_disorder", "synonyms": [{"term": "callous", "type": 6, "note": "a trait (callous-unemotional), not the disorder"}, {"term": "antisocial", "type": 6, "note": "antisocial behavior/personality, a different construct"}, {"term": "unemotional", "type": 6, "note": "a trait (callous-unemotional), not the disorder"}]}
+{"column": "cognitive_construct", "concept": "antisocial_personality", "synonyms": [{"term": "hermit", "type": 6, "note": "a reclusive person, asocial not antisocial"}, {"term": "introvert", "type": 6, "note": "introversion, a different trait"}]}
+{"column": "cognitive_construct", "concept": "defiance", "synonyms": [{"term": "disobedient", "type": 1}, {"term": "oppositional", "type": 1}]}
+{"column": "cognitive_construct", "concept": "social_phobia", "synonyms": [{"term": "embarrassment", "type": 6, "note": "an emotion, not the phobia"}]}
+{"column": "cognitive_construct", "concept": "agreeableness", "synonyms": [{"term": "kind", "type": 6, "note": "a single adjective, not the trait domain"}, {"term": "sympathetic", "type": 6, "note": "a single adjective, not the trait domain"}, {"term": "cooperative", "type": 6, "note": "a single adjective, not the trait domain"}, {"term": "warm", "type": 6, "note": "a single adjective, also an extraversion facet"}]}
+{"column": "cognitive_construct", "concept": "openness", "synonyms": [{"term": "imaginative", "type": 6, "note": "a single adjective, not the trait domain"}, {"term": "open", "type": 6, "note": "a single generic adjective"}, {"term": "curious", "type": 6, "note": "curiosity, a separate construct"}]}
+{"column": "cognitive_construct", "concept": "paranoia", "synonyms": [{"term": "delusional", "type": 5, "note": "delusions of any kind"}]}
+{"column": "cognitive_construct", "concept": "guilt", "synonyms": [{"term": "remorse", "type": 1}]}
+{"column": "cognitive_construct", "concept": "appetite", "synonyms": [{"term": "hunger", "type": 6, "note": "the physiological need, not the desire to eat"}]}
+{"column": "cognitive_construct", "concept": "fatigue", "synonyms": [{"term": "tiredness", "type": 1}]}
+{"column": "cognitive_construct", "concept": "suicidal_ideation", "synonyms": [{"term": "suicidal", "type": 5, "note": "covers suicidal behavior too"}, {"term": "suicidal thoughts", "type": 1}]}
+{"column": "cognitive_construct", "concept": "eating", "synonyms": [{"term": "appetite", "type": 6, "note": "a separate concept in the vocabulary"}, {"term": "food preference", "type": 4, "note": "one part (food preferences)"}]}
+{"column": "cognitive_construct", "concept": "sensory_defensiveness", "synonyms": [{"term": "sensitivity", "type": 5, "note": "sensitivity of any kind"}]}
+{"column": "cognitive_construct", "concept": "sensitivity_to_change", "synonyms": [{"term": "flexibility", "type": 6, "note": "cognitive flexibility, a different construct"}, {"term": "tolerance", "type": 6, "note": "a generic, different concept"}]}
+{"column": "cognitive_construct", "concept": "noise_sensitivity", "synonyms": [{"term": "auditory sensitivity", "type": 5, "note": "any auditory sensitivity, incl. hearing acuity"}]}
+{"column": "cognitive_construct", "concept": "loneliness", "synonyms": [{"term": "isolation", "type": 6, "note": "objective isolation, not the feeling"}, {"term": "solitary", "type": 6, "note": "being alone, not the feeling"}, {"term": "alone", "type": 6, "note": "being alone, not the feeling"}]}
+{"column": "cognitive_construct", "concept": "conflict_adaptation_effect", "synonyms": [{"term": "conflict adaptation", "type": 1}, {"term": "trial-to-trial conflict effect", "type": 1}]}
+{"column": "cognitive_construct", "concept": "exogenous_attention", "synonyms": [{"term": "stimulus-driven attention", "type": 1}]}
+{"column": "cognitive_construct", "concept": "punishment_processing", "synonyms": [{"term": "punish", "type": 1}, {"term": "negative feedback", "type": 5, "note": "negative feedback, the parent concept"}, {"term": "punishment", "type": 1}]}
+{"column": "cognitive_construct", "concept": "relational_comparison", "synonyms": [{"term": "relational matching", "type": 1}]}
+{"column": "cognitive_construct", "concept": "auditory_tone_detection", "synonyms": [{"term": "sound detection", "type": 1}, {"term": "tone detection", "type": 1}]}
+{"column": "cognitive_construct", "concept": "auditory_tone_discrimination", "synonyms": [{"term": "tone discrimination", "type": 1}, {"term": "sound discrimination", "type": 1}]}
+{"column": "cognitive_construct", "concept": "dyslexia", "synonyms": [{"term": "reading impairment", "type": 5, "note": "any reading impairment"}]}
+{"column": "cognitive_construct", "concept": "oddball_detection", "synonyms": [{"term": "outlier detection", "type": 6, "note": "a data-analysis term, not the cognitive process"}, {"term": "anomaly detection", "type": 6, "note": "a data-analysis term, not the cognitive process"}]}
+{"column": "cognitive_construct", "concept": "place_maintenance", "synonyms": [{"term": "scene maintenance", "type": 1}]}
+{"column": "cognitive_construct", "concept": "potential_monetary_reward", "synonyms": [{"term": "potential cash reward", "type": 1}]}
+{"column": "cognitive_construct", "concept": "response_execution", "synonyms": [{"term": "action execution", "type": 1}]}
+{"column": "cognitive_construct", "concept": "risk_processing", "synonyms": [{"term": "danger processing", "type": 6, "note": "danger/threat, not risk"}, {"term": "threat processing", "type": 6, "note": "threat processing, a different construct"}]}
+{"column": "cognitive_construct", "concept": "string_maintenance", "synonyms": [{"term": "consonant maintenance", "type": 4, "note": "consonant strings, one kind of string"}]}
+{"column": "cognitive_construct", "concept": "subjective_food_value", "synonyms": [{"term": "self-reported food pleasantness", "type": 4, "note": "a specific rating measure of food value"}, {"term": "self-reported food liking", "type": 4, "note": "a specific rating measure of food value"}]}
+{"column": "cognitive_construct", "concept": "auditory_tone_perception", "synonyms": [{"term": "sound perception", "type": 5, "note": "perception of any sound"}, {"term": "tone perception", "type": 1}]}
+{"column": "cognitive_construct", "concept": "decision_under_uncertainty", "synonyms": [{"term": "decision under ambiguity", "type": 4, "note": "ambiguity, one kind of uncertainty"}]}
+{"column": "cognitive_construct", "concept": "motor_praxis", "synonyms": [{"term": "Mpraxis", "type": 2, "note": "abbreviation"}, {"term": "Mouse Practice", "type": 1}]}
+{"column": "cognitive_construct", "concept": "processing_speed", "synonyms": [{"term": "speed", "type": 5, "note": "speed of anything"}, {"term": "mental speed", "type": 1}, {"term": "cognitive speed", "type": 1}]}
+{"column": "cognitive_construct", "concept": "chronesthesia", "synonyms": [{"term": "Mental time travel", "type": 6, "note": "the act enabled by chronesthesia, not the awareness"}]}

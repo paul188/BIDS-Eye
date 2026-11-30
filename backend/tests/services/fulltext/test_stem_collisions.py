@@ -55,9 +55,10 @@ def test_question_words_are_plain_words_without_repeats() -> None:
 
 
 def test_question_words_skip_tokens_that_are_not_plain_words_whole() -> None:
-    # No fragments: "Sjögren" is not "gren", "MP2RAGE" is not "rage".
+    # No fragments: "Sjögren" is not "gren", "MP2RAGE" is not "rage". Folded
+    # like the stored text, "Sjögren" is the plain word "sjogren".
     assert stem_collisions.question_words("Sjögren syndrome with MP2RAGE and T1w scans") == [
-        "syndrome", "scans"]
+        "sjogren", "syndrome", "scans"]
 
 
 def test_question_words_leave_out_stopwords_before_the_cap() -> None:
@@ -203,12 +204,14 @@ def test_the_exact_vectors_are_the_stemmed_ones_without_stemming() -> None:
     from remote import openneuro_metadata as meta
     from remote import paper_store
 
-    assert meta.EXACT_SEARCH_VECTOR_EXPRESSION == meta.SEARCH_VECTOR_EXPRESSION.replace(
-        "'english'", "'simple'")
-    assert "'english'" not in meta.EXACT_SEARCH_VECTOR_EXPRESSION
-    assert meta.EXACT_SEARCH_VECTOR_EXPRESSION.count("'simple'::regconfig") == 4
+    from services.fulltext.vectors import EXACT_TS_CONFIG, TEXT_CONFIG
+    stemmed, exact = f"'{TEXT_CONFIG}'", f"'{EXACT_TS_CONFIG}'"
+
+    assert meta.EXACT_SEARCH_VECTOR_EXPRESSION == meta.SEARCH_VECTOR_EXPRESSION.replace(stemmed, exact)
+    assert stemmed not in meta.EXACT_SEARCH_VECTOR_EXPRESSION
+    assert meta.EXACT_SEARCH_VECTOR_EXPRESSION.count(f"{exact}::regconfig") == 4
     assert paper_store.PAPER_EXACT_SEARCH_VECTOR_EXPRESSION == (
-        paper_store.PAPER_SEARCH_VECTOR_EXPRESSION.replace("'english'", "'simple'"))
+        paper_store.PAPER_SEARCH_VECTOR_EXPRESSION.replace(stemmed, exact))
 
 
 def test_the_word_forms_are_read_from_the_exact_vector() -> None:
@@ -271,16 +274,19 @@ def test_refresh_refuses_a_connection_without_a_transaction() -> None:
 
 
 def test_word_forms_stem_like_the_search_vector() -> None:
+    """The stemmed vectors read text with TEXT_CONFIG: TS_CONFIG's stemmer
+    without its stop words (migration 0007). The word forms are stemmed like
+    the queries they are compared with."""
     from remote import openneuro_metadata as meta
     from remote import paper_store
-    from services.fulltext.vectors import TS_CONFIG
+    from services.fulltext.vectors import TEXT_CONFIG, TS_CONFIG
 
     def configs(sql: str) -> set:
         return set(re.findall(r"to_ts(?:vector|query)\('(\w+)'", sql))
 
     vectors = [meta.SEARCH_VECTOR_EXPRESSION, paper_store.PAPER_SEARCH_VECTOR_EXPRESSION]
     for sql in vectors:
-        assert configs(sql) == {TS_CONFIG}
+        assert configs(sql) == {TEXT_CONFIG}
     for sql in (store._STEM_SQL, store._REFRESH_SQL, store._LOOKUP_SQL):
         assert configs(sql) == {TS_CONFIG}
 

@@ -98,7 +98,7 @@ def question_block(q, accs):
             "relevant_if": q["relevant_if"], "partially_if": q.get("partially_if"), "candidates": sorted(accs)}
 
 import yaml
-REQ = {r["id"]: r for r in yaml.safe_load(open("benchmarks/demand/requests.yaml"))["requests"]}
+REQ = {r["id"]: r for r in yaml.safe_load(open(f"{lib.G}/../../requests.yaml"))["requests"]}
 
 def to_judge(q):
     """Candidates that need reading: everything pooled except those the facts already decide."""

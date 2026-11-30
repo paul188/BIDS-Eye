@@ -68,6 +68,16 @@ TOKENIZERS: Dict[str, Callable[[str], List[str]]] = {
 
 # ── Part 1: which words are looked up ─────────────────────────────────────────
 
+def lookup_case(item: dict, words: Sequence[str]) -> dict:
+    """One question: the search words not looked up, and the trap checks it fails."""
+    looked_up = set(words)
+    missed = [w for w in item.get("search_words", []) if w not in looked_up]
+    traps = [f"misses {w}" for w in item.get("must_look_up", []) if w not in looked_up]
+    traps += [f"looks up {w}" for w in item.get("must_not_look_up", []) if w in looked_up]
+    checks = len(item.get("must_look_up", [])) + len(item.get("must_not_look_up", []))
+    return {"missed": missed, "trap_failures": traps, "trap_checks": checks}
+
+
 def score_lookup(items: Sequence[dict], tokenize: Callable[[str], List[str]]) -> dict:
     found = total = 0
     missed: List[str] = []
@@ -78,24 +88,13 @@ def score_lookup(items: Sequence[dict], tokenize: Callable[[str], List[str]]) ->
         words = tokenize(item["question"])
         looked_up += len(words)
         stop += sum(w in POSTGRES_STOPWORDS for w in words)
-        for w in item.get("search_words", []):
-            total += 1
-            if w in words:
-                found += 1
-            else:
-                missed.append(f"{item['id']}:{w}")
-        for w in item.get("must_look_up", []):
-            trap_total += 1
-            if w in words:
-                trap_hits += 1
-            else:
-                trap_bad.append(f"{item['id']} misses {w}")
-        for w in item.get("must_not_look_up", []):
-            trap_total += 1
-            if w in words:
-                trap_bad.append(f"{item['id']} looks up {w}")
-            else:
-                trap_hits += 1
+        case = lookup_case(item, words)
+        total += len(item.get("search_words", []))
+        found += len(item.get("search_words", [])) - len(case["missed"])
+        missed += [f"{item['id']}:{w}" for w in case["missed"]]
+        trap_total += case["trap_checks"]
+        trap_hits += case["trap_checks"] - len(case["trap_failures"])
+        trap_bad += [f"{item['id']} {t}" for t in case["trap_failures"]]
     return {"search_words_found": f"{found}/{total}", "missed": missed,
             "lookups_per_question": round(looked_up / max(len(items), 1), 1),
             "stopwords_looked_up": stop,

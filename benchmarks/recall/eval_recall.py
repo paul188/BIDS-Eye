@@ -79,7 +79,8 @@ def ndcg(returned: List[str], relevant: set, partial: set, depth: int = NDCG_DEP
 
 # ── run ───────────────────────────────────────────────────────────────────────
 
-async def _run(questions: List[dict], out: Path, backend_dir: str, label: str) -> None:
+async def _run(questions: List[dict], out: Path, backend_dir: str, label: str,
+               extra_meta: Optional[Dict[str, Any]] = None) -> None:
     sys.path.insert(0, backend_dir)
     from services_layout import use_either_layout  # older backends: flat services/
     use_either_layout()
@@ -87,7 +88,8 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str) -
     from settings import settings_obj
     from sqlalchemy import text
     from db.db import async_session_maker, engine
-    from services.stores.translated_queries import CachedQuery, query_cache
+    from services_layout import open_search_parts
+    open_search_type, open_search_store = open_search_parts()
     from services.translate.sql_rewriter import FALLBACK_SQL, build_page_sql
     from services.translate.text_to_sql import text_to_sql
     try:
@@ -137,7 +139,9 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str) -
         "database": f"{settings_obj.METADATA_DB_HOST}:{settings_obj.METADATA_DB_PORT}/{settings_obj.METADATA_DB_NAME}",
         "started": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "rerank_enabled": bool(rerank_settings and rerank_settings()["enabled"]),
+        **(extra_meta or {}),
     }
+    meta["database_state"] = await _database_state(engine)
     print(f"label={label!r} database={meta['database']}", file=sys.stderr, flush=True)
     # Warm up the same read-only capabilities as app startup without calling
     # main.lifespan().
@@ -162,7 +166,7 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str) -
         record: Dict[str, Any] = {"id": q["id"], "question": q["question"]}
         try:
             translation = await text_to_sql(q["question"])
-            cached = CachedQuery(
+            cached = open_search_type(
                 base_sql=translation.sql,
                 params=translation.params,
                 scored_filters=translation.scored_filters,
@@ -173,7 +177,7 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str) -
             for name in ("rank_query", "rank_tsquery", "relaxed_sql"):  # newer versions carry more ranking input
                 if hasattr(translation, name) and hasattr(cached, name):
                     setattr(cached, name, getattr(translation, name))
-            query_id = query_cache.put(cached)
+            query_id = open_search_store.put(cached)
             async with async_session_maker() as session:
                 await session.execute(text("SET TRANSACTION READ ONLY"))
                 total = await count_with_base_correction(
@@ -221,6 +225,20 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str) -
               f"{record['seconds']}s", file=sys.stderr, flush=True)
         out.write_text(json.dumps({"meta": meta, "results": results}, indent=1))
     print(f"wrote {out}", file=sys.stderr)
+
+
+async def _database_state(engine) -> Optional[Dict[str, Any]]:
+    """Which catalogue the run searched (benchmarks/tracking/state.py), so a
+    new crawl is not mistaken for a code change. None when it cannot be read."""
+    from dataclasses import asdict
+    sys.path.insert(0, str(HERE.parent))
+    try:
+        from tracking.state import StateError, database_state
+        async with engine.connect() as conn:
+            return asdict(await conn.run_sync(database_state))
+    except (ImportError, StateError) as exc:
+        print(f"database state not recorded: {exc}", file=sys.stderr)
+        return None
 
 
 # ── score ─────────────────────────────────────────────────────────────────────

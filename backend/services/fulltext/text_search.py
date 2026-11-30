@@ -7,7 +7,7 @@ generated SQL become conditions on the stored vectors (vectors.py).
 The SQL model writes text_match('...') placeholders (grammar in
 backend/vocabulary/text_terms.py). This module turns them into
 
-    d.search_tsv @@ to_tsquery('english', '<query>')
+    d.search_tsv @@ to_tsquery('bidseye_english', '<query>')
 
 and builds the query that ranks the result. The tsquery strings come from
 tsquery.py, the rank from ranking.py, the word counts from
@@ -38,8 +38,8 @@ things: "ageing" also finds "age", "weight" finds "T1-weighted". For a word
 whose forms were decided (backend/vocabulary/stem_collisions.py), a term also requires one of
 those forms on search_tsv_exact, the same vector without stemming:
 
-    (d.search_tsv @@ to_tsquery('english', 'ageing & mri')
-     AND d.search_tsv_exact @@ to_tsquery('simple', '(ageing | aging)'))
+    (d.search_tsv @@ to_tsquery('bidseye_english', 'ageing & mri')
+     AND d.search_tsv_exact @@ to_tsquery('bidseye_simple', '(ageing | aging)'))
 
 Always this shape: the stemmed match, then its guard, in one pair of
 parentheses. The stemmed match keeps the other words and the word distances;

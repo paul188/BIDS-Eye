@@ -1,27 +1,27 @@
-# BIDS-Eye handoff: state on 2026-11-30
+# BIDS-Eye handoff: state on 2026-11-30, evening
 
 For Paul, and for any Claude session, picking the work up on another machine.
-Written from GitHub, the Claude memory notes of all sessions on the sending machine, and
-the git state of every worktree there on 2026-11-30. It replaces the handoff of 2026-11-28.
-The server was **not** re-checked today: the live state in section 1 comes from the deploy
-notes. No server addresses or commands are in this file (public repository, pre-commit
-hook). They are in the private archive described in [section 10](#10-moving-to-another-machine).
+Written from GitHub, the Claude memory notes of all sessions on the sending machine, the
+git state of every branch and worktree there, and the server's deploy log (read only),
+all on 2026-11-30 around 21:00 UTC. It replaces the handoff of 2026-11-28 and the first
+version of this one (written at 11:30 UTC the same day). No server addresses or commands
+are in this file (public repository, pre-commit hook). They are in the private archive
+described in [section 10](#10-moving-to-another-machine).
 
 ## 1. Where things stand
 
-- **`main`** holds every PR of section 4 that was ready on 2026-11-30: #80, #82, #85
-  (= #81 rebased onto #82), #76, #75, #66, #72, and this handoff (#84), all merged that
-  day. The backend suite passes on it, ruff and mypy are clean.
-- **Nothing is lost on the sending machine.** Every worktree and local branch was compared
-  with GitHub on 2026-11-30. Work that existed only locally was pushed as PRs #80–#83 and
-  is merged, except the draft #83 (section 4). Old-history branches hold nothing GitHub
-  lacks (section 10).
-- **Live is `b2bbf56`** (backend, frontend and crawler image; deployed 2026-11-28 16:52 UTC
-  as `2a1efee`, the hash before the history rewrite of that evening). Database at
-  Alembic revision **0005**, which is also the newest revision on `main`.
-- **Not deployed:** everything merged since `b2bbf56` (section 3).
+- **`main` (`1aaeb12`)** holds everything merged up to PR #103. The backend suite passes on
+  it (about 2,590 passed with Postgres), ruff and mypy are clean.
+- **Live is `3f65aee`** (backend, deployed 2026-11-30 16:04 UTC; frontend from `71e2c79`,
+  15:55 UTC; crawler image rebuilt 16:40 UTC with the constraints of #100). Database at
+  Alembic revision **0005**. `main` is at **0009**: four migrations wait (section 3).
+- **Nothing is lost on the sending machine.** Every local branch and worktree was compared
+  with GitHub by patch, not by hash. Work that existed only there is now on GitHub:
+  two branches and three snapshots of uncommitted work (section 4, "Pushed for the
+  move"). The rest is either on GitHub already or old history before a rewrite, which
+  stays in the private archive (section 10).
 - **LLM providers:** on 2026-11-27 Gemini and Anthropic both refused for billing. Not
-  re-checked since. Without credit, a live search that is not in the interpretation cache
+  re-checked. Without credit, a live search that is not in the interpretation cache
   fails at the planner, and no benchmark that calls a model can run.
 - **Server flags (from the notes):** uncertain tier, paper search, exact word-form search
   and interpretation cache on; re-ranker off on purpose (it sends dataset text to an
@@ -57,7 +57,10 @@ hook). They are in the private archive described in [section 10](#10-moving-to-a
    `services/fulltext/tsquery.py`, and `services/asked.py` (what a condition asks: ages,
    sex, species, counts, field strengths). Chips, highlights, the uncertain tier and match
    reasons all read through these; no module-local regexes.
-7. **Text search** (`services/fulltext/`), **uncertain tier** (`services/uncertain/`),
+7. **Text search** (`services/fulltext/`): which texts are searched, at which weight, how a
+   card names them and which are embedded is declared once in
+   `backend/vocabulary/text_sources.py` (#94, #99, #103); the crawler builds the search
+   vectors' SQL from it. **Uncertain tier** (`services/uncertain/`),
    **evidence and match reasons** (`services/evidence/`, `services/results/`).
 8. **Search** (`services/search.py`, `search_runner.py`): paging, relaxed re-run,
    self-correction, interpretation cache. Every search is logged anonymously in
@@ -65,37 +68,56 @@ hook). They are in the private archive described in [section 10](#10-moving-to-a
 
 ## 3. Not deployed yet
 
-Merged after the live `b2bbf56`:
+Merged after the live backend `3f65aee`, in merge order:
 
 | PR | What | Deploy note |
 |---|---|---|
-| #71 | Sources return sqlglot expressions; the model's text stays text | no migration; prompt text byte-identical |
-| #79 | Named column comparisons; one `compare_columns()` for every source | no migration |
-| #80 | Tests of the word-form decisions; known vocabulary errors as strict xfails | tests only |
-| #82 | `value_types.py` (`AGE`, `FIELD_STRENGTH`); chip snapshot test; "other than" chips; `dx_status` as free text | chips change on 13 of 949 benchmark queries, all intended |
-| #85 | Uncertain fields in folders; scanner model under either sidecar key (bug fix); sidecar names from the vocabulary (was #81; supersedes #74, #77, #78) | chips change on 1 more query ("Scanner manufacturer: GE or Philips") |
-| #76 | Stores renamed (`saved_sql`, `open_searches`); `query_log` module | no behaviour change |
-| #75 | No home paths or owner login in files; pre-commit hook | **`.env` note below** |
-| #66 | Search response carries only the participant summary, counted in SQL | frontend and backend together |
-| #72 | Research reports, synonym measurement, summaries benchmark | benchmark/docs only; `benchmarks/synonyms` reads its database command from `BIDSEYE_PSQL` |
+| #92 | One text folding for questions and stored text (accents, apostrophes) | **migration 0006** (`bidseye_english`/`bidseye_simple` configurations, regenerates the search vectors); then `post_crawl.py --all --only word_forms` |
+| #99 | Search scopes and card wording from the text sources | **cards read differently:** "named in the title, labels, description or README summary" instead of "title or description" |
+| #95 | Matching uses the synonym types (#89) | behaviour change; not benchmarked |
+| #97 | Stored text keeps the stop words ("Down syndrome" keeps "down") | **migration 0007** (regenerates the search vectors again) |
+| #100, #104 | Crawler image: every pip call constrained; sqlglot installed | crawler image only; #100's part is already rebuilt |
+| #90 | The translation cache named for what it is; one module per app table | **migration 0008** (renames `query_interpretations` to `translation_cache`) |
+| #103 | Embeddings of dataset texts (sketch, not used by the search) | **migration 0009** (new table `bids_text_embeddings`); no behaviour change |
 
 Each deploy resets the interpretation cache once (it keys on a hash of the source). Before
 deploying, delete on the server every path deleted or renamed since the live commit, then
 run `alembic upgrade head` in a one-off container of the new image (the backend refuses
-to start below the newest revision). The deploy recipe, the nginx bind-mount rule and the
-rollback tags are in the private notes.
+to start below the newest revision). The notes say an automated session's
+`alembic upgrade head` on production was blocked by the permission classifier: plan for
+Paul to approve or run it. Benchmark #92, #95 and #97 (word forms, demand gold) before
+deploying them. The deploy recipe, the nginx bind-mount rule and the rollback tags are in
+the private notes.
 
-**When #75 is deployed:** the server `.env` must set `ADMIN_GITHUB_LOGINS` first, or the
-admin loses the daily-cap exemption (#75 makes the default empty).
-
-## 4. Open pull requests
-
-The ready PRs were merged on 2026-11-30 (section 3). Still open:
+## 4. Open pull requests and pushed branches
 
 | PR | Branch | What | State / what to do |
 |---|---|---|---|
-| #83 | `bench-schema` | one record format for benchmark runs (section 5) | **draft**: no benchmark uses it yet |
-| #14 | `remove-outdated-material` | removes unused material | conflicting. Decide what still goes (list in section 7), redo as a fresh PR or close |
+| #105 | `tool-config-pyproject` | ruff and mypy settings in a root `pyproject.toml` | mergeable |
+| #102 | `irregular-forms` | "mice" finds "mouse" | **migration numbered 0008, taken by #90**: renumber to 0010 (`down_revision` 0009), benchmark owed |
+| #101 | `capital-shorthands` | "ALL" as a shorthand; unknown shorthands searched by what they stand for | check against `main` |
+| #98 | `query-log-middleware` | `query_log` written by the request middleware, failed searches included | **migration numbered 0007, taken by #97**: renumber |
+| #93 | `drop-future-annotations` | drop `from __future__ import annotations` where unneeded | mergeable |
+| #84 | `handoff-2026-11-30` | this handoff | merge it |
+| #14 | `remove-outdated-material` | removes unused material | stale; decide what still goes (list in section 7), redo or close |
+
+Two open PRs (#102, #98) and one pushed snapshot (`wip/local-ror-places-2026-11-30`) add a
+migration with a number `main` already has. Whichever merges next takes 0010, the next
+0011, each pointing `down_revision` at the one before. Otherwise Alembic sees two heads.
+
+**Pushed for the move** (existed only on the sending machine; no PR yet):
+
+| Branch | What |
+|---|---|
+| `disease-shorthands` (`d6d945d`) | "List the diagnoses a shorthand stands for": a committed commit on `a32d1a8`, related to #101; check whether #101 already covers it, then PR or drop |
+| `search-unaccent-nostop` (`df8861c`) | an earlier take on accent folding and stop words (migration 0006 `bids_english`); **superseded by #92 and #97**, kept for reference |
+| `wip/local-ror-places-2026-11-30` | uncommitted work of the ROR places session: match site names to the Research Organization Registry offline (`ror_registry.py`, `site_aliases.yaml`, migration `0008_ror_names`, needs renumbering) |
+| `wip/site-match-names-2026-11-30` | uncommitted work of the site names session: cards name the matched site ("at McConnell Brain Imaging Centre, McGill University, Montreal") |
+| `wip/main-2026-11-30` | one `.gitignore` line: reference books as PDF stay local |
+
+The `wip/` branches are snapshots, not finished work: their sessions were still running
+when they were taken, and the tests were not run on them. Continue each on a new branch
+from it.
 
 ## 5. Benchmark pipeline: decided design and next steps
 
@@ -135,10 +157,13 @@ text-to-SQL path.
 7. **Old result files are not converted.** If the history is wanted, a one-off importer
    for recall/demand is enough (commit from the file name).
 
-**Open decision (Paul):** do item rows go into git? A demand run with SQL for 1,240
-questions is a few MB, and the repository is public. Suggestion: run records in git,
-item rows next to the repository (for example a folder synced to the server), except the
-small ones (word forms, phrases). Until decided, `items/` is git-ignored.
+**Decided (Paul, 2026-11-30):** benchmark runs go into git: `runs.jsonl` and `items/`
+are tracked. Watch the size of demand item files with SQL (several MB each).
+
+**Done (#83):** the `bench` and `llm` markers (skipped unless `--bench` / `--llm`), the
+`record` fixture that compares each item with the last logged run, word forms as the first
+user (six baselines), and the demand gold scored as a bench run
+(`benchmarks/demand/test_bench_demand.py`). There is **no demand baseline yet**.
 
 **Next steps, in order:**
 
@@ -146,19 +171,14 @@ small ones (word forms, phrases). Until decided, `items/` is git-ignored.
    section 7, the open items in the private live-search to-do file (re-check each on the
    current pipeline first), and the clause pilot's failures (`backend/tests/services/translate/test_plan_logic.py`
    already pins three as strict xfails).
-2. **pytest configuration:** register the `bench` and `llm` markers; keep benchmarks out
-   of the default `pytest` run (it must stay fast); `benchmarks/conftest.py` with the
-   `record` fixture (writes through `benchmarks/tracking`) and the `baseline` fixture
-   (per-item comparison against a baseline file in the repo). Note that
-   `benchmarks/phrases/test_expander.py` is an ordinary test that lives there today.
-3. **First user: word forms.** The label set and scorer exist (`benchmarks/word_forms/`).
-   Paul's blind labels cover p000–p189; p190–p266 are still open. Never show Paul the
-   model's answers or `label_set.json` before he is done labelling.
-4. **Then recall/demand:** `benchmarks/recall/eval_recall.py` and
-   `benchmarks/demand/record_run.py` already write `{meta, results}` per question; give
-   them the run record (database state and recording hash are the missing parts).
-   Recorded model answers (`replay_run.py`) make most code changes measurable without
-   model calls.
+2. **Record the first demand baseline** from a clean checkout (`--record`), then use it
+   for #92, #95, #97 and #102 before they are deployed.
+3. **Word forms:** the model step as an `llm` run replayed from a recording. Paul's blind
+   labels cover p000–p189; p190–p266 are still open. Never show Paul the model's answers
+   or `label_set.json` before he is done labelling.
+4. **Recall:** give `benchmarks/recall/eval_recall.py` the run record (database state and
+   recording hash). Recorded model answers (`replay_run.py`) make most code changes
+   measurable without model calls.
 5. **Then the components that have no gold set yet:** field patterns (scanner, sex, age
    regexes against real README sentences) and clause separation (`benchmarks/clauses/pilot/`
    is a draft without human review).
@@ -170,6 +190,19 @@ small ones (word forms, phrases). Until decided, `items/` is git-ignored.
 
 ## 6. Open work outside the benchmarks
 
+- **Embeddings (#103, a sketch):** the title and the LLM's README profile can be embedded
+  (`backend/services/indexing/text_embeddings.py`, `ingest/backfill/embed_texts.py embed`,
+  then `query "…"`). Never run with a real model. Next: run it on the server, measure what
+  it finds that the full-text search misses (demand gold), and choose the production
+  embedder: a local model (the backend image has none; sentence-transformers is the
+  unused `[embeddings]` extra, so the vocabulary retriever's BioLORD fallback is off live
+  too) or an embedding API. Later: LLM-written sentences per facet (population, task,
+  method), each embedded on its own.
+- **Text sources, follow-ups (#99):** the SQL prompt still describes `search_tsv` as "name,
+  description, study fields and README" (it also holds the LLM's texts); changing it
+  needs a benchmark. Scoring counts a match in an LLM-written text as the dataset
+  authors' statement (`TEXT_FROM_DATASET`). The cards name every text a match *could*
+  have come from; naming the one it did would need one search per weight.
 - **Crawler:** some S3 exports have no `dataset_description.json` (ds004560); they should
   fall back to the GraphQL indexer. About 285 datasets wait for the catch-up crawl.
 - **Read-only database role for generated SQL:** generated SQL runs as a superuser; the
@@ -258,7 +291,10 @@ small ones (word forms, phrases). Until decided, `items/` is git-ignored.
 
 - **Free replay** (no model calls; compiler, rewriter, text search and tier changes):
   `benchmarks/demand/replay_run.py --recording <recording.json>`. Recordings come from
-  `benchmarks/demand/record_run.py` and are kept privately (section 10).
+  `benchmarks/demand/record_run.py` and are kept privately (section 10). Score and log the
+  result with `python -m pytest benchmarks/demand --bench --demand-run <result.json> --record`:
+  it compares each request with the last logged run and fails when one finds fewer right
+  datasets (`benchmarks/demand/gold/README.md`).
 - **Gold run** (about 140 model calls): `benchmarks/recall/eval_recall.py run`, then
   `score … --truth benchmarks/demand/gold/requests_truth.json --held-out-file <empty file>`.
   It runs on the server against the live database, with the candidate code mounted.
@@ -348,32 +384,28 @@ archive (`hooks/`). Install both by pointing `core.hooksPath` at a folder holdin
 
 **Only on the sending machine, packed in a private archive**
 (`~/bids-eye-handoff-2026-11-30.tgz`; its `README.txt` says how to unpack). It contains
-server details and visitors' searches, so keep it private:
+server details, private benchmark results and old history that still holds the text the
+rewrites removed, so keep it private and never push from it:
 
 | What | In the archive |
 |---|---|
 | Claude memory notes of all sessions (server access and deploy history, Paul's rules, what each session left open) | `claude-memory/` |
-| Private and ignored files: live-search to-do, benchmark work folders (paper full texts, judge batches, gold work state, clause experiments), summaries results | `untracked/` |
-| Local-only git branches (snapshots of old main checkouts, branches on the history before the rewrites) | `local-branches.bundle` |
-| Uncommitted edits of the old `one-sql-reader` worktree (main has its own version; reference only) | `patches/` |
-| Commit maps old → new of the two history rewrites (to translate hashes in old notes) | `history-maps/` |
-| The pre-commit and pre-push hooks | `hooks/` |
+| Private and ignored files of the main checkout: benchmark results (demand, recall, easy, OpenNeuro facets), research notes, reports, a reference book | `untracked/` |
+| Every local branch of the sending machine, including old-history branches and the snapshots `wip/main-2026-11-27-*` (they hold private reports) | `local-branches.bundle` |
+| The commit map of the 2026-11-14 rewrite | `history-maps/` |
 
-Not in the archive: the SSH key and SSH config entry for the server, and the local `.env`
-files. Copy those by hand.
+Not in the archive: the SSH key and SSH config entry for the server, the local `.env`
+files, and the commit map of the 2026-11-28 rewrite (it was made on another machine).
+Copy those by hand. The repository's hooks are tracked (`.githooks/`, pre-commit and
+pre-push).
 
-**Local-only branches in the bundle** (none needs porting; kept for reference):
-
-| Branch | What |
-|---|---|
-| `backup/main-tree-2026-11-28` | snapshot of the old main checkout, incl. private files |
-| `port-snapshot` | snapshot used as the source of the 2026-11-28 ports |
-| `one-sql-reader` | old history; its five unported commits are now PR #82 |
-| `typed-conditions`, `deploy-name-search`, `frontend-blank-start-live`, `catalogue-class`, `deploy-tier-fence`, `codex/deterministic-cohort-sql` | old history; every commit has a twin on GitHub |
-| `backup/rebuild-folders-pre-rebase` | `rebuild-folders` before its rebase onto `445c818` |
+**Do not push the old local branches.** After the 2026-11-28 rewrite, which replaced home
+paths and the owner login in every commit, the sending machine's branches still held the
+old text. Every commit on them has a rewritten twin on GitHub (checked by message); what
+had none is in section 4 ("Pushed for the move").
 
 **For Claude on the new machine:** put the memory notes where Claude Code keeps a
 project's memory (`~/.claude/projects/<repository path with / replaced by ->/memory/`).
 `MEMORY.md` is the index. Notes name worktree paths of the sending machine; the branches
 they name are on GitHub unless this file says otherwise. Hashes in notes written before
-2026-11-28 evening are old: translate them with `history-maps/`.
+2026-11-28 evening are old ones.

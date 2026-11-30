@@ -114,7 +114,7 @@ cognitive_construct:
     definition_text: helping others in the absence of an immediately obvious reward.
     synonyms:
     - term: selflessness
-      weight: 0.7
+      type: 1
   altruistic_motivation:
     label: altruistic motivation
     standard_code: altruistic_motivation
@@ -216,17 +216,17 @@ cognitive_construct:
     - imagination
     synonyms:
     - term: intuition
-      weight: 0.7
+      type: 6
     - term: foreknowledge
-      weight: 0.7
+      type: 6
     - term: prescience
-      weight: 0.7
+      type: 6
     - term: foresight
-      weight: 0.7
+      type: 6
     - term: prediction
-      weight: 0.7
+      type: 6
     - term: imaginative speculation
-      weight: 0.7
+      type: 6
   apparent_motion:
     label: apparent motion
     standard_code: apparent_motion
@@ -238,7 +238,7 @@ cognitive_construct:
     - visual_perception
     synonyms:
     - term: apparent movement
-      weight: 0.7
+      type: 1
   apperception:
     label: apperception
     standard_code: apperception
@@ -395,7 +395,7 @@ cognitive_construct:
     - perception
     synonyms:
     - term: auditory
-      weight: 0.7
+      type: 1
   auditory_attention:
     label: auditory attention
     standard_code: auditory_attention
@@ -807,7 +807,7 @@ cognitive_construct:
     - effort
     synonyms:
     - term: mental effort
-      weight: 0.7
+      type: 1
   cognitive_heuristic:
     label: cognitive heuristic
     standard_code: cognitive_heuristic
@@ -825,9 +825,9 @@ cognitive_construct:
       along some continuum and within a theoretical maximum.
     synonyms:
     - term: cognitive effort
-      weight: 0.7
+      type: 6
     - term: processing capacity
-      weight: 0.7
+      type: 6
   cognitive_map:
     label: cognitive map
     standard_code: cognitive_map
@@ -954,7 +954,7 @@ cognitive_construct:
       \n"
     synonyms:
     - term: awareness
-      weight: 0.7
+      type: 1
   constancy:
     label: constancy
     standard_code: constancy
@@ -1501,7 +1501,7 @@ cognitive_construct:
     - reinforcement_learning
     synonyms:
     - term: feedback
-      weight: 0.7
+      type: 1
   filtering:
     label: filtering
     standard_code: filtering
@@ -1533,7 +1533,7 @@ cognitive_construct:
       \ experience, and education."
     synonyms:
     - term: fluid reasoning
-      weight: 0.7
+      type: 1
   focus:
     label: focus
     standard_code: focus
@@ -1795,7 +1795,7 @@ cognitive_construct:
       do not necessarily, lead to it
     synonyms:
     - term: inductive reasoning
-      weight: 0.7
+      type: 6
   inductive_reasoning:
     label: inductive reasoning
     standard_code: inductive_reasoning
@@ -1808,7 +1808,7 @@ cognitive_construct:
     - reasoning
     synonyms:
     - term: inductive inference
-      weight: 0.7
+      type: 1
   inference:
     label: inference
     standard_code: inference
@@ -1861,9 +1861,9 @@ cognitive_construct:
       and frequency (including the likelihood of reoccurrence at all).
     synonyms:
     - term: instrumental learning
-      weight: 0.7
+      type: 1
     - term: operant conditioning
-      weight: 0.7
+      type: 1
   instrumental_learning:
     label: instrumental learning
     standard_code: instrumental_learning
@@ -1927,7 +1927,7 @@ cognitive_construct:
     - memory
     synonyms:
     - term: ITM
-      weight: 0.7
+      type: 2
   internal_speech:
     label: internal speech
     standard_code: internal_speech
@@ -1997,7 +1997,7 @@ cognitive_construct:
     - kinesthesia
     synonyms:
     - term: kinesthetic representation
-      weight: 0.7
+      type: 1
   kinesthesia:
     label: kinesthesia
     standard_code: kinesthesia
@@ -2008,7 +2008,7 @@ cognitive_construct:
     - somatosensation
     synonyms:
     - term: kinaesthesia
-      weight: 0.7
+      type: 1
   knowledge:
     label: knowledge
     standard_code: knowledge
@@ -2088,7 +2088,7 @@ cognitive_construct:
     - language
     synonyms:
     - term: vocabulary
-      weight: 0.7
+      type: 1
   linguistic_competence:
     label: linguistic competence
     standard_code: linguistic_competence
@@ -2128,7 +2128,7 @@ cognitive_construct:
     - memory
     synonyms:
     - term: LTM
-      weight: 0.7
+      type: 2
   loss_aversion:
     label: loss aversion
     standard_code: loss_aversion
@@ -2168,7 +2168,7 @@ cognitive_construct:
       single entity.
     synonyms:
     - term: tune
-      weight: 0.7
+      type: 1
   memory:
     label: memory
     standard_code: memory
@@ -2257,7 +2257,7 @@ cognitive_construct:
     - action
     synonyms:
     - term: movement planning
-      weight: 0.7
+      type: 1
   motor_program:
     label: motor program
     standard_code: motor_program
@@ -2379,7 +2379,7 @@ cognitive_construct:
     - recognition
     synonyms:
     - term: object identification
-      weight: 0.7
+      type: 1
   olfaction:
     label: olfaction
     standard_code: olfaction
@@ -2448,9 +2448,9 @@ cognitive_construct:
     - spontaneous_recovery
     synonyms:
     - term: classical conditioning
-      weight: 0.7
+      type: 1
     - term: respondent conditioning
-      weight: 0.7
+      type: 1
   perception:
     label: perception
     standard_code: perception
@@ -2836,7 +2836,7 @@ cognitive_construct:
     - inhibition
     synonyms:
     - term: motor inhibition
-      weight: 0.7
+      type: 4
   response_selection:
     label: response selection
     standard_code: response_selection
@@ -2847,9 +2847,9 @@ cognitive_construct:
     - action
     synonyms:
     - term: action selection
-      weight: 0.7
+      type: 1
     - term: motor execution
-      weight: 0.7
+      type: 6
   retention:
     label: retention
     standard_code: retention
@@ -2887,7 +2887,7 @@ cognitive_construct:
     - interference
     synonyms:
     - term: retroactive inhibition
-      weight: 0.7
+      type: 0
   rhythm:
     label: rhythm
     standard_code: rhythm
@@ -3016,9 +3016,9 @@ cognitive_construct:
     - selective_control
     synonyms:
     - term: controlled attention
-      weight: 0.7
+      type: 6
     - term: directed attention
-      weight: 0.7
+      type: 6
   self_monitoring:
     label: self monitoring
     standard_code: self_monitoring
@@ -3072,7 +3072,7 @@ cognitive_construct:
     - memory
     synonyms:
     - term: sensory-information store; sensory register
-      weight: 0.7
+      type: 1
   sequence_learning:
     label: sequence learning
     standard_code: sequence_learning
@@ -3097,9 +3097,9 @@ cognitive_construct:
       operations is carried on at a time.
     synonyms:
     - term: intermittent processing
-      weight: 0.7
+      type: 6
     - term: sequential processing
-      weight: 0.7
+      type: 1
   serial_search:
     label: serial search
     standard_code: serial_search
@@ -3136,7 +3136,7 @@ cognitive_construct:
     - memory
     synonyms:
     - term: STM
-      weight: 0.7
+      type: 2
   skepticism:
     label: skepticism
     standard_code: skepticism
@@ -3160,7 +3160,7 @@ cognitive_construct:
     - implicit_learning_1
     synonyms:
     - term: skill learning
-      weight: 0.7
+      type: 1
   gestalt_grouping:
     label: Gestalt grouping
     standard_code: gestalt_grouping
@@ -3204,7 +3204,7 @@ cognitive_construct:
     - embodied_cognition
     synonyms:
     - term: somatosensory perception
-      weight: 0.7
+      type: 1
   source_memory:
     label: source memory
     standard_code: source_memory
@@ -3429,7 +3429,7 @@ cognitive_construct:
     - joint_attention
     synonyms:
     - term: mentalizing
-      weight: 0.7
+      type: 1
   thermosensation:
     label: thermosensation
     standard_code: thermosensation
@@ -3501,7 +3501,7 @@ cognitive_construct:
     - visual_perception
     synonyms:
     - term: visual illusion
-      weight: 0.7
+      type: 1
   visual_attention:
     label: visual attention
     standard_code: visual_attention
@@ -3536,7 +3536,7 @@ cognitive_construct:
       and/or time
     synonyms:
     - term: masking
-      weight: 0.7
+      type: 5
   visual_memory:
     label: visual memory
     standard_code: visual_memory
@@ -3620,7 +3620,7 @@ cognitive_construct:
       of extracting them from an outside source.  '
     synonyms:
     - term: word production
-      weight: 0.7
+      type: 5
   word_order:
     label: word order
     standard_code: word_order
@@ -3654,7 +3654,7 @@ cognitive_construct:
     definition_text: Overt pronounciation of auditorily presented words
     synonyms:
     - term: overt repetition
-      weight: 0.7
+      type: 5
   working_memory:
     label: working memory
     standard_code: working_memory
@@ -3717,9 +3717,9 @@ cognitive_construct:
     - task_switching
     synonyms:
     - term: mental set shifting
-      weight: 0.7
+      type: 1
     - term: task set reconfiguration
-      weight: 0.7
+      type: 4
   task_switching:
     label: task switching
     standard_code: task_switching
@@ -3804,7 +3804,7 @@ cognitive_construct:
     - negative_emotion
     synonyms:
     - term: acute threat
-      weight: 0.7
+      type: 1
   frustration:
     label: frustration
     standard_code: frustration
@@ -4034,7 +4034,7 @@ cognitive_construct:
     - memory
     synonyms:
     - term: memory encoding
-      weight: 0.7
+      type: 1
   episodic_buffer:
     label: episodic buffer
     standard_code: episodic_buffer
@@ -4190,7 +4190,7 @@ cognitive_construct:
     - perception
     synonyms:
     - term: gustation
-      weight: 0.7
+      type: 1
   memory_retrieval:
     label: memory retrieval
     standard_code: memory_retrieval
@@ -4230,7 +4230,7 @@ cognitive_construct:
     - working_memory
     synonyms:
     - term: phonological loop
-      weight: 0.7
+      type: 1
   central_executive:
     label: central executive
     standard_code: central_executive
@@ -4321,9 +4321,9 @@ cognitive_construct:
       representations such as goals or plans.
     synonyms:
     - term: executive control
-      weight: 0.7
+      type: 1
     - term: executive function
-      weight: 0.7
+      type: 5
   echoic_memory:
     label: echoic memory
     standard_code: echoic_memory
@@ -4346,9 +4346,9 @@ cognitive_construct:
     - addiction
     synonyms:
     - term: reinforcement
-      weight: 0.7
+      type: 6
     - term: reward
-      weight: 0.7
+      type: 1
   pain:
     label: pain
     standard_code: pain
@@ -4368,7 +4368,7 @@ cognitive_construct:
       later language and social development.
     synonyms:
     - term: mutual knowledge
-      weight: 0.7
+      type: 6
   behavioral_inhibition_cognitive:
     label: behavioral inhibition (cognitive)
     standard_code: behavioral_inhibition_cognitive
@@ -4403,7 +4403,7 @@ cognitive_construct:
     - working_memory
     synonyms:
     - term: interference control
-      weight: 0.7
+      type: 1
   updating:
     label: updating
     standard_code: updating
@@ -4440,7 +4440,7 @@ cognitive_construct:
       in an encyclopedia) and oneself.
     synonyms:
     - term: semantic knowledge
-      weight: 0.7
+      type: 1
   paraphasia:
     label: paraphasia
     standard_code: paraphasia
@@ -4496,7 +4496,7 @@ cognitive_construct:
       may then be followed by choice.
     synonyms:
     - term: consideration
-      weight: 0.7
+      type: 1
   thought:
     label: thought
     standard_code: thought
@@ -4518,7 +4518,7 @@ cognitive_construct:
     definition_text: A complex of two or more modality-specific [unimodal] stimuli
     synonyms:
     - term: cross-modal
-      weight: 0.7
+      type: 1
   unisensory:
     label: unisensory
     standard_code: unisensory
@@ -4587,7 +4587,7 @@ cognitive_construct:
     - pain
     synonyms:
     - term: pain adaptation
-      weight: 0.7
+      type: 1
   priming:
     label: priming
     standard_code: priming
@@ -4610,9 +4610,9 @@ cognitive_construct:
     - anticipation
     synonyms:
     - term: expectation
-      weight: 0.7
+      type: 1
     - term: reward prediction error
-      weight: 0.7
+      type: 6
   self_control:
     label: self control
     standard_code: self_control
@@ -4624,13 +4624,13 @@ cognitive_construct:
     - cognitive_control
     synonyms:
     - term: Self-regulation
-      weight: 0.7
+      type: 5
     - term: willpower
-      weight: 0.7
+      type: 1
     - term: ego strength
-      weight: 0.7
+      type: 6
     - term: self-discipline
-      weight: 0.7
+      type: 1
   embodied_cognition:
     label: embodied cognition
     standard_code: embodied_cognition
@@ -4651,7 +4651,7 @@ cognitive_construct:
       entity  '
     synonyms:
     - term: inquisitiveness
-      weight: 0.7
+      type: 1
   visual_awareness:
     label: visual awareness
     standard_code: visual_awareness
@@ -4670,11 +4670,11 @@ cognitive_construct:
     - mental_representation
     synonyms:
     - term: envisagement
-      weight: 0.7
+      type: 0
     - term: representation
-      weight: 0.7
+      type: 5
     - term: mental conception
-      weight: 0.7
+      type: 1
   addiction:
     label: addiction
     standard_code: addiction
@@ -4684,7 +4684,7 @@ cognitive_construct:
       or behavior to requiring it.
     synonyms:
     - term: dependency
-      weight: 0.7
+      type: 6
   self_talk:
     label: self talk
     standard_code: self_talk
@@ -4703,7 +4703,7 @@ cognitive_construct:
       and apply knowledge. '
     synonyms:
     - term: perspective
-      weight: 0.7
+      type: 6
   inattentional_blindness:
     label: inattentional blindness
     standard_code: inattentional_blindness
@@ -4713,7 +4713,7 @@ cognitive_construct:
     - inattention
     synonyms:
     - term: perceptual blindness
-      weight: 0.7
+      type: 1
   interoception:
     label: interoception
     standard_code: interoception
@@ -4741,9 +4741,9 @@ cognitive_construct:
     definition_text: the smallest detectable difference between two stimuli
     synonyms:
     - term: just noticeable difference
-      weight: 0.7
+      type: 1
     - term: JND
-      weight: 0.7
+      type: 2
   binocular_depth_cue:
     label: binocular depth cue
     standard_code: binocular_depth_cue
@@ -4775,7 +4775,7 @@ cognitive_construct:
       milliseconds after the first
     synonyms:
     - term: AB
-      weight: 0.7
+      type: 2
   change_blindness:
     label: change blindness
     standard_code: change_blindness
@@ -4833,7 +4833,7 @@ cognitive_construct:
     - episodic_memory
     synonyms:
     - term: autonoetic consciousness
-      weight: 0.7
+      type: 1
   psychological_refractory_period:
     label: psychological refractory period
     standard_code: psychological_refractory_period
@@ -4843,7 +4843,7 @@ cognitive_construct:
       within a few hundred milliseconds
     synonyms:
     - term: PRP
-      weight: 0.7
+      type: 2
   noesis:
     label: noesis
     standard_code: noesis
@@ -4854,7 +4854,7 @@ cognitive_construct:
     - consciousness
     synonyms:
     - term: noetic consciousness
-      weight: 0.7
+      type: 1
   impulsivity:
     label: impulsivity
     standard_code: impulsivity
@@ -4864,7 +4864,7 @@ cognitive_construct:
     - cognitive_control
     synonyms:
     - term: impulsiveness
-      weight: 0.7
+      type: 1
   binocular_rivalry:
     label: binocular rivalry
     standard_code: binocular_rivalry
@@ -4932,7 +4932,7 @@ cognitive_construct:
       as a function of time
     synonyms:
     - term: recovery
-      weight: 0.7
+      type: 5
   reinstatement:
     label: reinstatement
     standard_code: reinstatement
@@ -4948,7 +4948,7 @@ cognitive_construct:
       consciously aware of them
     synonyms:
     - term: blind sight
-      weight: 0.7
+      type: 1
   feature_integration:
     label: feature integration
     standard_code: feature_integration
@@ -5086,7 +5086,7 @@ cognitive_construct:
       biases related to emotional content in bottom-up-capture attention tasks. '
     synonyms:
     - term: Attention bias
-      weight: 0.7
+      type: 1
   reception_of_facial_communication:
     label: reception of facial communication
     standard_code: reception_of_facial_communication
@@ -5202,7 +5202,7 @@ cognitive_construct:
       in social status and dominance.
     synonyms:
     - term: proactive aggression
-      weight: 0.7
+      type: 1
   reward_valuation:
     label: reward valuation
     standard_code: reward_valuation
@@ -5223,7 +5223,7 @@ cognitive_construct:
       tendency to overcome response costs to obtain a reinforcer.
     synonyms:
     - term: willingness to work
-      weight: 0.7
+      type: 1
   reward_learning:
     label: reward learning
     standard_code: reward_learning
@@ -5242,7 +5242,7 @@ cognitive_construct:
     definition_text: Set of concepts and relations
     synonyms:
     - term: ontology
-      weight: 0.7
+      type: 6
   cognitive_training:
     label: cognitive training
     standard_code: cognitive_training
@@ -5274,9 +5274,9 @@ cognitive_construct:
       restricted behaviors may find it challenging to break away from habit or routine.
     synonyms:
     - term: repetitive behavior
-      weight: 0.7
+      type: 6
     - term: stereotyped behavior
-      weight: 0.7
+      type: 1
   social_motivation:
     label: social motivation
     standard_code: social_motivation
@@ -5291,17 +5291,17 @@ cognitive_construct:
       or having a short temper.
     synonyms:
     - term: anger
-      weight: 0.7
+      type: 6
     - term: agitation
-      weight: 0.7
+      type: 6
     - term: moodiness
-      weight: 0.7
+      type: 6
     - term: testy
-      weight: 0.7
+      type: 1
     - term: grumpy
-      weight: 0.7
+      type: 1
     - term: short tempered
-      weight: 0.7
+      type: 1
   lethargy:
     label: lethargy
     standard_code: lethargy
@@ -5310,9 +5310,9 @@ cognitive_construct:
       being socially withdrawn.
     synonyms:
     - term: slow
-      weight: 0.7
+      type: 6
     - term: socially withdrawn
-      weight: 0.7
+      type: 6
   hyperactivity:
     label: hyperactivity
     standard_code: hyperactivity
@@ -5321,11 +5321,11 @@ cognitive_construct:
       and commonly non-compliance
     synonyms:
     - term: restlessness
-      weight: 0.7
+      type: 6
     - term: movement
-      weight: 0.7
+      type: 6
     - term: non-compliance
-      weight: 0.7
+      type: 6
   inappropriate_speech:
     label: Inappropriate speech
     standard_code: inappropriate_speech
@@ -5342,13 +5342,13 @@ cognitive_construct:
       children.
     synonyms:
     - term: worry
-      weight: 0.7
+      type: 4
     - term: anxiety
-      weight: 0.7
+      type: 4
     - term: negativity
-      weight: 0.7
+      type: 6
     - term: depression
-      weight: 0.7
+      type: 4
   externalizing:
     label: externalizing
     standard_code: externalizing
@@ -5356,7 +5356,7 @@ cognitive_construct:
     definition_text: attributing cause to factors outside of the self
     synonyms:
     - term: attribution bias
-      weight: 0.7
+      type: 6
   conduct_disorder:
     label: conduct disorder
     standard_code: conduct_disorder
@@ -5366,11 +5366,11 @@ cognitive_construct:
       others or major age-appropriate norms are violated.
     synonyms:
     - term: callous
-      weight: 0.7
+      type: 6
     - term: antisocial
-      weight: 0.7
+      type: 6
     - term: unemotional
-      weight: 0.7
+      type: 6
   antisocial_personality:
     label: antisocial personality
     standard_code: antisocial_personality
@@ -5379,9 +5379,9 @@ cognitive_construct:
       the extent of injuring others or the interests of society in general
     synonyms:
     - term: hermit
-      weight: 0.7
+      type: 6
     - term: introvert
-      weight: 0.7
+      type: 6
   defiance:
     label: defiance
     standard_code: defiance
@@ -5390,9 +5390,9 @@ cognitive_construct:
       through behavior and attitude
     synonyms:
     - term: disobedient
-      weight: 0.7
+      type: 1
     - term: oppositional
-      weight: 0.7
+      type: 1
   obsession:
     label: obsession
     standard_code: obsession
@@ -5409,7 +5409,7 @@ cognitive_construct:
     - fear
     synonyms:
     - term: embarrassment
-      weight: 0.7
+      type: 6
   rigidity:
     label: rigidity
     standard_code: rigidity
@@ -5426,13 +5426,13 @@ cognitive_construct:
       \ warm and considerate.\r\n\r\nhttp://en.wikipedia.org/wiki/Agreeableness"
     synonyms:
     - term: kind
-      weight: 0.7
+      type: 6
     - term: sympathetic
-      weight: 0.7
+      type: 6
     - term: cooperative
-      weight: 0.7
+      type: 6
     - term: warm
-      weight: 0.7
+      type: 6
   openness:
     label: openness
     standard_code: openness
@@ -5443,11 +5443,11 @@ cognitive_construct:
       \ preference for variety, and intellectual curiosity.\r\n\r\nhttp://en.wikipedia.org/wiki/Openness_to_experience"
     synonyms:
     - term: imaginative
-      weight: 0.7
+      type: 6
     - term: open
-      weight: 0.7
+      type: 6
     - term: curious
-      weight: 0.7
+      type: 6
   psychosis:
     label: psychosis
     standard_code: psychosis
@@ -5465,7 +5465,7 @@ cognitive_construct:
       loses touch with reality.
     synonyms:
     - term: delusional
-      weight: 0.7
+      type: 5
   phonological_awareness:
     label: phonological awareness
     standard_code: phonological_awareness
@@ -5482,7 +5482,7 @@ cognitive_construct:
       significant responsibility for that violation.
     synonyms:
     - term: remorse
-      weight: 0.7
+      type: 1
   anhedonia:
     label: anhedonia
     standard_code: anhedonia
@@ -5495,7 +5495,7 @@ cognitive_construct:
     definition_text: the desire to eat food
     synonyms:
     - term: hunger
-      weight: 0.7
+      type: 6
   fatigue:
     label: fatigue
     standard_code: fatigue
@@ -5503,7 +5503,7 @@ cognitive_construct:
     definition_text: a feeling of weariness, tiredness, or lack of energy
     synonyms:
     - term: tiredness
-      weight: 0.7
+      type: 1
   suicidal_ideation:
     label: suicidal ideation
     standard_code: suicidal_ideation
@@ -5511,9 +5511,9 @@ cognitive_construct:
     definition_text: thoughts about or an unusual preoccupation with suicide
     synonyms:
     - term: suicidal
-      weight: 0.7
+      type: 5
     - term: suicidal thoughts
-      weight: 0.7
+      type: 1
   perfectionism:
     label: perfectionism
     standard_code: perfectionism
@@ -5528,9 +5528,9 @@ cognitive_construct:
     definition_text: An individual&#39;s preferences for food or general appetite.
     synonyms:
     - term: appetite
-      weight: 0.7
+      type: 6
     - term: food preference
-      weight: 0.7
+      type: 4
   sensory_defensiveness:
     label: sensory defensiveness
     standard_code: sensory_defensiveness
@@ -5540,7 +5540,7 @@ cognitive_construct:
       to neurotypical people.&#34;
     synonyms:
     - term: sensitivity
-      weight: 0.7
+      type: 5
   sensitivity_to_change:
     label: sensitivity to change
     standard_code: sensitivity_to_change
@@ -5549,9 +5549,9 @@ cognitive_construct:
       environment or situation.
     synonyms:
     - term: flexibility
-      weight: 0.7
+      type: 6
     - term: tolerance
-      weight: 0.7
+      type: 6
   noise_sensitivity:
     label: noise sensitivity
     standard_code: noise_sensitivity
@@ -5561,7 +5561,7 @@ cognitive_construct:
       individuals.
     synonyms:
     - term: auditory sensitivity
-      weight: 0.7
+      type: 5
   loneliness:
     label: loneliness
     standard_code: loneliness
@@ -5570,11 +5570,11 @@ cognitive_construct:
       \ isolation or lack of companionship.\r\n\r\nhttp://en.wikipedia.org/wiki/Loneliness"
     synonyms:
     - term: isolation
-      weight: 0.7
+      type: 6
     - term: solitary
-      weight: 0.7
+      type: 6
     - term: alone
-      weight: 0.7
+      type: 6
   phonological_processing:
     label: phonological processing
     standard_code: phonological_processing
@@ -5594,9 +5594,9 @@ cognitive_construct:
       \ 2010; Psychological Science). Thus:\r\n(iI-iC) "
     synonyms:
     - term: conflict adaptation
-      weight: 0.7
+      type: 1
     - term: trial-to-trial conflict effect
-      weight: 0.7
+      type: 1
   sentence_recognition:
     label: 'sentence recognition '
     standard_code: sentence_recognition
@@ -5684,7 +5684,7 @@ cognitive_construct:
     - oddball_detection
     synonyms:
     - term: stimulus-driven attention
-      weight: 0.7
+      type: 1
   object_based_attention:
     label: object-based attention
     standard_code: object_based_attention
@@ -5789,11 +5789,11 @@ cognitive_construct:
     - negative_feedback_processing
     synonyms:
     - term: punish
-      weight: 0.7
+      type: 1
     - term: negative feedback
-      weight: 0.7
+      type: 5
     - term: punishment
-      weight: 0.7
+      type: 1
   shape_recognition:
     label: shape recognition
     standard_code: shape_recognition
@@ -5810,7 +5810,7 @@ cognitive_construct:
     - feature_comparison
     synonyms:
     - term: relational matching
-      weight: 0.7
+      type: 1
   animacy_decision:
     label: animacy decision
     standard_code: animacy_decision
@@ -5831,9 +5831,9 @@ cognitive_construct:
     - auditory_tone_discrimination
     synonyms:
     - term: sound detection
-      weight: 0.7
+      type: 1
     - term: tone detection
-      weight: 0.7
+      type: 1
   auditory_tone_discrimination:
     label: auditory tone discrimination
     standard_code: auditory_tone_discrimination
@@ -5845,9 +5845,9 @@ cognitive_construct:
     - auditory_perception
     synonyms:
     - term: tone discrimination
-      weight: 0.7
+      type: 1
     - term: sound discrimination
-      weight: 0.7
+      type: 1
   body_maintenance:
     label: body maintenance
     standard_code: body_maintenance
@@ -5915,7 +5915,7 @@ cognitive_construct:
       or can be present from birth (developmental dyslexia).
     synonyms:
     - term: reading impairment
-      weight: 0.7
+      type: 5
   feature_comparison:
     label: feature comparison
     standard_code: feature_comparison
@@ -5985,9 +5985,9 @@ cognitive_construct:
     - detection
     synonyms:
     - term: outlier detection
-      weight: 0.7
+      type: 6
     - term: anomaly detection
-      weight: 0.7
+      type: 6
   pattern_maintenance:
     label: pattern maintenance
     standard_code: pattern_maintenance
@@ -6006,7 +6006,7 @@ cognitive_construct:
     - working_memory_maintenance
     synonyms:
     - term: scene maintenance
-      weight: 0.7
+      type: 1
   positive_feedback_processing:
     label: positive feedback processing
     standard_code: positive_feedback_processing
@@ -6039,7 +6039,7 @@ cognitive_construct:
     - reward_learning
     synonyms:
     - term: potential cash reward
-      weight: 0.7
+      type: 1
   proactive_control:
     label: proactive control
     standard_code: proactive_control
@@ -6086,7 +6086,7 @@ cognitive_construct:
     - action
     synonyms:
     - term: action execution
-      weight: 0.7
+      type: 1
   reward_anticipation:
     label: reward anticipation
     standard_code: reward_anticipation
@@ -6105,9 +6105,9 @@ cognitive_construct:
       risk associated with a stimulus
     synonyms:
     - term: danger processing
-      weight: 0.7
+      type: 6
     - term: threat processing
-      weight: 0.7
+      type: 6
   selective_control:
     label: selective control
     standard_code: selective_control
@@ -6142,7 +6142,7 @@ cognitive_construct:
     - working_memory_maintenance
     synonyms:
     - term: consonant maintenance
-      weight: 0.7
+      type: 4
   task_difficulty:
     label: task difficulty
     standard_code: task_difficulty
@@ -6442,9 +6442,9 @@ cognitive_construct:
     - subjective_value_judgment
     synonyms:
     - term: self-reported food pleasantness
-      weight: 0.7
+      type: 4
     - term: self-reported food liking
-      weight: 0.7
+      type: 4
   response_bias:
     label: response bias
     standard_code: response_bias
@@ -6619,9 +6619,9 @@ cognitive_construct:
     - auditory_perception
     synonyms:
     - term: sound perception
-      weight: 0.7
+      type: 5
     - term: tone perception
-      weight: 0.7
+      type: 1
   vocal_response_execution:
     label: vocal response execution
     standard_code: vocal_response_execution
@@ -6664,7 +6664,7 @@ cognitive_construct:
     - decision
     synonyms:
     - term: decision under ambiguity
-      weight: 0.7
+      type: 4
   context_representation:
     label: context representation
     standard_code: context_representation
@@ -6698,9 +6698,9 @@ cognitive_construct:
       \ any other WebCNP task."
     synonyms:
     - term: Mpraxis
-      weight: 0.7
+      type: 2
     - term: Mouse Practice
-      weight: 0.7
+      type: 1
   processing_speed:
     label: processing speed
     standard_code: processing_speed
@@ -6710,11 +6710,11 @@ cognitive_construct:
     - fluid_intelligence
     synonyms:
     - term: speed
-      weight: 0.7
+      type: 5
     - term: mental speed
-      weight: 0.7
+      type: 1
     - term: cognitive speed
-      weight: 0.7
+      type: 1
   sound_perception:
     label: sound perception
     standard_code: sound_perception
@@ -6746,7 +6746,7 @@ cognitive_construct:
       humans to be constantly aware of the past and the future.
     synonyms:
     - term: Mental time travel
-      weight: 0.7
+      type: 6
   arousal_emotion:
     label: arousal (emotion)
     standard_code: arousal_emotion
