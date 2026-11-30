@@ -22,7 +22,7 @@ With each search its query is kept too (query_state), so a reopened search
 gets a fresh query_id and its later pages, as long as the translating code
 has not changed since (saved_sql.pipeline_version).
 
-query_log (database/app_tables.py QueryLog) stays anonymous: nothing here points at it.
+query_log (database/tables/query_log.py) stays anonymous: nothing here points at it.
 """
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from exceptions.domain import DomainError
-from database.app_tables import SearchHistoryConsent, SearchHistoryEntry
+from database.tables.search_history import SearchHistoryConsent, SearchHistoryEntry
 from routers.schemas import HistoryEntry, HistoryEntrySummary, QueryResponse
 from services.stores.saved_sql import pipeline_version
 from services.stores.open_searches import SavedQuery, open_search_store

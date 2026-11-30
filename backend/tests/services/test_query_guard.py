@@ -241,29 +241,31 @@ def test_writes_locks_and_batches_are_refused(sql: str, words: str) -> None:
 
 # ── only the dataset catalogue ────────────────────────────────────────────────
 # The app's own tables share the database: query_log (other users' questions)
-# and query_interpretations. A question can steer the model into reading them,
+# and translation_cache. A question can steer the model into reading them,
 # e.g. one character at a time through EXISTS. The "users" cases below stand for
 # any table outside the catalogue (production had one until November 2026).
 
+def _app_models() -> list[type]:
+    from database import tables  # the app's own tables, not the catalogue
+    return [cls for module in tables.MODULES for cls in vars(module).values()
+            if isinstance(cls, type) and cls.__module__ == module.__name__ and hasattr(cls, "__tablename__")]
+
+
 def _app_tables() -> list[str]:
-    from database import app_tables  # the app's own tables, not the catalogue
-    return sorted({cls.__tablename__ for cls in vars(app_tables).values()
-                   if isinstance(cls, type) and cls.__module__ == "database.app_tables" and hasattr(cls, "__tablename__")})
+    return sorted({cls.__tablename__ for cls in _app_models()})
 
 
 def test_the_app_tables_are_known() -> None:
-    assert {"query_log", "query_interpretations"} <= set(_app_tables())
+    assert {"query_log", "translation_cache", "search_history", "search_history_consents"} <= set(_app_tables())
 
 
 def test_no_app_table_holds_a_user() -> None:
     # The privacy notice (frontend/src/components/CookieBanner.vue) says the
     # server stores nothing about a user.
-    from database import app_tables
-    for cls in vars(app_tables).values():
-        if isinstance(cls, type) and cls.__module__ == "database.app_tables" and hasattr(cls, "__tablename__"):
-            columns = {c.name for c in cls.__table__.columns}
-            assert not columns & {"github_login", "github_email", "email", "user", "user_id"}, (
-                cls.__tablename__, columns)
+    for cls in _app_models():
+        columns = {c.name for c in cls.__table__.columns}
+        assert not columns & {"github_login", "github_email", "email", "user", "user_id"}, (
+            cls.__tablename__, columns)
 
 
 @pytest.mark.parametrize("table", _app_tables())

@@ -38,7 +38,7 @@ from typing import AsyncGenerator
 from fastapi import Depends, FastAPI
 
 import db.models  # noqa: F401 — registers models with Base.metadata
-import database.app_tables  # noqa: F401 — registers backend-only models (query_log, etc.)
+import database.tables  # noqa: F401 — registers backend-only models (translation_cache, query_log, …)
 import llm_client
 import request_log
 from database import worker as worker_db
