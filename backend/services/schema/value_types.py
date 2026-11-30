@@ -16,9 +16,10 @@ the generated SQL has used so far: an age is never compared with LIKE, but
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from enum import Enum
-from typing import FrozenSet, Optional, Tuple
+from typing import Callable, FrozenSet, List, Optional, Tuple
 
 
 class Comparison(str, Enum):
@@ -83,3 +84,42 @@ class AgeType(NumberType):
 AGE = AgeType(unit="years", low=0.0, high=120.0)
 # The columns that hold an age: a participant's, and a dataset's youngest and oldest.
 AGE_COLUMNS = ("age", "age_min", "age_max")
+
+
+@dataclass(frozen=True)
+class FieldStrengthType(NumberType):
+    """Scanner field strengths in tesla, as the file sidecars record them."""
+    key: str = "MagneticFieldStrength"   # the sidecar key (bids_objects.other_entities)
+    # The strengths scanners are sold at: a range asks for those inside it.
+    nominal: Tuple[float, ...] = ()
+    symbol: str = "T"
+
+    def nominal_allowed(self, allows: Callable[[float], bool]) -> List[float]:
+        return [value for value in self.nominal if allows(value)]
+
+    def written(self, value: float) -> str:
+        """As a README writes it, one word: "7T", "1.5T"."""
+        return f"{value:g}{self.symbol}"
+
+    def shown(self, value: float) -> str:
+        """As a card shows it: "7 T"."""
+        return f"{value:g} {self.symbol}"
+
+    def number_forms(self, value: float) -> List[str]:
+        """How a text writes the number: 7 as "7" and "7.0", 1.5 also as "1,5"."""
+        number = f"{value:g}"
+        forms = [number, f"{value:.1f}"]
+        if "." in number:
+            forms.append(number.replace(".", ","))
+        return list(dict.fromkeys(forms))
+
+    def written_value(self, phrase: str) -> Optional[float]:
+        """The strength a phrase names on its own ("7T", "7 tesla", "1.5-Tesla"), else None."""
+        found = _STRENGTH_PHRASE_RE.match(phrase)
+        return float(found.group(1)) if found else None
+
+
+_STRENGTH_PHRASE_RE = re.compile(r"^\s*(\d+(?:\.\d+)?)\s*-?\s*(?:t|tesla)\s*$", re.IGNORECASE)
+
+FIELD_STRENGTH = FieldStrengthType(
+    unit="tesla", low=0.0, nominal=(0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 4.7, 7.0, 9.4, 10.5, 11.7, 14.0))

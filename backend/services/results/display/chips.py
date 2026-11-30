@@ -41,6 +41,7 @@ from services.results.display.values import (
 )
 from services.schema import tables as _tables
 from services.schema.tables import About
+from services.schema.value_types import FIELD_STRENGTH
 from services.translate.sql_rewriter import FALLBACK_SQL
 
 
@@ -64,7 +65,7 @@ def _venue_words(node) -> List[str]:
     sex = asked.sex(node)
     if sex:
         words.extend(tier_sex.text_words(sex))
-    words.extend(f"{strength:g}T" for strength in asked.field_strengths(node))
+    words.extend(FIELD_STRENGTH.written(strength) for strength in asked.field_strengths(node))
     for key in ("Manufacturer", "ManufacturerModelName"):
         values = sql_tree.compared_values(node, json_key=key)
         if values:

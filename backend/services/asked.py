@@ -25,15 +25,12 @@ from services import sql_tree
 from services.fulltext.text_search import Clause
 from services.fulltext.tsquery import is_near, query_phrases
 from services.schema import tables as _tables
-from services.schema.value_types import AGE, AGE_COLUMNS
+from services.schema.value_types import AGE, AGE_COLUMNS, FIELD_STRENGTH
 from services.sql_tree import Bounds
 
 # A participant's age, and the dataset's range of them.
 # The stored codes that name one sex.
 ONE_SEX = ("female", "male")
-FIELD_STRENGTH_KEY = "MagneticFieldStrength"
-# The strengths scanners are sold at; a range asks for the ones inside it.
-NOMINAL_TESLA = (0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 4.7, 7.0, 9.4, 10.5, 11.7, 14.0)
 # What a count can count, in the order a chip prefers them.
 COUNTED_COLUMNS = ("subject", "participant_id", "session", "run")
 PLACE_COLUMNS = ("city", "region", "country")
@@ -222,12 +219,12 @@ def field_strengths(node: Any) -> List[float]:
     """The nominal strengths a field-strength condition asks for: "> 6.5 AND
     < 7.5" → [7.0], "= 1.5" → [1.5], "≥ 3" → [3.0, 4.0, …]."""
     bounds = sql_tree.compared_bounds(
-        node, lambda side: sql_tree.compares(side, json_key=FIELD_STRENGTH_KEY))
+        node, lambda side: sql_tree.compares(side, json_key=FIELD_STRENGTH.key))
     if bounds is None:
         return []
     if bounds.exact is not None:
         return [bounds.exact]
-    return [t for t in NOMINAL_TESLA if bounds.allows(t)]
+    return FIELD_STRENGTH.nominal_allowed(bounds.allows)
 
 
 def size_bounds(node: Any) -> Optional[Bounds]:
