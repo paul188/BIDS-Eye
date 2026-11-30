@@ -5,8 +5,9 @@
 # in the gold benchmark, matched by the generic-api-key rule.
 d781d3826f598767912aa9cf08eff261dd0ec1c3:benchmarks/demand/gold/pipeline/assemble.py:generic-api-key:90
 
-# "key": "grade_2_xanthoastrocytoma" and other vocabulary concept names with digits in
-# backend/vocabulary/synonym_type_decisions/ (the field is called "concept" since).
+# Vocabulary concept names with digits (grade_2_xanthoastrocytoma) under a field named
+# key in backend/vocabulary/synonym_type_decisions/; the field is called concept since.
+# The last line is an earlier wording of this comment that quoted the pattern.
 45045513a6dc9838ba01d1ec9d1c6910b6b9af52:backend/vocabulary/synonym_type_decisions/datatype_suffix_handedness_sex.jsonl:generic-api-key:29
 45045513a6dc9838ba01d1ec9d1c6910b6b9af52:backend/vocabulary/synonym_type_decisions/diagnosis_a.jsonl:generic-api-key:78
 67d193eb10381ea1bd282db3197989b6c1670de9:backend/vocabulary/synonym_type_decisions/datatype_suffix_handedness_sex.jsonl:generic-api-key:29
@@ -16,3 +17,4 @@ d781d3826f598767912aa9cf08eff261dd0ec1c3:benchmarks/demand/gold/pipeline/assembl
 67d193eb10381ea1bd282db3197989b6c1670de9:backend/vocabulary/synonym_type_decisions/task_13.jsonl:generic-api-key:23
 67d193eb10381ea1bd282db3197989b6c1670de9:backend/vocabulary/synonym_type_decisions/task_13.jsonl:generic-api-key:64
 67d193eb10381ea1bd282db3197989b6c1670de9:backend/vocabulary/synonym_type_decisions/task_13.jsonl:generic-api-key:65
+799cd0d99074b694a1fee51ff99d6a1470699be0:.gitleaksignore:generic-api-key:8
