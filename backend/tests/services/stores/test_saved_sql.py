@@ -11,7 +11,7 @@ _BACKEND = Path(store.__file__).resolve().parents[2]
 _ROOT = _BACKEND.parent
 # Imported by the translation, but they only define the shape of rows and
 # responses (see saved_sql._VERSION_FILES).
-_NOT_TRANSLATION = {_BACKEND / "database" / "app_tables.py", _BACKEND / "routers" / "schemas.py",
+_NOT_TRANSLATION = {*(_BACKEND / "database" / "tables").glob("*.py"), _BACKEND / "routers" / "schemas.py",
                     _BACKEND / "exceptions" / "domain.py",
                     _BACKEND / "security" / "settings.py"}  # sign-in, via config/settings.py
 
@@ -196,14 +196,14 @@ def test_a_failed_hit_count_keeps_the_stored_translation(monkeypatch):
 
 
 def test_a_translation_reviewed_as_wrong_translates_anew(monkeypatch):
-    from database.app_tables import ReviewVerdict
+    from database.tables.translation_cache import CachedTranslationVerdict
 
     monkeypatch.setattr(settings_obj, "INTERPRETATION_CACHE", True)
     row = _StoredRow()
     row.review_verdict = "wrong"  # as the database returns it
-    assert ReviewVerdict.WRONG.value == "wrong"
+    assert CachedTranslationVerdict.WRONG.value == "wrong"
     assert _get(_Session(row=row)) is None
-    row.review_verdict = ReviewVerdict.OK.value
+    row.review_verdict = CachedTranslationVerdict.OK.value
     assert _get(_Session(row=row)) == store.SavedSql(sql="SELECT 1")
 
 

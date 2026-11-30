@@ -58,7 +58,7 @@ _VERSION_DIRS = (_BACKEND / "llm", _BACKEND / "llm" / "preprocess", _BACKEND / "
 _VERSION_SUFFIXES = (".py", ".yaml", ".yml", ".json")
 # The backend modules the translation imports (text_to_sql.py and everything
 # it reaches; test_saved_sql.py checks this list against the
-# imports), and the few-shot examples. database/app_tables.py and routers/schemas.py are left out:
+# imports), and the few-shot examples. database/tables/ and routers/schemas.py are left out:
 # they define the shape of rows and responses, not the translation; so is
 # exceptions/domain.py (query_guard's SearchBusyError), which only sets HTTP answers.
 _VERSION_FILES = (
@@ -172,8 +172,8 @@ def _key(question: str) -> str:
 
 
 class SavedSql(BaseModel):
-    """A translation as the payload column holds it (models.QueryInterpretation,
-    models.QueryLog). The field names are the JSON keys of the rows already
+    """A translation as the payload column holds it (CachedTranslation,
+    QueryLog). The field names are the JSON keys of the rows already
     written, so a rename here needs the old name kept as an alias."""
     sql: str
     params: Dict[str, Any] = {}
@@ -206,16 +206,16 @@ async def get(session: AsyncSession, question: str) -> Optional[SavedSql]:
     returned, since translating anew is what the store exists to avoid."""
     if not enabled():
         return None
-    from database.app_tables import QueryInterpretation, ReviewVerdict
+    from database.tables.translation_cache import CachedTranslation, CachedTranslationVerdict
     try:
         row = (await session.execute(
-            select(QueryInterpretation).where(QueryInterpretation.key == _key(question))
+            select(CachedTranslation).where(CachedTranslation.key == _key(question))
         )).scalar_one_or_none()
     except SQLAlchemyError:
         log.warning("interpretation cache: lookup failed", exc_info=True)
         await session.rollback()
         return None
-    if row is None or row.review_verdict == ReviewVerdict.WRONG:
+    if row is None or row.review_verdict == CachedTranslationVerdict.WRONG:
         return None
     key = row.key
     try:
@@ -225,8 +225,8 @@ async def get(session: AsyncSession, question: str) -> Optional[SavedSql]:
         return None
     try:
         await session.execute(
-            update(QueryInterpretation).where(QueryInterpretation.key == key)
-            .values(hits=QueryInterpretation.hits + 1, last_used_at=func.now())
+            update(CachedTranslation).where(CachedTranslation.key == key)
+            .values(hits=CachedTranslation.hits + 1, last_used_at=func.now())
         )
         await session.commit()
     except SQLAlchemyError:
@@ -265,12 +265,12 @@ async def put(session: AsyncSession, question: str, payload: SavedSql,
         return
     from sqlalchemy.dialects.postgresql import insert
 
-    from database.app_tables import QueryInterpretation
-    statement = insert(QueryInterpretation).values(
+    from database.tables.translation_cache import CachedTranslation
+    statement = insert(CachedTranslation).values(
         key=_key(question), pipeline_version=pipeline_version(), question=question,
         question_normalized=normalize(question),
         payload=payload.to_json(), total_at_creation=total,
-    ).on_conflict_do_nothing(index_elements=[QueryInterpretation.key])
+    ).on_conflict_do_nothing(index_elements=[CachedTranslation.key])
     try:
         await session.execute(statement)
         await session.commit()
