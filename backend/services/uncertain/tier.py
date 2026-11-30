@@ -187,7 +187,7 @@ def apply(sql: str, papers: Optional[bool] = None, hoist_terms: Optional[bool] =
     hard: List[str] = []
     soft: List[ClauseEvidence] = []
     for node in keep_only_sex_pairs([clause.node for clause in clauses]):
-        # classify has no expected failures (sqlglot and regex work on a tree
+        # classify fails only through a bug (sqlglot and regex work on a tree
         # that parsed); it ran without one on the 1,972 conditions of the
         # benchmark runs' SQL (2026-11-19). A failure here is a bug: raised,
         # not turned silently into a hard filter as it used to be.

@@ -39,7 +39,7 @@ from typing import Any
 
 
 class DomainError(Exception):
-    """An expected failure that becomes an HTTP error response.
+    """A failure (not a bug) that becomes an HTTP error response.
 
     A subclass sets its status code and the text the client sees on the class
     line (``status_code=410, detail="..."``). Leaving either out raises
