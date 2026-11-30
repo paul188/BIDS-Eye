@@ -16,8 +16,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from tracking import (SCHEMA_VERSION, CodeState, DataState, HashSplit, Item, LlmMode,  # noqa: E402
-                      LlmState, Recording, Run, RunLog, SchemaError, Split, code_state,
-                      database_state)
+                      LlmState, Recorder, Recording, Run, RunLog, SchemaError, Split, code_state,
+                      compare, database_state)
 
 DSN = os.getenv("BIDSEYE_TEST_PG_DSN")
 
@@ -173,3 +173,68 @@ def test_database_state_changes_with_a_new_snapshot() -> None:
     assert empty.datasets == 0 and empty.last_indexed is None and empty.revision is None
     assert before.datasets == 2 and before.last_indexed.startswith("2026-11-20")
     assert after.fingerprint != before.fingerprint
+
+
+# ── Comparison and recorder ───────────────────────────────────────────────────
+
+def test_compare_lists_each_case_that_moved() -> None:
+    before = [Item("a", True, 1, 1), Item("b", False, 0, 1), Item("c", True, 1, 1, score=0.9),
+              Item("d", True, 1, 1), Item("e", True, 1, 1)]
+    now = [Item("a", False, 0, 1), Item("b", True, 1, 1), Item("c", True, 1, 1, score=0.7),
+           Item("d", False, 0, 2), Item("f", True, 1, 1)]
+    got = compare(_run(), before, now)
+    assert (got.broken, got.fixed, got.lower, got.new, got.gone, got.gold_changed) == (
+        ("a",), ("b",), ("c",), ("f",), ("e",), ("d",))
+    assert got.regressed and "broken 1: a" in got.summary()
+    assert not compare(None, before, now).regressed
+
+
+def _recorder(tmp_path, gold, **kwargs) -> Recorder:
+    if not (tmp_path / ".git").exists():
+        _git(tmp_path, "init", "-q")
+        _git(tmp_path, "-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "-q",
+             "--allow-empty", "-m", "c")
+    return Recorder("word_forms.lookup", data=gold, split=Split.DEV, splitter=HashSplit(100, 0, 0),
+                    log=RunLog(tmp_path / "runs"), root=tmp_path, **kwargs)
+
+
+def test_the_recorder_compares_with_the_last_logged_run(tmp_path) -> None:
+    gold = tmp_path / "gold.yaml"
+    gold.write_text("x\n")
+    first = _recorder(tmp_path, gold, keep=True)
+    assert first.select(["q1", "q2"], key=str) == ["q1", "q2"]
+    first.add(Item("q1", True))
+    first.add(Item("q2", False))
+    one = first.finish({"ok": 0.5})
+    assert one.logged and one.comparison.baseline is None
+    assert one.run.data.path == "gold.yaml" and one.run.items_ok == 1
+
+    second = _recorder(tmp_path, gold)            # not kept: the log keeps one run
+    second.add(Item("q1", False))
+    second.add(Item("q2", True))
+    two = second.finish({"ok": 0.5})
+    assert two.comparison.baseline.run_id == one.run.run_id
+    assert (two.comparison.broken, two.comparison.fixed) == (("q1",), ("q2",))
+    assert len(list(RunLog(tmp_path / "runs").runs())) == 1
+
+    other = _recorder(tmp_path, gold, switches={"method": "stem"})   # other switches: no baseline
+    other.add(Item("q1", False))
+    assert other.finish({}).comparison.baseline is None
+
+
+def test_the_recorder_refuses_an_id_twice(tmp_path) -> None:
+    gold = tmp_path / "gold.yaml"
+    gold.write_text("x\n")
+    rec = _recorder(tmp_path, gold)
+    rec.add(Item("q1", True))
+    rec.add(Item("q1", False))
+    with pytest.raises(ValueError, match="given twice"):
+        rec.finish({})
+
+
+def test_a_split_picks_cases_by_id() -> None:
+    rec = Recorder("x", data=Path(__file__), split=Split.TEST, splitter=HashSplit(),
+                   log=RunLog(Path("/nonexistent")))
+    cases = [{"id": f"q{n}"} for n in range(200)]
+    picked = rec.select(cases, key=lambda c: c["id"])
+    assert picked and all(HashSplit().of(c["id"]) is Split.TEST for c in picked)

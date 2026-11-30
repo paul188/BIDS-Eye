@@ -46,6 +46,26 @@ class RunLog:
                     if component is None or run.component == component:
                         yield run
 
+    def has_items(self, run_id: str) -> bool:
+        return self.items_file(run_id).exists()
+
+    def baseline(self, run: Run) -> Optional[Run]:
+        """The latest logged run *run* can be compared with case by case: same
+        component, split, switches and model, and its item rows at hand (they
+        are not in git, so a fresh checkout has none)."""
+        def same(old: Run) -> bool:
+            return (old.run_id != run.run_id and old.data.split == run.data.split
+                    and dict(old.switches) == dict(run.switches) and _model(old) == _model(run))
+        found = None
+        for old in self.runs(run.component):
+            if same(old) and self.has_items(old.run_id):
+                found = old
+        return found
+
     def items(self, run_id: str) -> List[Item]:
         with self.items_file(run_id).open() as lines:
             return [item_from_json(json.loads(line)) for line in lines if line.strip()]
+
+
+def _model(run: Run) -> Optional[tuple]:
+    return (run.llm.mode, run.llm.model, run.llm.prompt_version) if run.llm else None

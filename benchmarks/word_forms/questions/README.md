@@ -58,6 +58,18 @@ From `backend/` with the CI environment (`METADATA_DB_*` set to anything, `PYTHO
 or with `bidseye-pytest`'s environment. `--model` needs the LLM settings of `backend/llm/llm_config.yaml`
 and sends each question (not dataset text) to the model; answers are cached in `results/`.
 
+As benchmark runs (`test_bench_word_forms.py`, run format in `../../tracking/`): part 1 as
+`word_forms.lookup` (one row per question) and part 2's `lists` method as `word_forms.lists`
+(one row per truth row), each on one split of the questions (`HashSplit`, salt
+`word_forms.questions`: 163 dev, 52 validation, 62 test). A case that was right in the last logged
+run and is wrong now fails the test.
+
+```
+python -m pytest benchmarks/word_forms --bench                    # dev, compared with the last run
+python -m pytest benchmarks/word_forms --bench --record           # and log it to benchmarks/runs/
+python -m pytest benchmarks/word_forms --bench --split validation
+```
+
 ## First results (part 1, 2026-11-27)
 
 | tokenizer | search words found | stopwords looked up | trap checks |
