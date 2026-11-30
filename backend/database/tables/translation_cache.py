@@ -10,8 +10,6 @@ code stays the same (pipeline_version). The SQL is stored, not the result, so
 new datasets still show up.
 """
 
-from __future__ import annotations
-
 from datetime import datetime
 from enum import Enum
 

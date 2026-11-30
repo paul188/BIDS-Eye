@@ -6,8 +6,6 @@ asked for it. query_log (query_log.py) stays anonymous: nothing here points
 at it.
 """
 
-from __future__ import annotations
-
 import uuid
 from datetime import datetime
 

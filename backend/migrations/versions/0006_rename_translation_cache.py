@@ -13,8 +13,6 @@ are logged, and each question is translated anew (saved_sql.get and put
 catch the database error). Searches keep working.
 """
 
-from __future__ import annotations
-
 from alembic import op
 
 revision = "0006"

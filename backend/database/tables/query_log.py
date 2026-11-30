@@ -1,7 +1,5 @@
 """query_log: every search that was run (services/stores/query_log.py)."""
 
-from __future__ import annotations
-
 import uuid
 from datetime import datetime
 
