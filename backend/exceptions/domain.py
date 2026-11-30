@@ -39,11 +39,12 @@ from typing import Any
 
 
 class DomainError(Exception):
-    """A failure with a fixed answer for the client.
+    """An expected failure that becomes an HTTP error response.
 
-    A subclass names its answer on the class line (``status_code=...,
-    detail=...``). Leaving either out raises TypeError at import, so the
-    mistake shows at startup, not at the first request.
+    A subclass sets its status code and the text the client sees on the class
+    line (``status_code=410, detail="..."``). Leaving either out raises
+    TypeError when the module is imported, so the mistake shows at startup,
+    not at the first request.
     """
 
     status_code: int
