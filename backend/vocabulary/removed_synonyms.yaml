@@ -1,0 +1,103 @@
+# Synonyms taken out of value_mappings.yaml because they do not name the concept
+# (backend/vocabulary/SYNONYM_TYPES.md). Each with the judge's reason.
+removed:
+- column: diagnosis
+  concept: post_traumatic_stress_disorder
+  term: post-traumatic
+  reason: fragment adjective, matches other post-traumatic conditions
+- column: diagnosis
+  concept: focal_cortical_dysplasia_type_1a
+  term: focal epilepsy type 1a
+  reason: 'garbled: epilepsy has no type 1a, not the dysplasia'
+- column: diagnosis
+  concept: focal_cortical_dysplasia_type_1a
+  term: focal epilepsy type ia
+  reason: 'garbled: epilepsy has no type Ia, not the dysplasia'
+- column: diagnosis
+  concept: wild_type_animal_model
+  term: mouse
+  reason: species name, not wild type
+- column: diagnosis
+  concept: wild_type_animal_model
+  term: mice
+  reason: species name, not wild type
+- column: suffix
+  concept: bold_reference
+  term: sbref
+  reason: names sibling single-band reference
+- column: suffix
+  concept: bold_reference
+  term: single-band reference
+  reason: names sibling single-band reference
+- column: suffix
+  concept: bold_reference
+  term: single-band reference image
+  reason: names sibling single-band reference
+- column: suffix
+  concept: bold_reference
+  term: single band reference
+  reason: names sibling single-band reference
+- column: suffix
+  concept: bold_reference
+  term: single-band reference volume
+  reason: names sibling single-band reference
+- column: suffix
+  concept: bold_reference
+  term: single band reference image
+  reason: names sibling single-band reference
+- column: suffix
+  concept: swi
+  term: quantitative susceptibility mapping
+  reason: names QSM (chi_map concept)
+- column: suffix
+  concept: epi_field_map
+  term: phasediff map
+  reason: names sibling phase-difference map
+- column: suffix
+  concept: epi_field_map
+  term: phase-difference map
+  reason: names sibling phase-difference map
+- column: suffix
+  concept: epi_field_map
+  term: phase difference map
+  reason: names sibling phase-difference map
+- column: suffix
+  concept: epi_field_map
+  term: GRE field map
+  reason: GRE field map is not EPI
+- column: suffix
+  concept: epi_field_map
+  term: GRE fieldmap
+  reason: GRE field map is not EPI
+- column: suffix
+  concept: timeseries_data
+  term: physiological signals
+  reason: names sibling physiological recordings
+- column: suffix
+  concept: asl_reference
+  term: ASL calibration image
+  reason: names sibling M0 scan
+- column: suffix
+  concept: asl_reference
+  term: ASL calibration volume
+  reason: names sibling M0 scan
+- column: suffix
+  concept: asl_reference
+  term: ASL calibration scan
+  reason: names sibling M0 scan
+- column: suffix
+  concept: asl_reference
+  term: M0 image
+  reason: names sibling M0 scan
+- column: suffix
+  concept: asl_reference
+  term: M0 scan
+  reason: names sibling M0 scan
+- column: suffix
+  concept: asl_reference
+  term: M0 volume
+  reason: names sibling M0 scan
+- column: suffix
+  concept: asl_reference
+  term: m0ref
+  reason: names sibling M0 scan

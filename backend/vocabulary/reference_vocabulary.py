@@ -149,11 +149,12 @@ def entry(field: str, code: str) -> Optional[dict]:
     return index.entries.get(field, {}).get(code) if index else None
 
 
-def strings(code: str) -> List[Tuple[str, float]]:
-    """Label and terms of a reference diagnosis, label first (as text_terms expects)."""
+def strings(code: str) -> List[Tuple[str, int]]:
+    """Label and terms of a reference diagnosis, label first, each an exact
+    name (synonym type 1, as text_terms expects)."""
     found = entry("diagnosis", code)
     if not found:
         return []
     out = [found.get("label", code).lower()]
     out += [t for t in found.get("terms") or [] if t.lower() not in out]
-    return [(string, 1.0) for string in out]
+    return [(string, 1) for string in out]

@@ -87,15 +87,16 @@ def test_task_text_fallback_skips_short_lone_words() -> None:
     assert text_terms.format_task_text_match(["stroop task"]) == "text_match('stroop', 'short')"
 
 
+# (name, synonym type): 0 outdated, 1 exact, 2 abbreviation, 4 narrower (SYNONYM_TYPES.md).
 _VOCABULARY = {
-    "epilepsy": [("epilepsy", 1.0), ("seizures", 1.0), ("epileptic", 0.9),
-                 ("epileptic patients", 0.9), ("TLE", 0.3), ("refractory epilepsy", 0.3)],
-    "focal_cortical_dysplasia": [("focal cortical dysplasia", 1.0), ("FCD", 1.0)],
-    "parkinsons_disease": [("Parkinson's disease", 1.0), ("PD", 1.0), ("PD patients", 1.0),
-                           ("Parkinson", 0.97), ("paralysis agitans", 0.1)],
-    "alzheimers_disease": [("Alzheimer's disease", 1.0), ("ad", 1.0), ("load", 0.1),
-                           ("alzheimers dementia", 0.1)],
-    "healthy_control": [("healthy control (standard)", 1.0), ("normal subjects", 0.9)],
+    "epilepsy": [("epilepsy", 1), ("seizures", 1), ("epileptic", 1),
+                 ("epileptic patients", 1), ("TLE", 4), ("refractory epilepsy", 4)],
+    "focal_cortical_dysplasia": [("focal cortical dysplasia", 1), ("FCD", 2)],
+    "parkinsons_disease": [("Parkinson's disease", 1), ("PD", 2), ("PD patients", 1),
+                           ("Parkinson", 1), ("paralysis agitans", 0)],
+    "alzheimers_disease": [("Alzheimer's disease", 1), ("ad", 2), ("load", 4),
+                           ("alzheimers dementia", 1)],
+    "healthy_control": [("healthy control (standard)", 1), ("normal subjects", 1)],
 }
 
 
@@ -128,10 +129,10 @@ def test_diagnosis_alternatives_shorten_only_to_listed_forms() -> None:
 
 
 def test_synonyms_keep_their_generic_words() -> None:
-    vocabulary = {"dyslexia": [("dyslexia", 1.0), ("reading disorder", 0.9),
-                               ("dyslexic disorder", 0.5)],
-                  "ocd": [("obsessive-compulsive disorder", 1.0), ("OC disorder", 0.5),
-                          ("compulsive disorder", 0.5)]}
+    vocabulary = {"dyslexia": [("dyslexia", 1), ("reading disorder", 1),
+                               ("dyslexic disorder", 1)],
+                  "ocd": [("obsessive-compulsive disorder", 1), ("OC disorder", 1),
+                          ("compulsive disorder", 1)]}
     found = text_terms.diagnosis_alternatives({"dyslexia": ["dyslexia"]}, lookup=vocabulary.get)
     # "reading" alone would match every reading study.
     assert found == ["dyslexia", "reading disorder", "dyslexic disorder"]

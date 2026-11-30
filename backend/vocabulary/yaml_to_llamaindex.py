@@ -22,28 +22,34 @@ except ImportError:
 # Internal helpers (unchanged from tree version)
 # ---------------------------------------------------------------------------
 
-def _extract_synonyms(raw: Any) -> List[Tuple[str, float]]:
-    """Parse a synonyms entry into (term, weight) pairs.
+# Synonym types (backend/vocabulary/SYNONYM_TYPES.md): how a name relates to its concept.
+OUTDATED, EXACT, ABBREVIATION, MISSPELLING, NARROWER, BROADER, RELATED = range(7)
 
-    Accepts both the legacy plain-string format and the weighted dict format:
-      "rsfMRI"                       → ("rsfMRI", 1.0)
-      {"term": "CPT", "weight": 0.8} → ("CPT", 0.8)
+
+def _extract_synonyms(raw: Any) -> List[Tuple[str, int]]:
+    """Parse a synonyms entry into (term, type) pairs.
+
+    Accepts a plain string (an exact synonym) and the dict format:
+      "rsfMRI"                     → ("rsfMRI", EXACT)
+      {"term": "CPT", "type": 2}   → ("CPT", ABBREVIATION)
     """
     if not raw:
         return []
     if isinstance(raw, str):
         raw = [raw]
-    result: List[Tuple[str, float]] = []
+    result: List[Tuple[str, int]] = []
     for s in raw:
         if isinstance(s, str):
             term = s.strip()
             if term:
-                result.append((term, 1.0))
+                result.append((term, EXACT))
         elif isinstance(s, dict) and "term" in s:
             term = str(s["term"]).strip()
-            weight = float(s.get("weight", 1.0))
+            kind = int(s.get("type", EXACT))
+            if kind not in range(7):
+                raise ValueError(f"synonym {term!r}: type {kind} is not 0-6 (SYNONYM_TYPES.md)")
             if term:
-                result.append((term, max(0.0, min(1.0, weight))))
+                result.append((term, kind))
     return result
 
 
@@ -133,13 +139,13 @@ def _parse_flat(
     group_db: Dict[str, Dict[str, List[str]]],
     group_display_db: Dict[str, Dict[str, List[str]]],
     hierarchy_db: Dict[str, Dict],
-    weight_db: Dict[str, Dict[str, float]],
+    synonym_type_db: Dict[str, Dict[str, int]],
     parts: Optional[Dict[str, List[str]]] = None,
 ) -> None:
     """Populate all six lookup dicts from a flat SKOS category dict.
 
     Pass 1 — Register leaf concepts (standard_code present):
-        Builds leaf_db, display_db, weight_db, hierarchy_db.
+        Builds leaf_db, display_db, synonym_type_db, hierarchy_db.
 
     Pass 2 — Build group lookups:
         Derives a children map from 'broader' back-links, then DFS-aggregates
@@ -178,18 +184,18 @@ def _parse_flat(
                 leaf_db[category][term] = std_code
                 _add_code(leaf_codes_db, category, term, std_code)
 
-        # display_db + weight_db: label (w=1.0) + each synonym with its weight
+        # display_db + synonym_type_db: label (exact) + each synonym with its type
         if label:
             t = label.lower()
             display_db[category][t] = std_code
             _add_code(display_codes_db, category, t, std_code)
-            weight_db[category][t] = 1.0
-        for syn_term, syn_weight in syn_pairs:
+            synonym_type_db[category][t] = EXACT
+        for syn_term, syn_type in syn_pairs:
             t = syn_term.lower()
             if t:
                 display_db[category][t] = std_code
                 _add_code(display_codes_db, category, t, std_code)
-                weight_db[category][t] = syn_weight
+                synonym_type_db[category][t] = syn_type
 
         # hierarchy_db: ancestor chain (std_codes only — group nodes are transparent)
         hierarchy_db[std_code] = {
@@ -358,13 +364,12 @@ def build_knowledge_base(yaml_path: str, ca_constructs_path: Optional[str] = Non
         'path' contains the concept's own key plus any ancestor keys that
         have standard_codes.
 
-    weight_db : {category: {term_lower: float}}
-        The "weight" of every term in display_db: how often the synonym
-        occurred in the paper abstracts it was proposed from
-        (backend/vocabulary/tools/expand_synonyms.py). Labels → 1.0. Plain-string synonyms → 1.0.
-        It is not a match confidence and the resolver does not read it. Its
-        one use is in backend/vocabulary/text_terms.py, which searches a diagnosis by its
-        most common synonyms first.
+    synonym_type_db : {category: {term_lower: int}}
+        The type of every term in display_db (SYNONYM_TYPES.md: 0 outdated,
+        1 exact, 2 abbreviation, 3 misspelling, 4 narrower, 5 broader,
+        6 related). Labels are exact. The resolver does not read it yet; its
+        one use is backend/vocabulary/text_terms.py, which searches a
+        diagnosis by its exact names first.
     """
     with open(yaml_path, "r") as fh:
         schema = yaml.safe_load(fh)
@@ -387,7 +392,7 @@ def build_knowledge_base(yaml_path: str, ca_constructs_path: Optional[str] = Non
     group_db:        Dict[str, Dict[str, List[str]]]  = {cat: {} for cat in _CATEGORIES}
     group_display_db:Dict[str, Dict[str, List[str]]]  = {cat: {} for cat in _CATEGORIES}
     hierarchy_db:    Dict[str, Dict]                  = {}
-    weight_db:       Dict[str, Dict[str, float]]      = {cat: {} for cat in _CATEGORIES}
+    synonym_type_db: Dict[str, Dict[str, int]]        = {cat: {} for cat in _CATEGORIES}
 
     construct_parts = load_construct_parts()
     for cat in _CATEGORIES:
@@ -398,7 +403,7 @@ def build_knowledge_base(yaml_path: str, ca_constructs_path: Optional[str] = Non
             continue
         _parse_flat(
             cat, cat_data,
-            leaf_db, display_db, group_db, group_display_db, hierarchy_db, weight_db,
+            leaf_db, display_db, group_db, group_display_db, hierarchy_db, synonym_type_db,
             construct_parts if cat == "cognitive_construct" else None,
         )
         _collect_shorthands(cat, cat_data)
@@ -409,7 +414,7 @@ def build_knowledge_base(yaml_path: str, ca_constructs_path: Optional[str] = Non
             if value.get("standard_code") and shown:
                 code_name_db.setdefault(cat, {})[value["standard_code"]] = str(shown)
 
-    return leaf_db, display_db, group_db, group_display_db, hierarchy_db, weight_db
+    return leaf_db, display_db, group_db, group_display_db, hierarchy_db, synonym_type_db
 
 
 CONSTRUCT_PARTS_PATH = Path(__file__).parent / "construct_parts.yaml"
@@ -570,7 +575,7 @@ def _build_embedding_index(
 _YAML_PATH     = str(Path(__file__).parent / "value_mappings.yaml")
 _CA_PATH       = str(Path(__file__).parent / "cognitive_atlas_constructs.yaml")
 
-leaf_db, display_db, group_db, group_display_db, hierarchy_db, weight_db = build_knowledge_base(
+leaf_db, display_db, group_db, group_display_db, hierarchy_db, synonym_type_db = build_knowledge_base(
     _YAML_PATH,
     _CA_PATH if Path(_CA_PATH).exists() else None,
 )
