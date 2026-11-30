@@ -17,10 +17,7 @@ BUILTIN_EXCEPTIONS = {
 def _sources():
     for path in sorted(BACKEND.rglob("*.py")):
         relative = path.relative_to(BACKEND)
-        # llm/ and vocabulary/ are packages of their own (installed
-        # separately) and do not follow this rule (llm_client.LLMConfigError
-        # is a ValueError).
-        if relative.parts[0] in {"tests", ".venv", "venv", "llm", "vocabulary"}:
+        if relative.parts[0] in {"tests", ".venv", "venv"}:
             continue
         yield relative, path.read_text(encoding="utf-8")
 
