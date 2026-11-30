@@ -1,0 +1,33 @@
+queries:
+- id: ty01_zurich
+  source: typography
+  form: request
+  question: datasets recorded in Zürich
+- id: ty02_montreal
+  source: typography
+  form: request
+  question: datasets recorded in Montréal
+- id: ty03_tubingen
+  source: typography
+  form: request
+  question: datasets from Tübingen
+- id: ty04_yucel
+  source: typography
+  form: request
+  question: datasets by Meryem Yücel
+- id: ty05_hamalainen
+  source: typography
+  form: request
+  question: datasets by Matti Hämäläinen
+- id: ty06_substance_naive
+  source: typography
+  form: request
+  question: substance-naïve adolescents
+- id: ty07_alzheimer_curly_apostrophe
+  source: typography
+  form: request
+  question: EEG data from Alzheimer’s patients
+- id: ty08_epilepsy_rest_unicode_hyphen
+  source: typography
+  form: request
+  question: dataset of Epilepsy patients with resting‐state fMRI
