@@ -16,7 +16,7 @@ are skipped unless asked for:
 A benchmark test takes the ``record`` fixture (tracking/recorder.py): it picks
 the split's cases, compares the item rows with the latest logged run of the
 same component, split, switches and model, and fails on a case that was right
-there and is wrong now. The comparison of each run is printed at the end.
+there and is wrong now, or scores lower. The comparison of each run is printed at the end.
 """
 
 from __future__ import annotations
@@ -40,6 +40,8 @@ def pytest_addoption(parser: pytest.Parser) -> None:
     group.addoption("--record", action="store_true",
                     help="append each benchmark run to benchmarks/runs/")
     group.addoption("--label", help="a short name stored with each logged run")
+    group.addoption("--demand-run", type=Path,
+                    help="a finished replay_run.py (or record_run.py) result for the demand benchmark")
 
 
 def pytest_configure(config: pytest.Config) -> None:

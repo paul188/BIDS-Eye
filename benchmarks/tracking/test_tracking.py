@@ -186,6 +186,10 @@ def test_compare_lists_each_case_that_moved() -> None:
     assert (got.broken, got.fixed, got.lower, got.new, got.gone, got.gold_changed) == (
         ("a",), ("b",), ("c",), ("f",), ("e",), ("d",))
     assert got.regressed and "broken 1: a" in got.summary()
+    assert compare(_run(), [Item("c", False, score=0.9)], [Item("c", False, score=0.7)]).regressed
+    assert not compare(_run(), [Item("c", False, score=0.7)], [Item("c", False, score=0.9)]).regressed
+    moved = compare(_run(), [Item("c", True, ["x"], score=1.0)], [Item("c", True, ["y"], score=1.0)])
+    assert moved.other_result == ("c",) and not moved.regressed
     assert not compare(None, before, now).regressed
 
 

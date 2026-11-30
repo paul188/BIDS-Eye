@@ -44,7 +44,7 @@ def main() -> None:
     import main as _app  # noqa: F401
     import eval_recall
     import preprocess
-    from record_run import load_questions
+    from record_run import code_commit, load_questions
     from services.translate import text_to_sql as t2s
 
     recording = json.loads(args.recording.read_text())
@@ -84,8 +84,15 @@ def main() -> None:
     setattr(t2s, correct_name, replay_correct)
     setattr(runner, correct_name, replay_correct)
     questions = [q for q in load_questions(args.queries, args.prefix) if q["question"] in recording]
+    import hashlib
+    models = sorted({u["model"] for entry in recording.values() for u in entry.get("usage") or []
+                     if u.get("model")})
+    meta = {"code_commit": code_commit(Path(args.backend_dir).parent), "llm_mode": "replayed",
+            "models": models,
+            "recording": {"path": args.recording.name,
+                          "sha256": hashlib.sha256(args.recording.read_bytes()).hexdigest()}}
     asyncio.run(eval_recall._run(questions, args.out, args.backend_dir,
-                                 args.label or f"replay of {args.recording.name}"))
+                                 args.label or f"replay of {args.recording.name}", meta))
 
 
 if __name__ == "__main__":

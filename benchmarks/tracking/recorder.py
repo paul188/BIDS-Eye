@@ -6,7 +6,7 @@ build the run record, compare it with the baseline and, when asked, log it.
     for question in rec.select(questions, key=lambda q: q["id"]):
         rec.add(Item(question["id"], ok=..., result=..., expected=...))
     outcome = rec.finish({"found": 0.98})
-    if outcome.comparison.regressed:
+    if outcome.comparison.regressed:          # a case broke or scored lower
         pytest.fail(outcome.comparison.summary(), pytrace=False)
 
 benchmarks/conftest.py hands a test one of these through the ``record``
@@ -22,7 +22,7 @@ from typing import Any, Callable, Iterable, List, Mapping, Optional, TypeVar
 
 from .compare import Comparison, compare
 from .log import RunLog
-from .schema import DatabaseState, DataState, HashSplit, Item, LlmState, Run, Split, file_sha256
+from .schema import CodeState, DatabaseState, DataState, HashSplit, Item, LlmState, Run, Split, file_sha256
 from .state import REPO, code_state
 
 T = TypeVar("T")
@@ -39,7 +39,8 @@ class Recorder:
     def __init__(self, component: str, *, data: Path, split: Split, splitter: HashSplit,
                  log: Optional[RunLog] = None, keep: bool = False, label: Optional[str] = None,
                  switches: Optional[Mapping[str, Any]] = None, llm: Optional[LlmState] = None,
-                 database: Optional[DatabaseState] = None, root: Path = REPO) -> None:
+                 database: Optional[DatabaseState] = None, code: Optional[CodeState] = None,
+                 root: Path = REPO) -> None:
         self.component = component
         self.data = Path(data)
         self.split = split
@@ -50,6 +51,7 @@ class Recorder:
         self.switches = dict(switches or {})
         self.llm = llm
         self.database = database
+        self.code = code   # given when the run happened elsewhere (the server); else this checkout
         self.root = root
         self.items: List[Item] = []
         self.outcome: Optional[Outcome] = None
@@ -73,7 +75,7 @@ class Recorder:
             seen.add(item.id)
         run = Run(
             component=self.component,
-            code=code_state(self.root),
+            code=self.code or code_state(self.root),
             data=DataState(path=_relative(self.data, self.root), sha256=file_sha256(self.data),
                            split=self.split, items=len(self.items)),
             metrics=dict(metrics),
