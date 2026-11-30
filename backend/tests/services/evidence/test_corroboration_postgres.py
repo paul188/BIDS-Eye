@@ -44,7 +44,7 @@ async def _corroboration() -> dict:
             for key, (readme, code) in _DATASETS.items():
                 await conn.execute(text(
                     "INSERT INTO bids_datasets VALUES (:id, :name, '', :readme, NULL, "
-                    "to_tsvector('english', :readme))"), {"id": ids[key], "name": key, "readme": readme})
+                    "to_tsvector('bids_english', :readme))"), {"id": ids[key], "name": key, "readme": readme})
                 await conn.execute(text("INSERT INTO bids_participants VALUES (:id, 'sub-1', :code)"),
                                    {"id": ids[key], "code": code})
         sql = ut.apply("SELECT d.id FROM bids_datasets AS d WHERE " + CLAUSE, papers=False)

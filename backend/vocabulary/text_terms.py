@@ -69,6 +69,12 @@ _PART_RE = re.compile(r"[a-z0-9]+")
 _POSSESSIVE_RE = re.compile(r"['’`]s\b")
 _APOSTROPHE_RE = re.compile(r"['’`]")
 _PARENTHESES_RE = re.compile(r"\([^)]*\)")
+# Letters that have no accent to strip but that PostgreSQL's unaccent, which
+# reads the stored text (migration 0006), still replaces.
+_UNACCENT_LETTERS = str.maketrans({
+    "ß": "ss", "ø": "o", "æ": "ae", "œ": "oe", "ł": "l", "đ": "d", "þ": "th",
+    "ð": "d", "ı": "i",
+})
 
 # Function words carry no search value; PostgreSQL drops them as well.
 _STOPWORDS = frozenset({
@@ -76,9 +82,10 @@ _STOPWORDS = frozenset({
     "the", "to", "with",
 })
 
-# Every word PostgreSQL's 'english' configuration drops from a text and from
-# a query (english.stop). split_words() keeps most of them, so a term can
-# read as more than is searched: "after seizure" is searched as "seizure".
+# Every word PostgreSQL's 'english' configuration drops from a query
+# (english.stop). The stored text keeps them (bids_english, migration 0006).
+# split_words() keeps most of them, so a term can read as more than is
+# searched: "after seizure" is searched as "seizure".
 POSTGRES_STOPWORDS = frozenset("""
     i me my myself we our ours ourselves you your yours yourself yourselves he
     him his himself she her hers herself it its itself they them their theirs
@@ -164,9 +171,13 @@ MAX_DIAGNOSIS_ALTERNATIVES = 16
 # ── Tokenising ────────────────────────────────────────────────────────────────
 
 def _fold(text: str) -> str:
-    """Lower-case and strip accents, possessives and apostrophes."""
+    """Lower-case and strip accents, possessives and apostrophes.
+
+    The stored vectors strip accents the same way ("Sjögren" → "sjogren").
+    """
     text = unicodedata.normalize("NFKD", text or "")
     text = "".join(ch for ch in text if not unicodedata.combining(ch)).lower()
+    text = text.translate(_UNACCENT_LETTERS)
     text = _POSSESSIVE_RE.sub("", text)
     return _APOSTROPHE_RE.sub("", text)
 

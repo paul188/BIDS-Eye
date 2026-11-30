@@ -116,16 +116,18 @@ REMOVED_REASON = "No longer available on OpenNeuro"
 # from the migrations (backend/migrations/) and PostgreSQL keeps it current;
 # backend/tests/test_migrations_postgres.py checks that the two agree.
 # "/" becomes a space because PostgreSQL reads "ADD/ADHD" as one file path.
+# bids_english (migration 0006) strips accents and keeps every word, stop
+# words included; bids_simple strips accents only.
 SEARCH_VECTOR_EXPRESSION = (
-    "setweight(to_tsvector('english'::regconfig, "
+    "setweight(to_tsvector('bids_english'::regconfig, "
     "translate(coalesce(name, '')::text, '/', ' ')), 'A') || "
-    "setweight(to_tsvector('english'::regconfig, translate("
+    "setweight(to_tsvector('bids_english'::regconfig, translate("
     "coalesce(dx_status, '') || ' ' || coalesce(study_domain, '') || ' ' || "
     "coalesce(study_design, '') || ' ' || coalesce(description_text, '') || ' ' || "
     "coalesce(llm_conditions, ''), '/', ' ')), 'B') || "
-    "setweight(to_tsvector('english'::regconfig, "
+    "setweight(to_tsvector('bids_english'::regconfig, "
     "translate(coalesce(llm_profile, ''), '/', ' ')), 'C') || "
-    "setweight(to_tsvector('english'::regconfig, "
+    "setweight(to_tsvector('bids_english'::regconfig, "
     "translate(coalesce(readme_text, ''), '/', ' ')), 'D')"
 )
 
@@ -134,7 +136,7 @@ SEARCH_VECTOR_EXPRESSION = (
 # (backend/services/fulltext/text_search.py).
 EXACT_SEARCH_COLUMN = "search_tsv_exact"
 EXACT_SEARCH_VECTOR_EXPRESSION = SEARCH_VECTOR_EXPRESSION.replace(
-    "'english'::regconfig", "'simple'::regconfig")
+    "'bids_english'::regconfig", "'bids_simple'::regconfig")
 
 # Selection shared by every query in this module.
 METADATA_SELECTION = """

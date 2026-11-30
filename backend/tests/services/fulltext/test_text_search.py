@@ -43,6 +43,10 @@ def test_split_words_keeps_compounds_and_drops_noise() -> None:
     assert text_terms.split_words("Parkinson's") == [["parkinson"]]
     assert text_terms.split_words("Alzheimer’s disease") == [["alzheimer"], ["disease"]]
     assert text_terms.split_words("naïve  café") == [["naive"], ["cafe"]]
+    # Letters without an accent that PostgreSQL's unaccent still replaces in
+    # the stored text (migration 0006).
+    assert text_terms.split_words("Sjögren Søren Straße Kraepelin") == [
+        ["sjogren"], ["soren"], ["strasse"], ["kraepelin"]]
     assert text_terms.split_words("'; DROP TABLE x --") == [["drop"], ["table"], ["x"]]
     assert text_terms.split_words("???") == []
 

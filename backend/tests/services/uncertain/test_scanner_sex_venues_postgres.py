@@ -28,10 +28,10 @@ CREATE TABLE bids_datasets (
     id UUID PRIMARY KEY, name TEXT, description_text TEXT, readme_text TEXT, llm_profile TEXT,
     age_min DOUBLE PRECISION, age_max DOUBLE PRECISION,
     search_tsv TSVECTOR GENERATED ALWAYS AS (
-        setweight(to_tsvector('english', coalesce(name, '')), 'A') ||
-        setweight(to_tsvector('english', coalesce(description_text, '')), 'B') ||
-        setweight(to_tsvector('english', coalesce(llm_profile, '')), 'C') ||
-        setweight(to_tsvector('english', translate(coalesce(readme_text, '')::text, '/', ' ')), 'D')) STORED
+        setweight(to_tsvector('bids_english', coalesce(name, '')), 'A') ||
+        setweight(to_tsvector('bids_english', coalesce(description_text, '')), 'B') ||
+        setweight(to_tsvector('bids_english', coalesce(llm_profile, '')), 'C') ||
+        setweight(to_tsvector('bids_english', translate(coalesce(readme_text, '')::text, '/', ' ')), 'D')) STORED
 );
 CREATE TABLE bids_participants (dataset_id UUID, participant_id TEXT, age DOUBLE PRECISION,
                                 diagnosis TEXT, sex TEXT);
@@ -221,7 +221,7 @@ def test_field_strength_pattern_is_the_same_in_python_and_postgres(strengths):
                     assert hit is bool(python.search(sample)), (sample, strengths)
                     if hit:   # the indexed prefilter never loses a match
                         assert (await conn.execute(text(
-                            "SELECT to_tsvector('english', CAST(:t AS TEXT)) @@ "
+                            "SELECT to_tsvector('bids_english', CAST(:t AS TEXT)) @@ "
                             "to_tsquery('english', CAST(:q AS TEXT))"),
                             {"t": f"Data at {sample} here", "q": prefilter})).scalar(), (sample, prefilter)
     asyncio.run(compare())
@@ -244,7 +244,7 @@ def test_sex_words_in_the_index_never_lose_a_match(only):
     regex = condition.split(" AND ", 1)[1][:-1]
     assert condition == f"(d.search_tsv @@ to_tsquery('english', '{sex_patterns.sex_tsquery('female')}') AND {regex})"
     row = ("(SELECT CAST(:t AS TEXT) AS name, NULL AS description_text, NULL AS readme_text, "
-           "to_tsvector('english', translate(CAST(:t AS TEXT), '/', ' ')) AS search_tsv) AS d")
+           "to_tsvector('bids_english', translate(CAST(:t AS TEXT), '/', ' ')) AS search_tsv) AS d")
 
     async def compare():
         async with scratch_engine() as engine:

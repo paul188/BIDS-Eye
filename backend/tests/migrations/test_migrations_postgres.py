@@ -125,3 +125,34 @@ def test_the_columns_the_crawler_writes_exist(migrated_database: str) -> None:
     written = {"institutions", *openneuro_metadata.METADATA_COLUMNS,
                *openneuro_metadata.STATUS_COLUMNS, *openneuro_metadata.SNAPSHOT_COLUMNS}
     assert written <= rolled_back(migrated_database, columns)
+
+
+_VECTOR_TEXT = ("Sjögren's syndrome and Ménière's disease in Down syndrome. "
+                "WHO grade II glioma, bipolar I.")
+
+
+@needs_postgres
+def test_the_vectors_strip_accents_and_keep_every_word(migrated_database: str) -> None:
+    """The search folds "Sjögren" to "sjogren" (text_terms._fold), so the text
+    must too; and the stored text keeps the stop words ("down", "who", "i")
+    that the 'english' configuration drops (migration 0006)."""
+    async def vectors(conn):
+        await conn.execute(text(
+            "INSERT INTO bids_datasets (id, root_path, description, name, bids_version, "
+            "dataset_type, source_type, readme_text) VALUES (gen_random_uuid(), 'x', '{}', "
+            "'Naïve probe', '1.8.0', 'raw', 'openneuro', :readme)"), {"readme": _VECTOR_TEXT})
+        row = (await conn.execute(text(
+            "SELECT search_tsv::text, search_tsv_exact::text, "
+            "search_tsv @@ to_tsquery('english', 'sjogren & meniere & naive'), "
+            "search_tsv_exact @@ to_tsquery('simple', 'sjogren & meniere & naive'), "
+            "search_tsv @@ to_tsquery('english', 'down <-> syndrome'), "
+            "search_tsv @@ to_tsquery('english', 'grade <-> ii <-> glioma') "
+            "FROM bids_datasets WHERE root_path = 'x'"))).one()
+        return row
+
+    stemmed, exact, *matches = rolled_back(migrated_database, vectors)
+    assert matches == [True, True, True, True]
+    assert "'sjogren'" in stemmed and "'sjögren'" not in stemmed
+    assert "'naiv'" in stemmed and "'naive'" in exact
+    for word in ("'down'", "'who'", "'i'", "'and'", "'in'"):
+        assert word in stemmed

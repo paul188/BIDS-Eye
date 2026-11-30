@@ -204,11 +204,11 @@ def test_the_exact_vectors_are_the_stemmed_ones_without_stemming() -> None:
     from remote import paper_store
 
     assert meta.EXACT_SEARCH_VECTOR_EXPRESSION == meta.SEARCH_VECTOR_EXPRESSION.replace(
-        "'english'", "'simple'")
-    assert "'english'" not in meta.EXACT_SEARCH_VECTOR_EXPRESSION
-    assert meta.EXACT_SEARCH_VECTOR_EXPRESSION.count("'simple'::regconfig") == 4
+        "'bids_english'", "'bids_simple'")
+    assert "'bids_english'" not in meta.EXACT_SEARCH_VECTOR_EXPRESSION
+    assert meta.EXACT_SEARCH_VECTOR_EXPRESSION.count("'bids_simple'::regconfig") == 4
     assert paper_store.PAPER_EXACT_SEARCH_VECTOR_EXPRESSION == (
-        paper_store.PAPER_SEARCH_VECTOR_EXPRESSION.replace("'english'", "'simple'"))
+        paper_store.PAPER_SEARCH_VECTOR_EXPRESSION.replace("'bids_english'", "'bids_simple'"))
 
 
 def test_the_word_forms_are_read_from_the_exact_vector() -> None:
@@ -271,16 +271,20 @@ def test_refresh_refuses_a_connection_without_a_transaction() -> None:
 
 
 def test_word_forms_stem_like_the_search_vector() -> None:
+    """The vectors read text with TEXT_CONFIG, the queries with TS_CONFIG: the
+    same stemmer, but the vectors keep the stop words and strip accents
+    (vectors.py). The word forms are stemmed like the queries, whose stems
+    they are compared with; their forms already come without accents."""
     from remote import openneuro_metadata as meta
     from remote import paper_store
-    from services.fulltext.vectors import TS_CONFIG
+    from services.fulltext.vectors import TEXT_CONFIG, TS_CONFIG
 
     def configs(sql: str) -> set:
         return set(re.findall(r"to_ts(?:vector|query)\('(\w+)'", sql))
 
     vectors = [meta.SEARCH_VECTOR_EXPRESSION, paper_store.PAPER_SEARCH_VECTOR_EXPRESSION]
     for sql in vectors:
-        assert configs(sql) == {TS_CONFIG}
+        assert configs(sql) == {TEXT_CONFIG}
     for sql in (store._STEM_SQL, store._REFRESH_SQL, store._LOOKUP_SQL):
         assert configs(sql) == {TS_CONFIG}
 

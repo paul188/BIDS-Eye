@@ -9,6 +9,10 @@ drops it afterwards, so the database itself stays empty.
     BIDSEYE_TEST_PG_DSN=postgresql+asyncpg://postgres:test@127.0.0.1:55439/postgres \
         python -m pytest tests
 
+The schema's search path ends in public, where scratch_engine creates the
+text search configurations of the stored vectors once (migration 0006), so
+a test's own tables can be built like the real ones.
+
 A test marks itself with needs_postgres and runs its coroutine with asyncio.run:
 
     async with fresh_schema("venues") as engine:
@@ -23,10 +27,12 @@ run, so such a test changes nothing in it, or rolls back (rolled_back).
 from __future__ import annotations
 
 import asyncio
+import importlib.util
 import os
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 from contextlib import asynccontextmanager, contextmanager
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -42,13 +48,16 @@ needs_postgres = pytest.mark.skipif(not DSN, reason=f"{DSN_VARIABLE} not set")
 
 @asynccontextmanager
 async def scratch_engine() -> AsyncIterator[AsyncEngine]:
-    """An engine on the scratch database, in its default schema."""
+    """An engine on the scratch database, in its default schema, which has
+    the text search configurations of the stored vectors."""
     from sqlalchemy.ext.asyncio import create_async_engine
     from sqlalchemy.pool import NullPool
 
     assert DSN, f"{DSN_VARIABLE} not set: mark the test with needs_postgres"
     engine = create_async_engine(DSN, poolclass=NullPool)
     try:
+        async with engine.begin() as conn:
+            await _text_search_configurations(conn)
         yield engine
     finally:
         await engine.dispose()
@@ -67,13 +76,37 @@ async def fresh_schema(prefix: str) -> AsyncIterator[AsyncEngine]:
         async with admin.begin() as conn:
             await conn.execute(text(f"CREATE SCHEMA {schema}"))
         engine = create_async_engine(
-            DSN, poolclass=NullPool, connect_args={"server_settings": {"search_path": schema}})
+            DSN, poolclass=NullPool,
+            connect_args={"server_settings": {"search_path": f"{schema}, public"}})
         try:
             yield engine
         finally:
             await engine.dispose()
             async with admin.begin() as conn:
                 await conn.execute(text(f"DROP SCHEMA {schema} CASCADE"))
+
+
+_MIGRATION_0006 = (Path(__file__).resolve().parents[1] / "migrations" / "versions"
+                   / "0006_unaccent_all_words.py")
+
+
+async def _text_search_configurations(conn: AsyncConnection) -> None:
+    """Create bids_english and bids_simple in public, unless they exist."""
+    from sqlalchemy import text
+
+    spec = importlib.util.spec_from_file_location("migration_0006", _MIGRATION_0006)
+    assert spec and spec.loader
+    migration = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(migration)
+    present = (await conn.execute(text(
+        "SELECT count(*) FROM pg_ts_config c JOIN pg_namespace n ON n.oid = c.cfgnamespace "
+        "WHERE n.nspname = 'public' AND c.cfgname IN (:stemmed, :exact)"),
+        {"stemmed": migration.STEMMED, "exact": migration.EXACT})).scalar_one()
+    if present == 2:
+        return
+    await conn.execute(text("SET LOCAL search_path = public"))
+    for statement in migration.CONFIGURATION_STATEMENTS:
+        await conn.execute(text(statement))
 
 
 async def run_statements(conn: AsyncConnection, sql: str) -> None:

@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from routers.schemas import DatasetSchema
 from services.results.display import highlights
-from services.fulltext.vectors import EXACT_TS_CONFIG
+from services.fulltext.vectors import EXACT_TEXT_CONFIG, EXACT_TS_CONFIG, TEXT_CONFIG
 from services.schema.tables import datasets as _datasets
 from services.sources import dataset_text, search_index
 from services.sources.dataset_text import Part
@@ -58,8 +58,9 @@ def _cut_at_word(text_: str, limit: int) -> str:
 
 _MARK_RE = re.compile(f"({SNIPPET_START}[^{SNIPPET_STOP}]*{SNIPPET_STOP})")
 _SNIPPET_WORD_RE = re.compile(r"[A-Za-z0-9]+")
-# The Postgres stems of a text, space-separated.
-_LEXEMES_SQL = "array_to_string(tsvector_to_array(to_tsvector('english', {})), ' ')"
+# The Postgres stems of a text, space-separated, read like the README ("Sjögren"
+# gives "sjogren"). Neither marks nor highlight terms are stop words.
+_LEXEMES_SQL = f"array_to_string(tsvector_to_array(to_tsvector('{TEXT_CONFIG}', {{}})), ' ')"
 
 
 def keep_justified_marks(headline: str, mark_lexemes: Sequence[str],
@@ -152,7 +153,7 @@ async def attach_snippets(
         # The passage around a word that only counts as written, if there is one.
         stem_headline = dataset_text.headline("d", Part.README, search_index.to_tsquery(":q"), ":chars", ":opts")
         form_headline = dataset_text.headline("d", Part.README, search_index.to_tsquery(":exact_q", EXACT_TS_CONFIG),
-                                              ":chars", ":opts", EXACT_TS_CONFIG)
+                                              ":chars", ":opts", EXACT_TEXT_CONFIG)
         exact_headline = f", {form_headline} AS hl_exact" if exact else ""
         sql = (
             "SELECT h.id, h.hl, "

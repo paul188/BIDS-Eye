@@ -56,7 +56,10 @@ those files explained:
   `llm_profile`, D `readme_text`. "/" is indexed as a space, because
   PostgreSQL reads "ADD/ADHD" as one file path. `search_tsv_papers` adds
   `paper_text` at weight D. `search_tsv_exact` and `search_tsv_exact_papers`
-  are the same without stemming ('simple' instead of 'english'). The
+  are the same without stemming ('simple' instead of 'english'). Since
+  `0006` they use configurations of their own, `bids_english` and
+  `bids_simple`: accents stripped (extension `unaccent`), and no stop words
+  dropped. The
   expressions are written out in
   `ingest/openneuro-crawler/remote/openneuro_metadata.py` and
   `paper_store.py`; `tests/test_migrations_postgres.py` checks that the

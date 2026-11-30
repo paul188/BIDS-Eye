@@ -33,9 +33,9 @@ CREATE TABLE bids_datasets (
     -- The weights of production (SEARCH_VECTOR_EXPRESSION): a
     -- word labelled A or B matches the name and description, not the README.
     search_tsv TSVECTOR GENERATED ALWAYS AS (
-        setweight(to_tsvector('english', coalesce(name, '')), 'A') ||
-        setweight(to_tsvector('english', coalesce(description_text, '')), 'B') ||
-        setweight(to_tsvector('english', coalesce(readme_text, '')), 'D')) STORED
+        setweight(to_tsvector('bids_english', coalesce(name, '')), 'A') ||
+        setweight(to_tsvector('bids_english', coalesce(description_text, '')), 'B') ||
+        setweight(to_tsvector('bids_english', coalesce(readme_text, '')), 'D')) STORED
 );
 CREATE TABLE bids_participants (
     dataset_id UUID, participant_id TEXT, age DOUBLE PRECISION, diagnosis TEXT, sex TEXT

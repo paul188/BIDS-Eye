@@ -67,7 +67,7 @@ def test_the_tier_conditions_are_the_ones_written_as_text_before():
     assert _tree(query.sql(participants.has_row(compare_columns(participants.ROW, sex=RECORDED)))) == _tree(
         "EXISTS (SELECT 1 FROM bids_participants uk WHERE uk.dataset_id = d.id AND uk.sex IS NOT NULL)")
     assert _tree(query.sql(dataset_text.has_words("infant"))) == _tree(
-        "(d.search_tsv @@ to_tsquery('english', 'infant') AND TO_TSVECTOR('english', TRANSLATE("
+        "(d.search_tsv @@ to_tsquery('english', 'infant') AND TO_TSVECTOR('bids_english', TRANSLATE("
         "(COALESCE(d.name, '') || ' ' || COALESCE(d.description_text, '') || ' ' || COALESCE(d.readme_text, '')), "
         "'/', ' ')) @@ to_tsquery('english', 'infant'))")
 

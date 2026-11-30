@@ -398,7 +398,7 @@ def test_the_excerpt_is_the_passage_with_the_exact_word(exact) -> None:
     asyncio.run(readme_snippets.attach_snippets(
         session, datasets, [("ageing",), ("aging",)], {"ageing", "aging"}))
     sql, params = session.calls[0]
-    assert "ts_headline('simple'" in sql and params["exact_q"] == "ageing | aging"
+    assert "ts_headline('bids_simple'" in sql and params["exact_q"] == "ageing | aging"
     assert datasets[0].snippet == "… a study of healthy ⟦ageing⟧ in adults …"
     assert datasets[1].snippet == "Mean age 25 years."
 

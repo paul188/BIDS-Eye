@@ -61,14 +61,14 @@ from remote.openneuro_metadata import SEARCH_VECTOR_EXPRESSION  # noqa: E402
 PAPER_SEARCH_COLUMN = "search_tsv_papers"
 PAPER_SEARCH_VECTOR_EXPRESSION = (
     f"{SEARCH_VECTOR_EXPRESSION} || "
-    "setweight(to_tsvector('english'::regconfig, "
+    "setweight(to_tsvector('bids_english'::regconfig, "
     "translate(coalesce(paper_text, ''), '/', ' ')), 'D')"
 )
 
 # The same vector without stemming.
 PAPER_EXACT_SEARCH_COLUMN = "search_tsv_exact_papers"
 PAPER_EXACT_SEARCH_VECTOR_EXPRESSION = PAPER_SEARCH_VECTOR_EXPRESSION.replace(
-    "'english'::regconfig", "'simple'::regconfig")
+    "'bids_english'::regconfig", "'bids_simple'::regconfig")
 
 
 # ── OpenNeuro fields the crawler does not store ───────────────────────────────
