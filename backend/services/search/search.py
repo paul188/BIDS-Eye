@@ -9,11 +9,15 @@ a stored translation of the question (services/stores/saved_sql.py) or has
 the Text-To-SQL layer write one (services/translate/text_to_sql.py), keeps the
 translated query under an opaque ``query_id``
 (services/stores/open_searches.py), runs the first page
-(services/search/search_runner.py), logs the search, and stores a new translation when
-it is worth storing. Further pages are services/search/pagination.py.
+(services/search/search_runner.py) and stores a new translation when it is
+worth storing. It returns, with the answer, what its query_log row needs
+(query_log.SearchFacts); the route writes the row. Further pages are
+services/search/pagination.py.
 """
 
 from __future__ import annotations
+
+from dataclasses import dataclass, replace
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -35,28 +39,43 @@ from services.translate.text_to_sql import text_to_sql
 # same thing gets the running search's answer without another language-model
 # call. One uvicorn process serves the API (backend/Dockerfile;
 # tests/test_single_process.py keeps it so), so it is kept in memory.
-_in_flight: SingleFlight[QueryResponse] = SingleFlight()
+@dataclass(frozen=True)
+class Answered:
+    """A search's answer and what its query_log row needs."""
+    response: QueryResponse
+    facts: query_log.SearchFacts
+    # True for a request that got the answer of another request's search.
+    shared: bool = False
 
 
-async def ask(session: AsyncSession, question: str) -> QueryResponse:
+_in_flight: SingleFlight[Answered] = SingleFlight()
+
+
+async def ask(session: AsyncSession, question: str) -> Answered:
     """The answer to *question*, from the search for it already running if
-    there is one.
+    there is one (then ``shared`` is True).
 
     Who asked is not known here: the search's record is its anonymous
-    query_log row (models.QueryLog), as the site's privacy notice says
+    query_log row (database/tables/query_log.py), as the site's privacy notice says
     (frontend/src/components/CookieBanner.vue). The answer is saved under a
     user's account only by the router, and only for a user who turned their
     history on (services/stores/search_history.py).
 
     Raises query_guard.SearchBusyError when no slot for generated SQL frees up.
     """
-    return await _in_flight.run(
-        saved_sql.normalize(question), lambda: answer_question(session, question)
-    )
+    ran = False
+
+    def start():
+        nonlocal ran
+        ran = True
+        return answer_question(session, question)
+
+    answered = await _in_flight.run(saved_sql.normalize(question), start)
+    return answered if ran else replace(answered, shared=True)
 
 
-async def answer_question(session: AsyncSession, question: str) -> QueryResponse:
-    """One search: translation, first page, logging. The same for every user.
+async def answer_question(session: AsyncSession, question: str) -> Answered:
+    """One search: translation, first page, what to log. The same for every user.
 
     Raises query_guard.SearchBusyError when no slot for generated SQL frees up.
     """
@@ -114,16 +133,16 @@ async def answer_question(session: AsyncSession, question: str) -> QueryResponse
         relaxed=cached.relaxed,
         sql_path=translation.sql_path,
     )
-    # Every search that ran is logged, whatever it found.
-    await query_log.record(
-        session, question, payload, total, from_cache=stored is not None,
+    facts = query_log.SearchFacts(
+        payload=payload, total=total, from_cache=stored is not None,
         relaxed=cached.relaxed, self_corrected=bool(cached.self_corrected),
         fallback=cached.base_sql == _FALLBACK_SQL,
     )
     if stored is None:
         await saved_sql.put(session, question, payload, cached, total)
 
-    return result_page.response(
+    response = result_page.response(
         datasets, total, query_id, page, page_size,
         translation=translation, filters=chips.for_sql(cached.explainable_sql),
     )
+    return Answered(response=response, facts=facts)

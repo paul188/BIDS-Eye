@@ -24,6 +24,8 @@ from exceptions.handlers import UNEXPECTED_DETAIL, add_error_handlers
 from routers.schemas import QueryResponse
 from services import query_guard
 from services.search import pagination, search
+from services.stores import query_log
+from services.stores.saved_sql import SavedSql
 
 
 def _app() -> FastAPI:
@@ -205,7 +207,9 @@ def test_identical_questions_over_http_share_one_search(monkeypatch):
     async def slow(session, question):
         runs.append(question)
         await asyncio.sleep(0.05)
-        return _response(len(runs))
+        facts = query_log.SearchFacts(SavedSql(sql="SELECT 1"), len(runs), from_cache=False,
+                                      relaxed=False, self_corrected=False, fallback=False)
+        return search.Answered(_response(len(runs)), facts)
 
     monkeypatch.setattr(search, "answer_question", slow)
 

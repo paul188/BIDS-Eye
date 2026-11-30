@@ -28,8 +28,9 @@ from database.tables.search_history import SearchHistoryConsent, SearchHistoryEn
 from routers.schemas import QueryRequest, QueryResponse
 from services.search import search
 from services.fulltext.ranking import RankQuery
-from services.stores import search_history
+from services.stores import query_log, search_history
 from services.stores.open_searches import OpenSearch, SavedQuery, open_search_store
+from services.stores.saved_sql import SavedSql
 
 from tests.postgres import fresh_schema, needs_postgres
 
@@ -40,6 +41,13 @@ _TABLES = [SearchHistoryConsent.__table__, SearchHistoryEntry.__table__]
 def _answer(total: int = 3) -> QueryResponse:
     return QueryResponse(message=f"Found {total} datasets matching your query.", translation=None,
                          datasets=[], query_id="q1", total=total, page=1, page_size=20)
+
+
+def _asked(response: QueryResponse) -> search.Answered:
+    """*response* as search.ask returns it, with what its query_log row needs."""
+    facts = query_log.SearchFacts(SavedSql(sql="SELECT 1"), response.total, from_cache=False,
+                                  relaxed=False, self_corrected=False, fallback=False)
+    return search.Answered(response, facts)
 
 
 @pytest.fixture(autouse=True)
@@ -77,10 +85,11 @@ def test_a_session_without_account_number_saves_nothing(monkeypatch) -> None:
     assert asyncio.run(search_history.record(None, None, "fMRI", _answer())) is None
 
     async def ask(session, question):
-        return _answer()
+        return _asked(_answer())
 
     monkeypatch.setattr(search, "ask", ask)
-    reply = asyncio.run(query_router.query_datasets(QueryRequest(question="fMRI"), None, None))
+    reply = asyncio.run(query_router.query_datasets(QueryRequest(question="fMRI"), None, None,
+                                                    query_log.Entry()))
     assert reply.history_id is None
 
 
@@ -290,7 +299,7 @@ def test_a_search_whose_query_left_the_cache_is_saved_without_it() -> None:
 
 @needs_postgres
 def test_over_http_a_search_is_saved_listed_reopened_and_deleted(monkeypatch) -> None:
-    shared = _answer(5)
+    shared = _asked(_answer(5))
 
     async def ask(session, question):
         return shared  # one object for every asker, as from the in-flight search
