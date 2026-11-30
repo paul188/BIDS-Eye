@@ -109,7 +109,7 @@ install_security_middleware(app)
 # response header, and one log line per request (request_log.py).
 app.add_middleware(request_log.RequestIdMiddleware)
 
-# Every expected failure (exceptions/domain.py) answers with its own status
+# Every DomainError (exceptions/domain.py) answers with its own status
 # and text, so the routers catch none of them; anything else gets a plain 500.
 add_error_handlers(app)
 

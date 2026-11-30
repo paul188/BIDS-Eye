@@ -29,7 +29,6 @@ from pathlib import Path
 from typing import IO, Any, List, Optional, Sequence
 
 from config.settings import settings_obj
-from exceptions.expected import ExpectedError
 from services.indexing import readme_profile as rp
 
 log = logging.getLogger(__name__)
@@ -60,15 +59,15 @@ _INSERT_FACT_SQL = """
 """
 
 
-class SchemaMissingError(ExpectedError):
+class SchemaMissingError(Exception):
     """The profile columns or bids_dataset_facts do not exist yet."""
 
 
-class ResolverUnavailableError(ExpectedError):
+class ResolverUnavailableError(Exception):
     """The diagnosis resolver could not load, so no codes could be attached."""
 
 
-class ProfileAnswerError(ExpectedError):
+class ProfileAnswerError(Exception):
     """The model's answer could not be used, twice."""
 
 
