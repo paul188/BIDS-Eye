@@ -1,14 +1,11 @@
-"""Every exception class the backend defines derives from ExpectedError
-(exceptions/expected.py): a failure the code plans for has its own type, and
-a caller that catches ExpectedError never catches a bug."""
+"""The backend's exception classes derive from Exception, not from ValueError,
+KeyError and the like, so an ``except ValueError`` meant for something else
+cannot swallow them (see exceptions/__init__.py)."""
 from __future__ import annotations
 
 import ast
 import builtins
 from pathlib import Path
-
-from exceptions.domain import DomainError
-from exceptions.expected import ExpectedError
 
 BACKEND = Path(__file__).resolve().parents[1]
 BUILTIN_EXCEPTIONS = {
@@ -20,8 +17,9 @@ BUILTIN_EXCEPTIONS = {
 def _sources():
     for path in sorted(BACKEND.rglob("*.py")):
         relative = path.relative_to(BACKEND)
-        # llm/ and vocabulary/ are installed on their own and do not import
-        # the backend's exceptions/.
+        # llm/ and vocabulary/ are packages of their own (installed
+        # separately) and do not follow this rule (llm_client.LLMConfigError
+        # is a ValueError).
         if relative.parts[0] in {"tests", ".venv", "venv", "llm", "vocabulary"}:
             continue
         yield relative, path.read_text(encoding="utf-8")
@@ -33,17 +31,14 @@ def _base_name(node: ast.expr) -> str:
     return node.id if isinstance(node, ast.Name) else ""
 
 
-def test_no_exception_class_derives_from_a_builtin_one_but_expected_error() -> None:
+def test_no_exception_class_derives_from_a_builtin_one_but_exception() -> None:
     offenders = []
     for relative, source in _sources():
         for node in ast.walk(ast.parse(source)):
-            if not isinstance(node, ast.ClassDef) or node.name == "ExpectedError":
+            if not isinstance(node, ast.ClassDef):
                 continue
-            builtin = [_base_name(b) for b in node.bases if _base_name(b) in BUILTIN_EXCEPTIONS]
+            builtin = [_base_name(b) for b in node.bases
+                       if _base_name(b) in BUILTIN_EXCEPTIONS - {"Exception"}]
             if builtin:
                 offenders.append(f"{relative}:{node.lineno} {node.name}({', '.join(builtin)})")
-    assert not offenders, "derive these from ExpectedError instead:\n" + "\n".join(offenders)
-
-
-def test_a_domain_error_is_an_expected_error() -> None:
-    assert issubclass(DomainError, ExpectedError)
+    assert not offenders, "derive these from Exception instead:\n" + "\n".join(offenders)

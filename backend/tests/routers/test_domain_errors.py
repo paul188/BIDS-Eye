@@ -1,4 +1,4 @@
-"""Every expected failure (a DomainError: busy or expired search, login,
+"""Every DomainError (busy or expired search, login,
 rate limit) reaches the client as its own status and text through the one
 handler (exceptions/handlers.py); any other exception gets the handlers'
 plain 500 without its message; and identical questions sent at the same time

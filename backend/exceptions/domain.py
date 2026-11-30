@@ -1,12 +1,16 @@
 """
 exceptions/domain.py
 --------------------
-Every error the API answers on purpose.
+Errors the client is told about.
 
-An expected failure the client should hear about is a subclass of
-DomainError, itself an ExpectedError (exceptions/expected.py; an internal
-expected failure derives from ExpectedError directly). It is defined next to
-the code that raises it, without knowing about FastAPI:
+A DomainError is a failure (not a bug) with a fixed answer for the client:
+a status code and a text. Each one is defined next to the code that raises
+it, without importing FastAPI, and names its answer on the class line:
+
+    class SearchExpiredError(DomainError, status_code=410, detail="..."):
+
+exceptions/handlers.py turns it into the response, so no router catches
+these and nothing raises HTTPException. The ones there are now:
 
     services/query_guard.py   SearchBusyError           503
     services/search/pagination.py
@@ -24,34 +28,22 @@ the code that raises it, without knowing about FastAPI:
                               HistoryEntryNotFoundError 404
     routers/history.py        SignInAgainError          409
 
-Each class names the status and text the client gets on its class line,
-
-    class SearchExpiredError(DomainError, status_code=410, detail="..."):
-
-and the one handler in
-exceptions/handlers.py turns it into that response, so no router catches
-any of them and nothing raises HTTPException. (Any other exception gets the
-handlers' own 500; see handlers.py.)
-
-The exception's own message (``str(exc)``) is for logs and may name
-internals; the client sees only ``detail``. A class whose answer depends on
-the case (RateLimitError: which limit, when to retry) passes ``detail`` and
-``headers`` when it is raised.
+The message (``str(exc)``) only goes to the log and may name internals; the
+client sees only ``detail``. When the answer depends on the case
+(RateLimitError: which limit, when to retry), pass ``detail`` and
+``headers`` when raising.
 """
 from __future__ import annotations
 
 from typing import Any
 
-from exceptions.expected import ExpectedError
 
+class DomainError(Exception):
+    """A failure with a fixed answer for the client.
 
-class DomainError(ExpectedError):
-    """An expected failure with a fixed answer for the client.
-
-    A subclass gives its answer on the class line (``status_code=...,
-    detail=...``); leaving either out is a TypeError when the module is
-    imported, not a wrong answer at the first request. DomainError itself
-    has no answer.
+    A subclass names its answer on the class line (``status_code=...,
+    detail=...``). Leaving either out raises TypeError at import, so the
+    mistake shows at startup, not at the first request.
     """
 
     status_code: int

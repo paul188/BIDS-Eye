@@ -13,7 +13,6 @@ _ROOT = _BACKEND.parent
 # responses (see saved_sql._VERSION_FILES).
 _NOT_TRANSLATION = {_BACKEND / "database" / "app_tables.py", _BACKEND / "routers" / "schemas.py",
                     _BACKEND / "exceptions" / "domain.py",
-                    _BACKEND / "exceptions" / "expected.py",
                     _BACKEND / "security" / "settings.py"}  # sign-in, via config/settings.py
 
 

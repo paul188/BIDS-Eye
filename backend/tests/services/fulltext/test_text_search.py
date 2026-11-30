@@ -245,13 +245,16 @@ def test_by_default_counts_come_from_the_worker_db(canned_db) -> None:
                                                                   ["tracking & eye"]]
 
 
-def test_counts_on_the_event_loop_are_skipped_not_blocked() -> None:
+def test_counts_asked_on_the_event_loop_are_a_bug_not_skipped() -> None:
+    """Counts are looked up only in the translation's worker thread; a call on
+    the event loop would block it, and is raised so it gets fixed."""
     word_frequencies.reset_frequency_lookup()
     try:
         async def on_loop():
             return word_frequencies._lookup_counts(["alcohol"])
 
-        assert asyncio.run(on_loop()) is None
+        with pytest.raises(worker_db.OnEventLoopError):
+            asyncio.run(on_loop())
     finally:
         word_frequencies.set_frequency_lookup(None)
 
