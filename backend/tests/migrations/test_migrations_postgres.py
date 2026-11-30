@@ -150,3 +150,27 @@ def test_the_stemmed_vector_keeps_the_stop_words(migrated_database: str) -> None
     assert matches == [True, True, True, True]
     for word in ("'down'", "'who'", "'i'", "'and'", "'in'", "'sjogren'"):
         assert word in stored
+
+
+@needs_postgres
+def test_irregular_forms_meet_their_base_word(migrated_database: str) -> None:
+    """"mice" is stored with the stem of "mouse" (migration 0008), for the
+    stored text and the question alike; a word that only shares the stem of a
+    listed form ("cortical", "cortices") is left alone, and the exact vector
+    keeps the word as written."""
+    readme = "Mice and children saw the stimuli; cortical thickness."
+
+    async def vector(conn):
+        await conn.execute(text(
+            "INSERT INTO bids_datasets (id, root_path, description, name, bids_version, "
+            "dataset_type, source_type, readme_text) VALUES (gen_random_uuid(), 'x', '{}', "
+            "'Probe', '1.8.0', 'raw', 'openneuro', :readme)"), {"readme": readme})
+        return (await conn.execute(text(
+            "SELECT search_tsv @@ to_tsquery('bidseye_english', 'mouse & child & stimulus'), "
+            "search_tsv @@ to_tsquery('bidseye_english', 'mice & children & stimuli'), "
+            "search_tsv @@ to_tsquery('bidseye_english', 'cortex'), "
+            "search_tsv @@ to_tsquery('bidseye_english', 'see'), "
+            "search_tsv_exact @@ to_tsquery('bidseye_simple', 'mice') "
+            "FROM bids_datasets WHERE root_path = 'x'"))).one()
+
+    assert list(rolled_back(migrated_database, vector)) == [True, True, False, False, True]

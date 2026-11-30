@@ -106,6 +106,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           submodules: true
+      # A service container starts before the checkout, so the synonym
+      # dictionary of migration 0008 is copied in, not mounted.
+      - name: Give the scratch Postgres the search's synonym file
+        run: docker cp deploy/postgres/bidseye_irregular.syn ${{ job.services.postgres.id }}:/usr/share/postgresql/16/tsearch_data/
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"

@@ -28,6 +28,7 @@ py-modules = [
     "criteria",
     "group_labels",
     "institution_index",
+    "irregular_forms",
     "join_registry",
     "participant_codes",
     "place_index",
