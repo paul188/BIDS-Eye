@@ -27,12 +27,17 @@ import text_sources
 from services.schema import tables
 from services.schema.tables import datasets
 
+# 'english' and 'simple' with accents removed first, as a question is folded
+# (backend/vocabulary/text_fold.py; migration 0006 creates them).
 TS_CONFIG = text_sources.STEMMED_CONFIG
 FTS_COLUMN = datasets.c.search_tsv.name
 PAPER_FTS_COLUMN = datasets.c.search_tsv_papers.name
 PAPERS_ENV = tables.PAPERS_FLAG
 # The vectors without stemming, for words that must match in the form asked for.
 EXACT_TS_CONFIG = text_sources.EXACT_CONFIG
+# The configurations a stored query may name: 'english' and 'simple' too, in
+# SQL saved before migration 0006 (open searches' later pages).
+TS_CONFIGS = frozenset({TS_CONFIG, EXACT_TS_CONFIG, "english", "simple"})
 EXACT_FTS_COLUMN = datasets.c.search_tsv_exact.name
 EXACT_PAPER_FTS_COLUMN = datasets.c.search_tsv_exact_papers.name
 EXACT_ENV = tables.EXACT_FLAG

@@ -66,6 +66,10 @@ async def fresh_schema(prefix: str) -> AsyncIterator[AsyncEngine]:
     async with scratch_engine() as admin:
         async with admin.begin() as conn:
             await conn.execute(text(f"CREATE SCHEMA {schema}"))
+            # The text search configurations the code queries with (migration 0006).
+            await conn.execute(text(f"SET LOCAL search_path TO {schema}"))
+            for statement in _text_search_sql():
+                await conn.execute(text(statement))
         engine = create_async_engine(
             DSN, poolclass=NullPool, connect_args={"server_settings": {"search_path": schema}})
         try:
@@ -74,6 +78,18 @@ async def fresh_schema(prefix: str) -> AsyncIterator[AsyncEngine]:
             await engine.dispose()
             async with admin.begin() as conn:
                 await conn.execute(text(f"DROP SCHEMA {schema} CASCADE"))
+
+
+def _text_search_sql() -> list[str]:
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "migrations" / "versions" / "0006_unaccent_search_vectors.py"
+    spec = importlib.util.spec_from_file_location("migration_0006", path)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.CONFIG_SQL
 
 
 async def run_statements(conn: AsyncConnection, sql: str) -> None:

@@ -47,7 +47,7 @@ _DATASETS = {
     "ages_unknown": ("Young children slept.", "", []),
 }
 _HEAD = "SELECT d.id FROM bids_datasets AS d WHERE "
-TEXT = "d.search_tsv @@ to_tsquery('english', 'young & children')"
+TEXT = "d.search_tsv @@ to_tsquery('bidseye_english', 'young & children')"
 INFANTS = ("(d.age_max < 3 OR EXISTS(SELECT 1 FROM bids_participants AS p2 "
            "WHERE p2.dataset_id = d.id AND p2.age < 3))")
 
@@ -64,7 +64,7 @@ async def _scores(condition: str, hoist: bool, possible: bool = False) -> dict:
             for key, (readme, paper, ages) in _DATASETS.items():
                 await conn.execute(text(
                     "INSERT INTO bids_datasets VALUES (:id, :name, '', :readme, NULL, NULL, "
-                    "to_tsvector('english', :readme), to_tsvector('english', :readme || ' ' || :paper))"),
+                    "to_tsvector('bidseye_english', :readme), to_tsvector('bidseye_english', :readme || ' ' || :paper))"),
                     {"id": ids[key], "name": key, "readme": readme, "paper": paper})
                 for n, age in enumerate(ages):
                     await conn.execute(text("INSERT INTO bids_participants VALUES (:id, :p, :age)"),

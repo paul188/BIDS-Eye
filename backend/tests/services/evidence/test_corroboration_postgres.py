@@ -29,7 +29,7 @@ _DATASETS = {
     "neither": ("Patients.", "other"),
 }
 CLAUSE = ("(EXISTS(SELECT 1 FROM bids_participants AS p WHERE p.dataset_id = d.id "
-          "AND p.diagnosis = 'epilepsy') OR d.search_tsv @@ to_tsquery('english', 'epilepsy'))")
+          "AND p.diagnosis = 'epilepsy') OR d.search_tsv @@ to_tsquery('bidseye_english', 'epilepsy'))")
 
 
 async def _corroboration() -> dict:
@@ -44,7 +44,7 @@ async def _corroboration() -> dict:
             for key, (readme, code) in _DATASETS.items():
                 await conn.execute(text(
                     "INSERT INTO bids_datasets VALUES (:id, :name, '', :readme, NULL, "
-                    "to_tsvector('english', :readme))"), {"id": ids[key], "name": key, "readme": readme})
+                    "to_tsvector('bidseye_english', :readme))"), {"id": ids[key], "name": key, "readme": readme})
                 await conn.execute(text("INSERT INTO bids_participants VALUES (:id, 'sub-1', :code)"),
                                    {"id": ids[key], "code": code})
         sql = ut.apply("SELECT d.id FROM bids_datasets AS d WHERE " + CLAUSE, papers=False)

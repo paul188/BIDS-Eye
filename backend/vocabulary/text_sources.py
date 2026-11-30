@@ -33,9 +33,11 @@ from itertools import groupby
 from typing import Iterable, Tuple
 
 # The text search configurations: 'english' stems ("infants" → "infant"),
-# 'simple' keeps every word as written (the exact vectors).
-STEMMED_CONFIG = "english"
-EXACT_CONFIG = "simple"
+# 'simple' keeps every word as written (the exact vectors). The bidseye_
+# versions remove accents first, as a question is folded
+# (backend/vocabulary/text_fold.py; migration 0006 creates them).
+STEMMED_CONFIG = "bidseye_english"
+EXACT_CONFIG = "bidseye_simple"
 
 
 class Origin(str, Enum):

@@ -42,9 +42,10 @@ from __future__ import annotations
 
 import logging
 import re
-import unicodedata
 from functools import lru_cache
 from typing import Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
+
+from text_fold import fold
 
 log = logging.getLogger(__name__)
 
@@ -66,8 +67,6 @@ Word = List[str]
 Term = List[Word]
 
 _PART_RE = re.compile(r"[a-z0-9]+")
-_POSSESSIVE_RE = re.compile(r"['’`]s\b")
-_APOSTROPHE_RE = re.compile(r"['’`]")
 _PARENTHESES_RE = re.compile(r"\([^)]*\)")
 
 # Function words carry no search value; PostgreSQL drops them as well.
@@ -163,21 +162,13 @@ MAX_DIAGNOSIS_ALTERNATIVES = 16
 
 # ── Tokenising ────────────────────────────────────────────────────────────────
 
-def _fold(text: str) -> str:
-    """Lower-case and strip accents, possessives and apostrophes."""
-    text = unicodedata.normalize("NFKD", text or "")
-    text = "".join(ch for ch in text if not unicodedata.combining(ch)).lower()
-    text = _POSSESSIVE_RE.sub("", text)
-    return _APOSTROPHE_RE.sub("", text)
-
-
 def split_words(term: str) -> Term:
     """Split one search term into words, each a list of alphanumeric parts.
 
     "Resting-state fMRI of the brain" → [["resting", "state"], ["fmri"], ["brain"]]
     """
     words: Term = []
-    for chunk in _fold(term).split():
+    for chunk in fold(term).split():
         parts = _PART_RE.findall(chunk)
         if not parts or (len(parts) == 1 and parts[0] in _STOPWORDS):
             continue

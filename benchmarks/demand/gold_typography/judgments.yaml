@@ -1,0 +1,113 @@
+# Gold answers for questions typed with accents or unusual characters.
+# Judged 2026-11-30 on a copy of the production catalogue (database snapshot of
+# that day). Every catalogue dataset not listed under a question is not
+# relevant for it (requests_truth.json lists them). README.md says how.
+
+ty01_zurich:
+  question: datasets recorded in Zürich
+  spelled_in_catalogue: Zurich, Zürich, Zuerich (Tierspital_Zuerich), ETH Zurich, UniversitätsSpital Zürich
+  relevant_if: the data were acquired at an institution in Zürich (people or animals)
+  partially_if: a multi-site dataset with one site in Zürich
+  relevant:
+    ds001529: ETH Zurich (scanner institution), mouse
+    ds001541: ETH Zurich (scanner institution), mouse
+    ds003374: Universitätsspital Zürich (scanner institution)
+    ds003498: University Hospital Zurich; README "Zurich iEEG HFO Dataset"
+    ds003830: Tierspital_Zuerich (scanner institution), dogs
+    ds004381: Department of Neurosurgery, University Hospital Zurich
+    ds004642: Department of Neurosurgery, University Hospital Zurich
+    ds004944: Neurochirurgie, UniversitätsSpital Zürich
+    ds006644: Psychiatric University Hospital Zurich; Cantonal Ethics Committee of Zürich
+    ds007338: the University of Zurich (institution)
+  partially_relevant:
+    ds001919: multi-site spinal cord database; one site SCMI_Balgrist_Campus (Zürich)
+    ds005143: multi-site spinal cord database; one site SCMI_Balgrist_Campus (Zürich)
+  unsure:
+    ds003555: only the HFO detector's GitHub repository (ZurichNCH) names Zurich; the README does not say where the EEG was recorded
+
+ty02_montreal:
+  question: datasets recorded in Montréal
+  spelled_in_catalogue: Montreal, Montréal, McGill, McConnell Brain Imaging Centre, BIC, Douglas, IUGM, Polytechnique_Montreal
+  relevant_if: the data were acquired at an institution in Montréal
+  partially_if: a multi-site dataset with a site in Montréal, or data owned by a Montréal institute without saying where they were acquired
+  not_relevant_note: the Montreal Neurological Institute (MNI) template or atlas, the Montreal Cognitive Assessment (MoCA) and devices made in Montréal do not count; the only two datasets that write "Montréal" (ds004129, ds004131) name a neuronavigation system from Montréal and were recorded at the NIH
+  relevant:
+    ds000246: MEG Unit, McConnell Brain Imaging Center, Montreal Neurological Institute
+    ds000247: OMEGA archive, McConnell Brain Imaging Centre, McGill University
+    ds002912: Mcgill_University (scanner institution); test upload
+    ds002939: Mcgill_University (scanner institution); test upload
+    ds002946: Mcgill_University (scanner institution); test upload
+    ds002982: Mcgill_University (scanner institution); test upload
+    ds003082: "Recorded at the Montreal Neurological Institute in January 2015"
+    ds004125: 7T Bruker at the Douglas Research Center, Montreal
+    ds004507: IUGM (scanner institution)
+    ds004906: "acquired at the Montreal Neurological Institute (Montreal, Canada)"
+    ds005616: IUGM (scanner institution)
+    ds006756: Mc Connell Brain Imaging Centre, Mc Gill University (scanner institution)
+    ds007067: BIC (scanner institution), 7T spinal cord fMRI by the Polytechnique Montréal spine group
+  partially_relevant:
+    ds001919: multi-site; sites include Concordia_University_Perform_Ctr and IUGM
+    ds002016: data owned by the Montreal Neurological Institute and Forschungszentrum Jülich; acquisition site not stated
+    ds002393: traveling subject across sites including Hospital_Douglas, IUGM, Mcgill_University, Polytechnique_Montreal
+    ds005025: traveling coil QA across sites including BIC (Montréal)
+    ds005090: traveling coil QA across sites including BIC (Montréal)
+    ds005143: multi-site; one site IUGM
+  unsure:
+    ds003691: scanner institution "BIC-Brain_Imaging_Center" with a Max Planck institute; not said which BIC
+
+ty03_tubingen:
+  question: datasets from Tübingen
+  spelled_in_catalogue: Tuebingen (never Tübingen), tuebingen.mpg.de, Max Planck Institute for Biological Cybernetics, Hertie-Institut
+  relevant_if: the data were acquired at an institution in Tübingen
+  relevant:
+    ds005216: Max Planck Institute for Biological Cybernetics (Tübingen); contact @tuebingen.mpg.de
+    ds005410: University of Tuebingen, Germany (scanner institution)
+    ds005203: Hertie-Institut (Hertie Institute for Clinical Brain Research, Tübingen) (scanner institution)
+    ds005903: Hertie-Institut (Tübingen) (scanner institution)
+
+ty04_yucel:
+  question: datasets by Meryem Yücel
+  spelled_in_catalogue: 'Meryem A. Yücel, Meryem A. Yucel, "Yücel, Meryem"'
+  relevant_if: Meryem Yücel is one of the dataset's authors
+  relevant:
+    ds004830: author "Meryem A. Yucel"
+    ds004929: author "Meryem A. Yücel"
+    ds005776: author "Yücel, Meryem"
+    ds005777: author "Yücel, Meryem"
+    ds005929: author "Yücel, Meryem"
+    ds005930: author "Meryem A. Yücel"
+    ds005935: author "Meryem A. Yücel"
+    ds006377: author "Meryem A. Yücel"
+    ds006459: author "Meryem A. Yücel"
+    ds006460: author "Meryem A. Yücel"
+    ds006673: author "Meryem A. Yucel"
+
+ty05_hamalainen:
+  question: datasets by Matti Hämäläinen
+  spelled_in_catalogue: Matti S Hämäläinen, Matti Hämäläinen, M.S. Hamalainen
+  relevant_if: Matti Hämäläinen is one of the dataset's authors
+  relevant:
+    ds000248: author "Matti S Hämäläinen"
+    ds004107: author "M.S. Hamalainen"
+    ds006035: author "Matti Hämäläinen"
+
+ty06_substance_naive:
+  question: substance-naïve adolescents
+  spelled_in_catalogue: substance-naivete
+  relevant_if: adolescents described as never having used alcohol, tobacco or drugs
+  not_relevant_note: naive in other senses (naive to a film's twist, naive space, naive mice) does not count
+  relevant:
+    ds003096: '"Valuation of peers'' safe choices is associated with substance-naivete in adolescents"'
+
+# Unusual characters, as pasted from a PDF or typed on a phone. Same meaning
+# as a request of the main gold set, so its answers are copied unchanged
+# (../gold/requests_truth.json, snapshot 2026-11-14).
+ty07_alzheimer_curly_apostrophe:
+  question: EEG data from Alzheimer’s patients
+  same_answers_as: qf33_eeg_alzheimer
+  typing: right single quotation mark (U+2019) instead of '
+
+ty08_epilepsy_rest_unicode_hyphen:
+  question: dataset of Epilepsy patients with resting‐state fMRI
+  same_answers_as: qf10_epilepsy_rest_fmri
+  typing: hyphen U+2010 instead of -

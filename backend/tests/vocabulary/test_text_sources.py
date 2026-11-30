@@ -14,25 +14,26 @@ from sqlalchemy import Text
 import text_sources
 from services.schema.tables import datasets
 
-# SEARCH_VECTOR_EXPRESSION as the crawler wrote it out by hand until 2026-11-30.
+# SEARCH_VECTOR_EXPRESSION as the crawler wrote it out by hand until 2026-11-30,
+# with the configurations of migration 0006 (accents removed first).
 _SEARCH_TSV = (
-    "setweight(to_tsvector('english'::regconfig, "
+    "setweight(to_tsvector('bidseye_english'::regconfig, "
     "translate(coalesce(name, '')::text, '/', ' ')), 'A') || "
-    "setweight(to_tsvector('english'::regconfig, translate("
+    "setweight(to_tsvector('bidseye_english'::regconfig, translate("
     "coalesce(dx_status, '') || ' ' || coalesce(study_domain, '') || ' ' || "
     "coalesce(study_design, '') || ' ' || coalesce(description_text, '') || ' ' || "
     "coalesce(llm_conditions, ''), '/', ' ')), 'B') || "
-    "setweight(to_tsvector('english'::regconfig, "
+    "setweight(to_tsvector('bidseye_english'::regconfig, "
     "translate(coalesce(llm_profile, ''), '/', ' ')), 'C') || "
-    "setweight(to_tsvector('english'::regconfig, "
+    "setweight(to_tsvector('bidseye_english'::regconfig, "
     "translate(coalesce(readme_text, ''), '/', ' ')), 'D')"
 )
-_PAPER_PART = ("setweight(to_tsvector('english'::regconfig, "
+_PAPER_PART = ("setweight(to_tsvector('bidseye_english'::regconfig, "
                "translate(coalesce(paper_text, ''), '/', ' ')), 'D')")
 
 
 def _exact(expression: str) -> str:
-    return expression.replace("'english'::regconfig", "'simple'::regconfig")
+    return expression.replace("'bidseye_english'::regconfig", "'bidseye_simple'::regconfig")
 
 
 def test_search_vectors_unchanged():

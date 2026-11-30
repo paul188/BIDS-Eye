@@ -57,6 +57,7 @@ from exceptions.domain import DomainError
 from sqlglot import exp, parse
 from sqlglot.errors import SqlglotError
 
+from services.fulltext.vectors import TS_CONFIGS
 from services.schema.tables import datasets as _datasets, objects as _objects, participants as _participants
 
 log = logging.getLogger(__name__)
@@ -219,7 +220,7 @@ def _singleton_tsquery_ctes(root: Any) -> set[str]:
             arguments = expression.expressions
             if (len(arguments) != 2 or any(not isinstance(arg, exp.Literal) or not arg.is_string
                                           for arg in arguments)
-                    or str(arguments[0].this).lower() not in {"english", "simple"}):
+                    or str(arguments[0].this).lower() not in TS_CONFIGS):
                 valid = False
                 break
         if valid:

@@ -19,12 +19,13 @@ from __future__ import annotations
 
 import logging
 import re
-import unicodedata
 from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 import yaml
+
+from text_fold import fold
 
 log = logging.getLogger(__name__)
 
@@ -39,10 +40,7 @@ _TASK_SCAFFOLD = re.compile(r"\b(?:task|tasks|paradigm|paradigms|test|tests|game
 
 def normalize(text: str) -> str:
     """'Rasmussen’s  Syndrome' → 'rasmussen syndrome'; 'Guillain-Barré' → 'guillain barre'."""
-    text = unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode()
-    text = text.lower().replace("’", "'")
-    text = re.sub(r"(?<=\w)'s\b|(?<=s)'(?=\s|$)", "", text)
-    return " ".join(re.sub(r"[^a-z0-9]+", " ", text).split())
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", fold(text)).split())
 
 
 def _singular(key: str) -> str:
