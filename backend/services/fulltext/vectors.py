@@ -30,6 +30,12 @@ from services.schema.tables import datasets
 # 'english' and 'simple' with accents removed first, as a question is folded
 # (backend/vocabulary/text_fold.py; migration 0006 creates them).
 TS_CONFIG = text_sources.STEMMED_CONFIG
+# How the stemmed vectors read a dataset's text: TS_CONFIG without stop words
+# dropped (migration 0007), so the text keeps "down" in "Down syndrome". A
+# query still uses TS_CONFIG and drops them; the stemmer is the same, and the
+# positions count the dropped words, so its words match as before. For
+# to_tsvector() and ts_headline() of a dataset's own text.
+TEXT_CONFIG = text_sources.STORED_CONFIG
 FTS_COLUMN = datasets.c.search_tsv.name
 PAPER_FTS_COLUMN = datasets.c.search_tsv_papers.name
 PAPERS_ENV = tables.PAPERS_FLAG

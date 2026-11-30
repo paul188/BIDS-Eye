@@ -66,7 +66,7 @@ async def fresh_schema(prefix: str) -> AsyncIterator[AsyncEngine]:
     async with scratch_engine() as admin:
         async with admin.begin() as conn:
             await conn.execute(text(f"CREATE SCHEMA {schema}"))
-            # The text search configurations the code queries with (migration 0006).
+            # The text search configurations of the code (migrations 0006, 0007).
             await conn.execute(text(f"SET LOCAL search_path TO {schema}"))
             for statement in _text_search_sql():
                 await conn.execute(text(statement))
@@ -84,12 +84,15 @@ def _text_search_sql() -> list[str]:
     import importlib.util
     from pathlib import Path
 
-    path = Path(__file__).resolve().parents[1] / "migrations" / "versions" / "0006_unaccent_search_vectors.py"
-    spec = importlib.util.spec_from_file_location("migration_0006", path)
-    assert spec and spec.loader
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module.CONFIG_SQL
+    statements: list[str] = []
+    for name in ("0006_unaccent_search_vectors", "0007_stored_text_keeps_stop_words"):
+        path = Path(__file__).resolve().parents[1] / "migrations" / "versions" / f"{name}.py"
+        spec = importlib.util.spec_from_file_location(f"migration_{name[:4]}", path)
+        assert spec and spec.loader
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        statements += module.CONFIG_SQL
+    return statements
 
 
 async def run_statements(conn: AsyncConnection, sql: str) -> None:

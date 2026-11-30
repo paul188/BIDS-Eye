@@ -64,7 +64,7 @@ async def _scores(condition: str, hoist: bool, possible: bool = False) -> dict:
             for key, (readme, paper, ages) in _DATASETS.items():
                 await conn.execute(text(
                     "INSERT INTO bids_datasets VALUES (:id, :name, '', :readme, NULL, NULL, "
-                    "to_tsvector('bidseye_english', :readme), to_tsvector('bidseye_english', :readme || ' ' || :paper))"),
+                    "to_tsvector('bidseye_english_all', :readme), to_tsvector('bidseye_english_all', :readme || ' ' || :paper))"),
                     {"id": ids[key], "name": key, "readme": readme, "paper": paper})
                 for n, age in enumerate(ages):
                     await conn.execute(text("INSERT INTO bids_participants VALUES (:id, :p, :age)"),

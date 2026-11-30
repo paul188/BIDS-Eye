@@ -43,6 +43,10 @@ from typing import Iterable, Tuple
 # (backend/vocabulary/text_fold.py; migration 0006 creates them).
 STEMMED_CONFIG = "bidseye_english"
 EXACT_CONFIG = "bidseye_simple"
+# How the stemmed vectors read the text: STEMMED_CONFIG without its stop
+# words dropped (migration 0007), so "Down syndrome" keeps "down". Queries
+# use STEMMED_CONFIG and still drop them.
+STORED_CONFIG = "bidseye_english_all"
 
 
 class Origin(str, Enum):
@@ -122,7 +126,7 @@ def _weighted(sources: Iterable[TextSource], weight: str, config: str) -> str:
             f"translate({text}, '/', ' ')), '{weight}')")
 
 
-def vector_expression(sources: Iterable[TextSource], config: str = STEMMED_CONFIG) -> str:
+def vector_expression(sources: Iterable[TextSource], config: str = STORED_CONFIG) -> str:
     """The SQL of a search vector over *sources*, in the text search *config*.
 
     vector_expression(DATASET_TEXT) is search_tsv; with EXACT_CONFIG it is
@@ -132,7 +136,7 @@ def vector_expression(sources: Iterable[TextSource], config: str = STEMMED_CONFI
                        for weight, group in groupby(sources, key=lambda s: s.weight))
 
 
-def paper_vector_expression(config: str = STEMMED_CONFIG) -> str:
+def paper_vector_expression(config: str = STORED_CONFIG) -> str:
     """The SQL of search_tsv_papers (search_tsv_exact_papers with EXACT_CONFIG):
     the dataset's text, then the paper text indexed on its own."""
     return f"{vector_expression(DATASET_TEXT, config)} || {vector_expression(PAPER_TEXT, config)}"
