@@ -270,10 +270,11 @@ def _mentions_population(text: str) -> bool:
 
 
 # Synonym types (SYNONYM_TYPES.md), in the order diagnosis_alternatives tries
-# them: exact names, abbreviations, narrower kinds, old names, misspellings,
-# and broader or related names last (the cap usually cuts them).
+# them: exact names, abbreviations, narrower kinds, old names, misspellings.
+# Broader and related names are not searched: a text about mood disorders is
+# not about depression.
 _EXACT = 1
-_TEXT_ORDER = (1, 2, 4, 0, 3, 5, 6)
+_TEXT_ORDER = (1, 2, 4, 0, 3)
 
 
 @lru_cache(maxsize=1)
@@ -295,7 +296,9 @@ def _vocabulary_strings() -> Dict[str, List[Tuple[str, int]]]:
     types = synonym_type_db.get("diagnosis", {})
     by_code: Dict[str, List[Tuple[str, int]]] = {}
     for string, code in display_db.get("diagnosis", {}).items():
-        by_code.setdefault(code, []).append((string, int(types.get(string, _EXACT))))
+        kind = int(types.get(string, _EXACT))
+        if kind in _TEXT_ORDER:
+            by_code.setdefault(code, []).append((string, kind))
     return by_code
 
 
@@ -415,7 +418,8 @@ def diagnosis_alternatives(
                 other_labels.append((_label_words(label), _MIN_TRUSTED_PART))
                 continue
             candidates.append((_label_words(label), _MIN_TRUSTED_PART))
-            for synonym, _type in sorted(synonyms, key=lambda item: _TEXT_ORDER.index(item[1])):
+            searched = [item for item in synonyms if item[1] in _TEXT_ORDER]
+            for synonym, _type in sorted(searched, key=lambda item: _TEXT_ORDER.index(item[1])):
                 if not _mentions_population(synonym):
                     candidates.append((_label_words(synonym), _MIN_SYNONYM_PART))
     candidates.extend(other_labels)

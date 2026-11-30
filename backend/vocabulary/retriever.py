@@ -73,7 +73,8 @@ from text_fold import fold
 
 from yaml_to_llamaindex import (
     leaf_db,
-    display_db,
+    fuzzy_codes_db,
+    group_fuzzy_db,
     leaf_codes_db,
     display_codes_db,
     group_db,
@@ -595,8 +596,9 @@ def _resolve_via_constructs(term: str, fuzzy: bool = True) -> List[tuple[str, fl
 
     cat_leaves        = leaf_db.get("cognitive_construct", {})
     cat_groups        = group_db.get("cognitive_construct", {})
-    cat_display       = display_db.get("cognitive_construct", {})
-    cat_group_display = group_display_db.get("cognitive_construct", {})
+    # Fuzzy matching uses labels, exact and broader names only (FUZZY_TYPES).
+    cat_display       = fuzzy_codes_db.get("cognitive_construct", {})
+    cat_group_display = group_fuzzy_db.get("cognitive_construct", {})
 
     term_lower = _normalize_term(term)
     construct_codes: List[str] = []
@@ -615,7 +617,7 @@ def _resolve_via_constructs(term: str, fuzzy: bool = True) -> List[tuple[str, fl
 
     if not construct_codes and fuzzy:
         all_targets: Dict[str, List[str]] = {
-            k: [v] for k, v in cat_display.items() if len(k) >= 3
+            k: list(v) for k, v in cat_display.items() if len(k) >= 3
         }
         all_targets.update(
             {k: v for k, v in cat_group_display.items() if len(k) >= 3}
@@ -685,14 +687,21 @@ def _match_yaml_term(field: str, term: str) -> List[tuple[str, float]]:
     An ambiguous term keeps every reading and splits the score between them:
     a term listed under k concepts gives each 1/k (_shared), and a term that
     sits equally well inside several labels gives a code the share of those
-    labels that lead to it. The per-synonym weights in value_mappings.yaml are
-    not used: they count how often a synonym occurs in paper abstracts, which
-    does not say whether a match on it is right.
+    labels that lead to it. Each synonym's type (SYNONYM_TYPES.md) decides
+    whether it may match at all and whether fuzzily; see yaml_to_llamaindex.
     """
     cat_leaves        = leaf_codes_db.get(field, {})
     cat_display       = display_codes_db.get(field, {})
     cat_groups        = group_db.get(field, {})
     cat_group_display = group_display_db.get(field, {})
+    # A related name is in none of these. Fuzzy matching may use labels, exact
+    # and broader names; a narrower, abbreviated, outdated or misspelled name
+    # only when the strings are the same once separators are normalised
+    # (score 100: "rs-fMRI" / "rsfMRI") or when the term contains all its
+    # words ("Parkinson's mouse model" names "mouse"), never on a near-miss
+    # ("pain" is not "chronic widespread pain")
+    # (yaml_to_llamaindex.MATCHING_TYPES, FUZZY_TYPES).
+    fuzzy_ok = set(fuzzy_codes_db.get(field, {})) | set(group_fuzzy_db.get(field, {}))
 
     # Task field uses a higher threshold — construct path handles the heavy
     # lifting for construct-level terms, so fuzzy only fires on strong hits.
@@ -783,9 +792,12 @@ def _match_yaml_term(field: str, term: str) -> List[tuple[str, float]]:
             processor=_fuzzy_form,
             score_cutoff=max(_sem, _MIN_FUZZY_SCORE), limit=None,
         )
+        query_words = set(processed.split())
         return [
             hit for hit in hits
-            if _aligned_to_words(processed, _fuzzy_form(hit[0]), whole_words)
+            if (hit[1] >= 100 or hit[0] in fuzzy_ok
+                or set(_fuzzy_form(hit[0]).split()) <= query_words)
+            and _aligned_to_words(processed, _fuzzy_form(hit[0]), whole_words)
         ][:20]
 
     results = fuzzy_hits(term_lower)
