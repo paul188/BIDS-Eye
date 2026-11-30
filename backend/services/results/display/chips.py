@@ -30,6 +30,7 @@ import logging
 import re
 from typing import Iterable, List, Optional, Tuple
 
+from code_names import sidecar_key_name  # backend/vocabulary/ is on the path wherever the backend runs
 from sqlglot import exp
 
 from routers.schemas import ChipKind, QueryFilterSchema as Chip
@@ -73,15 +74,15 @@ def _venue_words(node) -> List[str]:
     the chip is labelled by the modality it shares a condition with: the
     page and highlight_field_strengths read it as a strength). Age words
     come with the age chip."""
-    from services.uncertain import scanner as tier_scanner
-    from services.uncertain.fields import sex as tier_sex
+    from services.uncertain.fields.scanner import patterns as tier_scanner
+    from services.uncertain.fields.sex import patterns as tier_sex
     words: List[str] = []
     sex = asked.sex(node)
     if sex:
         words.extend(tier_sex.text_words(sex))
     words.extend(FIELD_STRENGTH.written(strength) for strength in asked.field_strengths(node))
-    for key in ("Manufacturer", "ManufacturerModelName"):
-        values = sql_tree.compared_values(node, json_key=key)
+    for key in ("Manufacturer", asked.SCANNER_MODEL_KEYS[0]):
+        values = asked.sidecar_values(node, key)
         if values:
             words.extend(tier_scanner.sidecar_words(key, values))
     return words
@@ -180,7 +181,7 @@ def describe_condition(clause: Clause) -> Chip:
         # A README naming the age group is evidence too (the uncertain
         # tier's probable form, services/uncertain/tier.py): its
         # words are what the page marks for a match on recorded ages.
-        from services.uncertain.fields.age import age_group_words
+        from services.uncertain.fields.age.patterns import age_group_words
         group_words = age_group_words(*asked.age_range(node))
         searched.extend(w for w in group_words if w not in searched)
         return chip(ChipKind.AGE, Age(age))
@@ -206,11 +207,13 @@ def describe_condition(clause: Clause) -> Chip:
 
     json_key = asked.json_key(node)
     if json_key:
-        # 'MagneticFieldStrength' -> 'Magnetic field strength'
         key, bounds = json_key
-        field_name = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", key).capitalize()
-        return chip(ChipKind.COLUMN, Quantity(bounds) if bounds else Plain("recorded"),
-                    field_name=field_name)
+        field_name = capitalised(sidecar_key_name(key))   # 'MagneticFieldStrength' -> 'Magnetic field strength'
+        if bounds:
+            return chip(ChipKind.COLUMN, Quantity(bounds), field_name=field_name)
+        # A text value ("Prisma", "Siemens"); none: the key need only be recorded.
+        values = asked.sidecar_values(node, key)
+        return chip(ChipKind.COLUMN, Listed(values) if values else Plain("recorded"), field_name=field_name)
 
     for column, field_name in _tables.COLUMN_SHOWN_AS.items():
         values, other = _asked_values(node, [column])

@@ -52,9 +52,9 @@ def sidecar_value(sidecars: exp.Expr, keys: Sequence[str]) -> exp.Expr:
     return values[0] if len(values) == 1 else exp.Coalesce(this=values[0], expressions=values[1:])
 
 
-def key_recorded(key: str, *, alias: str = "d") -> exp.Exists:
-    """Some file of the dataset has a value for the sidecar *key*."""
-    value = sidecar_value(exp.column(SIDECAR_COLUMN, table=_ROW), [key])
+def key_recorded(*keys: str, alias: str = "d") -> exp.Exists:
+    """Some file of the dataset has a value under one of the sidecar *keys*."""
+    value = sidecar_value(exp.column(SIDECAR_COLUMN, table=_ROW), keys)
     filled = exp.not_(exp.Nullif(this=exp.Trim(this=value), expression=exp.Literal.string("")).is_(exp.null()))
     return any_file(filled, alias=alias)
 

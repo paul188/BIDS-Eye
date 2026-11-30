@@ -11,7 +11,7 @@ from services import asked, sql_tree  # noqa: E402
 from services.fulltext import tsquery, word_frequencies  # noqa: E402
 from services.fulltext.text_search import read_clauses  # noqa: E402
 from services.uncertain import text as tier_text, tier as ut  # noqa: E402
-from services.uncertain.fields import age as tier_age  # noqa: E402
+from services.uncertain.fields.age import patterns as tier_age  # noqa: E402
 from services.fulltext.ranking import RankQuery  # noqa: E402
 
 BASE = (

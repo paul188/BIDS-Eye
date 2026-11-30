@@ -32,7 +32,7 @@ from services.evidence.probable import ProbableCoreOfTermEvidence, ProbablePaper
 from services.schema.tables import SEARCH_VECTORS
 from services.sources import dataset_columns
 from services.uncertain import fields
-from services.uncertain.scanner import sidecar
+from services.uncertain.fields.scanner.evidence import sidecar
 
 
 # ── Which conditions may be uncertain ───────────────────────────────────────
@@ -50,7 +50,7 @@ from services.uncertain.scanner import sidecar
 
 # Sidecar values (field strength, echo times …) are recorded with the files.
 # Field strength and scanner make or model can be missing there and named in
-# the README instead: scanner.sidecar makes those three uncertain and leaves
+# the README instead: scanner.evidence.sidecar makes those three uncertain and leaves
 # the other keys hard.
 SIDECAR_COLUMN = "other_entities"
 
