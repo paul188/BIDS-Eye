@@ -53,7 +53,8 @@ async def _run(questions: List[dict], out_dir: Path, backend_dir: str, label: st
     except ImportError:
         # Search code before the router split: these lived in routers/query.py.
         from routers.query import _count_with_base_correction as count_with_base_correction
-    from services.stores.translated_queries import CachedQuery, query_cache
+    from services_layout import open_search_parts
+    open_search_type, open_search_store = open_search_parts()
     from services.translate.sql_rewriter import FALLBACK_SQL, build_page_sql
     from services.translate.text_to_sql import text_to_sql
     from backend_capabilities import has_fts, has_paper_fts, start
@@ -92,16 +93,16 @@ async def _run(questions: List[dict], out_dir: Path, backend_dir: str, label: st
         try:
             translation = await text_to_sql(q["question"])
             rank = rank_of(translation)
-            cached = CachedQuery(
+            cached = open_search_type(
                 base_sql=translation.sql,
                 params=translation.params,
                 scored_filters=translation.scored_filters,
                 apply_relevance=translation.apply_relevance,
-                **rank_kwargs(CachedQuery, rank),
+                **rank_kwargs(open_search_type, rank),
                 explanation=translation.explanation,
                 self_corrected=translation.self_corrected,
             )
-            query_id = query_cache.put(cached)
+            query_id = open_search_store.put(cached)
             async with async_session_maker() as session:
                 await session.execute(text("SET TRANSACTION READ ONLY"))
                 total = await count_with_base_correction(

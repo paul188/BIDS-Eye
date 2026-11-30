@@ -40,10 +40,12 @@ import re
 from typing import Any, List, NamedTuple, Optional, Sequence
 
 from group_labels import GROUP_KEYS, control_labels, labels_for
-from sql_text import sql_string
+from sqlglot import exp
 
 from services.schema.tables import participants as _participants  # backend/ is on the path wherever RAG runs
-from services.sources import file_metadata, participants
+from services.sources import file_metadata, participants, query
+from services.sources.comparisons import NOT_RECORDED, OneOf, compare_columns
+from services.sources.expressions import literal
 
 # The participant rows of the expanded count. find() knows the count by it:
 # the model's own count of coded rows has the same shape under another alias.
@@ -69,11 +71,7 @@ def placeholder(codes: Sequence[str], n: int) -> Optional[str]:
     return f"patients_with('{', '.join(codes)}') >= {int(n)}"
 
 
-def _quoted(values: Sequence[str]) -> str:
-    return ", ".join(sql_string(value) for value in values)
-
-
-def _label_match(row: str, labels: Sequence[str]) -> str:
+def _label_match(row: str, labels: Sequence[str]) -> exp.Exists:
     """True when a group column of the participant row holds one of *labels*."""
     return participants.group_label_in(row, GROUP_KEYS, labels)
 
@@ -81,15 +79,16 @@ def _label_match(row: str, labels: Sequence[str]) -> str:
 def confirmed_sql(codes: Sequence[str], n: int, alias: str = "d") -> str:
     """At least *n* participants of the dataset are coded or labelled with the diagnosis."""
     codes = valid_codes(codes)
-    has_it = f"{ALIAS}.diagnosis IN ({_quoted(codes)})"
+    has_it: exp.Expr = compare_columns(ALIAS, diagnosis=OneOf(tuple(codes)))
     labels = labels_for(codes)
     if labels:
-        has_it = f"({has_it} OR {_label_match(ALIAS, labels)})"
-    return f"{participants.participant_count(alias, has_it, ALIAS)} >= {int(n)}"
+        has_it = exp.Paren(this=exp.or_(has_it, _label_match(ALIAS, labels)))
+    count = participants.participant_count(has_it, row=ALIAS, alias=alias)
+    return query.sql(exp.GTE(this=count, expression=literal(int(n))))
 
 
 def unknown_sql(codes: Sequence[str], n: int, alias: str = "d",
-                subject_count: Optional[str] = None) -> str:
+                subject_count: Optional[exp.Expr] = None) -> str:
     """The count cannot be known, and the dataset is large enough to hold *n* such participants.
 
     Known means: the dataset has participant rows, and every row is coded or
@@ -98,13 +97,13 @@ def unknown_sql(codes: Sequence[str], n: int, alias: str = "d",
     codes = valid_codes(codes)
     recognised = labels_for(codes) + [c for c in control_labels() if c not in labels_for(codes)]
     row = "cohort_k"
-    uncoded = f"{row}.diagnosis IS NULL AND NOT {_label_match(row, recognised)}"
-    known = (f"({participants.any_row(alias, row=row)} "
-             f"AND NOT {participants.any_row(alias, uncoded, row)})")
+    uncoded = exp.and_(compare_columns(row, diagnosis=NOT_RECORDED), exp.not_(_label_match(row, recognised)))
+    known = exp.Paren(this=exp.and_(participants.has_row(row=row, alias=alias),
+                                    exp.not_(participants.has_row(uncoded, row=row, alias=alias))))
     # *subject_count*: a stored count of the dataset's subjects, when the database has one.
-    subjects = subject_count or file_metadata.subject_count(alias, "cohort_s")
-    size = f"GREATEST({subjects}, {participants.row_count(alias, row)})"
-    return f"(NOT {known} AND {size} >= {int(n)})"
+    subjects = subject_count or file_metadata.subject_count(row="cohort_s", alias=alias)
+    size = exp.Greatest(this=subjects, expressions=[participants.row_count(row=row, alias=alias)])
+    return query.sql(exp.Paren(this=exp.and_(exp.not_(known), exp.GTE(this=size, expression=literal(int(n))))))
 
 
 def expand(sql: str, alias: str = "d") -> str:

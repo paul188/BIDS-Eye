@@ -31,7 +31,7 @@ class ReviewVerdict(str, Enum):
 
 
 class QueryInterpretation(Base):
-    """How one question was translated into SQL (services/stores/interpretations.py)."""
+    """How one question was translated into SQL (services/stores/saved_sql.py)."""
 
     __tablename__ = "query_interpretations"
 
@@ -59,7 +59,7 @@ class QueryInterpretation(Base):
 class QueryLog(Base):
     """Every search that was run: the question, its translation and what it found.
 
-    Permanent, unlike services/stores/translated_queries.py (in memory, 30 minutes) and
+    Permanent, unlike services/stores/open_searches.py (in memory, 30 minutes) and
     unlike the interpretation cache, which keeps one translation per question
     and none that found nothing.
 
@@ -125,3 +125,6 @@ class SearchHistoryEntry(Base):
     total: Mapped[int] = mapped_column(Integer)
     # JSON of the QueryResponse the user got: translation, chips, first page.
     answer: Mapped[str] = mapped_column(Text)
+    # JSON of the query its later pages are served from
+    # (services/stores/open_searches.py SavedQuery); NULL when there was none.
+    query_state: Mapped[str | None] = mapped_column(Text, nullable=True)

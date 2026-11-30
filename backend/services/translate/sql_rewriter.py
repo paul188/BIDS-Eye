@@ -50,7 +50,8 @@ from services.schema.tables import (  # noqa: E402
     participants as _participants,
 )
 from services import sql_tree  # noqa: E402
-from services.sources import dataset_columns, file_metadata, participants  # noqa: E402
+from services import asked  # noqa: E402
+from services.sources import dataset_columns, file_metadata, participants, query as source_query  # noqa: E402
 from services.sources import rows as dataset_rows  # noqa: E402
 from services.translate import value_check as _value_check  # noqa: E402
 
@@ -66,7 +67,7 @@ DEFAULT_DATASET_PROJECTION = (
 _FALLBACK_SQL = (
     f"SELECT {DEFAULT_DATASET_PROJECTION}\n"
     f"FROM {_datasets.name} d\n"
-    f"{file_metadata.joined('d')}\n"
+    f"{source_query.sql(file_metadata.files_join())}\n"
     "GROUP BY d.id\n"
     "ORDER BY d.name\n"
     "LIMIT 200"
@@ -218,6 +219,12 @@ class RewriteResult:
     relaxed_sql: Optional[str] = None
     # Values the catalogue check corrected or dropped (services/translate/value_check.py).
     value_fixes: list[str] = _field(default_factory=list)
+
+
+def _matched_code_row(table: str, column: str) -> str:
+    """SQL: the result row's dataset has a row in *table* whose *column* is the matched code."""
+    code = exp.column(column, table="mt").eq(exp.column("code", table="mc"))
+    return source_query.sql(dataset_rows.has_row(table, code, row="mt", alias="base"))
 
 
 class SqlRewriteService:
@@ -524,9 +531,10 @@ class SqlRewriteService:
         grouped = [g.sql(dialect="postgres").lower() for g in (group.expressions if group else [])]
         if f"{d}.id".lower() not in grouped:
             return False
-        stored = dataset_columns.value(d, _datasets.c.n_subjects.name, file_metadata.subject_count(d, "sc"))
+        stored = dataset_columns.value(_datasets.c.n_subjects.name,
+                                       file_metadata.subject_count(row="sc", alias=d), alias=d)
         for count in counts:
-            count.replace(parse_one(stored, read="postgres"))
+            count.replace(stored.copy())
         select.set("joins", [j for j in joins if j is not target] or None)
         if not select.args.get("joins") and grouped == [f"{d}.id".lower()]:
             # One row per dataset already: no grouping needed, and a HAVING
@@ -768,12 +776,10 @@ class SqlRewriteService:
             return False
         return isinstance(right, exp.Literal)
 
-    # BIDS names the scanner model ManufacturersModelName; DICOM, and a few
-    # datasets' sidecars, ManufacturerModelName (production 2026-11-18: 1,093
-    # datasets the first, 52 the second, 48 of them on files without the
-    # first). Either key the model writes is read as both, in the expression
-    # the index ix_bids_objects_scanner_model_any_trgm is built on.
-    _SCANNER_MODEL_KEYS = ("ManufacturersModelName", "ManufacturerModelName")
+    # Either scanner model key the model writes (asked.SCANNER_MODEL_KEYS) is
+    # read as both, in the expression the index
+    # ix_bids_objects_scanner_model_any_trgm is built on.
+    _SCANNER_MODEL_KEYS = asked.SCANNER_MODEL_KEYS
 
     def _unify_scanner_model_key(self, sql: str) -> str:
         """Read the scanner model under both of its sidecar keys.
@@ -794,9 +800,7 @@ class SqlRewriteService:
                 continue
             if isinstance(node.parent, exp.Coalesce):
                 continue  # already the unified expression (or written that way)
-            source = node.this.sql(dialect="postgres")
-            node.replace(parse_one(file_metadata.sidecar_value(source, self._SCANNER_MODEL_KEYS),
-                                   read="postgres"))
+            node.replace(file_metadata.sidecar_value(node.this, self._SCANNER_MODEL_KEYS))
             changed = True
         if not changed:
             return sql
@@ -1110,9 +1114,7 @@ class SqlRewriteService:
             else:
                 kept.append(conj)
 
-        def scoped(inner: str) -> str:
-            where = " AND ".join(c.sql(dialect="postgres") for c in conditions) or None
-            return participants.value(d_alias, inner, where, p_alias)
+        on_rows = exp.and_(*(c.copy() for c in conditions)) if conditions else None
 
         for key in ("having", "order"):
             part_node = select.args.get(key)
@@ -1121,7 +1123,7 @@ class SqlRewriteService:
             for agg in [a for a in part_node.find_all(exp.AggFunc)
                         if not any(isinstance(x, (exp.Subquery, exp.Exists)) for x in self._ancestors(a, part_node))]:
                 if tables(agg) == {p_alias}:
-                    agg.replace(parse_one(scoped(agg.sql(dialect="postgres")), read="postgres"))
+                    agg.replace(participants.value_of(agg.copy(), on_rows, row=p_alias, alias=d_alias))
             if p_alias in tables(part_node):
                 return sql
         if any(p_alias in tables(projection) for projection in select.expressions):
@@ -1129,7 +1131,7 @@ class SqlRewriteService:
 
         select.set("joins", [j for j in joins if j is not join])
         if conditions:
-            kept.append(parse_one(f"EXISTS {scoped('1')}", read="postgres"))
+            kept.append(participants.has_row(on_rows, row=p_alias, alias=d_alias))
         if kept:
             select.set("where", exp.Where(this=self._combine_and(kept)))
         else:
@@ -1284,10 +1286,10 @@ class SqlRewriteService:
                 return sql
             files = next((j.this.alias_or_name for j in joins if isinstance(j.this, exp.Table)
                           and j.this.name.lower() == _objects.name), None)
-            subjects = (f"COUNT(DISTINCT {files}.subject)" if files else
-                        file_metadata.subject_count(table.alias_or_name, "cnt_o"))
+            subjects = (exp.Count(this=exp.Distinct(expressions=[exp.column("subject", table=files)])) if files
+                        else file_metadata.subject_count(row="cnt_o", alias=table.alias_or_name))
             for count in {id(c): c for c in counts}.values():
-                count.replace(parse_one(subjects, read="postgres"))
+                count.replace(subjects.copy())
             select.set("joins", [j for j in joins if j is not target])
             log.info("Rewrote the count over joined bids_participants to the subject count")
             return parsed.sql(dialect="postgres")
@@ -1778,7 +1780,7 @@ class SqlRewriteService:
         if rows:
             values_block = ",\n    ".join(rows)
             exists_clauses = [
-                f"(mc.field = '{field}' AND {dataset_rows.exists(table, 'mt', 'base', f'mt.{col} = mc.code')})"
+                f"(mc.field = '{field}' AND {_matched_code_row(table, col)})"
                 for field, (table, col) in field_cols.items()
             ]
             where_expr = "\n           OR ".join(exists_clauses)

@@ -4,7 +4,7 @@ services/fulltext/ranking.py
 The text rank of a result: SQL for ts_rank_cd over the stored vectors, and the
 RankQuery that carries its tsqueries from the translation to the result page.
 A RankQuery is kept with a translation (as JSON, rank_to_json) and with every
-page of it (services/stores/translated_queries.py).
+page of it (services/stores/open_searches.py).
 """
 
 from __future__ import annotations

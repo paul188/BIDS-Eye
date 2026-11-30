@@ -18,10 +18,20 @@ Google / Gemini API key	AIza[0-9A-Za-z_-]{35}
 Anthropic API key	sk-ant-[A-Za-z0-9_-]{20,}
 GitHub token	(gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{50,})
 AWS access key id	AKIA[0-9A-Z]{16}
+local home directory path	/home/[a-z_][a-z0-9_-]*/(Desktop|Documents|Downloads)/
 EOF
 )
 
 found=0
+
+# The author email is public on GitHub; only the noreply address may be used.
+case "$(git config user.email)" in
+    *@users.noreply.github.com) ;;
+    *)
+        echo "pre-commit: user.email is not a GitHub noreply address; set it with" >&2
+        echo "  git config user.email <id>+<login>@users.noreply.github.com" >&2
+        found=1 ;;
+esac
 
 # Files that should never be committed, whatever they contain.
 while IFS= read -r -d '' path; do
@@ -31,6 +41,8 @@ while IFS= read -r -d '' path; do
             found=1 ;;
     esac
 done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+
+owner=$(git remote get-url origin 2>/dev/null | sed -E 's#.*[:/]([^/]+)/[^/]+$#\1#')
 
 # Lines the commit adds.
 while IFS= read -r -d '' path; do
@@ -45,6 +57,11 @@ while IFS= read -r -d '' path; do
             found=1
         fi
     done <<< "$RULES"
+    # The repository owner's login belongs in the remote URL, not in files.
+    if [ -n "$owner" ] && printf '%s\n' "$added" | grep -a -i -q -w -e "$owner"; then
+        echo "pre-commit: $path adds the repository owner's login; keep it out of files" >&2
+        found=1
+    fi
 done < <(git diff --cached --name-only --diff-filter=ACMR -z)
 
 if command -v gitleaks >/dev/null 2>&1; then

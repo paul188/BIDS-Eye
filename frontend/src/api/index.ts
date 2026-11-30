@@ -1,12 +1,3 @@
-export interface Participant {
-  participant_id: string
-  age: number | null
-  sex: string | null
-  handedness: string | null
-  diagnosis: string | null
-  extra: Record<string, unknown> | null
-}
-
 export interface Dataset {
   id: string
   name: string
@@ -26,8 +17,7 @@ export interface Dataset {
   /** Why, e.g. "ages not recorded". */
   uncertain_reasons?: string | null
   subject_count: number | null
-  participants: Participant[]
-  /** Counts over all participants; `participants` itself is capped at 50. */
+  /** Counts over all participants; null for a dataset without a participants.tsv. */
   participant_summary?: {
     total: number
     diagnoses: Record<string, number>
@@ -87,9 +77,14 @@ export interface QueryResponse {
   page: number
   page_size: number
   has_more: boolean
-  /** The saved-search entry this answer was stored as; null unless the user
+}
+
+/** POST /query (backend/routers/search.py). */
+export interface SearchReply {
+  answer: QueryResponse
+  /** The saved-search entry the answer was stored as; null unless the user
    *  turned on "Remember my searches and search results". */
-  history_id?: string | null
+  history_id: string | null
 }
 
 /** One saved search in the list (backend/routers/history.py). */
@@ -110,7 +105,8 @@ export interface HistoryEntry {
   id: string
   asked_at: string
   question: string
-  /** The answer as it was given then; its query_id has usually expired. */
+  /** The answer as it was given then, with a new query_id when its later
+   *  pages can be served again (else the expired one). */
   answer: QueryResponse
 }
 
@@ -179,7 +175,7 @@ async function request<T>(
 
 export const api = {
   query: (question: string) =>
-    request<QueryResponse>('POST', '/query', { body: { question } }),
+    request<SearchReply>('POST', '/query', { body: { question } }),
 
   // `signal` lets the caller abort a page it no longer wants.
   queryPage: (queryId: string, page: number, pageSize: number, signal?: AbortSignal) =>

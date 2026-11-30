@@ -18,6 +18,10 @@ The rules, all enforced here:
 - A user is GitHub's account number (deps.py user_id), never the
   login, and a row is only ever read or deleted through its owner's number.
 
+With each search its query is kept too (query_state), so a reopened search
+gets a fresh query_id and its later pages, as long as the translating code
+has not changed since (saved_sql.pipeline_version).
+
 query_log (database/app_tables.py QueryLog) stays anonymous: nothing here points at it.
 """
 from __future__ import annotations
@@ -28,6 +32,7 @@ from datetime import datetime, timedelta, timezone
 from typing import AsyncIterator, Optional, Sequence
 from uuid import UUID, uuid4
 
+from pydantic import ValidationError
 from sqlalchemy import Row, delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import SQLAlchemyError
@@ -36,6 +41,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from exceptions.domain import DomainError
 from database.app_tables import SearchHistoryConsent, SearchHistoryEntry
 from routers.schemas import HistoryEntry, HistoryEntrySummary, QueryResponse
+from services.stores.saved_sql import pipeline_version
+from services.stores.open_searches import SavedQuery, open_search_store
 
 log = logging.getLogger(__name__)
 
@@ -128,7 +135,8 @@ async def disable(session: AsyncSession, github_id: int) -> None:
 async def record(
     session: AsyncSession, github_id: Optional[int], question: str, response: QueryResponse
 ) -> Optional[str]:
-    """Save a search that was just answered; the new entry's id, or None.
+    """Save a search that was just answered, with the query of its
+    ``query_id`` while that is in the query cache; the new entry's id, or None.
 
     None for a user who has not turned the history on (or whose session has
     no account number). A database error is logged and gives None too: the
@@ -146,6 +154,7 @@ async def record(
                 session.add(SearchHistoryEntry(
                     id=entry_id, github_id=github_id, question=question,
                     total=response.total, answer=response.model_dump_json(),
+                    query_state=_query_state(response.query_id),
                 ))
             await _delete_expired(session)
         await session.commit()
@@ -154,6 +163,28 @@ async def record(
         await session.rollback()
         return None
     return str(entry_id) if entry_id else None
+
+
+def _query_state(query_id: Optional[str]) -> Optional[str]:
+    """JSON of the cached query *query_id* names; None when there is none."""
+    cached = open_search_store.get(query_id) if query_id else None
+    saved = SavedQuery.of(cached, pipeline_version()) if cached else None
+    return saved.model_dump_json() if saved else None
+
+
+def _query_id_again(query_state: Optional[str]) -> Optional[str]:
+    """A new query_id for a saved query; None when there is none or the
+    translating code has changed since (its SQL may not fit the database now)."""
+    if query_state is None:
+        return None
+    try:
+        saved = SavedQuery.model_validate_json(query_state)
+    except ValidationError:
+        log.warning("search history: saved query unreadable", exc_info=True)
+        return None
+    if saved.pipeline_version != pipeline_version():
+        return None
+    return open_search_store.put(saved.to_cached())
 
 
 async def list_entries(
@@ -184,7 +215,9 @@ async def list_entries(
 
 
 async def get_entry(session: AsyncSession, github_id: Optional[int], entry_id: UUID) -> HistoryEntry:
-    """One of the user's saved searches. Raises HistoryEntryNotFoundError."""
+    """One of the user's saved searches, with a new query_id for its later
+    pages when its query can be served again (else the expired one).
+    Raises HistoryEntryNotFoundError."""
     if github_id is None:
         raise HistoryEntryNotFoundError(str(entry_id))
     async with _database(session):
@@ -197,11 +230,11 @@ async def get_entry(session: AsyncSession, github_id: Optional[int], entry_id: U
         )).scalar_one_or_none()
     if row is None:
         raise HistoryEntryNotFoundError(str(entry_id))
+    answer = QueryResponse.model_validate_json(row.answer)
+    query_id = _query_id_again(row.query_state)
     return HistoryEntry(
         id=str(row.id), asked_at=row.asked_at, question=row.question,
-        answer=QueryResponse.model_validate_json(row.answer).model_copy(
-            update={"history_id": str(row.id)}
-        ),
+        answer=answer.model_copy(update={"query_id": query_id}) if query_id else answer,
     )
 
 

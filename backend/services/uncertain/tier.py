@@ -57,8 +57,8 @@ translation (benchmarks/recall/paired_uncertain_run.py).
 This module does the rewrite (apply). The parts it uses:
   classify.py    the evidence each condition can have
   text.py        weaker forms of a text search
-  fields/        the fields a dataset may not record
-  scanner.py     field strength, vendor and model in the text
+  fields/        the fields a dataset may not record, scanner/ among them
+                 (field strength, vendor and model in the text)
   conditions.py  ClauseEvidence, QueryEvidence (the conditions combined: kept
                  or not, the weakest state, the card text) and what the
                  others share
@@ -75,7 +75,7 @@ from sqlglot import exp
 from config.settings import settings_obj
 from services import sql_tree
 from services.uncertain.conditions import QueryEvidence, ClauseEvidence
-from services.uncertain.fields.sex import keep_only_sex_pairs
+from services.uncertain.fields.sex.conditions import keep_only_sex_pairs
 from services.uncertain.classify import classify
 from services.fulltext.text_search import Clause, read_clauses, text_searches
 from services.schema.tables import datasets as _datasets

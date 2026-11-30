@@ -6,8 +6,8 @@ as generated: its words match only in a paper, a weaker form of its text
 search matches, or the dataset's own text names the asked value.
 
 The kinds of one field are written with the field: the age group
-(uncertain/fields/age.py), participant sex (fields/sex.py), scanner values
-(uncertain/scanner.py), the patient count (uncertain/classify.py).
+(uncertain/fields/age/), participant sex (fields/sex/), scanner values
+(fields/scanner/), the patient count (uncertain/classify.py).
 """
 
 from __future__ import annotations
@@ -18,7 +18,9 @@ from enum import Enum
 from typing import List, Optional, Sequence, Tuple
 
 from services.evidence.base import Source, Strength, UncertainEvidence
-from services.sources import papers, search_index
+from sqlglot import exp
+
+from services.sources import papers, query, search_index
 
 
 @dataclass(frozen=True)
@@ -26,6 +28,12 @@ class TextSearch:
     """One text search of a condition."""
     query: str                   # tsquery on the stemmed vector
     guard: Optional[str] = None  # tsquery on the exact vector: the word forms asked for
+
+
+def _any_of(conditions) -> str:
+    """SQL: one of *conditions* holds; each written once."""
+    unique = list({query.sql(condition): condition for condition in conditions}.values())
+    return query.sql(exp.or_(*unique))
 
 
 @dataclass(frozen=True)
@@ -40,8 +48,8 @@ class ProbablePaperOnlyEvidence(UncertainEvidence):
 
     def sql(self) -> Optional[str]:
         # Exact word forms count in the paper as in the dataset's text.
-        return " OR ".join(dict.fromkeys(papers.only_in_papers(self.alias, search.query, search.guard)
-                                         for search in self.searches))
+        return _any_of(papers.only_in_papers(search.query, search.guard, alias=self.alias)
+                       for search in self.searches)
 
     def reason(self) -> str:
         return "found only in a paper the dataset names"
@@ -88,13 +96,13 @@ class WeakenedSearch:
     # README_ONLY: the words of the search.
     words: Tuple[str, ...]
 
-    def sql(self, alias: str) -> str:
+    def condition(self, alias: str) -> exp.Condition:
         # The weaker form still needs the word forms that were asked for:
         # "ageing" relaxed to its stem would be every README with an age.
         if self.search.guard and self.guard_column:
-            return search_index.matches_in_forms(alias, self.search.query, self.column,
-                                                 self.search.guard, self.guard_column)
-        return search_index.matches(alias, self.search.query, self.column)
+            return search_index.match_in_forms(self.search.query, self.column, self.search.guard,
+                                               self.guard_column, alias=alias)
+        return search_index.match(self.search.query, self.column, alias=alias)
 
 
 @dataclass(frozen=True)
@@ -107,7 +115,7 @@ class ProbableWeakerSearchEvidence(UncertainEvidence):
     strength: Strength = field(default=Strength.PROBABLE, kw_only=True)
 
     def sql(self) -> Optional[str]:
-        return " OR ".join(dict.fromkeys(search.sql(self.alias) for search in self.searches))
+        return _any_of(search.condition(self.alias) for search in self.searches)
 
     def score(self) -> float:
         # 31.7% of 555 judged rows relevant, against 86.1% of confirmed rows
