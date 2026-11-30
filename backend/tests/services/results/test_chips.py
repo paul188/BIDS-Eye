@@ -472,3 +472,13 @@ def test_a_chip_kind_names_its_field_unless_the_chip_does():
         QueryFilterSchema(id="w0", kind=ChipKind.COLUMN, label="≥ 1 GB")
     # A search saved before COLUMN was renamed still reads.
     assert QueryFilterSchema(id="w0", kind="field", field="Size", label="x").kind is ChipKind.COLUMN
+
+
+def test_a_value_ruled_out_with_not_equal_reads_as_any_other():
+    # "Dataset · adhd" (2026-11-26): <> fell through to the plain wording.
+    # Inside a row test it asks for another value, it does not negate the chip:
+    # a participant whose diagnosis is not healthy control is a patient.
+    patients = ("EXISTS(SELECT 1 FROM bids_participants AS p2 WHERE p2.dataset_id = d.id "
+                "AND NOT p2.diagnosis IS NULL AND p2.diagnosis <> 'healthy_control')")
+    chip = _by_id(_sql(patients))["w0"]
+    assert (chip.field, chip.label, chip.negated) == ("Diagnosis", "other than Healthy control", False)

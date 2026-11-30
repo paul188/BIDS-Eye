@@ -119,6 +119,16 @@ class Codes(Value):
         return Listed(self.names(), shown=self.shown).format()
 
 
+@dataclass(frozen=True)
+class OtherThan(Value):
+    """Values a condition rules out with <>: "other than Healthy control"
+    (EXISTS(... p2.diagnosis <> 'healthy_control') asks for patients)."""
+    excluded: Value
+
+    def format(self) -> Label:
+        return self.excluded.format().after("other than ")
+
+
 # ── Numbers ───────────────────────────────────────────────────────────────────
 
 @dataclass(frozen=True)
