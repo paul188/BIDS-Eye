@@ -1,8 +1,6 @@
 """Preprocessing's DB back-check answered from the backend's cache of coded values
 (backend/llm/preprocess/catalogue.py verify_codes, services/database_stats/database_stats.py)."""
 
-from __future__ import annotations
-
 from preprocess import catalogue
 
 from services.database_stats.database_stats import ValueCounts

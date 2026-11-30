@@ -5,8 +5,6 @@ A dataset's own columns on bids_datasets: age range, subject count, labels.
 Conditions and values are sqlglot expressions (see dataset_text.py).
 """
 
-from __future__ import annotations
-
 from sqlglot import exp
 
 from services.sources.comparisons import RECORDED, compare

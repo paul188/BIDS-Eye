@@ -19,8 +19,6 @@ neither can be asked (no key for any of its models), the service returns a
 bounded sample of datasets.
 """
 
-from __future__ import annotations
-
 import asyncio
 import logging
 from typing import List, Optional

@@ -6,8 +6,6 @@ The environment variables that turn a search feature on or off. Each is
 (config/settings.py, OnOff), so a typo does not silently mean off.
 """
 
-from __future__ import annotations
-
 from enum import Enum
 
 from config.settings import settings_obj

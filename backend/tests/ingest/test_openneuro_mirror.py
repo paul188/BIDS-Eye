@@ -1,7 +1,6 @@
 """The local mirror of an OpenNeuro dataset (ingest/openneuro-crawler/
 remote/openneuro.py _build_mirror): a metadata file whose download fails is
 fetched again on the next crawl instead of staying an empty stub."""
-from __future__ import annotations
 
 import io
 import sys

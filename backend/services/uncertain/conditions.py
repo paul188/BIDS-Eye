@@ -7,8 +7,6 @@ query, which combines its conditions (QueryEvidence), and the switch for
 the 'possible' level. What the tier does: tier.py.
 """
 
-from __future__ import annotations
-
 import math
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Sequence, Tuple

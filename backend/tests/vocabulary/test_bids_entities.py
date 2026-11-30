@@ -1,7 +1,5 @@
 """BIDS filename entities as scan terms (backend/vocabulary/bids_entities.py)."""
 
-from __future__ import annotations
-
 import importlib.util
 import re
 from pathlib import Path

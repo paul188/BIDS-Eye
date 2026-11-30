@@ -10,8 +10,6 @@ a checked paper reports the dataset (services/indexing/dataset_description.py).
 Conditions and values are sqlglot expressions (see dataset_text.py).
 """
 
-from __future__ import annotations
-
 from typing import Optional
 
 from sqlglot import exp

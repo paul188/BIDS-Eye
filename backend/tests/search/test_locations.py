@@ -6,8 +6,6 @@ bids_dataset_sites are matched to ROR (remote/site_places.py), and a place
 the user names becomes a join on them.
 """
 
-from __future__ import annotations
-
 import sys
 from pathlib import Path
 

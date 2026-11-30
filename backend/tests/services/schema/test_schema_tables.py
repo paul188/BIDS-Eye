@@ -2,8 +2,6 @@
 and that the maps built from it, the schema shown to the SQL model and the
 fields (services/schema/fields.py) agree with it."""
 
-from __future__ import annotations
-
 import re
 
 from services.translate.prompt import schema_ddl

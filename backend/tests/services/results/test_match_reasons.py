@@ -1,7 +1,5 @@
 """Why a result matched: the venues of each chip (services/results/display/match_reasons.py)."""
 
-from __future__ import annotations
-
 import asyncio
 from uuid import uuid4
 

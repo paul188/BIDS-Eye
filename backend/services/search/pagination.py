@@ -6,8 +6,6 @@ its cached query (services/stores/open_searches.py) and without another
 language-model call.
 """
 
-from __future__ import annotations
-
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from exceptions.domain import DomainError

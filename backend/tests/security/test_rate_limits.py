@@ -1,5 +1,4 @@
 """The central rate limiter (security/rate_limits.py): one budget per kind of request."""
-from __future__ import annotations
 
 import importlib
 import time

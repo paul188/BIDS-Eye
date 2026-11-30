@@ -1,6 +1,5 @@
 """Offline tools catch only the failures they expect and raise the rest
 (backend/vocabulary/tools/)."""
-from __future__ import annotations
 
 import importlib.util
 from pathlib import Path

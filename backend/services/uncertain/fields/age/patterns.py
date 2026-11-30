@@ -5,8 +5,6 @@ The words a dataset's text names an asked age range with: the age groups of
 the vocabulary (text_evidence.age_groups) that fit the range.
 """
 
-from __future__ import annotations
-
 from typing import List
 
 import text_evidence  # backend/vocabulary/ is on the path wherever the backend runs

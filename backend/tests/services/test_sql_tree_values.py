@@ -1,7 +1,5 @@
 """What a condition compares (services/sql_tree.py): values and number bounds."""
 
-from __future__ import annotations
-
 from services import sql_tree
 from services.schema import tables
 

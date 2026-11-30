@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import pytest
 
 from services.translate.sql_rewriter import FALLBACK_SQL, SqlRewriteService, build_count_sql, build_page_sql

@@ -64,8 +64,6 @@ This module does the rewrite (apply). The parts it uses:
                  others share
 """
 
-from __future__ import annotations
-
 import re
 from typing import Any, List, Optional
 

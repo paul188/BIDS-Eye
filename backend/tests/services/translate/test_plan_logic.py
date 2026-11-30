@@ -6,8 +6,6 @@ fixed; the other three are expected failures, strict, so that a fix has to
 remove the mark.
 """
 
-from __future__ import annotations
-
 import pytest
 
 import preprocess as pp

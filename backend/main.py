@@ -28,8 +28,6 @@ marked public; see security/middleware.py):
   GET  /health                   — liveness check, no login
 """
 
-from __future__ import annotations
-
 import asyncio
 import logging
 from contextlib import asynccontextmanager

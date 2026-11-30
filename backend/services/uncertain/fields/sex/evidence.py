@@ -7,8 +7,6 @@ Its text form: the dataset's own text names participants of the asked sex
 ("22 women", "all-female sample"; the words and regexes: patterns.py).
 """
 
-from __future__ import annotations
-
 from dataclasses import dataclass
 from typing import Optional
 

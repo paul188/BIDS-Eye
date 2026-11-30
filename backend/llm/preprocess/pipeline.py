@@ -1,5 +1,4 @@
 """The full pipeline: question → QueryPlan → RAG → AugmentedQueryPlan (run_pipeline)."""
-from __future__ import annotations
 
 import functools
 import logging

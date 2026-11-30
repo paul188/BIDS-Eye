@@ -5,8 +5,6 @@ Tagging" (live, 2026-11-23). The listings (value_mappings.yaml,
 backend/vocabulary/shorthands.yaml) go to the model with the question.
 """
 
-from __future__ import annotations
-
 import json
 
 from preprocess import intent, prompt_context

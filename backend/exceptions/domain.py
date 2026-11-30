@@ -38,7 +38,6 @@ internals; the client sees only ``detail``. A class whose answer depends on
 the case (RateLimitError: which limit, when to retry) passes ``detail`` and
 ``headers`` when it is raised.
 """
-from __future__ import annotations
 
 from typing import Any
 

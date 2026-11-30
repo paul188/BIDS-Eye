@@ -1,7 +1,5 @@
 """Reading generated tsquery strings back (services/fulltext/tsquery.py)."""
 
-from __future__ import annotations
-
 import pytest
 
 from services.fulltext import tsquery

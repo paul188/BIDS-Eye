@@ -5,7 +5,6 @@ The rewriter computes ``rank_query`` and the router passes
 the two; when it dropped the value, results were filtered by full-text search
 but never ordered by it.
 """
-from __future__ import annotations
 
 from types import SimpleNamespace
 

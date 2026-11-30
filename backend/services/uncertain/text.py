@@ -6,8 +6,6 @@ some of its words (relax_tsquery, relax_near), the words apart. The result
 is evidence.probable.ProbableWeakerSearchEvidence, which writes the SQL and the card text.
 """
 
-from __future__ import annotations
-
 from typing import List, Optional, Sequence
 
 from text_terms import MODIFIER_WORDS, NEVER_ALONE_WORDS

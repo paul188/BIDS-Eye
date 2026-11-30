@@ -4,8 +4,6 @@
 missed datasets that say "youth" or "adolescents" or only record ages.
 """
 
-from __future__ import annotations
-
 import pytest
 
 from criteria import AGE_GROUPS, age_condition, normalise_age_groups

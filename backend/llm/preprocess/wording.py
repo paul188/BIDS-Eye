@@ -4,7 +4,6 @@ Applied to every plan the model returns (intent.create_query_plan). Each rule
 reads the question itself, because the model drops these words or puts them in
 the wrong field, and the prompt cannot fix that without moving other plans.
 """
-from __future__ import annotations
 
 import re
 

@@ -15,8 +15,6 @@ of the file is not rewritten.
     python backend/vocabulary/tools/label_case.py --write    # write them
 """
 
-from __future__ import annotations
-
 import argparse
 import re
 from pathlib import Path

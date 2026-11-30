@@ -2,8 +2,6 @@
 Datasets that do not record it go to the uncertain tier; datasets whose
 participant rows show fewer are left out."""
 
-from __future__ import annotations
-
 import re
 import sys
 from pathlib import Path

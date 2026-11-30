@@ -19,8 +19,6 @@ parts of job queries written as text: the README snippets, the re-ranker,
 the indexing batch.
 """
 
-from __future__ import annotations
-
 import re
 from enum import Enum
 from typing import List, Sequence

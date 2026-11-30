@@ -49,8 +49,6 @@ startup): an unknown model, provider or setting stops the backend instead of
 failing in the middle of a request.
 """
 
-from __future__ import annotations
-
 import contextvars
 import json
 import logging

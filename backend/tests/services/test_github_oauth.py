@@ -1,5 +1,4 @@
 """Parsing GitHub's answers in the sign-in (services/github_oauth.py)."""
-from __future__ import annotations
 
 import pytest
 

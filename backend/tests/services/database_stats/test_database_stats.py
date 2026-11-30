@@ -1,8 +1,6 @@
 """What the catalogue database holds, counted, and the startup schema check
 (services/database_stats/database_stats.py, services/schema/)."""
 
-from __future__ import annotations
-
 import asyncio
 import time
 

@@ -16,7 +16,6 @@ one prompt. The stem counts are looked up by the caller (pipeline.py), which
 also needs them afterwards to decide the forms; the shorthands are looked up
 here.
 """
-from __future__ import annotations
 
 import logging
 import re

@@ -12,7 +12,6 @@ main.py wraps the time the API serves requests in running():
     async with in_process_crawler.running():
         yield
 """
-from __future__ import annotations
 
 import logging
 import sys

@@ -4,7 +4,6 @@ cannot drift apart: these tests fail when a link sits on a group, names a
 construct cognitive_atlas_constructs.yaml does not have, or comes back as a
 separate file (backend/vocabulary/tools/apply_task_measures.py,
 yaml_to_llamaindex.measures_db)."""
-from __future__ import annotations
 
 import sys
 from pathlib import Path

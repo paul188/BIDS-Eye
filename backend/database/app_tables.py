@@ -10,8 +10,6 @@ were removed in November 2026 for the site's privacy notice
 (frontend/src/components/CookieBanner.vue), which describes both.
 """
 
-from __future__ import annotations
-
 import uuid
 from datetime import datetime
 from enum import Enum

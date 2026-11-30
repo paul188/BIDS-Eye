@@ -15,7 +15,6 @@ tests add them to their own small apps.
 FastAPI's own answers stay as they are: 404/405 for unknown routes and 422
 for a request body that fails validation.
 """
-from __future__ import annotations
 
 import logging
 

@@ -29,7 +29,6 @@ The file is edited line by line, not re-dumped, so its layout and every
 other entry stay exactly as they were; the result is read back and checked
 against that before it is written.
 """
-from __future__ import annotations
 
 import argparse
 import copy

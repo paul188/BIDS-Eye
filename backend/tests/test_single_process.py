@@ -14,7 +14,6 @@ above 1, Compose ``replicas``/``scale`` above 1, or a second service serving
 ``main:app``. Moving to several processes means moving those three stores to a
 shared one (Redis or the database) first, and then changing these tests.
 """
-from __future__ import annotations
 
 import json
 import re

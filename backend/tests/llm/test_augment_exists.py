@@ -1,7 +1,5 @@
 """augment._exists: one EXISTS per table, from the fields' .stored."""
 
-from __future__ import annotations
-
 import pytest
 
 from preprocess import RAGField

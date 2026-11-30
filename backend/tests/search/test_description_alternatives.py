@@ -5,8 +5,6 @@ everyday word (QueryPlan.description_alternatives); preprocess/ checks them
 against the catalogue and adds them to the text filter.
 """
 
-from __future__ import annotations
-
 import pytest
 
 sqlglot = pytest.importorskip("sqlglot")

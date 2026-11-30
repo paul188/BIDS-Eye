@@ -23,8 +23,6 @@ The decision is applied in four places:
                             only (services/results/rerank.py)
 """
 
-from __future__ import annotations
-
 import logging
 import math
 import re

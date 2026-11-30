@@ -22,7 +22,6 @@ from an event loop, where waiting would block that loop. Callers catch only
 WorkerDbError and go on without the answer. Anything else raised is a bug and
 is not caught.
 """
-from __future__ import annotations
 
 import asyncio
 import concurrent.futures

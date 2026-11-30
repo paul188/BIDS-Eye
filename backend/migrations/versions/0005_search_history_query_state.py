@@ -9,8 +9,6 @@ unavailable, as before. Only adds a column: the old backend can keep running
 while it is applied.
 """
 
-from __future__ import annotations
-
 import sqlalchemy as sa
 from alembic import op
 

@@ -5,8 +5,6 @@ the query and "%" matched every name. The Postgres part needs a scratch
 database (BIDSEYE_TEST_PG_DSN, tests/postgres.py).
 """
 
-from __future__ import annotations
-
 import asyncio
 
 import pytest

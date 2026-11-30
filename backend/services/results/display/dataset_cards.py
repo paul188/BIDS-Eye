@@ -8,8 +8,6 @@ and the linked paper). Those extra reads leave the generated SQL unchanged,
 and databases without the newer columns keep working.
 """
 
-from __future__ import annotations
-
 import logging
 from enum import Enum
 from typing import Optional, Sequence

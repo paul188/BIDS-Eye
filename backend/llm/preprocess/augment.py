@@ -1,5 +1,4 @@
 """The plan with RAG results: filter lines and the augmented question (augment_with_rag)."""
-from __future__ import annotations
 
 import logging
 import re

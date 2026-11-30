@@ -5,8 +5,6 @@ run alone and the tier's use of it see the same rows. Skipped unless
 BIDSEYE_TEST_PG_DSN names a scratch database (tests/postgres.py).
 """
 
-from __future__ import annotations
-
 import asyncio
 
 from services.sources import dataset_text, participants, query

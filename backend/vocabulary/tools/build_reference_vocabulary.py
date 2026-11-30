@@ -22,7 +22,6 @@ Usage (downloads both sources when no local copies are given):
 
 The output is read by backend/vocabulary/reference_vocabulary.py.
 """
-from __future__ import annotations
 
 import argparse
 import gzip

@@ -5,8 +5,6 @@ Evidence that a condition possibly holds: the dataset does not record what
 the condition asks about.
 """
 
-from __future__ import annotations
-
 from dataclasses import dataclass, field
 from typing import Optional
 

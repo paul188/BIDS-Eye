@@ -1,6 +1,5 @@
 """single_flight.py: one running call per key. The router side (users,
 normalised questions) is in test_query_in_flight.py."""
-from __future__ import annotations
 
 import asyncio
 import threading

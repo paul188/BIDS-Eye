@@ -1,7 +1,5 @@
 """Reading the tree of a generated query (services/sql_tree.py)."""
 
-from __future__ import annotations
-
 import pytest
 from sqlglot import exp
 

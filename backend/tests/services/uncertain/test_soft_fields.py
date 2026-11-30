@@ -1,8 +1,6 @@
 """The fields a dataset may not record (services/uncertain/fields/): each is
 one SoftField, and the tier handles all of them through it."""
 
-from __future__ import annotations
-
 import pytest
 import sqlglot
 

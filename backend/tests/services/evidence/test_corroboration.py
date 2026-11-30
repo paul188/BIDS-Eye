@@ -1,8 +1,6 @@
 """Which source groups confirm a clause (ClauseEvidence.confirming) orders the
 confirmed results (services/evidence/SCORING.md)."""
 
-from __future__ import annotations
-
 from services.fulltext.ranking import RankQuery
 from services.results.rankers import DEFAULT_RANKER, EvidenceFirst
 from services.translate.sql_rewriter import build_page_sql

@@ -47,7 +47,6 @@ Modules, in import order (each uses only those before it):
   pipeline.py  The full pipeline: question → QueryPlan → RAG → AugmentedQueryPlan (run_pipeline).
   catalogue.py the backend lookups (full-text counts, word forms); ImportError outside the backend
 """
-from __future__ import annotations
 
 # The names other code and the tests use (private ones included).
 from .plan import (  # noqa: F401

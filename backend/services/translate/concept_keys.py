@@ -18,8 +18,6 @@ resolver may have chosen that one code on purpose. So expansion can only turn
 a filter that matches nothing into one that matches its category.
 """
 
-from __future__ import annotations
-
 import logging
 import re
 from functools import lru_cache

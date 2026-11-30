@@ -7,7 +7,6 @@ fMRI with dir-AP and dir-PA scans" was searched as the text 'dir-ap' and
 bids_objects.other_entities under pybids' long names; entity_condition()
 turns the term into a condition on that.
 """
-from __future__ import annotations
 
 import re
 from typing import Optional

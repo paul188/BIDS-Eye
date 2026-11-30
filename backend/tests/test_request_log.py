@@ -2,7 +2,6 @@
 of every answer, including errors and the plain 500, and on every log line
 written while the request is handled, also from a worker thread. LOG_FORMAT
 chooses text or JSON lines."""
-from __future__ import annotations
 
 import asyncio
 import io

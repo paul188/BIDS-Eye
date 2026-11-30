@@ -6,8 +6,6 @@ files and metadata give) and the places they were matched to
 (bids_site_places: city, region, country, institution from ROR).
 """
 
-from __future__ import annotations
-
 from services.schema.tables import dataset_sites, site_places
 
 

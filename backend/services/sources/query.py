@@ -6,8 +6,6 @@ expression). A condition is rendered once, by whoever builds the query, and
 always here, so a condition run alone is the same SQL as inside a search.
 """
 
-from __future__ import annotations
-
 from typing import List
 from uuid import UUID
 

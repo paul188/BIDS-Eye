@@ -1,7 +1,6 @@
 """Vocabulary files that cannot be read are logged and the search goes on
 without them (backend/vocabulary/reference_vocabulary.py, backend/vocabulary/group_labels.py); a missing
 optional file stays silent."""
-from __future__ import annotations
 
 import logging
 

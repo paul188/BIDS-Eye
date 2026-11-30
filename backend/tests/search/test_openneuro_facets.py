@@ -1,8 +1,6 @@
 """Filters that OpenNeuro's search page offers and BIDS-Eye missed
 (benchmarks/openneuro_facets): study design and participant sex."""
 
-from __future__ import annotations
-
 from services.translate.sql_rewriter import SqlRewriteService
 
 SERVICE = SqlRewriteService()

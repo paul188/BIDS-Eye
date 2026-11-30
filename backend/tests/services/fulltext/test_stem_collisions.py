@@ -1,8 +1,6 @@
 """Word forms: the catalogue's forms per stem and which of them a search keeps
 (backend/vocabulary/stem_collisions.py, services/fulltext/word_form_counts.py)."""
 
-from __future__ import annotations
-
 import asyncio
 import json
 import re

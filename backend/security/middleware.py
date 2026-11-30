@@ -16,7 +16,6 @@ Requests pass through, outermost first:
   unless it is listed in PUBLIC_API_PATHS, so a new router is protected
   without anyone having to remember Depends(require_auth).
 """
-from __future__ import annotations
 
 
 from fastapi import FastAPI

@@ -38,8 +38,6 @@ Only [a-z0-9 |-] ever appears inside the quotes, so the placeholder survives
 being copied by a language model and can be inlined into SQL safely.
 """
 
-from __future__ import annotations
-
 import logging
 import re
 import unicodedata

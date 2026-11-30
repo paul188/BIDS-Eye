@@ -20,8 +20,6 @@ Every function returns nothing (an empty tuple or dict) when the vocabulary
 cannot be loaded; the caller then has no text evidence for the field.
 """
 
-from __future__ import annotations
-
 import logging
 from functools import lru_cache
 from typing import Any, Dict, Tuple

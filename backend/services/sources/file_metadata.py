@@ -14,8 +14,6 @@ any_file_text() writes a file subquery as text, for the filter lines the
 model reads; summary() is the re-ranker's job query, as text.
 """
 
-from __future__ import annotations
-
 import hashlib
 from dataclasses import dataclass
 from typing import Optional, Sequence, Tuple

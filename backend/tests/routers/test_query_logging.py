@@ -13,8 +13,6 @@ committed; the checks on `released` below catch the same mistake for query_log.
 
 Needs the BIDS-SQL submodule (routers.search imports the db package)."""
 
-from __future__ import annotations
-
 import asyncio
 
 import routers.search as query_router

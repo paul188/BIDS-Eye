@@ -2,8 +2,6 @@
 and few-shot examples that use only those (schema_ddl.build_schema_ddl,
 examples.pick_examples; usable columns from services/translate/optional_columns.py)."""
 
-from __future__ import annotations
-
 import json
 import re
 from pathlib import Path

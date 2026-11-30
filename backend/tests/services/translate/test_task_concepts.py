@@ -1,7 +1,5 @@
 """Vague task words in generated SQL (sql_rewriter._rewrite_task_ilike_concepts)."""
 
-from __future__ import annotations
-
 import pytest
 
 from services import sql_tree

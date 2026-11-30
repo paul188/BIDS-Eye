@@ -18,8 +18,6 @@ the entities most files carry; the others are searched without an index.
 Only adds indexes, built CONCURRENTLY: searches keep running meanwhile.
 """
 
-from __future__ import annotations
-
 from alembic import op
 
 revision = "0004"

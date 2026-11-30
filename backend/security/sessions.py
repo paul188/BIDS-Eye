@@ -6,8 +6,6 @@ read the user from it. security/middleware.py builds the middleware from it,
 deps.py hands the user to routes, routers/auth.py writes it at sign-in.
 """
 
-from __future__ import annotations
-
 import time
 from collections.abc import MutableMapping
 

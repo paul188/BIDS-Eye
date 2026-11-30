@@ -6,8 +6,6 @@ backend/vocabulary/text_formula.py reads description_search as phrases joined by
 NOT; preprocess.py writes the 'dataset text:' line from it.
 """
 
-from __future__ import annotations
-
 from typing import Optional
 
 import pytest

@@ -3,7 +3,6 @@
 "bonn" and "datasets related to drawings or art" got SQL without a WHERE and
 returned all 1,721 datasets (live, 2026-11-17/18).
 """
-from __future__ import annotations
 
 from types import SimpleNamespace
 

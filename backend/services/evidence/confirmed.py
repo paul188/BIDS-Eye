@@ -9,8 +9,6 @@ kind writes what a result card says about it.
 Built by branches.py, one per OR branch of a condition.
 """
 
-from __future__ import annotations
-
 from abc import abstractmethod
 from dataclasses import dataclass, field
 from enum import Enum

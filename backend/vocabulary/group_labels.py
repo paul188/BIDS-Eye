@@ -13,8 +13,6 @@ a control group when it is one of the control names.
 The words only; the SQL that reads them is in cohort_count.py.
 """
 
-from __future__ import annotations
-
 import logging
 import re
 from functools import lru_cache

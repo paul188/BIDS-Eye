@@ -1,7 +1,5 @@
 """Generated datatype / suffix / task values checked against the catalogue (services/translate/value_check.py)."""
 
-from __future__ import annotations
-
 import pytest
 
 pytest.importorskip("sqlglot")

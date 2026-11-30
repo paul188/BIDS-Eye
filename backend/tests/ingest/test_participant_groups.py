@@ -4,8 +4,6 @@ Uses the real vocabulary (backend/vocabulary/value_mappings.yaml). The cases are
 the dry run on the live database (2026-11-17).
 """
 
-from __future__ import annotations
-
 import asyncio
 import sys
 from pathlib import Path

@@ -6,8 +6,6 @@ disease": 60 results, 2 about FTD. Runs against the real value_mappings.yaml,
 without the embedding fallback (production has no sentence_transformers).
 """
 
-from __future__ import annotations
-
 import pytest
 
 import retriever

@@ -30,8 +30,6 @@ services/indexing/readme_profile_runner.py (called by the crawler and by
 ingest/backfill/extract_readme_profiles.py).
 """
 
-from __future__ import annotations
-
 import hashlib
 import json
 import re

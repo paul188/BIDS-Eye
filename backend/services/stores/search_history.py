@@ -24,7 +24,6 @@ has not changed since (saved_sql.pipeline_version).
 
 query_log (database/app_tables.py QueryLog) stays anonymous: nothing here points at it.
 """
-from __future__ import annotations
 
 import logging
 from contextlib import asynccontextmanager

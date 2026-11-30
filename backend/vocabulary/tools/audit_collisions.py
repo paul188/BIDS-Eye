@@ -23,7 +23,6 @@ Usage:
     # Add embedding cosine similarity check (slow, requires sentence-transformers)
     python3 backend/vocabulary/tools/audit_collisions.py --yaml backend/vocabulary/value_mappings.yaml --embed --embed-threshold 0.85
 """
-from __future__ import annotations
 
 import argparse
 import sys

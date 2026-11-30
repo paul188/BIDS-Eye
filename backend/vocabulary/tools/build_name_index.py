@@ -20,8 +20,6 @@ Re-run whenever the database grows significantly so new authors and
 funding sources are picked up by the retriever.
 """
 
-from __future__ import annotations
-
 import argparse
 import json
 import os

@@ -1,8 +1,6 @@
 """Which optional bids_datasets columns the search uses
 (services/translate/optional_columns.py)."""
 
-from __future__ import annotations
-
 import logging
 
 from services.database_stats.database_stats import ColumnCoverage

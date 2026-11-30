@@ -56,8 +56,6 @@ Interface:
     result = retriever.retrieve_for_field_multi("author", ["Friston"])
 """
 
-from __future__ import annotations
-
 import json
 import logging
 import re

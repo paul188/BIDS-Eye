@@ -13,8 +13,6 @@ translated query under an opaque ``query_id``
 it is worth storing. Further pages are services/search/pagination.py.
 """
 
-from __future__ import annotations
-
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from routers.schemas import QueryResponse, TextToSQLResult

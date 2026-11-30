@@ -5,7 +5,6 @@ Sinn" (2026-11-18). These tests pin the three parts of the fix: the official
 vocabulary (MeSH, Cognitive Atlas) knows the disease, an author must carry
 the name the user typed, and a disease name without "by"/"lab" is not a person.
 """
-from __future__ import annotations
 
 from pathlib import Path
 

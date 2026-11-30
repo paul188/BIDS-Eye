@@ -1,7 +1,5 @@
 """Filter chips and README highlights read from generated SQL (services/results/display/)."""
 
-from __future__ import annotations
-
 import asyncio
 import re
 from uuid import UUID

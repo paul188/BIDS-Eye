@@ -7,8 +7,6 @@ has no fallback: the SQL this package writes needs the table names.
 verify_codes() falls back by itself.
 """
 
-from __future__ import annotations
-
 from typing import Any
 
 

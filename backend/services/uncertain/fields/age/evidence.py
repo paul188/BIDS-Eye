@@ -8,8 +8,6 @@ Its text form: the dataset's own text names the age group the condition asks
 for ("infants", "older adults"; the words: patterns.py).
 """
 
-from __future__ import annotations
-
 from dataclasses import dataclass
 from typing import Optional, Tuple
 

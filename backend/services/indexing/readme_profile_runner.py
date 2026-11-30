@@ -17,8 +17,6 @@ review. Needs a model of LLM profile readme_profile (backend/llm/llm_config.yaml
 the profile has Gemini models only, so the text goes to Gemini only.
 """
 
-from __future__ import annotations
-
 import asyncio
 import json
 import logging

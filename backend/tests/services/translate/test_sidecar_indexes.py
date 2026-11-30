@@ -11,8 +11,6 @@ second index from what the rewriter writes and compares the two definitions
 (needs the scratch server, tests/postgres.py).
 """
 
-from __future__ import annotations
-
 import re
 
 import pytest

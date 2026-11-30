@@ -37,8 +37,6 @@ A ranker that needs more than these (a learned score, say) adds a column
 where the page query is built and names it in ResultColumns.
 """
 
-from __future__ import annotations
-
 from dataclasses import dataclass
 from typing import List, Optional, Protocol, Sequence, Tuple
 

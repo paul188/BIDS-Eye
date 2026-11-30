@@ -21,8 +21,6 @@ Reads bids_word_forms (filled after each crawl, post_crawl.py). Then:
 Database connection: DATABASE_URL if set, otherwise the METADATA_DB_* variables.
 """
 
-from __future__ import annotations
-
 import argparse
 import asyncio
 import os

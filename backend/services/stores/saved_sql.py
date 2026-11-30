@@ -21,7 +21,6 @@ comparison.
 Off unless INTERPRETATION_CACHE=true. The benchmark runner never reads it: it
 calls text_to_sql() directly, and only the router looks here.
 """
-from __future__ import annotations
 
 import hashlib
 import json

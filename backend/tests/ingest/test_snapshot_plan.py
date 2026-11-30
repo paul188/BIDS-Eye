@@ -2,7 +2,6 @@
 snapshot changed (ingest/openneuro-crawler/remote/snapshot_plan.py), records
 the snapshot only after a complete indexing (remote/openneuro.py), and keeps
 the API metadata of the skipped datasets current (crawler_service.py)."""
-from __future__ import annotations
 
 import asyncio
 import sys

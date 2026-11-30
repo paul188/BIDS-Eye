@@ -4,7 +4,6 @@ The retriever used to cut each term at 20 codes. A broad term such as
 "memory" resolves to more than a hundred tasks, mostly with one shared
 score in file order, so the cut dropped datasets at random. The cap now
 applies to the fuzzy name fields only."""
-from __future__ import annotations
 
 import json
 

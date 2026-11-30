@@ -9,8 +9,6 @@ migration; it reads which revision the database is at and stops when that is
 not the newest one this code has.
 """
 
-from __future__ import annotations
-
 from pathlib import Path
 from typing import Any
 

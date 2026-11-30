@@ -13,8 +13,6 @@ p.dataset_id = d.id AND …)"): for the filter and hint lines the model
 reads, which must not change by a character.
 """
 
-from __future__ import annotations
-
 from typing import Optional
 
 from sqlglot import exp

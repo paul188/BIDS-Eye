@@ -21,8 +21,6 @@ the neighbours into senses is left to the person reviewing the list: the
 script only proposes.
 """
 
-from __future__ import annotations
-
 import argparse
 import json
 import re

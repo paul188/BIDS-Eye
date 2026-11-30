@@ -29,8 +29,6 @@ at startup and again when they changed
 search (backend/llm/preprocess/augment.py, _location_lines).
 """
 
-from __future__ import annotations
-
 import logging
 import re
 from typing import Dict, Iterable, List, Sequence, Tuple

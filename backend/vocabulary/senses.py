@@ -14,8 +14,6 @@ The inventory is fixed and small on purpose: it makes the frequent cases
 independent of how the language model phrases them on a given day.
 """
 
-from __future__ import annotations
-
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache

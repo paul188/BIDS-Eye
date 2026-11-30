@@ -1,8 +1,6 @@
 """Other spellings and numbers of a searched word (backend/vocabulary/stem_collisions.py spelling_variants,
 plural_variants, search_variants)."""
 
-from __future__ import annotations
-
 import pytest
 
 import stem_collisions

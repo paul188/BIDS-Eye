@@ -9,8 +9,6 @@ around it. Written back to SQL, the query means the same. Other negations may
 keep a flag (NOT LIKE ANY): test with is_negation, not for exp.Not.
 """
 
-from __future__ import annotations
-
 from dataclasses import dataclass
 from functools import cached_property
 from typing import Any, Callable, Iterator, List, Optional, Sequence, Tuple

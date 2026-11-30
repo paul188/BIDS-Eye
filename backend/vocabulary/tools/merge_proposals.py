@@ -23,8 +23,6 @@ Usage:
     python backend/vocabulary/tools/merge_proposals.py --proposals backend/vocabulary/proposals_batch1.yaml --dry-run
 """
 
-from __future__ import annotations
-
 import argparse
 import os
 import sys

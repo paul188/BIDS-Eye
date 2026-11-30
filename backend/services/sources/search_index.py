@@ -15,8 +15,6 @@ and the other string functions render the same expression, for the code
 that still writes its queries as text.
 """
 
-from __future__ import annotations
-
 from typing import Optional
 
 import sqlglot

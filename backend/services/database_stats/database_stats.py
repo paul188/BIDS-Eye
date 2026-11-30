@@ -43,8 +43,6 @@ search once they are REFRESH_SECONDS old. Each part is replaced whole, so a
 search never sees half of a reload.
 """
 
-from __future__ import annotations
-
 import logging
 import time
 from collections.abc import Callable, Collection, Mapping

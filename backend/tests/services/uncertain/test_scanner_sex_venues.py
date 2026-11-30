@@ -2,8 +2,6 @@
 (services/uncertain/tier.py): a dataset that does not record the
 value counts as probably relevant when its own text names it."""
 
-from __future__ import annotations
-
 import re
 
 import pytest

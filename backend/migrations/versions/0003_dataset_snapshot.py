@@ -14,8 +14,6 @@ lock timeout makes it fail fast instead of queueing searches behind the
 ALTER TABLE while a long query holds the table; run it again then.
 """
 
-from __future__ import annotations
-
 from alembic import op
 
 revision = "0003"

@@ -14,8 +14,6 @@ the generated SQL has used so far: an age is never compared with LIKE, but
 "30-year-olds" is age = 30 although the benchmark queries never asked it.
 """
 
-from __future__ import annotations
-
 import re
 from dataclasses import dataclass
 from enum import Enum

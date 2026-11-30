@@ -25,7 +25,6 @@ catches ExpectedError, not Exception, so bugs still show.
 tests/test_expected_errors.py checks that every exception class in the
 backend derives from ExpectedError.
 """
-from __future__ import annotations
 
 
 class ExpectedError(Exception):

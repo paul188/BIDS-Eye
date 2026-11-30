@@ -11,8 +11,6 @@ Every route acts on the signed-in user's own rows only: the user comes from
 the session, never from the request.
 """
 
-from __future__ import annotations
-
 from uuid import UUID
 
 from fastapi import APIRouter

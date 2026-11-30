@@ -1,7 +1,6 @@
 """Every exception class the backend defines derives from ExpectedError
 (exceptions/expected.py): a failure the code plans for has its own type, and
 a caller that catches ExpectedError never catches a bug."""
-from __future__ import annotations
 
 import ast
 import builtins

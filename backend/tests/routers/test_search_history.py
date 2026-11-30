@@ -6,7 +6,6 @@ privacy notice promises each of these (frontend/src/components/CookieBanner.vue)
 The checks without a database run everywhere. The others need the scratch
 database BIDSEYE_TEST_PG_DSN names (tests/postgres.py) and are skipped without
 it. Needs the BIDS-SQL submodule (the db package)."""
-from __future__ import annotations
 
 import asyncio
 from datetime import datetime, timedelta, timezone

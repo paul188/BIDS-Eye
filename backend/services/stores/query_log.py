@@ -5,7 +5,6 @@ One anonymous row in query_log for every search that ran, whatever it found
 and whether or not INTERPRETATION_CACHE is on. Nothing here says who asked
 (services/stores/search_history.py keeps that, only with consent).
 """
-from __future__ import annotations
 
 import logging
 

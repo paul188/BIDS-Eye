@@ -10,8 +10,6 @@ taken before a rewrite on 2026-11-13 (1,721 rows). A new database has
 neither; there this revision does nothing.
 """
 
-from __future__ import annotations
-
 from alembic import op
 
 revision = "0002"
