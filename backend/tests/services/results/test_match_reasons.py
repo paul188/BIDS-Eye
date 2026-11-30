@@ -27,7 +27,7 @@ _HEAD = (
 DIAGNOSIS = (
     "(EXISTS(SELECT 1 FROM bids_participants AS p2 WHERE p2.dataset_id = d.id "
     "AND p2.diagnosis IN ('parkinsons_disease')) OR d.search_tsv @@ "
-    "to_tsquery('english', 'parkinson:AB | parkinsons:AB'))"
+    "to_tsquery('bidseye_english', 'parkinson:AB | parkinsons:AB'))"
 )
 MODALITY = (
     "EXISTS(SELECT 1 FROM bids_objects AS o2 WHERE o2.dataset_id = d.id "
@@ -35,7 +35,7 @@ MODALITY = (
 )
 TASK = (
     "(EXISTS(SELECT 1 FROM bids_objects AS o2 WHERE o2.dataset_id = d.id AND o2.task IN "
-    "('auditory_oddball')) OR d.search_tsv @@ to_tsquery('english', 'auditory:AB & oddball:AB'))"
+    "('auditory_oddball')) OR d.search_tsv @@ to_tsquery('bidseye_english', 'auditory:AB & oddball:AB'))"
 )
 
 
@@ -109,13 +109,13 @@ def test_single_venue_negated_and_having_chips_are_not_explained():
 def test_a_branch_on_the_outer_join_is_left_out():
     # o is the outer query's join: the branch cannot be evaluated per dataset,
     # and what is left is one venue.
-    sql = _sql("(o.task = 'rest' OR d.search_tsv @@ to_tsquery('english', 'rest:AB'))")
+    sql = _sql("(o.task = 'rest' OR d.search_tsv @@ to_tsquery('bidseye_english', 'rest:AB'))")
     assert mr.plan(sql)[1] == []
 
 
 @pytest.mark.parametrize("branch, kinds", [
-    ("NOT d.search_tsv @@ to_tsquery('english', 'mouse')", []),
-    ("NOT d.search_tsv_papers @@ to_tsquery('english', 'mouse')", []),
+    ("NOT d.search_tsv @@ to_tsquery('bidseye_english', 'mouse')", []),
+    ("NOT d.search_tsv_papers @@ to_tsquery('bidseye_english', 'mouse')", []),
     ("NOT EXISTS(SELECT 1 FROM bids_participants AS p2 WHERE p2.dataset_id = d.id "
      "AND p2.diagnosis = 'x')", []),
     ("NOT d.id IN (SELECT dataset_id FROM bids_derivatives)", []),
@@ -131,9 +131,9 @@ def test_a_branch_that_is_a_not_confirms_nothing_it_denies(branch, kinds):
 
 
 _POSITIVE = {
-    "vector": "d.search_tsv @@ to_tsquery('english', 'mouse')",
-    "short vector": "d.search_tsv @@ to_tsquery('english', 'mouse:AB')",
-    "paper vector": "d.search_tsv_papers @@ to_tsquery('english', 'mouse')",
+    "vector": "d.search_tsv @@ to_tsquery('bidseye_english', 'mouse')",
+    "short vector": "d.search_tsv @@ to_tsquery('bidseye_english', 'mouse:AB')",
+    "paper vector": "d.search_tsv_papers @@ to_tsquery('bidseye_english', 'mouse')",
     "name": "d.name ILIKE '%mouse%'",
     "lower name": "LOWER(d.name) LIKE '%mouse%'",
     "name pattern": "d.name ~* 'mouse'",
@@ -194,24 +194,24 @@ def test_an_unclassified_branch_is_logged_without_its_values(caplog):
     _ways("d.name = 'secret search'")
     assert "d.name = ?" in caplog.text and "secret" not in caplog.text
     caplog.clear()
-    _ways("NOT d.search_tsv @@ to_tsquery('english', 'mouse')")
+    _ways("NOT d.search_tsv @@ to_tsquery('bidseye_english', 'mouse')")
     _ways("o.task = 'rest'")
     assert caplog.text == ""
 
 
 def test_paper_and_readme_venues():
-    paper = ("(d.search_tsv @@ to_tsquery('english', 'sleep') OR "
-             "d.search_tsv_papers @@ to_tsquery('english', 'sleep'))")
+    paper = ("(d.search_tsv @@ to_tsquery('bidseye_english', 'sleep') OR "
+             "d.search_tsv_papers @@ to_tsquery('bidseye_english', 'sleep'))")
     assert _kinds(_plans(paper)["Text"]) == [Source.TEXT, Source.PAPERS]
     # search_tsv_papers alone holds both texts: in the own text, or only in a paper.
-    for guard in ("", " AND d.search_tsv_exact_papers @@ to_tsquery('simple', 'sleep')"):
-        both = _plans(f"(d.search_tsv_papers @@ to_tsquery('english', 'sleep'){guard})")["Text"]
+    for guard in ("", " AND d.search_tsv_exact_papers @@ to_tsquery('bidseye_simple', 'sleep')"):
+        both = _plans(f"(d.search_tsv_papers @@ to_tsquery('bidseye_english', 'sleep'){guard})")["Text"]
         own, only_paper = both.branches
         assert (own.source, only_paper.source) == (Source.TEXT, Source.PAPERS)
         assert "_papers" not in own.sql() and "search_tsv" in own.sql()
         assert only_paper.sql().endswith(f" AND NOT ({own.sql()})")
     # Limited to the name and description, a search never reaches a paper.
-    assert _plans("d.search_tsv_papers @@ to_tsquery('english', 'sleep:AB')") == {}
+    assert _plans("d.search_tsv_papers @@ to_tsquery('bidseye_english', 'sleep:AB')") == {}
     # A URL fragment stays a substring search (text_search.convert_long_text_ilike).
     readme = "(d.readme_text ILIKE '%doi.org%' OR d.description_text ILIKE '%doi.org%')"
     assert _kinds(_plans(readme)["Text"]) == [Source.README, Source.SHORT_TEXT]
@@ -235,8 +235,8 @@ def test_short_fields_only(tsquery, short):
 def test_a_word_form_guard_does_not_decide_the_text_venue():
     # A search and its exact word forms (services/fulltext/text_search.py):
     # the guard reads 'simple' and has no labels; the search decides.
-    guarded = ("((d.search_tsv @@ to_tsquery('english', 'ageing:AB') AND "
-               "d.search_tsv_exact @@ to_tsquery('simple', 'ageing | aging')) OR "
+    guarded = ("((d.search_tsv @@ to_tsquery('bidseye_english', 'ageing:AB') AND "
+               "d.search_tsv_exact @@ to_tsquery('bidseye_simple', 'ageing | aging')) OR "
                "EXISTS(SELECT 1 FROM bids_participants AS p2 WHERE p2.dataset_id = d.id "
                "AND p2.age >= 60))")
     plans = mr.plan(_HEAD + "WHERE " + guarded + " GROUP BY d.id")[1]
@@ -245,7 +245,7 @@ def test_a_word_form_guard_does_not_decide_the_text_venue():
 
 def test_participants_in_an_in_subquery_are_not_counted():
     condition = ("(d.id IN (SELECT dataset_id FROM bids_participants WHERE diagnosis = 'adhd') "
-                 "OR d.search_tsv @@ to_tsquery('english', 'adhd:AB'))")
+                 "OR d.search_tsv @@ to_tsquery('bidseye_english', 'adhd:AB'))")
     branch = _plans(condition)
     venue = next(iter(branch.values())).branches[0]
     assert venue.source == Source.PARTICIPANTS and venue.participant_rows is None
@@ -340,7 +340,7 @@ def test_a_kind_without_a_card_text_cannot_be_built():
 def test_participants_joined_to_another_table_are_not_counted():
     condition = ("(EXISTS(SELECT 1 FROM bids_participants AS p2 JOIN bids_objects AS o2 "
                  "ON o2.dataset_id = p2.dataset_id WHERE p2.dataset_id = d.id AND p2.diagnosis = 'adhd') "
-                 "OR d.search_tsv @@ to_tsquery('english', 'adhd:AB'))")
+                 "OR d.search_tsv @@ to_tsquery('bidseye_english', 'adhd:AB'))")
     branch = next(iter(_plans(condition).values())).branches[0]
     assert branch.source == Source.PARTICIPANTS and branch.participant_rows is None
 

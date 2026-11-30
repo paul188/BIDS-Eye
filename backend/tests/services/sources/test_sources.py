@@ -25,7 +25,7 @@ def test_dataset_text_reads_the_parts_asked_for():
 
 def test_has_words_asks_the_index_first_then_the_text():
     sql = query.sql(dataset_text.has_words("infant | toddler", (Part.TITLE,)))
-    assert sql.startswith("(d.search_tsv @@ to_tsquery('english', 'infant | toddler') AND ")
+    assert sql.startswith("(d.search_tsv @@ to_tsquery('bidseye_english', 'infant | toddler') AND ")
     assert "TRANSLATE((COALESCE(d.name, '')), '/', ' ')" in sql
     assert "readme_text" not in sql
 
@@ -39,7 +39,7 @@ def test_a_pattern_of_whole_words():
 
 def test_mentions_words_stemmed_or_as_written():
     stemmed = query.sql(dataset_text.mentions(["infant", "older-adults"]))
-    assert "to_tsquery('english', 'infant | (older <-> adults)')" in stemmed
+    assert "to_tsquery('bidseye_english', 'infant | (older <-> adults)')" in stemmed
     written = query.sql(dataset_text.mentions(["older adults"], how=Match.WHOLE_WORDS))
     assert r"~* '(^|[^[:alnum:]_])(older[ -]adults)($|[^[:alnum:]_])'" in written
 
@@ -67,25 +67,25 @@ def test_the_tier_conditions_are_the_ones_written_as_text_before():
     assert _tree(query.sql(participants.has_row(compare_columns(participants.ROW, sex=RECORDED)))) == _tree(
         "EXISTS (SELECT 1 FROM bids_participants uk WHERE uk.dataset_id = d.id AND uk.sex IS NOT NULL)")
     assert _tree(query.sql(dataset_text.has_words("infant"))) == _tree(
-        "(d.search_tsv @@ to_tsquery('english', 'infant') AND TO_TSVECTOR('english', TRANSLATE("
+        "(d.search_tsv @@ to_tsquery('bidseye_english', 'infant') AND TO_TSVECTOR('bidseye_english', TRANSLATE("
         "(COALESCE(d.name, '') || ' ' || COALESCE(d.description_text, '') || ' ' || COALESCE(d.readme_text, '')), "
-        "'/', ' ')) @@ to_tsquery('english', 'infant'))")
+        "'/', ' ')) @@ to_tsquery('bidseye_english', 'infant'))")
 
 
 def test_quotes_in_a_search_are_escaped():
-    assert search_index.matches("d", "alzheimer's") == "d.search_tsv @@ to_tsquery('english', 'alzheimer''s')"
+    assert search_index.matches("d", "alzheimer's") == "d.search_tsv @@ to_tsquery('bidseye_english', 'alzheimer''s')"
 
 
 def test_word_forms_are_checked_on_the_exact_vector():
     assert search_index.matches_in_forms("d", "age", forms="ageing") == (
-        "(d.search_tsv @@ to_tsquery('english', 'age') "
-        "AND d.search_tsv_exact @@ to_tsquery('simple', 'ageing'))")
+        "(d.search_tsv @@ to_tsquery('bidseye_english', 'age') "
+        "AND d.search_tsv_exact @@ to_tsquery('bidseye_simple', 'ageing'))")
 
 
 def test_only_in_papers_excludes_the_datasets_own_text():
     assert query.sql(papers.only_in_papers("sleep")) == (
-        "(d.search_tsv_papers @@ to_tsquery('english', 'sleep') "
-        "AND NOT d.search_tsv @@ to_tsquery('english', 'sleep'))")
+        "(d.search_tsv_papers @@ to_tsquery('bidseye_english', 'sleep') "
+        "AND NOT d.search_tsv @@ to_tsquery('bidseye_english', 'sleep'))")
 
 
 def test_recorded_in_rows_and_columns():

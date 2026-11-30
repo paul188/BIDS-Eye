@@ -24,12 +24,17 @@ from __future__ import annotations
 from services.schema import tables
 from services.schema.tables import datasets
 
-TS_CONFIG = "english"
+# 'english' and 'simple' with accents removed first, as a question is folded
+# (backend/vocabulary/text_fold.py; migration 0006 creates them).
+TS_CONFIG = "bidseye_english"
 FTS_COLUMN = datasets.c.search_tsv.name
 PAPER_FTS_COLUMN = datasets.c.search_tsv_papers.name
 PAPERS_ENV = tables.PAPERS_FLAG
 # The vectors without stemming, for words that must match in the form asked for.
-EXACT_TS_CONFIG = "simple"
+EXACT_TS_CONFIG = "bidseye_simple"
+# The configurations a stored query may name: 'english' and 'simple' too, in
+# SQL saved before migration 0006 (open searches' later pages).
+TS_CONFIGS = frozenset({TS_CONFIG, EXACT_TS_CONFIG, "english", "simple"})
 EXACT_FTS_COLUMN = datasets.c.search_tsv_exact.name
 EXACT_PAPER_FTS_COLUMN = datasets.c.search_tsv_exact_papers.name
 EXACT_ENV = tables.EXACT_FLAG

@@ -116,7 +116,7 @@ def test_text_naming_another_place_does_not_count() -> None:
     # README is no "probable" match either. Only the place itself has tiers.
     tiered = uncertain_tier.apply(expanded.replace("{{COLS}}", "d.id"))
     base, evidence = tiered.split(") AS tier_base", 1)
-    assert "NOT d.search_tsv @@ TO_TSQUERY('english', '(new <1> mexico" in base
+    assert "NOT d.search_tsv @@ TO_TSQUERY('bidseye_english', '(new <1> mexico" in base
     assert "new <1> mexico" not in evidence and "confirmed_1" not in evidence
     # The card explains the place, not the exclusion.
     assert [chip.field for chip in match_reasons.plan(expanded.replace("{{COLS}}", "d.id"))[1]] == ["Location"]

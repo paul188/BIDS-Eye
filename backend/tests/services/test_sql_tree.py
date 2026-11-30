@@ -106,7 +106,7 @@ def test_without_literals_holds_no_value():
 
 @pytest.mark.parametrize("value", [
     "'secret'", "$$secret$$", "$q$secret$q$", "E'secret'", "N'secret'", "'secret'::text",
-    "to_tsquery('english', 'secret')", "(d.j ->> 'secret')", "'a' /* secret */",
+    "to_tsquery('bidseye_english', 'secret')", "(d.j ->> 'secret')", "'a' /* secret */",
 ])
 def test_without_literals_leaves_no_word_of_any_kind_of_string(value):
     assert "secret" not in sql_tree.without_literals(_where(f"d.name = {value}")).lower()
@@ -118,7 +118,7 @@ def test_without_literals_leaves_no_bit_string(value):
 
 
 def test_without_literals_writes_postgres():
-    node = _where("d.search_tsv @@ to_tsquery('english', 'secret')")
+    node = _where("d.search_tsv @@ to_tsquery('bidseye_english', 'secret')")
     assert sql_tree.without_literals(node) == "d.search_tsv @@ TO_TSQUERY(?, ?)"
 
 

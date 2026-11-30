@@ -33,9 +33,9 @@ CREATE TABLE bids_datasets (
     -- The weights of production (SEARCH_VECTOR_EXPRESSION): a
     -- word labelled A or B matches the name and description, not the README.
     search_tsv TSVECTOR GENERATED ALWAYS AS (
-        setweight(to_tsvector('english', coalesce(name, '')), 'A') ||
-        setweight(to_tsvector('english', coalesce(description_text, '')), 'B') ||
-        setweight(to_tsvector('english', coalesce(readme_text, '')), 'D')) STORED
+        setweight(to_tsvector('bidseye_english', coalesce(name, '')), 'A') ||
+        setweight(to_tsvector('bidseye_english', coalesce(description_text, '')), 'B') ||
+        setweight(to_tsvector('bidseye_english', coalesce(readme_text, '')), 'D')) STORED
 );
 CREATE TABLE bids_participants (
     dataset_id UUID, participant_id TEXT, age DOUBLE PRECISION, diagnosis TEXT, sex TEXT
@@ -75,7 +75,7 @@ _DATASETS = {
 DIAGNOSIS = (
     "(EXISTS(SELECT 1 FROM bids_participants AS p2 WHERE p2.dataset_id = d.id "
     "AND p2.diagnosis IN ('parkinsons_disease')) OR d.search_tsv @@ "
-    "to_tsquery('english', 'parkinson:AB | parkinsons:AB'))"
+    "to_tsquery('bidseye_english', 'parkinson:AB | parkinsons:AB'))"
 )
 
 
@@ -203,10 +203,10 @@ def test_a_paper_is_named_only_where_the_text_from_dataset_does_not_match():
 
 
 _SHAPES = [
-    "d.search_tsv @@ to_tsquery('english', 'parkinson')",
-    "d.search_tsv @@ to_tsquery('english', 'parkinson:AB')",
-    "NOT d.search_tsv @@ to_tsquery('english', 'parkinson')",
-    "(d.search_tsv @@ to_tsquery('english', 'parkinson')) IS FALSE",
+    "d.search_tsv @@ to_tsquery('bidseye_english', 'parkinson')",
+    "d.search_tsv @@ to_tsquery('bidseye_english', 'parkinson:AB')",
+    "NOT d.search_tsv @@ to_tsquery('bidseye_english', 'parkinson')",
+    "(d.search_tsv @@ to_tsquery('bidseye_english', 'parkinson')) IS FALSE",
     "d.description_text ILIKE '%parkinson%'",
     "d.description_text NOT ILIKE '%parkinson%'",
     "LOWER(d.description_text) LIKE '%parkinson%'",
@@ -221,7 +221,7 @@ _SHAPES = [
     "d.species IS NULL OR d.species = 'Other'",
     "d.species IS NOT NULL",
     "d.age_min < 3 OR d.description_text NOT ILIKE '%a%'",
-    "d.species IS NULL AND NOT d.search_tsv @@ to_tsquery('english', 'mouse')",
+    "d.species IS NULL AND NOT d.search_tsv @@ to_tsquery('bidseye_english', 'mouse')",
     DIAGNOSIS,
 ]
 
