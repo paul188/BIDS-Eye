@@ -4,7 +4,7 @@
 A change to how chips read or word a condition shows up here query by query.
 After an intended change, write the copy again and review its diff:
 
-    UPDATE_CHIP_SNAPSHOT=1 python3 -m pytest tests/test_chip_snapshot.py
+    UPDATE_CHIP_SNAPSHOT=1 python3 -m pytest tests/services/results/test_chip_snapshot.py
 """
 
 from __future__ import annotations
@@ -17,8 +17,8 @@ from pathlib import Path
 from services.results.display.chips import describe
 from services.results.display.highlights import highlight_terms
 
-_SNAPSHOT = Path(__file__).parent / "data" / "chip_snapshot.json.gz"
-_BENCHMARKS = Path(__file__).resolve().parents[2] / "benchmarks"
+_SNAPSHOT = Path(__file__).resolve().parents[2] / "data" / "chip_snapshot.json.gz"
+_BENCHMARKS = Path(__file__).resolve().parents[4] / "benchmarks"
 
 
 def _benchmark_sql() -> list:
