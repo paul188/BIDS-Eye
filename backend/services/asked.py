@@ -25,10 +25,10 @@ from services import sql_tree
 from services.fulltext.text_search import Clause
 from services.fulltext.tsquery import is_near, query_phrases
 from services.schema import tables as _tables
+from services.schema.value_types import AGE, AGE_COLUMNS
 from services.sql_tree import Bounds
 
 # A participant's age, and the dataset's range of them.
-AGE_COLUMNS = ("age", "age_min", "age_max")
 # The stored codes that name one sex.
 ONE_SEX = ("female", "male")
 FIELD_STRENGTH_KEY = "MagneticFieldStrength"
@@ -110,20 +110,19 @@ def excluded_places(clause: Clause) -> List[str]:
 # ── Participants ──────────────────────────────────────────────────────────────
 
 def age_range(node: Any) -> Tuple[float, float]:
-    """The age range an age condition asks for, 0–120 when open."""
+    """The age range an age condition asks for, within the valid ages (AGE)."""
     bounds = sql_tree.compared_bounds(node, lambda side: sql_tree.compares(side, AGE_COLUMNS))
     if bounds is None:
-        return 0.0, 120.0
-    return (max(0.0, bounds.low) if bounds.low is not None else 0.0,
-            min(120.0, bounds.high) if bounds.high is not None else 120.0)
+        return AGE.clamped(None, None)
+    return AGE.clamped(bounds.low, bounds.high)
 
 
 def age_bounds(node: Any) -> Optional[Bounds]:
     """The participant ages the condition asks for, else the dataset-level
     bounds (d.age_min / d.age_max); None when it asks for no age."""
     bounds = sql_tree.compared_bounds(node, lambda side: sql_tree.compares(side, ["age"]))
-    if bounds is not None and bounds.low is not None and bounds.low <= 0:
-        # "age > 0" only leaves out placeholder ages (RAG/criteria.py)
+    if bounds is not None and bounds.low is not None and not AGE.recorded(bounds.low):
+        # "age > 0" only leaves out ages that are not recorded (RAG/criteria.py)
         bounds = (Bounds(high=bounds.high, high_inclusive=bounds.high_inclusive)
                   if bounds.high is not None else None)
     if bounds is not None:
@@ -131,7 +130,9 @@ def age_bounds(node: Any) -> Optional[Bounds]:
     if not {"age_min", "age_max"} & {c.name.lower() for c in node.find_all(exp.Column)}:
         return None
     low, high = age_range(node)
-    bounds = Bounds(low if low > 0 else None, high if high < 120 else None)
+    # An end at the limit of the valid ages is no bound.
+    bounds = Bounds(low if AGE.low is None or low > AGE.low else None,
+                    high if AGE.high is None or high < AGE.high else None)
     return None if bounds.low is None and bounds.high is None else bounds
 
 

@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from typing import List, Optional, Tuple
 
 from services import asked
+from services.schema.value_types import AGE
 from services.evidence.contradicted import ContradictedEvidence, ContradictedInDatasetColumnEvidence
 from services.evidence.possible import PossibleNotRecordedEvidence
 from services.evidence.probable import ProbableNamedInTextEvidence
@@ -26,7 +27,7 @@ LABEL = "ages"   # how a result card names the field
 
 def age_group_words(low: float, high: float) -> List[str]:
     """README words for the age groups that overlap [low, high]."""
-    if low <= 0 and high >= 120:
+    if AGE.is_whole_range(low, high):
         return []
     words: List[str] = []
     for group_low, group_high, group_words in text_evidence.age_groups():
