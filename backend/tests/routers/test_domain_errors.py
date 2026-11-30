@@ -20,7 +20,7 @@ import routers.search as query_router
 from security import sessions
 from deps import get_db, require_auth
 from exceptions.domain import DomainError
-from exceptions.handlers import UNEXPECTED_DETAIL, add_error_handlers
+from exceptions.handlers import INTERNAL_ERROR_DETAIL, add_error_handlers
 from routers.schemas import QueryResponse
 from services import query_guard
 from services.search import pagination, search
@@ -129,7 +129,7 @@ def test_an_error_class_without_its_answer_is_refused_when_defined():
             pass
 
 
-def test_an_unexpected_error_is_a_plain_500_without_its_message(monkeypatch):
+def test_any_other_error_is_a_plain_500_without_its_message(monkeypatch):
     async def crashes(session, question):
         raise RuntimeError("password=hunter2 in the connection string")
 
@@ -144,7 +144,7 @@ def test_an_unexpected_error_is_a_plain_500_without_its_message(monkeypatch):
 
     reply = asyncio.run(post())
     assert reply.status_code == 500
-    assert reply.json() == {"detail": UNEXPECTED_DETAIL}
+    assert reply.json() == {"detail": INTERNAL_ERROR_DETAIL}
 
 
 def test_an_error_raised_with_its_own_detail_and_headers_sends_them():
