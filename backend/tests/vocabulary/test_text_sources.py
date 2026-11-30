@@ -93,3 +93,9 @@ def test_labels_in_text_are_text_sources():
     sources a card calls labels."""
     labels = {s.column for s in text_sources.DATASET_TEXT if s.shown_as == "labels"}
     assert LABELS_IN_TEXT == labels
+
+
+def test_embedded_texts():
+    """The title and the LLM's README profile: short texts in standard terms."""
+    assert text_sources.columns(text_sources.EMBEDDED_TEXT) == ("name", "llm_profile")
+    assert text_sources.source_named("llm_profile").shown_as == "README summary"
