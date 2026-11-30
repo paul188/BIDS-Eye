@@ -657,10 +657,12 @@ def main() -> None:
                 if not any(tl in t.lower() for t in all_texts):
                     continue
             w = _compute_weight(term.strip(), all_texts) if all_texts else 1.0
-            weighted.append({"term": term.strip(), "weight": w})
+            # How common the name is in the abstracts: orders the proposals for
+            # review. The reviewer sets each one's type (SYNONYM_TYPES.md).
+            weighted.append({"term": term.strip(), "abstract_share": w})
 
-        # Sort descending by weight
-        weighted.sort(key=lambda x: x["weight"], reverse=True)
+        # Most common first
+        weighted.sort(key=lambda x: x["abstract_share"], reverse=True)
 
         print(f"→ {len(weighted)} proposals")
 

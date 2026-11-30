@@ -82,8 +82,9 @@ def test_population_labels_are_not_shortened_to_their_adjective():
 
 
 def test_eating_disorder_alternatives_do_not_search_eating_alone():
-    strings = {"eating_disorder": [("eating disorder", 1.0), ("anorexia nervosa", 0.9),
-                                   ("anorexia", 0.8), ("bulimia", 0.8)]}
+    # (name, synonym type): 1 exact, 4 narrower (SYNONYM_TYPES.md).
+    strings = {"eating_disorder": [("eating disorder", 1), ("anorexia nervosa", 4),
+                                   ("anorexia", 4), ("bulimia", 4)]}
     alternatives = text_terms.diagnosis_alternatives(
         {"eating disorders": ["eating_disorder"]}, lookup=lambda code: strings.get(code, []))
     assert "eating" not in alternatives
