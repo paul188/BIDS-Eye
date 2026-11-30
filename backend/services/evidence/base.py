@@ -30,8 +30,9 @@ class Source(str, Enum):
     FILES = "files"
     DERIVATIVES = "derivatives"
     SITES = "sites"
-    SHORT_TEXT = "short_text"      # name or description only (ILIKE, or search_tsv words labelled :AB)
-    TEXT = "text"                  # search_tsv: name, description, study fields, README
+    SHORT_TEXT = "short_text"      # the name or description column itself (ILIKE)
+    SHORT_FIELDS = "short_fields"  # search_tsv words labelled with SHORT_WEIGHTS (:AB): text_sources.py
+    TEXT = "text"                  # search_tsv: every text of text_sources.DATASET_TEXT
     README = "readme"
     PAPERS = "papers"              # a paper the dataset names
     ASSUMED = "assumed"            # the column is empty and its default holds
@@ -59,6 +60,7 @@ _GROUPS = {
     Source.DERIVATIVES: SourceGroup.RECORDS,
     Source.SITES: SourceGroup.RECORDS,
     Source.SHORT_TEXT: SourceGroup.TEXT_FROM_DATASET,
+    Source.SHORT_FIELDS: SourceGroup.TEXT_FROM_DATASET,
     Source.TEXT: SourceGroup.TEXT_FROM_DATASET,
     Source.README: SourceGroup.TEXT_FROM_DATASET,
     Source.PAPERS: SourceGroup.PAPER,

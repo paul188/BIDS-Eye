@@ -19,6 +19,11 @@ from services.results.display import highlights, match_reasons, readme_snippets
 
 from tests.postgres import fresh_schema, needs_postgres, run_statements
 
+# What a card says for a text match (backend/vocabulary/text_sources.py):
+# a search of the short fields (:AB), and of the whole text.
+NAMED_IN_SHORT_FIELDS = "named in the title, labels, description or README summary"
+NAMED_IN_TEXT = "named in the title, labels, description, README summary or README"
+
 pytestmark = needs_postgres
 
 _SCHEMA_SQL = """
@@ -131,7 +136,7 @@ def test_infant_search_explains_each_match():
         assert set(page) == {"ages", "range", "words"}
         assert page["ages"].match_reasons == ["Age: 3 of 5 participants aged 4–23 months"]
         assert page["range"].match_reasons == ["Age: dataset age range 0.5–2 years"]
-        assert page["words"].match_reasons == ["Age: named in the title or description"]
+        assert page["words"].match_reasons == [f"Age: {NAMED_IN_SHORT_FIELDS}"]
     asyncio.run(_run(check))
 
 
@@ -140,17 +145,17 @@ def test_diagnosis_and_species_venues():
         _, page = await _page(session, ids, DIAGNOSIS)
         assert set(page) == {"parkinson", "pd_text"}
         assert page["parkinson"].match_reasons == ["Diagnosis: coded for 2 of 3 participants"]
-        assert page["pd_text"].match_reasons == ["Diagnosis: named in the title or description"]
+        assert page["pd_text"].match_reasons == [f"Diagnosis: {NAMED_IN_SHORT_FIELDS}"]
         # Without weight labels the search reads the README too.
         anywhere = DIAGNOSIS.replace(":AB", "")
         _, page = await _page(session, ids, anywhere)
         assert set(page) == {"parkinson", "pd_text", "pd_readme"}
         assert page["parkinson"].match_reasons == [
-            "Diagnosis: coded for 2 of 3 participants; named in the README or description"]
-        assert page["pd_readme"].match_reasons == ["Diagnosis: named in the README or description"]
+            f"Diagnosis: coded for 2 of 3 participants; {NAMED_IN_TEXT}"]
+        assert page["pd_readme"].match_reasons == [f"Diagnosis: {NAMED_IN_TEXT}"]
         _, page = await _page(session, ids, species_condition(["mouse"]))
         assert set(page) == {"mice"}
-        assert page["mice"].match_reasons == ["Species: named in the title or description"]
+        assert page["mice"].match_reasons == [f"Species: {NAMED_IN_SHORT_FIELDS}"]
     asyncio.run(_run(check))
 
 
@@ -197,7 +202,7 @@ def test_a_paper_is_named_only_where_the_text_from_dataset_does_not_match():
         condition = DIAGNOSIS.replace(":AB", "").replace("search_tsv", "search_tsv_papers")
         _, page = await _page(session, ids, condition)
         assert set(page) == {"parkinson", "pd_text", "pd_readme", "adults"}
-        assert page["pd_readme"].match_reasons == ["Diagnosis: named in the README or description"]
+        assert page["pd_readme"].match_reasons == [f"Diagnosis: {NAMED_IN_TEXT}"]
         assert page["adults"].match_reasons == ["Diagnosis: named in a linked paper"]
     asyncio.run(_run(check))
 

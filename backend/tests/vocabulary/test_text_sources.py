@@ -12,7 +12,7 @@ from __future__ import annotations
 from sqlalchemy import Text
 
 import text_sources
-from services.schema.tables import datasets
+from services.schema.tables import LABELS_IN_TEXT, datasets
 
 # SEARCH_VECTOR_EXPRESSION as the crawler wrote it out by hand until 2026-11-30.
 _SEARCH_TSV = (
@@ -66,3 +66,28 @@ def test_text_columns_are_declared_on_the_backend():
         assert source.column in datasets.c, source.column
         is_text = isinstance(datasets.c[source.column].type, Text)
         assert source.varchar == (not is_text), source.column
+
+
+def test_search_scopes():
+    """tsquery.py labels a name-only word ":A" and a short-fields word ":AB"."""
+    assert text_sources.NAME_WEIGHT == "A"
+    assert text_sources.SHORT_WEIGHTS == "AB"
+    short = text_sources.at_weights(text_sources.SHORT_WEIGHTS)
+    assert all(source.short for source in short)
+    assert "readme_text" not in text_sources.columns(short)
+
+
+def test_card_names():
+    assert text_sources.shown_as(text_sources.DATASET_TEXT) == (
+        "title, labels, description, README summary or README")
+    assert text_sources.shown_as(text_sources.at_weights("AB")) == (
+        "title, labels, description or README summary")
+    assert text_sources.shown_as(text_sources.at_weights("D")) == "README"
+    assert text_sources.shown_as(()) == ""
+
+
+def test_labels_in_text_are_text_sources():
+    """tables.LABELS_IN_TEXT (uploader labels search_tsv also holds) names the
+    sources a card calls labels."""
+    labels = {s.column for s in text_sources.DATASET_TEXT if s.shown_as == "labels"}
+    assert LABELS_IN_TEXT == labels

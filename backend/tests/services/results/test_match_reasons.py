@@ -19,6 +19,10 @@ from services.evidence import branches
 from services.fulltext.tsquery import short_fields_only
 from services.results.display import match_reasons as mr
 
+# What a card says for a text match (backend/vocabulary/text_sources.py):
+# a search of the short fields (:AB), and of the whole text.
+NAMED_IN_SHORT_FIELDS = "named in the title, labels, description or README summary"
+
 _HEAD = (
     "SELECT d.id, d.name, COUNT(DISTINCT o.subject) AS subject_count "
     "FROM bids_datasets AS d LEFT JOIN bids_objects AS o ON o.dataset_id = d.id "
@@ -59,7 +63,7 @@ def _kinds(plan) -> list:
 def test_infant_age_group_has_four_venues():
     plans = _plans(age_condition(["infants"]))
     age = plans["Age"]
-    assert _kinds(age) == [Source.PARTICIPANTS, Source.FIELD, Source.FIELD, Source.SHORT_TEXT]
+    assert _kinds(age) == [Source.PARTICIPANTS, Source.FIELD, Source.FIELD, Source.SHORT_FIELDS]
     participants = age.branches[0]
     assert participants.participant_rows is not None and participants.age_column is not None
     # Either age bound alone is read as the whole range.
@@ -85,16 +89,16 @@ def test_a_species_asked_for_is_explained_next_to_an_age_group(order):
 
 def test_diagnosis_reads_the_participant_list_and_the_text():
     diagnosis = _plans(DIAGNOSIS)["Diagnosis"]
-    # 'parkinson:AB' reaches the name and description only (weights A, B).
-    assert _kinds(diagnosis) == [Source.PARTICIPANTS, Source.SHORT_TEXT]
+    # 'parkinson:AB' reaches the name and short fields only (weights A, B).
+    assert _kinds(diagnosis) == [Source.PARTICIPANTS, Source.SHORT_FIELDS]
     assert _kinds(_plans(DIAGNOSIS.replace(":AB", ""))["Diagnosis"]) == [Source.PARTICIPANTS, Source.TEXT]
     assert diagnosis.branches[0].reads_diagnosis
     assert diagnosis.branches[0].age_column is None
 
 
 def test_task_reads_files_and_text_species_reads_label_and_text():
-    assert _kinds(_plans(TASK)["Task"]) == [Source.FILES, Source.SHORT_TEXT]
-    assert _kinds(_plans(species_condition(["mouse"]))["Species"]) == [Source.FIELD, Source.SHORT_TEXT]
+    assert _kinds(_plans(TASK)["Task"]) == [Source.FILES, Source.SHORT_FIELDS]
+    assert _kinds(_plans(species_condition(["mouse"]))["Species"]) == [Source.FIELD, Source.SHORT_FIELDS]
 
 
 def test_single_venue_negated_and_having_chips_are_not_explained():
@@ -240,7 +244,7 @@ def test_a_word_form_guard_does_not_decide_the_text_venue():
                "EXISTS(SELECT 1 FROM bids_participants AS p2 WHERE p2.dataset_id = d.id "
                "AND p2.age >= 60))")
     plans = mr.plan(_HEAD + "WHERE " + guarded + " GROUP BY d.id")[1]
-    assert [e.source for p in plans for e in p.branches] == [Source.SHORT_TEXT, Source.PARTICIPANTS]
+    assert [e.source for p in plans for e in p.branches] == [Source.SHORT_FIELDS, Source.PARTICIPANTS]
 
 
 def test_participants_in_an_in_subquery_are_not_counted():
@@ -305,7 +309,7 @@ def test_reason_for_recorded_ages_and_coded_diagnosis():
            "h1_0": True, "n1_0": 42, "h1_1": True}
     assert mr.reasons_for(_age_plans(), row, total=60) == [
         "Age: 12 of 60 participants aged 4–23 months",
-        "Diagnosis: coded for 42 of 60 participants; named in the title or description",
+        f"Diagnosis: coded for 42 of 60 participants; {NAMED_IN_SHORT_FIELDS}",
     ]
 
 
@@ -348,7 +352,7 @@ def test_participants_joined_to_another_table_are_not_counted():
 def test_reason_for_text_and_label_venues():
     row = {"h0_3": True, "h2_0": True, "f_species": "Mouse"}
     assert mr.reasons_for(_age_plans(), row, None) == [
-        "Age: named in the title or description",
+        f"Age: {NAMED_IN_SHORT_FIELDS}",
         "Species: species label “Mouse”",
     ]
     long_label = {"h2_0": True, "f_species": "x" * 80}
