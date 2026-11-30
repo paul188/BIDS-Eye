@@ -11,7 +11,7 @@ from services.uncertain import tier
 
 BASE = ("SELECT d.id, d.name, COUNT(DISTINCT o.subject) AS subject_count FROM bids_datasets AS d "
         "LEFT JOIN bids_objects AS o ON o.dataset_id = d.id "
-        "WHERE d.search_tsv @@ to_tsquery('english', 'young & children') GROUP BY d.id")
+        "WHERE d.search_tsv @@ to_tsquery('bidseye_english', 'young & children') GROUP BY d.id")
 EVERYTHING = ResultColumns("r", has_evidence=True, has_judgment=True, has_other_words=True,
                            has_scores=True, has_subjects=True)
 
@@ -101,7 +101,7 @@ def test_a_ranker_can_tell_apart_which_condition_is_unsure() -> None:
 
 
 def test_conditions_of_one_kind_share_a_column() -> None:
-    two_texts = tier.apply(BASE.replace("GROUP BY", "AND d.search_tsv @@ to_tsquery('english', "
+    two_texts = tier.apply(BASE.replace("GROUP BY", "AND d.search_tsv @@ to_tsquery('bidseye_english', "
                                         "'resting & state') GROUP BY"), papers=True)
     assert "GREATEST(evidence.u0, evidence.u1) AS uncertain_level_text" in two_texts
     assert tier.kind_level_columns(BASE) == {}

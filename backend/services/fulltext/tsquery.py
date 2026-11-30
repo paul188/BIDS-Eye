@@ -35,6 +35,7 @@ from text_terms import (
     split_words,
 )
 from stem_collisions import StemCounts, forms_for, search_variants
+from text_sources import NAME_WEIGHT, SHORT_WEIGHTS
 
 from services.fulltext import vectors, word_frequencies
 
@@ -43,9 +44,13 @@ from services.fulltext import vectors, word_frequencies
 # for a word not in the mapping it takes the catalogue's forms (_catalogue_forms).
 AllowedForms = Mapping[str, Sequence[str]]
 
-SCOPE_LABEL = {MODE_ALL: "", MODE_LOOSE: "", MODE_SHORT: ":AB", MODE_NEAR: ""}
-NAME_LABEL = ":A"
-_SAFE_TSQUERY_RE = re.compile(r"^[a-z0-9 &|()<>:AB-]+$")
+# The weights come from backend/vocabulary/text_sources.py: SHORT_WEIGHTS ("AB")
+# hold the name and the short fields, NAME_WEIGHT ("A") the name alone.
+SCOPE_LABEL = {MODE_ALL: "", MODE_LOOSE: "", MODE_SHORT: f":{SHORT_WEIGHTS}", MODE_NEAR: ""}
+NAME_LABEL = f":{NAME_WEIGHT}"
+# The weight letters a query string written here can carry.
+_LABEL_LETTERS = "".join(sorted(set(SHORT_WEIGHTS + NAME_WEIGHT)))
+_SAFE_TSQUERY_RE = re.compile(rf"^[a-z0-9 &|()<>:{_LABEL_LETTERS}-]+$")
 
 
 def _catalogue_forms(word: str) -> Optional[StemCounts]:
@@ -135,7 +140,8 @@ def _near_query(term: Term, label: str = "") -> str:
 
 
 # A word in all its forms: "(mouse:AB | mice:AB)", or a single word.
-_WORD_GROUP_RE = re.compile(r"\([a-z0-9:AB]+(?: \| [a-z0-9:AB]+)+\)|[a-z0-9:AB]+")
+_WORD_GROUP_RE = re.compile(rf"\([a-z0-9:{_LABEL_LETTERS}]+(?: \| [a-z0-9:{_LABEL_LETTERS}]+)+\)"
+                            rf"|[a-z0-9:{_LABEL_LETTERS}]+")
 
 
 def any_of(queries: Sequence[str]) -> str:
@@ -339,7 +345,7 @@ _LABEL_RE = re.compile(r":[A-D*]+")
 _DISTANCE_RE = re.compile(r"<\d+>")
 _ADJACENT_RE = re.compile(r"<(?:-|\d+)>")
 _WORD_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*", re.IGNORECASE)
-_SHORT_WEIGHTS = {"A", "B"}   # name; description and study fields (migrate_add_search_tsv.sql)
+_SHORT_WEIGHTS = set(SHORT_WEIGHTS)
 
 
 def without_labels(query: str) -> str:
@@ -399,8 +405,8 @@ def query_phrases(query: str) -> List[str]:
 
 
 def short_fields_only(query: str) -> bool:
-    """True when every word of *query* is limited to weights A and B
-    ('parkinson:AB'): the name and description, never the README (D)."""
+    """True when every word of *query* is limited to SHORT_WEIGHTS
+    ('parkinson:AB'): the name and short fields, never the README (D)."""
     tokens = re.findall(r"[^\s&|!()]+", re.sub(r"<[^>]*>", " ", query))
     if not tokens:
         return False

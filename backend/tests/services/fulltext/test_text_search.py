@@ -245,13 +245,16 @@ def test_by_default_counts_come_from_the_worker_db(canned_db) -> None:
                                                                   ["tracking & eye"]]
 
 
-def test_counts_on_the_event_loop_are_skipped_not_blocked() -> None:
+def test_counts_asked_on_the_event_loop_are_a_bug_not_skipped() -> None:
+    """Counts are looked up only in the translation's worker thread; a call on
+    the event loop would block it, and is raised so it gets fixed."""
     word_frequencies.reset_frequency_lookup()
     try:
         async def on_loop():
             return word_frequencies._lookup_counts(["alcohol"])
 
-        assert asyncio.run(on_loop()) is None
+        with pytest.raises(worker_db.OnEventLoopError):
+            asyncio.run(on_loop())
     finally:
         word_frequencies.set_frequency_lookup(None)
 
@@ -266,8 +269,8 @@ def test_expand_replaces_placeholders_and_collects_the_rank_query() -> None:
     )
     expanded = text_search.expand_text_search(sql)
     assert "text_match" not in expanded.sql.lower()
-    assert "d.search_tsv @@ to_tsquery('english', 'epilepsy:AB | epileptic:AB')" in expanded.sql
-    assert "d.search_tsv @@ to_tsquery('english', 'alcohol')" in expanded.sql
+    assert "d.search_tsv @@ to_tsquery('bidseye_english', 'epilepsy:AB | epileptic:AB')" in expanded.sql
+    assert "d.search_tsv @@ to_tsquery('bidseye_english', 'alcohol')" in expanded.sql
     assert expanded.rank_query == RankQuery("(epilepsy | epileptic) | alcohol")
 
 
@@ -275,7 +278,7 @@ def test_negated_and_unsearchable_placeholders() -> None:
     expanded = text_search.expand_text_search(
         BASE + "WHERE NOT text_match('control') AND text_match('??') GROUP BY d.id"
     )
-    assert "NOT d.search_tsv @@ to_tsquery('english', 'control')" in expanded.sql
+    assert "NOT d.search_tsv @@ to_tsquery('bidseye_english', 'control')" in expanded.sql
     assert "AND FALSE" in expanded.sql
     # What the user excluded must not pull datasets up.
     assert expanded.rank_query is None
@@ -300,9 +303,9 @@ def test_stray_ilike_on_long_text_becomes_full_text_search() -> None:
         "OR d.readme_text NOT ILIKE '%pilot%' OR d.readme_text ILIKE '%doi.org%' "
         "OR d.license ILIKE '%CC0%' GROUP BY d.id"
     )
-    assert "to_tsquery('english', 'bipolar:AB')" in expanded.sql
-    assert "to_tsquery('english', '7 & tesla')" in expanded.sql
-    assert "NOT d.search_tsv @@ to_tsquery('english', 'pilot')" in expanded.sql
+    assert "to_tsquery('bidseye_english', 'bipolar:AB')" in expanded.sql
+    assert "to_tsquery('bidseye_english', '7 & tesla')" in expanded.sql
+    assert "NOT d.search_tsv @@ to_tsquery('bidseye_english', 'pilot')" in expanded.sql
     # URL fragments and short fields keep substring search.
     assert "d.readme_text ILIKE '%doi.org%'" in expanded.sql
     assert "d.license ILIKE '%CC0%'" in expanded.sql
@@ -324,11 +327,11 @@ def test_vocabulary_miss_filter_is_added_once_and_keeps_or_groups_intact() -> No
     )
     raw = BASE + "WHERE d.license ILIKE '%CC0%' OR d.doi IS NOT NULL GROUP BY d.id"
     rewritten = SERVICE.rewrite_generated_sql(raw, augmented)
-    filter_sql = "d.search_tsv @@ to_tsquery('english', 'tracking')"
+    filter_sql = "d.search_tsv @@ to_tsquery('bidseye_english', 'tracking')"
     assert filter_sql.lower() in rewritten.sql.lower()
     if sql_rewriter.parse_one is not None:
         # The old filter is parenthesised, so its OR cannot bypass the new one.
-        assert re.search(r"@@ TO_TSQUERY\('english', 'tracking'\)\) AND \(", rewritten.sql, re.I)
+        assert re.search(r"@@ TO_TSQUERY\('bidseye_english', 'tracking'\)\) AND \(", rewritten.sql, re.I)
     assert rewritten.rank_query == RankQuery("eye | tracking")
 
     copied = BASE + "WHERE TEXT_MATCH('eye tracking', 'loose') GROUP BY d.id"

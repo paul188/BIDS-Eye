@@ -78,6 +78,7 @@ from services.uncertain.conditions import QueryEvidence, ClauseEvidence
 from services.uncertain.fields.sex.conditions import keep_only_sex_pairs
 from services.uncertain.classify import classify
 from services.fulltext.text_search import Clause, read_clauses, text_searches
+from services.fulltext.vectors import TS_CONFIGS
 from services.schema.tables import datasets as _datasets
 from services.switches import Switch
 
@@ -133,20 +134,17 @@ def _dataset_alias(select) -> Optional[str]:
     return None
 
 
-_TS_CONFIGS = frozenset({"english", "simple"})
-
-
 def _hoist_tsqueries(trees: List[Any], table: str) -> List[str]:
-    """Replace each to_tsquery('english'|'simple', '<query>') in *trees* by a
+    """Replace each to_tsquery(<config>, '<query>') in *trees* by a
     column of *table*, one per distinct call; returns the CTE's select items
-    ("TO_TSQUERY('english', '...') AS q0", ...)."""
+    ("TO_TSQUERY('bidseye_english', '...') AS q0", ...)."""
     columns: dict[tuple[str, str], str] = {}
     values: List[str] = []
     for tree in trees:
         for search in text_searches(tree):
             arguments = search.call.expressions
             if (len(arguments) != 2 or not all(isinstance(a, exp.Literal) and a.is_string for a in arguments)
-                    or arguments[0].this.lower() not in _TS_CONFIGS):
+                    or arguments[0].this.lower() not in TS_CONFIGS):
                 continue
             key = (arguments[0].this.lower(), search.query)
             if key not in columns:
@@ -187,7 +185,7 @@ def apply(sql: str, papers: Optional[bool] = None, hoist_terms: Optional[bool] =
     hard: List[str] = []
     soft: List[ClauseEvidence] = []
     for node in keep_only_sex_pairs([clause.node for clause in clauses]):
-        # classify has no expected failures (sqlglot and regex work on a tree
+        # classify fails only through a bug (sqlglot and regex work on a tree
         # that parsed); it ran without one on the 1,972 conditions of the
         # benchmark runs' SQL (2026-11-19). A failure here is a bug: raised,
         # not turned silently into a hard filter as it used to be.

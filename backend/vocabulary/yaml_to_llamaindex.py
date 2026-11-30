@@ -24,6 +24,20 @@ except ImportError:
 
 # Synonym types (backend/vocabulary/SYNONYM_TYPES.md): how a name relates to its concept.
 OUTDATED, EXACT, ABBREVIATION, MISSPELLING, NARROWER, BROADER, RELATED = range(7)
+# How a name may make a match. A search for the name wants...
+#   exact (1): this concept → matches exactly and fuzzily;
+#   broader (5): something this concept is a kind of, so every dataset of the
+#     concept is an answer ("lexical decision" → the Glass lexical decision
+#     task) → matches exactly and fuzzily;
+#   narrower (4): a kind of this concept, so only some of its datasets are
+#     answers ("2-back" → n-back) → matches only exactly, as the closest
+#     concept there is;
+#   outdated, abbreviation, misspelled (0, 2, 3): a near-miss on "shaking
+#     palsy", "MRS" or "fibromylagia" says nothing → matches only exactly;
+#   related (6): something else ("chronic widespread pain" is not
+#     fibromyalgia) → never matches.
+MATCHING_TYPES = frozenset({OUTDATED, EXACT, ABBREVIATION, MISSPELLING, NARROWER, BROADER})
+FUZZY_TYPES = frozenset({EXACT, BROADER})
 
 
 def _extract_synonyms(raw: Any) -> List[Tuple[str, int]]:
@@ -71,6 +85,12 @@ _CONCEPT_META = frozenset({
 #   display_codes_db {category: {label_or_synonym_lower: [standard_code, ...]}}
 leaf_codes_db: Dict[str, Dict[str, List[str]]] = {}
 display_codes_db: Dict[str, Dict[str, List[str]]] = {}
+# The names fuzzy matching may use (labels, exact and broader synonyms),
+# with every code that lists them; group_fuzzy_db for group entries:
+#   fuzzy_codes_db  {category: {name_lower: [standard_code, ...]}}
+#   group_fuzzy_db  {category: {name_lower: [descendant standard_code, ...]}}
+fuzzy_codes_db: Dict[str, Dict[str, List[str]]] = {}
+group_fuzzy_db: Dict[str, Dict[str, List[str]]] = {}
 
 # What a dataset's own text says, as opposed to what a request or a column
 # value says (read through backend/vocabulary/text_evidence.py):
@@ -116,7 +136,8 @@ def _collect_shorthands(category: str, concepts: Dict[str, dict]) -> None:
             continue
         label = value.get("label") or str(key).replace("_", " ")
         entry_label_db.setdefault(category, {})[str(key).lower()] = label
-        names = [value.get("label") or ""] + [t for t, _ in _extract_synonyms(value.get("synonyms"))]
+        names = [value.get("label") or ""] + [t for t, kind in _extract_synonyms(value.get("synonyms"))
+                                              if kind in MATCHING_TYPES]
         for name in names:
             if looks_like_shorthand(name):
                 shorthand_db.add(name.strip().lower())
@@ -164,7 +185,9 @@ def _parse_flat(
             continue  # pure group — handled in pass 2
 
         label     = value.get("label", "")
-        syn_pairs = _extract_synonyms(value.get("synonyms"))
+        all_pairs = _extract_synonyms(value.get("synonyms"))
+        # Related names are kept for display only (synonym_type_db).
+        syn_pairs = [(t, kind) for t, kind in all_pairs if kind in MATCHING_TYPES]
         syn_terms = [t for t, _ in syn_pairs]
 
         # leaf_db: all surface forms → standard_code (for exact match)
@@ -184,18 +207,24 @@ def _parse_flat(
                 leaf_db[category][term] = std_code
                 _add_code(leaf_codes_db, category, term, std_code)
 
-        # display_db + synonym_type_db: label (exact) + each synonym with its type
+        # display_db: label + the names that may match; fuzzy_codes_db: those
+        # fuzzy matching may use; synonym_type_db: every name with its type
         if label:
             t = label.lower()
             display_db[category][t] = std_code
             _add_code(display_codes_db, category, t, std_code)
+            _add_code(fuzzy_codes_db, category, t, std_code)
             synonym_type_db[category][t] = EXACT
         for syn_term, syn_type in syn_pairs:
             t = syn_term.lower()
             if t:
                 display_db[category][t] = std_code
                 _add_code(display_codes_db, category, t, std_code)
-                synonym_type_db[category][t] = syn_type
+                if syn_type in FUZZY_TYPES:
+                    _add_code(fuzzy_codes_db, category, t, std_code)
+        for syn_term, syn_type in all_pairs:
+            if syn_term.lower():
+                synonym_type_db[category].setdefault(syn_term.lower(), syn_type)
 
         # hierarchy_db: ancestor chain (std_codes only — group nodes are transparent)
         hierarchy_db[std_code] = {
@@ -280,8 +309,10 @@ def _parse_flat(
             continue
 
         label     = value.get("label", "")
-        syn_pairs = _extract_synonyms(value.get("synonyms"))
+        syn_pairs = [(t, kind) for t, kind in _extract_synonyms(value.get("synonyms"))
+                     if kind in MATCHING_TYPES]
         syn_terms = [t for t, _ in syn_pairs]
+        fuzzy_terms = [t for t, kind in syn_pairs if kind in FUZZY_TYPES]
 
         # group_db: key + label + synonyms → for exact group lookup
         for term in [key] + ([label] if label else []) + syn_terms:
@@ -290,12 +321,18 @@ def _parse_flat(
                 existing = group_db[category].get(t, [])
                 group_db[category][t] = list(dict.fromkeys(existing + leaf_codes))
 
-        # group_display_db: label + synonyms only → for fuzzy group lookup
+        # group_display_db: label + synonyms only; group_fuzzy_db: those fuzzy
+        # matching may use
         for term in ([label] if label else []) + syn_terms:
             t = str(term).lower()
             if t:
                 existing = group_display_db[category].get(t, [])
                 group_display_db[category][t] = list(dict.fromkeys(existing + leaf_codes))
+        for term in ([label] if label else []) + fuzzy_terms:
+            t = str(term).lower()
+            if t:
+                existing = group_fuzzy_db.setdefault(category, {}).get(t, [])
+                group_fuzzy_db[category][t] = list(dict.fromkeys(existing + leaf_codes))
 
 
 def _ancestor_codes(key: str, concepts: Dict[str, dict]) -> List[str]:
@@ -365,11 +402,11 @@ def build_knowledge_base(yaml_path: str, ca_constructs_path: Optional[str] = Non
         have standard_codes.
 
     synonym_type_db : {category: {term_lower: int}}
-        The type of every term in display_db (SYNONYM_TYPES.md: 0 outdated,
+        The type of every label and synonym (SYNONYM_TYPES.md: 0 outdated,
         1 exact, 2 abbreviation, 3 misspelling, 4 narrower, 5 broader,
-        6 related). Labels are exact. The resolver does not read it yet; its
-        one use is backend/vocabulary/text_terms.py, which searches a
-        diagnosis by its exact names first.
+        6 related); a name two concepts list keeps its first type. Which
+        names match is decided here (MATCHING_TYPES, FUZZY_TYPES): related
+        names are in none of the lookup tables.
     """
     with open(yaml_path, "r") as fh:
         schema = yaml.safe_load(fh)

@@ -213,6 +213,10 @@ datasets = extend(
     # Written by an LLM; read by the API itself, never by generated SQL.
     # Short README profile in standard terms; in search_tsv and read by the re-ranker.
     _migration_column("llm_profile", Text, _BASELINE),
+    # The studied conditions named in the README, comma-separated; in search_tsv at weight B.
+    _migration_column("llm_conditions", Text, _BASELINE),
+    # Title, abstract and keywords of the dataset's own papers; only in search_tsv_papers.
+    _migration_column("paper_text", Text, _BASELINE, PAPERS_FLAG),
     # How the primary paper relates to the dataset, with evidence quote and shown flag.
     _migration_column("paper_relation", JSONB, _BASELINE),
     # Two or three sentences, only where README and description are under 500 chars.
