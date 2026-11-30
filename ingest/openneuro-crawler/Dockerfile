@@ -21,7 +21,9 @@ ENV PIP_CONSTRAINT=/app/constraints.txt
 RUN pip install --no-cache-dir -e /app/BIDS-SQL && \
     pip install --no-cache-dir -e /app/backend/vocabulary && \
     pip install --no-cache-dir -e /app/crawler && \
-    pip install --no-cache-dir google-genai
+    pip install --no-cache-dir google-genai sqlglot
+# sqlglot: services/indexing/dataset_description.py and the sources it reads
+# build their SQL with it; without it both post-crawl LLM steps are skipped.
 
 WORKDIR /app/crawler
 
