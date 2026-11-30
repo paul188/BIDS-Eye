@@ -44,12 +44,39 @@ ty07 and ty08 copy the reviewed answers of qf33 and qf10 (snapshot
 
 ## Running
 
-The questions are new, so they need one recorded run with the models
-(`../record_run.py --queries gold_typography/questions.yaml --prefix ty`);
-after that, `../replay_run.py` repeats them without model calls. Score with
+`recording_2026-11-30.json` holds the models' answers to the eight questions
+(Gemini 2.5 Flash, 10 calls, about $0.03), recorded with text-kinds 6be9598.
+`../replay_run.py --recording gold_typography/recording_2026-11-30.json
+--queries gold_typography/questions.yaml --prefix ty` repeats them without
+model calls; a change to a prompt needs a new recording (`../record_run.py`,
+same arguments). Score with
 
 ```bash
 : > /tmp/none.txt
 python3 benchmarks/recall/eval_recall.py score <run.json> \
   --truth benchmarks/demand/gold_typography/requests_truth.json --held-out-file /tmp/none.txt
 ```
+
+## First result (2026-11-30)
+
+Replay of the recording on a copy of the production catalogue, before
+(382b0f0, vectors with accents, migration 0005) and after (6be9598, vectors
+without accents, 0006):
+
+| Id | Recall | Precision before → after | Missed |
+|---|---|---|---|
+| ty01 Zürich | 90% | 69% → 69% | ds003830 (only the scanner header says Tierspital_Zuerich) |
+| ty02 Montréal | 69% | 22% → 21% | ds004507, ds005616, ds006756, ds007067 |
+| ty03 Tübingen | 75% | 23% → 23% | ds005903 (Hertie-Institut) |
+| ty04 Yücel | 100% | 100% → 100% | |
+| ty05 Hämäläinen | 67% | 100% → 100% | ds004107 ("M.S. Hamalainen": initials, not the accent) |
+| ty06 substance-naïve | 100% | 1% → 1% | found, but ranked below 20 of 136 adolescent datasets |
+| ty07 Alzheimer’s | 100% | 38% → 38% | |
+| ty08 resting‐state | 100% | 27% → 27% | |
+
+The only change: ty02 also returns ds004129 and ds004131, which write
+"Montréal" only for a device maker, so precision drops by them. Places and
+authors were already found before, because they are matched through the
+institution, site and author fields, which fold names on their own (ü = ue
+included). On this catalogue the unaccented vectors matter little: accents
+are rare outside names.

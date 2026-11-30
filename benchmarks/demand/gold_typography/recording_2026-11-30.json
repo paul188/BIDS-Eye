@@ -1,0 +1,830 @@
+{
+ "datasets recorded in Z\u00fcrich": {
+  "plan": {
+   "natural_language_summary": "The user is looking for datasets recorded in Z\u00fcrich.",
+   "groups": [],
+   "group_operator": "AND",
+   "scan_requirements": [],
+   "scan_term_alternatives": [],
+   "topics": [],
+   "author_names": [],
+   "name_search": null,
+   "description_search": null,
+   "description_alternatives": [],
+   "license_search": null,
+   "request_wishes": [],
+   "doi_required": null,
+   "funding_terms": [],
+   "institution_terms": [],
+   "excluded_institution_terms": [],
+   "location_terms": [
+    "Z\u00fcrich"
+   ],
+   "metadata_filters": [],
+   "max_size_gb": null,
+   "min_size_gb": null,
+   "min_sessions": null,
+   "study_structure": null,
+   "species": [],
+   "age_groups": [],
+   "count_comparison": null,
+   "ordering": null,
+   "rag_requests": []
+  },
+  "resolved": [],
+  "scored_filters": [],
+  "augmented_question": "[Join paths \u2014 table routing for EXISTS subqueries]\n  bids_datasets (direct, no EXISTS): author, funding, institution\n  bids_objects (alias o2): datatype, suffix, task\n  bids_participants (alias p2): age, diagnosis, handedness, sex\n  Rule: NEVER JOIN bids_participants with bids_objects directly \u2014 use separate correlated EXISTS subqueries, each referencing d.id.\n  Rule: datatype+suffix from the same user term share one EXISTS (OR); task always gets its own EXISTS clause.\n\n[Resolved DB filters \u2014 copy each filter expression verbatim into the SQL WHERE clause]\n  location \"Z\u00fcrich\": (EXISTS (SELECT 1 FROM bids_dataset_sites AS s JOIN bids_site_places AS sp ON sp.name_raw = s.name_raw WHERE s.dataset_id = d.id AND sp.region = 'Zurich') OR text_match('zurich', 'short'))\n\nThe user is looking for datasets recorded in Z\u00fcrich.",
+  "allowed_forms": {},
+  "unmatched_text": [],
+  "usage": [
+   {
+    "purpose": "intent",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6274,
+    "cached_tokens": 0,
+    "output_tokens": 193,
+    "thinking_tokens": 40,
+    "seconds": 1.99
+   }
+  ],
+  "code_commit": "6be9598"
+ },
+ "datasets recorded in Montr\u00e9al": {
+  "plan": {
+   "natural_language_summary": "The user is looking for datasets recorded in Montr\u00e9al.",
+   "groups": [],
+   "group_operator": "AND",
+   "scan_requirements": [],
+   "scan_term_alternatives": [],
+   "topics": [],
+   "author_names": [],
+   "name_search": null,
+   "description_search": null,
+   "description_alternatives": [],
+   "license_search": null,
+   "request_wishes": [],
+   "doi_required": null,
+   "funding_terms": [],
+   "institution_terms": [],
+   "excluded_institution_terms": [],
+   "location_terms": [
+    "Montr\u00e9al"
+   ],
+   "metadata_filters": [],
+   "max_size_gb": null,
+   "min_size_gb": null,
+   "min_sessions": null,
+   "study_structure": null,
+   "species": [],
+   "age_groups": [],
+   "count_comparison": null,
+   "ordering": null,
+   "rag_requests": []
+  },
+  "resolved": [],
+  "scored_filters": [],
+  "augmented_question": "[Join paths \u2014 table routing for EXISTS subqueries]\n  bids_datasets (direct, no EXISTS): author, funding, institution\n  bids_objects (alias o2): datatype, suffix, task\n  bids_participants (alias p2): age, diagnosis, handedness, sex\n  Rule: NEVER JOIN bids_participants with bids_objects directly \u2014 use separate correlated EXISTS subqueries, each referencing d.id.\n  Rule: datatype+suffix from the same user term share one EXISTS (OR); task always gets its own EXISTS clause.\n\n[Resolved DB filters \u2014 copy each filter expression verbatim into the SQL WHERE clause]\n  location \"Montr\u00e9al\": (EXISTS (SELECT 1 FROM bids_dataset_sites AS s JOIN bids_site_places AS sp ON sp.name_raw = s.name_raw WHERE s.dataset_id = d.id AND sp.city = 'Montreal') OR text_match('montreal', 'short'))\n\nThe user is looking for datasets recorded in Montr\u00e9al.",
+  "allowed_forms": {},
+  "unmatched_text": [],
+  "usage": [
+   {
+    "purpose": "intent",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6274,
+    "cached_tokens": 0,
+    "output_tokens": 193,
+    "thinking_tokens": 32,
+    "seconds": 1.73
+   }
+  ],
+  "code_commit": "6be9598"
+ },
+ "datasets from T\u00fcbingen": {
+  "plan": {
+   "natural_language_summary": "The user is looking for datasets collected in T\u00fcbingen.",
+   "groups": [],
+   "group_operator": "AND",
+   "scan_requirements": [],
+   "scan_term_alternatives": [],
+   "topics": [],
+   "author_names": [],
+   "name_search": null,
+   "description_search": null,
+   "description_alternatives": [],
+   "license_search": null,
+   "request_wishes": [],
+   "doi_required": null,
+   "funding_terms": [],
+   "institution_terms": [],
+   "excluded_institution_terms": [],
+   "location_terms": [
+    "T\u00fcbingen"
+   ],
+   "metadata_filters": [],
+   "max_size_gb": null,
+   "min_size_gb": null,
+   "min_sessions": null,
+   "study_structure": null,
+   "species": [],
+   "age_groups": [],
+   "count_comparison": null,
+   "ordering": null,
+   "rag_requests": []
+  },
+  "resolved": [],
+  "scored_filters": [],
+  "augmented_question": "[Join paths \u2014 table routing for EXISTS subqueries]\n  bids_datasets (direct, no EXISTS): author, funding, institution\n  bids_objects (alias o2): datatype, suffix, task\n  bids_participants (alias p2): age, diagnosis, handedness, sex\n  Rule: NEVER JOIN bids_participants with bids_objects directly \u2014 use separate correlated EXISTS subqueries, each referencing d.id.\n  Rule: datatype+suffix from the same user term share one EXISTS (OR); task always gets its own EXISTS clause.\n\n[Resolved DB filters \u2014 copy each filter expression verbatim into the SQL WHERE clause]\n  location \"T\u00fcbingen\": (EXISTS (SELECT 1 FROM bids_dataset_sites AS s JOIN bids_site_places AS sp ON sp.name_raw = s.name_raw WHERE s.dataset_id = d.id AND sp.city = 'T\u00fcbingen') OR text_match('tubingen', 'short'))\n\nThe user is looking for datasets collected in T\u00fcbingen.",
+  "allowed_forms": {},
+  "unmatched_text": [],
+  "usage": [
+   {
+    "purpose": "intent",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6273,
+    "cached_tokens": 0,
+    "output_tokens": 194,
+    "thinking_tokens": 37,
+    "seconds": 1.67
+   }
+  ],
+  "code_commit": "6be9598"
+ },
+ "datasets by Meryem Y\u00fccel": {
+  "plan": {
+   "natural_language_summary": "The user is looking for datasets authored by Meryem Y\u00fccel.",
+   "groups": [],
+   "group_operator": "AND",
+   "scan_requirements": [],
+   "scan_term_alternatives": [],
+   "topics": [],
+   "author_names": [
+    "Meryem Y\u00fccel"
+   ],
+   "name_search": null,
+   "description_search": null,
+   "description_alternatives": [],
+   "license_search": null,
+   "request_wishes": [],
+   "doi_required": null,
+   "funding_terms": [],
+   "institution_terms": [],
+   "excluded_institution_terms": [],
+   "location_terms": [],
+   "metadata_filters": [],
+   "max_size_gb": null,
+   "min_size_gb": null,
+   "min_sessions": null,
+   "study_structure": null,
+   "species": [],
+   "age_groups": [],
+   "count_comparison": null,
+   "ordering": null,
+   "rag_requests": []
+  },
+  "resolved": [
+   {
+    "field": "author",
+    "term_to_codes": {
+     "Meryem Y\u00fccel": [
+      "Meryem A. Y\u00fccel",
+      "Y\u00fccel, Meryem",
+      "Meryem A. Yucel"
+     ]
+    }
+   }
+  ],
+  "scored_filters": [],
+  "augmented_question": "[Join paths \u2014 table routing for EXISTS subqueries]\n  bids_datasets (direct, no EXISTS): author, funding, institution\n  bids_objects (alias o2): datatype, suffix, task\n  bids_participants (alias p2): age, diagnosis, handedness, sex\n  Rule: NEVER JOIN bids_participants with bids_objects directly \u2014 use separate correlated EXISTS subqueries, each referencing d.id.\n  Rule: datatype+suffix from the same user term share one EXISTS (OR); task always gets its own EXISTS clause.\n\n[Resolved DB filters \u2014 copy each filter expression verbatim into the SQL WHERE clause]\n  author names (exact DB strings): Meryem A. Y\u00fccel, Y\u00fccel, Meryem, Meryem A. Yucel\n\nThe user is looking for datasets authored by Meryem Y\u00fccel.",
+  "allowed_forms": {},
+  "unmatched_text": [],
+  "usage": [
+   {
+    "purpose": "intent",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6278,
+    "cached_tokens": 0,
+    "output_tokens": 202,
+    "thinking_tokens": 48,
+    "seconds": 1.76
+   },
+   {
+    "purpose": "sql",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6505,
+    "cached_tokens": 0,
+    "output_tokens": 90,
+    "thinking_tokens": 223,
+    "seconds": 1.75
+   }
+  ],
+  "code_commit": "6be9598",
+  "model_sql": "SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL WHERE ('Meryem A. Y\u00fccel' = ANY(d.authors) OR 'Y\u00fccel, Meryem' = ANY(d.authors) OR 'Meryem A. Yucel' = ANY(d.authors)) GROUP BY d.id"
+ },
+ "datasets by Matti H\u00e4m\u00e4l\u00e4inen": {
+  "plan": {
+   "natural_language_summary": "The user is looking for datasets authored by Matti H\u00e4m\u00e4l\u00e4inen.",
+   "groups": [],
+   "group_operator": "AND",
+   "scan_requirements": [],
+   "scan_term_alternatives": [],
+   "topics": [],
+   "author_names": [
+    "Matti H\u00e4m\u00e4l\u00e4inen"
+   ],
+   "name_search": null,
+   "description_search": null,
+   "description_alternatives": [],
+   "license_search": null,
+   "request_wishes": [],
+   "doi_required": null,
+   "funding_terms": [],
+   "institution_terms": [],
+   "excluded_institution_terms": [],
+   "location_terms": [],
+   "metadata_filters": [],
+   "max_size_gb": null,
+   "min_size_gb": null,
+   "min_sessions": null,
+   "study_structure": null,
+   "species": [],
+   "age_groups": [],
+   "count_comparison": null,
+   "ordering": null,
+   "rag_requests": []
+  },
+  "resolved": [
+   {
+    "field": "author",
+    "term_to_codes": {
+     "Matti H\u00e4m\u00e4l\u00e4inen": [
+      "Matti H\u00e4m\u00e4l\u00e4inen",
+      "Matti S H\u00e4m\u00e4l\u00e4inen"
+     ]
+    }
+   }
+  ],
+  "scored_filters": [],
+  "augmented_question": "[Join paths \u2014 table routing for EXISTS subqueries]\n  bids_datasets (direct, no EXISTS): author, funding, institution\n  bids_objects (alias o2): datatype, suffix, task\n  bids_participants (alias p2): age, diagnosis, handedness, sex\n  Rule: NEVER JOIN bids_participants with bids_objects directly \u2014 use separate correlated EXISTS subqueries, each referencing d.id.\n  Rule: datatype+suffix from the same user term share one EXISTS (OR); task always gets its own EXISTS clause.\n\n[Resolved DB filters \u2014 copy each filter expression verbatim into the SQL WHERE clause]\n  author names (exact DB strings): Matti H\u00e4m\u00e4l\u00e4inen, Matti S H\u00e4m\u00e4l\u00e4inen\n\nThe user is looking for datasets authored by Matti H\u00e4m\u00e4l\u00e4inen.",
+  "allowed_forms": {},
+  "unmatched_text": [],
+  "usage": [
+   {
+    "purpose": "intent",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6279,
+    "cached_tokens": 5920,
+    "output_tokens": 204,
+    "thinking_tokens": 51,
+    "seconds": 1.58
+   },
+   {
+    "purpose": "sql",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6498,
+    "cached_tokens": 6119,
+    "output_tokens": 73,
+    "thinking_tokens": 189,
+    "seconds": 1.63
+   }
+  ],
+  "code_commit": "6be9598",
+  "model_sql": "SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL WHERE ('Matti H\u00e4m\u00e4l\u00e4inen' = ANY(d.authors) OR 'Matti S H\u00e4m\u00e4l\u00e4inen' = ANY(d.authors)) GROUP BY d.id"
+ },
+ "substance-na\u00efve adolescents": {
+  "plan": {
+   "natural_language_summary": "The user is looking for datasets involving substance-na\u00efve adolescents.",
+   "groups": [],
+   "group_operator": "AND",
+   "scan_requirements": [],
+   "scan_term_alternatives": [],
+   "topics": [],
+   "author_names": [],
+   "name_search": null,
+   "description_search": "substance-na\u00efve",
+   "description_alternatives": [],
+   "license_search": null,
+   "request_wishes": [],
+   "doi_required": null,
+   "funding_terms": [],
+   "institution_terms": [],
+   "excluded_institution_terms": [],
+   "location_terms": [],
+   "metadata_filters": [],
+   "max_size_gb": null,
+   "min_size_gb": null,
+   "min_sessions": null,
+   "study_structure": null,
+   "species": [],
+   "age_groups": [
+    "adolescents"
+   ],
+   "count_comparison": null,
+   "ordering": null,
+   "rag_requests": []
+  },
+  "resolved": [],
+  "scored_filters": [],
+  "augmented_question": "[Join paths \u2014 table routing for EXISTS subqueries]\n  bids_datasets (direct, no EXISTS): author, funding, institution\n  bids_objects (alias o2): datatype, suffix, task\n  bids_participants (alias p2): age, diagnosis, handedness, sex\n  Rule: NEVER JOIN bids_participants with bids_objects directly \u2014 use separate correlated EXISTS subqueries, each referencing d.id.\n  Rule: datatype+suffix from the same user term share one EXISTS (OR); task always gets its own EXISTS clause.\n\n[Resolved DB filters \u2014 copy each filter expression verbatim into the SQL WHERE clause]\n  not searchable (add NO condition for these): substance-na\u00efve\n  age group adolescents (complete, no other age condition): ((EXISTS (SELECT 1 FROM bids_participants pa WHERE pa.dataset_id = d.id AND pa.age >= 12 AND pa.age < 18) OR ((d.age_min > 0 AND d.age_min < 18 AND d.age_max >= 12) OR (d.age_max IS NULL AND d.age_min >= 12 AND d.age_min < 18) OR ((d.age_min IS NULL OR d.age_min <= 0) AND d.age_max >= 12 AND d.age_max < 18)) OR ((COALESCE(d.age_min, 0) <= 0 AND COALESCE(d.age_max, 0) <= 0 AND NOT EXISTS (SELECT 1 FROM bids_participants pa WHERE pa.dataset_id = d.id AND pa.age > 0)) AND text_match('adolescent | adolescents | adolescence | teen | teens | teenager | teenagers | youth | youths', 'short'))) AND (d.species ~* '^\\s*(humans?|homo sapiens)\\s*$' OR ((d.species IS NULL OR d.species ~* '^\\s*(other|n/?a|unknown)?\\s*$') AND NOT text_match('mouse | mice | murine | rat | rats | rattus | macaque | macaca | monkey | monkeys | rhesus | marmoset | baboon | pig | piglet | swine | porcine', 'short'))))\n\nThe user is looking for datasets involving substance-na\u00efve adolescents.",
+  "allowed_forms": {},
+  "unmatched_text": [
+   "substance-na\u00efve"
+  ],
+  "usage": [
+   {
+    "purpose": "intent",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6277,
+    "cached_tokens": 0,
+    "output_tokens": 233,
+    "thinking_tokens": 514,
+    "seconds": 4.14
+   }
+  ],
+  "code_commit": "6be9598"
+ },
+ "EEG data from Alzheimer\u2019s patients": {
+  "plan": {
+   "natural_language_summary": "The user is looking for EEG data from participants diagnosed with Alzheimer's disease.",
+   "groups": [
+    {
+     "group_name": "patients",
+     "quantifier": "some",
+     "criteria": [
+      {
+       "attribute": "diagnosis",
+       "terms": [
+        "Alzheimer's disease"
+       ],
+       "min": null,
+       "max": null
+      }
+     ],
+     "min_subjects": null
+    }
+   ],
+   "group_operator": "AND",
+   "scan_requirements": [
+    {
+     "scan_terms": [
+      "EEG"
+     ],
+     "required": true,
+     "same_subject": false,
+     "any_of": false
+    }
+   ],
+   "scan_term_alternatives": [],
+   "topics": [],
+   "author_names": [],
+   "name_search": null,
+   "description_search": null,
+   "description_alternatives": [],
+   "license_search": null,
+   "request_wishes": [],
+   "doi_required": null,
+   "funding_terms": [],
+   "institution_terms": [],
+   "excluded_institution_terms": [],
+   "location_terms": [],
+   "metadata_filters": [],
+   "max_size_gb": null,
+   "min_size_gb": null,
+   "min_sessions": null,
+   "study_structure": null,
+   "species": [],
+   "age_groups": [],
+   "count_comparison": null,
+   "ordering": null,
+   "rag_requests": []
+  },
+  "resolved": [
+   {
+    "field": "datatype",
+    "term_to_codes": {
+     "EEG": [
+      "electroencephalography"
+     ]
+    }
+   },
+   {
+    "field": "suffix",
+    "term_to_codes": {
+     "EEG": [
+      "eeg"
+     ]
+    }
+   },
+   {
+    "field": "diagnosis",
+    "term_to_codes": {
+     "Alzheimer's disease": [
+      "alzheimers_disease"
+     ]
+    }
+   }
+  ],
+  "scored_filters": [
+   {
+    "field": "datatype",
+    "code": "electroencephalography",
+    "score": 1.0
+   },
+   {
+    "field": "suffix",
+    "code": "eeg",
+    "score": 1.0
+   },
+   {
+    "field": "diagnosis",
+    "code": "alzheimers_disease",
+    "score": 1.0
+   }
+  ],
+  "augmented_question": "[Join paths \u2014 table routing for EXISTS subqueries]\n  bids_datasets (direct, no EXISTS): author, funding, institution\n  bids_objects (alias o2): datatype, suffix, task\n  bids_participants (alias p2): age, diagnosis, handedness, sex\n  Rule: NEVER JOIN bids_participants with bids_objects directly \u2014 use separate correlated EXISTS subqueries, each referencing d.id.\n  Rule: datatype+suffix from the same user term share one EXISTS (OR); task always gets its own EXISTS clause.\n\n[Resolved DB filters \u2014 copy each filter expression verbatim into the SQL WHERE clause]\n  diagnosis: (EXISTS (SELECT 1 FROM bids_participants p2 WHERE p2.dataset_id = d.id AND p2.diagnosis IN ('alzheimers_disease')) OR text_match('alzheimer | alzheimers | alzhiemer disease | alzeimer disease', 'short'))\n  scan \"EEG\": EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND (o2.datatype = 'electroencephalography' OR o2.suffix = 'eeg'))\n\nThe user is looking for EEG data from participants diagnosed with Alzheimer's disease.",
+  "allowed_forms": {},
+  "unmatched_text": [],
+  "usage": [
+   {
+    "purpose": "intent",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6277,
+    "cached_tokens": 0,
+    "output_tokens": 263,
+    "thinking_tokens": 470,
+    "seconds": 4.0
+   }
+  ],
+  "code_commit": "6be9598"
+ },
+ "dataset of Epilepsy patients with resting\u2010state fMRI": {
+  "plan": {
+   "natural_language_summary": "Datasets containing Epilepsy patients with resting-state fMRI data.",
+   "groups": [
+    {
+     "group_name": "Epilepsy patients",
+     "quantifier": "some",
+     "criteria": [
+      {
+       "attribute": "diagnosis",
+       "terms": [
+        "Epilepsy"
+       ],
+       "min": null,
+       "max": null
+      }
+     ],
+     "min_subjects": null
+    }
+   ],
+   "group_operator": "AND",
+   "scan_requirements": [
+    {
+     "scan_terms": [
+      "resting-state fMRI"
+     ],
+     "required": true,
+     "same_subject": false,
+     "any_of": false
+    }
+   ],
+   "scan_term_alternatives": [],
+   "topics": [],
+   "author_names": [],
+   "name_search": null,
+   "description_search": null,
+   "description_alternatives": [],
+   "license_search": null,
+   "request_wishes": [],
+   "doi_required": null,
+   "funding_terms": [],
+   "institution_terms": [],
+   "excluded_institution_terms": [],
+   "location_terms": [],
+   "metadata_filters": [],
+   "max_size_gb": null,
+   "min_size_gb": null,
+   "min_sessions": null,
+   "study_structure": null,
+   "species": [],
+   "age_groups": [],
+   "count_comparison": null,
+   "ordering": null,
+   "rag_requests": []
+  },
+  "resolved": [
+   {
+    "field": "datatype",
+    "term_to_codes": {
+     "resting-state fMRI": [
+      "functional_mri"
+     ]
+    }
+   },
+   {
+    "field": "suffix",
+    "term_to_codes": {
+     "resting-state fMRI": [
+      "fmri_bold",
+      "bold_map",
+      "single_band_reference",
+      "bold_reference"
+     ]
+    }
+   },
+   {
+    "field": "task",
+    "term_to_codes": {
+     "resting-state fMRI": [
+      "resting_state",
+      "interictal_state_recording",
+      "interictal_state_recording_sleep",
+      "interictal_state_recording_awake",
+      "awake_state_monitoring",
+      "resting_state_eyes_open",
+      "resting_state_eyes_closed",
+      "resting_state_technical",
+      "resting_state_temporal",
+      "deepmreye_resting_eyes_closed",
+      "wedge_rest_condition",
+      "restorative_rest",
+      "resting_state_post_intervention",
+      "resting_state_pre_intervention",
+      "resting_state_tms_eeg",
+      "between_viewing_rest",
+      "post_intervention_phase",
+      "post_event_phase",
+      "post_face_task_phase",
+      "post_heat_stimulation_phase",
+      "post_memory_task_phase",
+      "post_scene_task_phase",
+      "pre_heat_stimulation_phase",
+      "pre_memory_task_phase"
+     ]
+    }
+   },
+   {
+    "field": "diagnosis",
+    "term_to_codes": {
+     "Epilepsy": [
+      "epilepsy",
+      "temporal_lobe_epilepsy",
+      "hippocampal_sclerosis",
+      "watanabe_syndrome",
+      "west_syndrome_history",
+      "hhe_syndrome",
+      "mild_malformation_cortical_development",
+      "gray_matter_heterotopia",
+      "complex_mcd_combination",
+      "focal_cortical_dysplasia",
+      "focal_cortical_dysplasia_type_2",
+      "focal_cortical_dysplasia_type_1a",
+      "genetic_epilepsy",
+      "non_lesional_epilepsy"
+     ]
+    }
+   }
+  ],
+  "scored_filters": [
+   {
+    "field": "datatype",
+    "code": "functional_mri",
+    "score": 1.0
+   },
+   {
+    "field": "suffix",
+    "code": "fmri_bold",
+    "score": 1.0
+   },
+   {
+    "field": "suffix",
+    "code": "bold_map",
+    "score": 1.0
+   },
+   {
+    "field": "suffix",
+    "code": "single_band_reference",
+    "score": 1.0
+   },
+   {
+    "field": "suffix",
+    "code": "bold_reference",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "resting_state",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "interictal_state_recording",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "interictal_state_recording_sleep",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "interictal_state_recording_awake",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "awake_state_monitoring",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "resting_state_eyes_open",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "resting_state_eyes_closed",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "resting_state_technical",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "resting_state_temporal",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "deepmreye_resting_eyes_closed",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "wedge_rest_condition",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "restorative_rest",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "resting_state_post_intervention",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "resting_state_pre_intervention",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "resting_state_tms_eeg",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "between_viewing_rest",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "post_intervention_phase",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "post_event_phase",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "post_face_task_phase",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "post_heat_stimulation_phase",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "post_memory_task_phase",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "post_scene_task_phase",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "pre_heat_stimulation_phase",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "pre_memory_task_phase",
+    "score": 1.0
+   },
+   {
+    "field": "diagnosis",
+    "code": "epilepsy",
+    "score": 1.0
+   },
+   {
+    "field": "diagnosis",
+    "code": "temporal_lobe_epilepsy",
+    "score": 1.0
+   },
+   {
+    "field": "diagnosis",
+    "code": "hippocampal_sclerosis",
+    "score": 1.0
+   },
+   {
+    "field": "diagnosis",
+    "code": "watanabe_syndrome",
+    "score": 1.0
+   },
+   {
+    "field": "diagnosis",
+    "code": "west_syndrome_history",
+    "score": 1.0
+   },
+   {
+    "field": "diagnosis",
+    "code": "hhe_syndrome",
+    "score": 1.0
+   },
+   {
+    "field": "diagnosis",
+    "code": "mild_malformation_cortical_development",
+    "score": 1.0
+   },
+   {
+    "field": "diagnosis",
+    "code": "gray_matter_heterotopia",
+    "score": 1.0
+   },
+   {
+    "field": "diagnosis",
+    "code": "complex_mcd_combination",
+    "score": 1.0
+   },
+   {
+    "field": "diagnosis",
+    "code": "focal_cortical_dysplasia",
+    "score": 1.0
+   },
+   {
+    "field": "diagnosis",
+    "code": "focal_cortical_dysplasia_type_2",
+    "score": 1.0
+   },
+   {
+    "field": "diagnosis",
+    "code": "focal_cortical_dysplasia_type_1a",
+    "score": 1.0
+   },
+   {
+    "field": "diagnosis",
+    "code": "genetic_epilepsy",
+    "score": 1.0
+   },
+   {
+    "field": "diagnosis",
+    "code": "non_lesional_epilepsy",
+    "score": 1.0
+   }
+  ],
+  "augmented_question": "[Join paths \u2014 table routing for EXISTS subqueries]\n  bids_datasets (direct, no EXISTS): author, funding, institution\n  bids_objects (alias o2): datatype, suffix, task\n  bids_participants (alias p2): age, diagnosis, handedness, sex\n  Rule: NEVER JOIN bids_participants with bids_objects directly \u2014 use separate correlated EXISTS subqueries, each referencing d.id.\n  Rule: datatype+suffix from the same user term share one EXISTS (OR); task always gets its own EXISTS clause.\n\n[Resolved DB filters \u2014 copy each filter expression verbatim into the SQL WHERE clause]\n  diagnosis: (EXISTS (SELECT 1 FROM bids_participants p2 WHERE p2.dataset_id = d.id AND p2.diagnosis IN ('epilepsy', 'temporal_lobe_epilepsy', 'hippocampal_sclerosis', 'watanabe_syndrome', 'west_syndrome_history', 'hhe_syndrome', 'mild_malformation_cortical_development', 'gray_matter_heterotopia', 'complex_mcd_combination', 'focal_cortical_dysplasia', 'focal_cortical_dysplasia_type_2', 'focal_cortical_dysplasia_type_1a', 'genetic_epilepsy', 'non_lesional_epilepsy')) OR text_match('epilepsy | seizures | seizure | epileptic | epilepsey | hippocampal sclerosis | watanabe syndrome | complex neonatal brain injury west syndrome history | mild malformation cortical development | gray matter heterotopia | complex malformation cortical development | focal cortical dysplasia', 'short'))\n  scan \"resting-state fMRI\": (EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.task IN ('resting_state', 'interictal_state_recording', 'interictal_state_recording_sleep', 'interictal_state_recording_awake', 'awake_state_monitoring', 'resting_state_eyes_open', 'resting_state_eyes_closed', 'resting_state_technical', 'resting_state_temporal', 'deepmreye_resting_eyes_closed', 'wedge_rest_condition', 'restorative_rest', 'resting_state_post_intervention', 'resting_state_pre_intervention', 'resting_state_tms_eeg', 'between_viewing_rest', 'post_intervention_phase', 'post_event_phase', 'post_face_task_phase', 'post_heat_stimulation_phase', 'post_memory_task_phase', 'post_scene_task_phase', 'pre_heat_stimulation_phase', 'pre_memory_task_phase')) OR text_match('resting-state fmri', 'short'))\n\nDatasets containing Epilepsy patients with resting-state fMRI data.",
+  "allowed_forms": {},
+  "unmatched_text": [],
+  "usage": [
+   {
+    "purpose": "intent",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6280,
+    "cached_tokens": 0,
+    "output_tokens": 258,
+    "thinking_tokens": 241,
+    "seconds": 2.72
+   }
+  ],
+  "code_commit": "6be9598"
+ }
+}
