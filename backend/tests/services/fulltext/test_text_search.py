@@ -60,6 +60,17 @@ def test_placeholder_round_trip_uses_a_restricted_alphabet() -> None:
         text_terms.format_text_match(["x"], "everything")
 
 
+def test_an_unknown_term_is_searched_with_its_written_out_forms() -> None:
+    # "ALL" alone is the stop word "all": PostgreSQL drops it, and
+    # to_tsquery('english', 'all') matched no dataset.
+    assert text_terms.unknown_term_alternatives("ALL") == [
+        "acute lymphoblastic leukemia", "acute lymphoblastic leukaemia"]
+    assert text_terms.unknown_term_alternatives("DoC") == ["DoC", "disorders of consciousness"]
+    # In small letters it is the word, and nothing is left to search.
+    assert text_terms.unknown_term_alternatives("all") == []
+    assert text_terms.unknown_term_alternatives("bipolar syndrome") == ["bipolar syndrome"]
+
+
 def test_task_text_fallback_drops_query_scaffolding_but_keeps_the_construct() -> None:
     assert text_terms.format_task_text_match(["assessments related to memory"]) == \
         "text_match('memory', 'short')"

@@ -15,6 +15,9 @@
 
 ADNI: [Alzheimer's Disease Neuroimaging Initiative]
 AEP: [auditory evoked potential]
+# Also "Artificial Language Learning" (a synonym of the Brocanto task in
+# value_mappings.yaml); the leukemia has no code (MeSH C10/F03 lack it).
+ALL: [acute lymphoblastic leukemia, acute lymphoblastic leukaemia]
 AVH: [auditory verbal hallucinations]
 BCI: [brain-computer interface]
 BMI: [body mass index]
