@@ -169,10 +169,11 @@ requests:
   quote: 'I need datasets : with a non-trivial decoding task. (block-design) / with several subjects (at least 4
     but many are welcome) / with several sessions per subject (and if possible with additional tasks beyond the
     decoding one(e.g. localizer, naturalistic, task ; no RS)) / public or not.'
-  relevant_if: Task fMRI with at least 4 subjects who each have 2 or more sessions, and a block-design task with
-    several stimulus classes or conditions that can be decoded (not only resting state).
-  partially_if: Task fMRI with at least 4 multi-session subjects and decodable conditions, but event-related or
-    the design is not stated.
+  relevant_if: Task fMRI with at least 4 subjects who each do the decoding task in 2 or more fMRI sessions, and
+    a block-design task with several stimulus classes or conditions that can be decoded (not only resting state).
+    Sessions with only rest, behaviour or anatomy do not count.
+  partially_if: The same subjects and sessions with decodable conditions, but the task is event-related or its design
+    is not stated.
   method: recorded facts where they decide; every other dataset screened by a first LLM reader, those it flagged
     read by an LLM judge, reviewed
   not_checked: Whether a task is run in blocks is often not stated; category localizers and the HCP task battery
@@ -349,8 +350,11 @@ requests:
   quote: I tried to find any open fMRI dataset with "rest-task-rest" design (scanned in one day). ... The type of
     task does not matter
   relevant_if: One scanning session contains resting-state fMRI both before and after a task (rest - task - rest).
-  partially_if: Resting-state runs before and after an intervention that is not a task in the scanner (drug, stimulation,
-    sleep, training outside).
+    Any task in the scanner counts, passive listening or viewing too, and several tasks may lie between the rest
+    runs.
+  partially_if: 'Resting-state runs before and after an intervention on the same day that is not a task in the scanner
+    (drug, stimulation, sleep, training outside). Not partial: a single rest run next to tasks, or rest before and
+    after an event on different days.'
   method: recorded facts where they decide; every other dataset screened by a first LLM reader, those it flagged
     read by an LLM judge, reviewed
   not_checked: The order of runs inside a session is known only where the README or a paper states it. Rest - task
@@ -386,9 +390,12 @@ requests:
   question: fMRI dataset recording the visual cortex while viewing natural images, preferably single objects
   quote: I'm exploring a public fMRI dataset recording the visual cortex while viewing natural images (maybe preferably
     single object).
-  relevant_if: fMRI recorded while participants view still natural images (photographs of objects or scenes).
+  relevant_if: fMRI recorded while participants view still natural images (photographs of objects or scenes). Single
+    objects, degraded or occluded photographs and photographs mixed with other stimuli count. Whole-brain fMRI counts;
+    the visual cortex need not be the study's topic.
   partially_if: fMRI with natural video, or with still images that are not natural photographs (line drawings, artificial
-    shapes, faces only, words).
+    shapes, faces only, words), or images of objects or scenes not stated to be photographs. Pictures whose content
+    is not described are unsure.
   method: recorded facts where they decide; every other dataset screened by a first LLM reader, those it flagged
     read by an LLM judge, reviewed
   counts:
@@ -568,10 +575,12 @@ requests:
   url: https://neurostars.org/t/need-preprocessed-fmri-dataset/23131
   question: preprocessed fMRI datasets for use in machine learning tasks
   quote: Can someone share links for preprocessed fMRI datasets for use in machine learning tasks
-  relevant_if: 'Preprocessed fMRI data are available for the dataset: fMRIPrep, XCP-D or another preprocessing output
-    inside the dataset or as its OpenNeuro Derivatives companion.'
+  relevant_if: 'Preprocessed fMRI data are available for the dataset: the output of any fMRI preprocessing pipeline
+    (fMRIPrep, XCP-D, AFNI, SPM, spynoza, own motion- or distortion-corrected BOLD), inside the dataset, as its
+    OpenNeuro Derivatives companion or as a sibling accession.'
   partially_if: The fMRI was preprocessed according to the README, but only raw data are shared; or only quality-control
-    outputs (MRIQC) or FreeSurfer surfaces exist.
+    outputs (MRIQC), FreeSurfer surfaces or fMRIPrep's minimal outputs without preprocessed BOLD (masks, transforms,
+    confounds) exist; or a derivatives folder exists that is not stated to hold preprocessed BOLD.
   method: recorded facts where they decide; every other dataset screened by a first LLM reader, those it flagged
     read by an LLM judge, reviewed
   counts:
@@ -615,10 +624,11 @@ requests:
   question: already preprocessed rs-fMRI data
   quote: I need already preprocessed rs-fMRI data to conduct MELODIC analyses and retrieve intrinsic connectivity
     networks.
-  relevant_if: Resting-state fMRI for which preprocessed data are available (inside the dataset or as OpenNeuro
-    Derivatives).
+  relevant_if: 'Resting-state fMRI for which preprocessed data are available: the output of any fMRI preprocessing
+    pipeline, inside the dataset, as OpenNeuro Derivatives or as a sibling accession.'
   partially_if: The fMRI was preprocessed according to the README, but only raw data are shared; or only quality-control
-    outputs (MRIQC) or FreeSurfer surfaces exist.
+    outputs (MRIQC), FreeSurfer surfaces or fMRIPrep's minimal outputs without preprocessed BOLD (masks, transforms,
+    confounds) exist; or a derivatives folder exists that is not stated to hold preprocessed BOLD.
   method: recorded facts where they decide; every other dataset screened by a first LLM reader, those it flagged
     read by an LLM judge, reviewed
   counts:
@@ -872,7 +882,9 @@ requests:
   quote: I'm looking for an open access dataset of 7-tesla resting state fMRI images of human subjects. ... I need
     images that were acquired using MP-RAGE (not MP2-RAGE) sequencing.
   relevant_if: Human resting-state fMRI at 7 T with a T1-weighted anatomical image acquired with MPRAGE (not MP2RAGE).
-  partially_if: Human resting-state fMRI at 7 T whose anatomical image is MP2RAGE or of an unstated sequence.
+    Rest must be its own run; rest blocks of a few minutes inside a task run do not count.
+  partially_if: Human resting-state fMRI at 7 T whose anatomical image is MP2RAGE, another T1-weighted sequence,
+    or of an unstated sequence.
   method: recorded facts where they decide; every other dataset screened by a first LLM reader, those it flagged
     read by an LLM judge, reviewed
   counts:
@@ -913,8 +925,9 @@ requests:
     at least 20 participants and 30 trials per task, randomized
   quote: ideally the dataset would involve very simple visual tasks, like viewing vertical and horizontal stripes.
     It should have at least 20 Participants and 30 trials per task. It should also be randomized
-  relevant_if: Task fMRI with a simple low-level visual stimulus (gratings, oriented stripes, checkerboards, flicker)
-    and at least 20 participants. (The 30 trials and randomisation of the request cannot be checked.)
+  relevant_if: Task fMRI with a simple low-level visual stimulus (gratings, oriented stripes, checkerboards, flicker,
+    random-dot motion) and at least 20 participants. The stimulus decides; a judgement or response about it is allowed.
+    (The 30 trials and randomisation of the request cannot be checked.)
   partially_if: Such a simple visual task with fewer than 20 participants.
   method: recorded facts where they decide; every other dataset screened by a first LLM reader, those it flagged
     read by an LLM judge, reviewed
@@ -983,8 +996,11 @@ requests:
   quote: I was looking for datasets for brain networks (structural and functional) for graph analysis. ... It would
     be great if these brain networks are designed for also tagged with phenotype or disease
   relevant_if: 'Brain networks are shared as data: structural or functional connectivity matrices (or graphs) per
-    participant.'
-  partially_if: Parcellated time series or tractography outputs from which matrices follow directly, but no matrices.
+    participant. The phenotype or disease tag is the asker''s wish, not a condition: matrices of healthy people
+    count.'
+  partially_if: Parcellated time series (regions or channels) or tractography outputs from which matrices follow
+    directly, but no matrices. Network maps and distance matrices are not connectivity matrices; matrices a README
+    promises but the files do not show are unsure.
   method: every dataset screened by a first LLM reader, those it flagged read by an LLM judge, reviewed
   counts:
     relevant: 15
@@ -1167,7 +1183,9 @@ requests:
   question: healthy adult male EEG during rest
   quote: Where can I find a open dataset of an adult man healthy/normal EEG Relative Power Spectra Density during
     rest?
-  relevant_if: Resting-state EEG (eyes open or closed) of healthy adults that include men.
+  relevant_if: Resting-state EEG (eyes open or closed) of healthy adults that include men. Healthy controls of a
+    patient study count. A baseline not described as rest is unsure; a rest condition the README names but no recording
+    carries does not count. There is no partial grade.
   method: recorded facts where they decide; every other dataset screened by a first LLM reader, those it flagged
     read by an LLM judge, reviewed
   not_checked: A healthy adult sample of 10 or more without recorded sex counts as including men.
@@ -1245,9 +1263,10 @@ requests:
   url: https://github.com/meagmohit/EEG-Datasets/issues/20
   question: EEG recorded while viewing images of different scenes, with the images included
   quote: Which dataset would be more useful to have EEG signal and its image pair collected with different scenes?
-  relevant_if: EEG recorded while viewing images of natural scenes or objects, with the stimulus images shared (or
-    openly obtainable as a named image set).
-  partially_if: EEG recorded while viewing natural images whose image files are not shared or not identifiable.
+  relevant_if: EEG recorded while viewing images of scenes or objects (photographs, or drawings of objects as in
+    picture naming), with the stimulus images shared or openly obtainable as a named image set.
+  partially_if: EEG recorded while viewing such images whose files are not shared or not identifiable; a link to
+    a page not said to hold the images does not count as shared.
   method: recorded facts where they decide; every other dataset screened by a first LLM reader, those it flagged
     read by an LLM judge, reviewed
   counts:
@@ -1863,9 +1882,10 @@ requests:
   question: EEG stress
   quote: For the search on OpenNeuro, the modality of EEG was chosen and combined with the keywords describing the
     affective condition.
-  relevant_if: EEG recorded under induced stress, or with stress as the studied state (stress induction, stress
-    versus relaxation, stress level labels).
-  partially_if: EEG with a stress questionnaire or cortisol measure only, without stress as a condition.
+  relevant_if: EEG recorded under induced stress, or with the participant's stress as the studied state (stress
+    induction, stress versus relaxation, labels of the participant's stress level).
+  partially_if: EEG with a stress questionnaire, a cortisol measure or ratings of how stressful stimuli are, without
+    the participant's stress as a condition.
   method: recorded facts where they decide; every other dataset screened by a first LLM reader, those it flagged
     read by an LLM judge, reviewed
   counts:
@@ -1900,10 +1920,11 @@ requests:
   question: fMRI datasets on memory consolidation with complete task events and a sufficient sample size
   quote: Datasets were selected based on their alignment with the consolidation clusters described above, together
     with task metadata completeness, preprocessing compatibility, and sufficient sample size.
-  relevant_if: fMRI study of memory consolidation (post-encoding rest or sleep, reactivation or replay, systems
-    consolidation, retrieval after a delay of a day or more), with task events files.
-  partially_if: fMRI of memory encoding and retrieval without a consolidation question, or a consolidation study
-    without events files.
+  relevant_if: fMRI study of memory consolidation (post-encoding rest or sleep, reactivation or replay that strengthens
+    memories, systems consolidation, retrieval after a delay of a day or more), with task events files. Conditioning
+    without episodic encoding and retrieval is not relevant.
+  partially_if: fMRI of memory encoding and retrieval without a consolidation question (reactivation used to weaken
+    memories counts here), or a consolidation study without events files.
   method: recorded facts where they decide; every other dataset screened by a first LLM reader, those it flagged
     read by an LLM judge, reviewed
   counts:
