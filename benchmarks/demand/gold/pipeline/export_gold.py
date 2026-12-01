@@ -42,8 +42,8 @@ NOT_CHECKED = {
 METHOD = {
     "exact": "rule on recorded facts (files, sidecars, participants.tsv, licence)",
     "population": "rule on recorded facts plus a classification of who the participants are (rules, 616 datasets read by a judge)",
-    "mixed": "recorded facts where they decide; every other candidate read by an LLM judge and reviewed",
-    "judged": "every candidate read by an LLM judge and reviewed",
+    "mixed": "recorded facts where they decide; every other dataset screened by a first LLM reader, those it flagged read by an LLM judge, reviewed",
+    "judged": "every dataset screened by a first LLM reader, those it flagged read by an LLM judge, reviewed",
 }
 
 
@@ -77,8 +77,11 @@ def main():
     head = {
         "snapshot_date": SNAPSHOT,
         "judged_by": "Rules on recorded facts; LLM judges (Claude) per criteria in requests_gold.yaml; reviewed, changes in pipeline/corrections.jsonl",
-        "note": "For judged questions every catalogue dataset that was not a candidate is listed as not_relevant (n_judged = how many a judge or the review read). "
+        "note": "catalogue: the datasets the gold covers. For judged questions a dataset the first reader screened and did not flag is not_relevant; "
+                "one nobody has read for the question is listed under unread and counts neither way (n_judged = how many a judge or the review read). "
+                "For structural questions the rules decide every dataset of the catalogue. "
                 "relevant_not_in_catalogue: datasets on OpenNeuro that our catalogue lacks; they do not count in recall.",
+        "catalogue": sorted(assemble.D),
     }
     with open(f"{OUT}/requests_truth.json", "w") as f:
         body = compact(scored)
@@ -121,7 +124,8 @@ def main():
             "relevant_not_in_catalogue": len(t["relevant_not_in_catalogue"]),
         }
         if "n_judged" in t:
-            entry["counts"]["candidates_read"] = t["n_judged"]
+            entry["counts"]["read_by_judge"] = t["n_judged"]
+            entry["counts"]["unread"] = len(t["unread"])
             entry["counts"]["changed_in_review"] = by_source[q["id"]]["reviewed"]
         if len(t["relevant"]) <= 40:
             entry["relevant"] = t["relevant"]

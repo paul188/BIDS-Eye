@@ -247,9 +247,30 @@ def _load_truth(truth_path: Path) -> Dict[str, dict]:
     return json.loads(truth_path.read_text())["queries"]
 
 
+def load_catalogue(truth_path: Path) -> Optional[set]:
+    """The datasets a truth file covers, when it names them (the demand gold does)."""
+    names = json.loads(truth_path.read_text()).get("catalogue")
+    return set(names) if names else None
+
+
+def decided(truth: dict, catalogue: Optional[set] = None) -> Optional[set]:
+    """The datasets whose label for this question is known; None = every dataset.
+
+    Judged questions: the datasets on one of the four label lists. Structural
+    questions: rules decide every dataset of the catalogue the truth covers
+    (all datasets when the truth file names no catalogue). A returned dataset
+    outside is unread: precision leaves it out, nDCG counts it as not relevant.
+    """
+    if truth.get("method") == "structural":
+        return catalogue
+    return (set(truth["relevant"]) | set(truth.get("partially_relevant", []))
+            | set(truth.get("not_relevant", [])) | set(truth.get("unsure", [])))
+
+
 def _score(run_path: Path, truth_path: Path, show_unjudged: int,
            held_out: bool = False, held_out_path: Path = HELD_OUT_FILE) -> None:
     truth = _load_truth(truth_path)
+    catalogue = load_catalogue(truth_path)
     held_ids = load_held_out(held_out_path)
     unknown = sorted(held_ids - set(truth))
     if unknown:
@@ -266,11 +287,11 @@ def _score(run_path: Path, truth_path: Path, show_unjudged: int,
             continue
         relevant = set(t["relevant"])
         partial = set(t.get("partially_relevant", []))
-        judged = relevant | partial | set(t.get("not_relevant", [])) | set(t.get("unsure", []))
+        judged = decided(t, catalogue)
         returned = r.get("returned") or []
         hit = [a for a in returned if a in relevant]
         first_page = set(returned[:PAGE])
-        judged_returned = [a for a in returned if a in judged or t["method"] == "structural"]
+        judged_returned = [a for a in returned if judged is None or a in judged]
         lenient = relevant | partial
         rows.append({
             "id": qid,
@@ -283,7 +304,7 @@ def _score(run_path: Path, truth_path: Path, show_unjudged: int,
             "recall_at_20": len(first_page & relevant) / min(len(relevant), PAGE) if relevant else None,
             "ndcg": ndcg(returned, relevant, partial),
             "precision": (len(hit) / len(judged_returned)) if judged_returned else None,
-            "unjudged": [a for a in returned if t["method"] != "structural" and a not in judged],
+            "unjudged": [a for a in returned if judged is not None and a not in judged],
             "fallback": r.get("fallback"),
             "error": r.get("error"),
         })
@@ -338,7 +359,7 @@ def _score(run_path: Path, truth_path: Path, show_unjudged: int,
         if row["recall"] is None:
             print(f"No relevant dataset exists for {row['id']}: returned {row['returned']} (all false positives)")
     if show_unjudged:
-        print("\nReturned but never judged (candidates for widening the pool):")
+        print("\nReturned but never read for the question (read them before trusting precision):")
         for row in rows:
             if row["unjudged"]:
                 print(f"  {row['id']}: {', '.join(row['unjudged'][:show_unjudged])}"

@@ -4,15 +4,19 @@ Order of authority per (question, dataset):
   1. corrections.jsonl   labels changed after review (always win)
   2. judge label         for judged / mixed questions
   3. rule from facts     exact questions, and the fact part of mixed ones
-Datasets outside a question's pool are not relevant.
+  4. full read           for judged / mixed questions, a dataset the first reader
+                         screened against the question and did not flag is not relevant
+A pair none of these covers is unread: listed under "unread", never as not relevant.
 """
-import json, re, glob, os, collections
+import json, re, glob, os, sys, collections
 import lib, spec
 from population import RULES as POP_RULE
 
 G = lib.G
 D, ON = lib.load()
-POOLS = json.load(open(f"{G}/pools.json"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(G)), "gold", "full_read"))
+import reads
+SCREENED = reads.screened()
 TREES = {}
 for l in open(f"{G}/on_trees.jsonl"):
     r = json.loads(l); TREES[r["id"]] = r
@@ -46,6 +50,8 @@ for path in sorted(glob.glob(f"{G}/judged/*.jsonl")):
             POP_JUDGED[r["acc"]] = r
         elif "query" in r:
             JUDGED[r["query"]][r["acc"]] = (r["label"], r.get("reason", ""))
+for (_query, _acc), _r in reads.judged().items():   # the full read's judge, on the pairs its first reader flagged
+    JUDGED[_query][_acc] = (_r["label"], _r.get("reason", ""))
 CORR = collections.defaultdict(dict)
 if os.path.exists(f"{G}/corrections.jsonl"):
     for line in open(f"{G}/corrections.jsonl"):
@@ -199,6 +205,15 @@ def build():
             labels = {a: (("partially_relevant" if v[0] == "relevant" else v[0]), v[1], v[2]) for a, v in labels.items()}
         for acc, (lab, reason) in CORR.get(qid, {}).items():
             labels[acc] = (lab, reason, "reviewed")
+        unread = []
+        if q["method"] in ("mixed", "judged"):
+            for acc in D:
+                if acc in labels:
+                    continue
+                if qid in reads.unread_requests(SCREENED, acc, [qid]):
+                    unread.append(acc)
+                else:                                  # read, not flagged
+                    labels[acc] = ("not_relevant", "first reader of the full read did not flag it", "screened")
         ours = {a: v for a, v in labels.items() if a in D}
         outside = {a: v for a, v in labels.items() if a not in D}
         entry = {"method": "structural" if q["method"] in ("exact", "population") else "judged",
@@ -209,21 +224,20 @@ def build():
         entry["partially_relevant_not_in_catalogue"] = sorted(a for a, v in outside.items() if v[0] == "partially_relevant")
         if q["method"] in ("mixed", "judged"):
             entry["n_judged"] = sum(1 for v in ours.values() if v[2] in ("judged", "reviewed"))
-            entry["not_relevant"] = sorted(set(entry["not_relevant"]) | (set(D) - set(ours)))
+            entry["unread"] = sorted(unread)
         truth[qid] = entry
         for acc, (lab, reason, source) in sorted(labels.items()):
-            if source not in ("facts", "presumed") or lab != "not_relevant":
+            if source not in ("facts", "presumed", "screened") or lab != "not_relevant":
                 rows.append({"query": qid, "acc": acc, "label": lab, "source": source, "reason": reason, "in_catalogue": acc in D})
     return truth, rows, conflicts
 
 if __name__ == "__main__":
     truth, rows, conflicts = build()
-    print(f"{'question':42} {'method':10} {'rel':>5} {'part':>5} {'not':>5} {'unsure':>6} {'rel_out':>7}  judged/pool")
+    print(f"{'question':42} {'method':10} {'rel':>5} {'part':>5} {'not':>5} {'unsure':>6} {'rel_out':>7} {'judged':>6} {'unread':>6}")
     for q in spec.Q:
         t = truth[q["id"]]
-        need = [a for a in POOLS[q["id"]] if a in D] if q["method"] in ("mixed", "judged") else []
         done = len(JUDGED.get(q["id"], {}))
-        print(f"{q['id'][:42]:42} {q['method']:10} {len(t['relevant']):5} {len(t['partially_relevant']):5} {len(t['not_relevant']):5} {len(t['unsure']):6} {len(t['relevant_not_in_catalogue']):7}  {done}")
+        print(f"{q['id'][:42]:42} {q['method']:10} {len(t['relevant']):5} {len(t['partially_relevant']):5} {len(t['not_relevant']):5} {len(t['unsure']):6} {len(t['relevant_not_in_catalogue']):7} {done:6} {len(t.get('unread', [])):6}")
     print("\nconflicts between facts and judges:", len(conflicts))
     for c in conflicts[:60]:
         print("  ", c)
