@@ -495,6 +495,22 @@ class QueryPlan(BaseModel):
         description="Lower bound on the total dataset size, in gigabytes"
     )
 
+    # ── Publication date ──────────────────────────────────────────────────────
+    published_within_months: Optional[int] = Field(
+        default=None,
+        description="Only datasets that went public in the last N months: 'published in the "
+                    "last year' → 12, 'recent datasets' → 12, 'from the last 6 months' → 6"
+    )
+    published_from_year: Optional[int] = Field(
+        default=None,
+        description="Only datasets published in or after this year: 'since 2024' → 2024"
+    )
+    published_to_year: Optional[int] = Field(
+        default=None,
+        description="Only datasets published in or before this year: 'before 2020' → 2019, "
+                    "'published in 2021' → from 2021 to 2021"
+    )
+
     # ── Session / longitudinal ────────────────────────────────────────────────
     min_sessions: Optional[int] = Field(
         default=None,
