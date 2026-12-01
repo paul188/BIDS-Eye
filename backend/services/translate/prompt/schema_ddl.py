@@ -320,7 +320,8 @@ _DERIVATIVE_RULES = """\
 --                       'preprocessed-data', 'preprocessing', 'preproc')
 --   masks / segmentations: ... AND (dv.pipeline ILIKE '%mask%' OR dv.pipeline ILIKE '%segment%'
 --                       OR dv.pipeline IN ('labels', 'label'))
---   bids_datasets.dataset_type is 'raw' for every dataset: never use it for processed data.
+--   bids_datasets.dataset_type is 'derivative' only when the whole dataset is processed data;
+--   processed data inside a raw dataset are in bids_derivatives, so use that table for them.
 --   A request that only PREFERS preprocessed data ("ideally preprocessed") gets no such filter."""
 
 _DATASET_PAPER_RULES = """\
