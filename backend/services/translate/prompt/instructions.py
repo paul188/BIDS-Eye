@@ -35,13 +35,7 @@ def system_prompt(long_text_phrase: str) -> str:
     instructions = (
         "## 1. Hard correctness constraints\n"
         "1. suffix and datatype hold normalized codes, NOT raw BIDS values. "
-        "Use ONLY these values — "
-        "datatype: 'anatomical_mri' (structural MRI / T1w / T2w), 'functional_mri' (fMRI / BOLD), "
-        "'diffusion_mri' (DWI), 'electroencephalography' (EEG), 'magnetoencephalography' (MEG), "
-        "'intracranial_eeg' (iEEG/SEEG), 'behavioural_data', "
-        "'positron_emission_tomography' (PET), 'field_maps', 'perfusion_asl', 'fnirs'. "
-        "suffix: 'fmri_bold', 't1_weighted_mri', 't2_weighted_mri', 'diffusion_mri_dwi', "
-        "'eeg', 'meg', 'intracranial_eeg', 'pet'. "
+        "Use ONLY the codes the schema lists for bids_objects.datatype and bids_objects.suffix. "
         "Never use raw BIDS values such as 'T1w', 'T2w', 'bold', 'dwi', 'anat', 'func', "
         "'eeg'/'meg' as datatype, 'beh', 'ieeg', 'fmap', 'perf', 'nirs'. "
         "Filter modality by datatype ONLY — do NOT combine a datatype filter "
@@ -104,15 +98,7 @@ def system_prompt(long_text_phrase: str) -> str:
         "is not a filter.\n"
         "- Do NOT add LIMIT unless the question asks for 'top N'.\n"
         "## 3. Required SQL structure\n"
-        "- Only use tables/columns present in the schema.\n"
-        "- Begin the query with EXACTLY: SELECT {{COLS}}\n"
-        "  Do NOT list any column names after SELECT — write the literal placeholder "
-        "{{COLS}}. The full column list is injected automatically afterwards. The "
-        "alias `subject_count` is part of that injected list, so you may still "
-        "reference it in HAVING / ORDER BY (e.g. HAVING COUNT(DISTINCT o.subject) > 30, "
-        "ORDER BY subject_count DESC).\n"
-        "- Always include: LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL\n"
-        "- Always include: GROUP BY d.id\n"
+        "- Follow the query conventions at the end of the schema.\n"
     )
 
     return textwrap.dedent(f"""\

@@ -56,8 +56,7 @@ _DATASET_NOTES: Dict[str, List[str]] = {
     ],
     "funding": ["funding sources"],
     "description_text": [
-        "free-text description from dataset_description.json;",
-        "search it with text_match('keyword'), not ILIKE",
+        "free-text description from dataset_description.json",
     ],
     # The optional columns; each is shown only when the database fills it.
     "institutions": [
@@ -72,8 +71,7 @@ _DATASET_NOTES: Dict[str, List[str]] = {
     ],
     "readme_text": [
         "content of the dataset README (long free text): paper links, scanner",
-        "details, task descriptions, lab names. Do not ILIKE it — text_match('keyword')",
-        "searches it together with name and description_text.",
+        "details, task descriptions, lab names",
     ],
     "dx_status": [
         "diagnosis / health status of the cohort as typed by the uploader (free text,",
@@ -160,15 +158,16 @@ _OBJECT_NOTES: Dict[str, List[str]] = {
     ],
     "run": [],
     "suffix": [
-        "normalized code, e.g. 'fmri_bold' (fMRI), 't1_weighted_mri' (T1w),",
+        "normalized code: 'fmri_bold' (fMRI), 't1_weighted_mri' (T1w),",
         "     't2_weighted_mri' (T2w), 'diffusion_mri_dwi', 'eeg', 'meg',",
         "     'intracranial_eeg', 'pet'",
     ],
     "datatype": [
-        "normalized code, e.g. 'functional_mri', 'anatomical_mri',",
-        "     'diffusion_mri', 'field_maps', 'electroencephalography',",
-        "     'magnetoencephalography', 'intracranial_eeg', 'behavioural_data',",
-        "     'positron_emission_tomography', 'perfusion_asl', 'fnirs'",
+        "normalized code: 'anatomical_mri' (structural MRI / T1w / T2w),",
+        "     'functional_mri' (fMRI / BOLD), 'diffusion_mri' (DWI), 'field_maps',",
+        "     'electroencephalography' (EEG), 'magnetoencephalography' (MEG),",
+        "     'intracranial_eeg' (iEEG/SEEG), 'behavioural_data',",
+        "     'positron_emission_tomography' (PET), 'perfusion_asl', 'fnirs'",
     ],
     "extension": [
         "file format ONLY: '.nii.gz', '.json', '.tsv', '.eeg', etc.",
@@ -333,9 +332,11 @@ _DATASET_PAPER_RULES = """\
 _QUERY_CONVENTIONS = """\
 -- Query conventions:
 -- Always alias: bids_datasets AS d, bids_objects AS o, bids_participants AS p
+-- Use only the tables and columns above.
 -- Begin EXACTLY with: SELECT {{COLS}}   ← literal placeholder; never list columns.
 --   The full projection (id, name, …, authors, description_text,
---   COUNT(DISTINCT o.subject) AS subject_count) is injected automatically.
+--   COUNT(DISTINCT o.subject) AS subject_count) is injected automatically; HAVING and
+--   ORDER BY may still use subject_count (e.g. ORDER BY subject_count DESC).
 -- Always: LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
 -- Always: GROUP BY d.id
 -- Use EXISTS (...) to filter by file/participant properties (bids_objects, bids_participants,
@@ -348,7 +349,6 @@ _QUERY_CONVENTIONS = """\
 --   expands it into  d.search_tsv @@ to_tsquery('english', '...')  (search_tsv is a
 --   full-text index over name, description, study fields and README). Keep such an
 --   expanded predicate unchanged when you see one in a query.
--- Use ILIKE '%term%' only for short fields (license, references, scanner strings)
 -- Never JOIN bids_participants alongside bids_objects — cross-product risk.
 --   For participant counts in HAVING, use correlated subqueries:
 --   HAVING (SELECT COUNT(*) FROM bids_participants p WHERE p.dataset_id = d.id AND p.sex = 'male')

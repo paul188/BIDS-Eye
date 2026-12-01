@@ -206,19 +206,6 @@ def build_rag_requests(plan: QueryPlan) -> List[RAGRequest]:
     _merge(RAGField.FUNDING, plan.funding_terms)
     _merge(RAGField.INSTITUTION, plan.institution_terms + plan.excluded_institution_terms)
 
-    # Merge any extra requests the LLM explicitly set
-    for req in plan.rag_requests:
-        if req.field == RAGField.DIAGNOSIS:
-            req = req.model_copy(update={"terms": [t for t in req.terms if not _is_healthy_term(t)]})
-            if not req.terms:
-                continue
-        if req.field not in requests:
-            requests[req.field] = req.model_copy()
-        else:
-            for t in req.terms:
-                if t not in requests[req.field].terms:
-                    requests[req.field].terms.append(t)
-
     return list(requests.values())
 
 

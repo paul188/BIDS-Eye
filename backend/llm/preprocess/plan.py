@@ -559,7 +559,10 @@ class QueryPlan(BaseModel):
         default=None,
         description="Only when the user asks for an order ('largest first', 'most recent') "
                     "or a number of results ('top 10', 'the 5 largest'); None otherwise. "
-                    "Without a sort_key the results stay in relevance order."
+                    "Without a sort_key the results stay in relevance order: "
+                    "'the 10 largest fMRI datasets' → {sort_key: subjects, direction: DESC, limit: 10}; "
+                    "'newest datasets first' → {sort_key: published, direction: DESC}; "
+                    "'5 datasets on autism' → {limit: 5}."
     )
 
     @field_validator("ordering")
@@ -575,13 +578,6 @@ class QueryPlan(BaseModel):
         """True when the user named what to order by, so the search keeps that
         order (and the limit) instead of ranking by relevance."""
         return self.ordering is not None and self.ordering.sort_key is not None
-
-    # ── RAG requests (leave empty — auto-derived by build_rag_requests) ───────
-    rag_requests: List[RAGRequest] = Field(
-        default_factory=list,
-        description="Leave empty. Auto-derived from the plan fields by build_rag_requests(). "
-                    "Only set if you need to add a lookup not covered by the standard fields."
-    )
 
 
 class ResolvedTerms(BaseModel):

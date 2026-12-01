@@ -12,7 +12,7 @@ Flow:
       │
       ▼
   RAG  (backend/vocabulary/retriever.py MetadataRetriever)
-      │  receives rag_requests from QueryPlan
+      │  receives build_rag_requests(plan)
       │  returns resolved canonical codes per term
       │  scan terms are searched across datatype + suffix + task simultaneously
       │

@@ -54,7 +54,7 @@ def test_the_pipeline_reports_a_cached_miss_as_db_miss(monkeypatch) -> None:
             return {t: [("never_recorded_task", 1.0)] for t in terms}
 
     plan = p.QueryPlan(natural_language_summary="a task",
-                       scan_requirements=[], rag_requests=[])
+                       scan_requirements=[])
     monkeypatch.setattr(p.pipeline, "create_query_plan", lambda question: plan)
     monkeypatch.setattr(p.pipeline, "build_rag_requests",
                         lambda plan, *args, **kwargs: [p.RAGRequest(field=p.RAGField.TASK,

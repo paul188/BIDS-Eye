@@ -21,8 +21,8 @@ _SYSTEM_PROMPT = textwrap.dedent("""\
       - bids_datasets: name, authors, license, doi, funding, description_text,
                        README text
       - bids_objects:  task, suffix, datatype, session, subject,
-                       other_entities (JSONB sidecar metadata)
-      - bids_participants: diagnosis, sex, handedness, age, extra (JSONB)
+                       other_entities (sidecar metadata)
+      - bids_participants: diagnosis, sex, handedness, age, extra
 
     YOUR JOB IS STRUCTURAL ONLY.  Extract what the user is asking for and put
     each piece of information in the right field.  Do NOT try to guess canonical
@@ -425,13 +425,6 @@ _SYSTEM_PROMPT = textwrap.dedent("""\
             description_alternatives: ["shift work", "night shift",
                 "shift workers", "night-shift"]
 
-    ## 3. Output controls
-    ### 3.1 Counts and result fields
-    Do NOT set any n_results, expected_*_codes, or n_*_codes fields.
-    The RAG layer decides how many codes to return based on similarity threshold.
-
-    ### 3.2 RAG fields (auto-derived)
-    Leave rag_requests as an empty list [].  It is auto-derived from the plan.
-
+    ## 3. Output
     Return ONLY valid JSON matching the QueryPlan schema — no prose, no fences.
 """)
