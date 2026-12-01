@@ -2453,6 +2453,7 @@
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds001439", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC (v24.1.0.dev) derivative; no fMRIPrep or other preprocessed fMRI output available.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds001454", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds001486", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC outputs (openneuro_derivatives + in_dataset); no fMRIPrep or XCP-D preprocessing found.", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds001491", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds001497", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds001499", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds001506", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
@@ -2468,6 +2469,7 @@
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds001590", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds001595", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds001597", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds001600", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds001607", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds001608", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds001612", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
@@ -2476,6 +2478,7 @@
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds001635", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds001715", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds001722", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC companion on OpenNeuro Derivatives; no fMRIPrep or XCP-D preprocessing found.", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds001728", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds001734", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds001740", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds001745", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
@@ -2500,8 +2503,12 @@
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds001883", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC (openneuro_derivatives) exists; no fMRIPrep or XCP-D preprocessing output found.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds001894", "label": "partially_relevant", "source": "judged", "reason": "MRIQC outputs in dataset and as companion derivative; dwi_qc PDFs only; no fMRIPrep/XCP-D.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds001907", "label": "relevant", "source": "judged", "reason": "README: derivatives/ contains AFNI-preprocessed scans (slice-timing corrected); per-subject derivative folders listed.", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds001912", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds001921", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds001923", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds001926", "label": "not_relevant", "source": "judged", "reason": "README labels all BOLD as raw; derivatives hold only design-matrix .mat files; no preprocessed or QC outputs.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds001927", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC companion derivative; CPAC config script shared but preprocessed output not in dataset.", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds001928", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds001942", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC (openneuro_derivatives) exists; no fMRIPrep or XCP-D preprocessing output found.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds001946", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds002000", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
@@ -2510,18 +2517,24 @@
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds002013", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds002014", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds002033", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds002076", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds002080", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds002105", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds002116", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC companion derivative present; no fMRIPrep, XCP-D, or other preprocessing output.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds002149", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds002153", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds002155", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds002156", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds002158", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds002168", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds002169", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC (openneuro_derivatives) found; no fMRIPrep or other fMRI preprocessing pipeline.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds002236", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC outputs in derivatives/ and as companion; no fMRIPrep or other preprocessing pipeline.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds002250", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds002270", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds002294", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds002295", "label": "relevant", "source": "judged", "reason": "derivatives/ includes spynoza (fMRI preprocessing pipeline) outputs for all 7 subjects, plus FreeSurfer and modelfitting.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds002306", "label": "partially_relevant", "source": "judged", "reason": "Only raw anat/func in dataset; README says preprocessed data sit on OSF; MRIQC is the only derivative on OpenNeuro.", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds002316", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds002322", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds002336", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds002338", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
@@ -2583,8 +2596,10 @@
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds002898", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds002905", "label": "partially_relevant", "source": "judged", "reason": "Raw data only (simpcomp_rawdata); README says fMRIPrep must be run before the paper's analysis code; no derivatives.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds002938", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds002940", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds002979", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds003007", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds003011", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds003012", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC companion; in-dataset derivatives/ holds only a processed events TSV, not preprocessed fMRI.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds003017", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds003020", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
@@ -2603,6 +2618,8 @@
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds003136", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC (OpenNeuro derivatives companion); no fMRIPrep or other preprocessing pipeline present.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds003145", "label": "not_relevant", "source": "judged", "reason": "README calls it raw data; derivatives holds only group-level zstat maps, no preprocessed BOLD, and no preprocessing is described.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds003146", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds003170", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds003171", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds003176", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds003192", "label": "not_relevant", "source": "judged", "reason": "Raw multi-echo BOLD only; empty README, no derivatives folder, none recorded; only code/manual_ICA.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds003242", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
@@ -2634,7 +2651,9 @@
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds003484", "label": "relevant", "source": "judged", "reason": "README and recorded derivatives confirm fMRIPrep outputs in-dataset for 20 subjects; raw fMRI not provided but preprocessed data are shared.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds003487", "label": "partially_relevant", "source": "judged", "reason": "README claims preprocessed fMRI in /DERIVATIVES/PREPROC, but file listing has no derivatives folder; only raw data and MRIQC companion.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds003495", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds003499", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds003500", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds003507", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds003511", "label": "not_relevant", "source": "judged", "reason": "Raw multi-echo EPI shared; derivatives are group maps, hippocampal masks, behaviour; 'denoising' only in abstract; no preprocessed BOLD or QC.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds003520", "label": "not_relevant", "source": "judged", "reason": "Raw rat rest fMRI only, no derivatives; the preprocessing keyword comes from a pipeline paper abstract, not from shared data or README.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds003521", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
@@ -2684,6 +2703,7 @@
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds003988", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds003990", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004006", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds004007", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004009", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC (openneuro_derivatives) QC outputs; no fMRIPrep or preprocessing pipeline found.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004024", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC (openneuro_derivatives) QC outputs; no fMRIPrep or other preprocessing pipeline present.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004042", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
@@ -2693,6 +2713,7 @@
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004068", "label": "not_relevant", "source": "judged", "reason": "Spinal cord z-shim data; README says EPI time-series are not shared, derivatives are tSNR maps and extracted signals only.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004073", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004078", "label": "relevant", "source": "judged", "reason": "derivatives/preprocessed_data per subject; README: structural, functional and resting images preprocessed with HCP minimal preprocessing pipelines.", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds004081", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004086", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004091", "label": "relevant", "source": "judged", "reason": "pp_data derivative (sub-001–008, cortex, group folders) inside dataset constitutes a custom preprocessing output for fMRI.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004094", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
@@ -2702,8 +2723,10 @@
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004125", "label": "partially_relevant", "source": "judged", "reason": "Mouse fMRI; only MRIQC derivatives present (openneuro_derivatives), no fMRIPrep or other preprocessing pipeline.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004128", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004141", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds004142", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004144", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004158", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds004161", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004169", "label": "partially_relevant", "source": "judged", "reason": "Raw fMRI; derivatives hold only FreeSurfer measure tables and MRIQC metrics (plus MRIQC companion), no preprocessed fMRI.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004182", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004192", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
@@ -2714,6 +2737,7 @@
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004228", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004259", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004271", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds004280", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004283", "label": "partially_relevant", "source": "judged", "reason": "README documents only MRIQC QC log in derivatives; derivatives/sub-*/func undescribed (likely trialwise estimates); no stated preprocessed BOLD.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004285", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004286", "label": "relevant", "source": "judged", "reason": "README 'Preprocessed data contents': derivatives/afni holds AFNI-preprocessed functional data (per-video beta maps after slice-timing and motion correction) for 23 subjects.", "in_catalogue": true}
@@ -2728,19 +2752,24 @@
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004443", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004450", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004455", "label": "partially_relevant", "source": "judged", "reason": "Human fMRI; only MRIQC and physio derivatives present, no fMRIPrep/XCP-D preprocessing output.", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds004458", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004466", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004469", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004478", "label": "partially_relevant", "source": "judged", "reason": "README says raw fMRI (only an EEG channel is pre-processed); the sole derivative is the MRIQC companion.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004488", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004489", "label": "relevant", "source": "judged", "reason": "README: raw and pre-processed fMRI; fMRIPrep 20.2.1 outputs are in the derivatives folder, per-subject folders listed.", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds004493", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004495", "label": "partially_relevant", "source": "judged", "reason": "derivatives/preprocessed holds only defaced, normalised T1 images per README; functional multi-echo data are raw; anatomical-only derivative.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004496", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds004498", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004499", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004510", "label": "relevant", "source": "judged", "reason": "README lists fully preprocessed data as a dataset derivative; derivative/preprocessed_data/UTS01-03 present in listing.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004513", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004516", "label": "relevant", "source": "judged", "reason": "derivatives/preprocessed holds preprocessed movie fMRI (with and without shared response model) for 43 subjects.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004529", "label": "partially_relevant", "source": "reviewed", "reason": "README: repository 'ONLY containing the fMRI raw data and associated code scripts'; SPM preprocessing described; MRIQC present; derivatives/preprocessing contents unshown, likely batch files. (full-read second judge and deciding pass, 2026-12-01)", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds004542", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004544", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds004553", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004556", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004557", "label": "partially_relevant", "source": "judged", "reason": "Human fMRI; only MRIQC companion derivative present, no fMRIPrep or other preprocessing pipeline.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004562", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
@@ -2751,7 +2780,9 @@
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004597", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004604", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004630", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds004631", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004636", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC outputs (in-dataset and openneuro_derivatives); no fMRIPrep or XCP-D preprocessing present.", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds004645", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004647", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC derivatives (openneuro_derivatives); no fMRIPrep or other preprocessing pipeline in dataset.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004656", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004662", "label": "relevant", "source": "judged", "reason": "derivatives/optimally_combined and ica_components per subject: multi-echo optimally combined BOLD outputs shared in dataset (README itself is silent).", "in_catalogue": true}
@@ -2768,6 +2799,7 @@
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004737", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004743", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004746", "label": "partially_relevant", "source": "judged", "reason": "Raw data plus merged first-level beta maps only; no preprocessed BOLD. MRIQC companion is the only pipeline output.", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds004765", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004775", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004783", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds004786", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
@@ -2799,7 +2831,9 @@
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005003", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC (openneuro_derivatives) exists; no fMRIPrep or other preprocessing pipeline present.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005009", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005012", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds005016", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005017", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds005026", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005027", "label": "partially_relevant", "source": "judged", "reason": "fMRIPrep 23.1.4 was run, but derivatives/fmriprep_v23.1.4 lists only sub-*.html reports and dataset is 8.5 GB; MRIQC reports too.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005038", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005040", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
@@ -2824,6 +2858,8 @@
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005165", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005166", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC companion and unspecified eyetracking derivatives; no fMRI preprocessing pipeline found.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005191", "label": "partially_relevant", "source": "judged", "reason": "Only raw sessions on OpenNeuro, no derivatives; README says the preprocessed fMRI data are on figshare.", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds005194", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds005203", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005215", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC OpenNeuro Derivatives companion (n=53); no fMRIPrep or other fMRI preprocessing outputs present.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005226", "label": "relevant", "source": "judged", "reason": "README: preprocessed functional data stored in derivatives/pre-processed_data with MNI, T1w, fsLR, fsnative spaces; folder listed.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005230", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
@@ -2842,7 +2878,9 @@
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005346", "label": "relevant", "source": "judged", "reason": "Preprocessed with fMRIPrep v20.2.0; derivatives/sub-*/anat and func folders shared alongside raw data.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005355", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005357", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds005364", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005365", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds005366", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005374", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005375", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005381", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
@@ -2871,7 +2909,9 @@
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005533", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC derivatives exist; no fMRIPrep or other fMRI preprocessing pipeline present.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005551", "label": "partially_relevant", "source": "judged", "reason": "derivatives hold scripts, QC PDFs, results and unspecified 'processed data'; no clear statement that preprocessed BOLD is shared.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005559", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds005571", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005573", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds005576", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005577", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC quality-control derivative (openneuro_derivatives, n=70); no fMRIPrep or XCP-D present.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005581", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005588", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
@@ -2892,6 +2932,7 @@
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005731", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC (openneuro_derivatives companion); no fMRIPrep or other preprocessing pipeline.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005747", "label": "relevant", "source": "judged", "reason": "README: raw and preprocessed functional data available; derivatives/preprocessed holds sub-*_task-rest_space-MNI305_preproc.nii.gz.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005754", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC companion derivative; in-dataset derivative contains behavioural (`beh/`) data only, not preprocessed fMRI.", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds005783", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005795", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC (openneuro_derivatives companion); no fMRIPrep or other fMRI preprocessing pipeline.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005850", "label": "relevant", "source": "judged", "reason": "README: raw and preprocessed fMRI; derivatives/preprocessed_data/ with 68 subjects in listing.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005874", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
@@ -2901,9 +2942,11 @@
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005884", "label": "relevant", "source": "judged", "reason": "README: preprocessed data placed in derivatives/preprocessed (FSL+SCT pipeline), per-subject folders listed.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005891", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005892", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC v24.1.0 as OpenNeuro Derivatives companion; no fMRIPrep or preprocessing pipeline present.", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds005894", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005901", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC v24.1.0 as OpenNeuro Derivatives companion; no fMRIPrep or other preprocessing output.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005903", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC v24.1.0 as OpenNeuro Derivatives companion; no fMRIPrep or other preprocessing output.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds005920", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC v24.1.0 as OpenNeuro Derivatives companion; no fMRIPrep or other preprocessing output.", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds005978", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006005", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC (openneuro_derivatives) exists; no fMRIPrep, XCP-D, or other preprocessing output.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006010", "label": "partially_relevant", "source": "judged", "reason": "README gives the fMRIPrep 20.0.5 command used but only raw data are shared; MRIQC companion is the only derivative.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006039", "label": "partially_relevant", "source": "judged", "reason": "derivatives are GLM deconvolution maps and ROIs, not preprocessed timeseries; MRIQC companion only.", "in_catalogue": true}
@@ -2924,6 +2967,8 @@
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006193", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006206", "label": "relevant", "source": "judged", "reason": "README: unprocessed and fMRIPrep-preprocessed BOLD shared; derivatives/sub-*/anat, figures, fmap, func present.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006207", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds006209", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds006211", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006212", "label": "not_relevant", "source": "judged", "reason": "README: raw BOLD/VASO data; derivatives hold only custom-reconstructed ASL CBF/control images; no preprocessed fMRI or QC outputs.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006239", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC outputs (openneuro_derivatives + in_dataset); no fMRIPrep or other preprocessed fMRI.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006243", "label": "relevant", "source": "judged", "reason": "README: dataset contains only MNI-normalized BOLDs from fMRIPrep for 54 participants, with events.", "in_catalogue": true}
@@ -2940,12 +2985,14 @@
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006592", "label": "partially_relevant", "source": "judged", "reason": "README states raw fMRI responses; only MRIQC derivatives companion, no fMRIPrep/XCP-D.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006594", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006598", "label": "not_relevant", "source": "judged", "reason": "README: data are unprocessed NIFTIs; derivatives hold only AFNI timing files; processed CIFTIs only promised for future.", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds006601", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006616", "label": "relevant", "source": "judged", "reason": "derivatives/basic_preproc_v2 holds motion- and distortion-corrected BOLD in T1w and MNI space per subject; also floc_preprocessed.", "in_catalogue": false}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006623", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006636", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006642", "label": "relevant", "source": "judged", "reason": "README: derivatives/ contains preprocessed fMRI data; listing shows derivatives/sub-*/backtothefuture, retinotopy, somatotopy, tonotopy folders.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006644", "label": "relevant", "source": "judged", "reason": "README: dataset contains raw and preprocessed data including fMRIPrep 23.0.2 outputs; file listing unavailable to confirm.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006654", "label": "not_relevant", "source": "judged", "reason": "Raw 7T movie fMRI and eye tracking only; no derivatives or QC; 'machine-learning' refers to the paper's classifier question.", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds006661", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006692", "label": "partially_relevant", "source": "judged", "reason": "Dataset is the MRIQC derivatives of SpaceTop: quality-control outputs only, no preprocessed fMRI.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006707", "label": "partially_relevant", "source": "judged", "reason": "Raw multi-echo data only, model outputs are on OSF; no derivatives folder; MRIQC companion exists.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006729", "label": "partially_relevant", "source": "judged", "reason": "Functional brain/spinal data raw; derivatives hold only cord segmentations, PAM50-registered T2w anatomy and physio; no preprocessed BOLD.", "in_catalogue": true}
@@ -2957,10 +3004,14 @@
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006826", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC derivatives (openneuro_derivatives); no fMRIPrep or other preprocessing output found.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006833", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC derivatives (openneuro_derivatives); no fMRIPrep or other preprocessing pipeline present.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006883", "label": "relevant", "source": "judged", "reason": "derivatives/foundcog_preproc holds normalized_to_common_space and motion parameters from custom pipeline, plus GLM betas; README does not detail contents.", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds006893", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006926", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC derivatives (openneuro_derivatives); no fMRIPrep or other preprocessed fMRI output.", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds006943", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds006944", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006945", "label": "partially_relevant", "source": "judged", "reason": "Raw BOLD; derivatives hold SPM GLM maps (beta, con, spmT), normalised T1 and DWI, not preprocessed BOLD; MRIQC companion.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006947", "label": "relevant", "source": "judged", "reason": "In-dataset derivatives include slabpreproc (custom preprocessing, all 3 subjects) and ICA-FIX denoising outputs.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006948", "label": "not_relevant", "source": "judged", "reason": "Raw MRI plus phenotype only; preprocessing mentioned just in passing for one excluded subject, no preprocessed data or derivatives.", "in_catalogue": false}
+{"query": "qf18_preprocessed_fmri_ml", "acc": "ds006952", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds006971", "label": "relevant", "source": "judged", "reason": "In-dataset derivatives include \"optimally_combined\" (preprocessed multi-echo fMRI) and ICA components for all subjects.", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds007022", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf18_preprocessed_fmri_ml", "acc": "ds007026", "label": "partially_relevant", "source": "judged", "reason": "Only MRIQC derivatives (openneuro_derivatives); no fMRIPrep or other preprocessing output present.", "in_catalogue": true}
@@ -3056,13 +3107,16 @@
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds000245", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds000256", "label": "partially_relevant", "source": "judged", "reason": "Raw rest runs in children (fixation/movie conditions); only MRIQC outputs in derivatives/mriqc and companion.", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds000258", "label": "partially_relevant", "source": "judged", "reason": "Raw multi-echo rest fMRI; only MRIQC outputs exist (README derivatives/mriqc, OpenNeuro Derivatives MRIQC), no preprocessed BOLD.", "in_catalogue": true}
+{"query": "qf25_preprocessed_rs_fmri", "acc": "ds001178", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds001226", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds001386", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds001408", "label": "partially_relevant", "source": "judged", "reason": "Has resting-state fMRI; only MRIQC derivative exists, no preprocessed data shared.", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds001419", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds001454", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds001547", "label": "partially_relevant", "source": "judged", "reason": "Has resting-state fMRI; zstat maps in dataset but only MRIQC derivatives; no preprocessed BOLD timeseries for MELODIC.", "in_catalogue": true}
+{"query": "qf25_preprocessed_rs_fmri", "acc": "ds001555", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds001595", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf25_preprocessed_rs_fmri", "acc": "ds001600", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds001728", "label": "partially_relevant", "source": "judged", "reason": "Has resting-state fMRI (1 subject, practice dataset); only MRIQC derivative, no preprocessed data.", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds001747", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds001771", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
@@ -3072,11 +3126,16 @@
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds001875", "label": "relevant", "source": "judged", "reason": "Macaque resting-state fMRI; README: preprocessed derivatives provided besides raw, derivatives/sub-*/func present. Criterion names no population.", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds001907", "label": "partially_relevant", "source": "judged", "reason": "AFNI-preprocessed derivatives were added for ANT task (only task-ANT sidecar) before rest scans were uploaded raw in v3.0.0; MRIQC companion.", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds001927", "label": "partially_relevant", "source": "judged", "reason": "Rs-fMRI preprocessed with CPAC per README/code scripts, but only raw data and MRIQC derivatives shared.", "in_catalogue": true}
+{"query": "qf25_preprocessed_rs_fmri", "acc": "ds001928", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds001942", "label": "partially_relevant", "source": "judged", "reason": "Rs-fMRI confirmed (task-rest label); only MRIQC QC derivatives available, no preprocessed fMRI.", "in_catalogue": true}
+{"query": "qf25_preprocessed_rs_fmri", "acc": "ds002080", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf25_preprocessed_rs_fmri", "acc": "ds002105", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds002153", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds002156", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds002158", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf25_preprocessed_rs_fmri", "acc": "ds002316", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds002422", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf25_preprocessed_rs_fmri", "acc": "ds002549", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds002551", "label": "not_relevant", "source": "judged", "reason": "README titled raw data for awake mouse rest fMRI; 'Preprocess' note only says voxel dimensions scaled x10. No derivatives.", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds002608", "label": "partially_relevant", "source": "judged", "reason": "Rs-fMRI confirmed; only MRIQC QC derivatives (OpenNeuro), no preprocessed fMRI pipeline.", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds002609", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
@@ -3099,11 +3158,13 @@
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds002898", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds002940", "label": "partially_relevant", "source": "judged", "reason": "Rs-fMRI confirmed; only MRIQC QC derivatives (n=16), no preprocessed fMRI pipeline.", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds003007", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf25_preprocessed_rs_fmri", "acc": "ds003011", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds003037", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds003059", "label": "relevant", "source": "judged", "reason": "README is the preprocessing description of the shared rest BOLD; only the 15 analysed subjects, 14.3 GB for 90 runs implies resampled, not raw, images.", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds003085", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds003097", "label": "not_relevant", "source": "judged", "reason": "Only movie-watching fMRI recorded; no resting-state task label despite fMRIPrep derivatives present.", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds003114", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf25_preprocessed_rs_fmri", "acc": "ds003171", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds003357", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds003382", "label": "partially_relevant", "source": "judged", "reason": "Rs-fMRI confirmed (task-rest label); only MRIQC QC derivatives, no preprocessed fMRI pipeline.", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds003424", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
@@ -3142,9 +3203,11 @@
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds004271", "label": "relevant", "source": "judged", "reason": "README describes gaze fixation scans as \"resting state data\"; fmriprep derivatives confirmed inside dataset (derivatives/fmriprep/).", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds004349", "label": "partially_relevant", "source": "judged", "reason": "Has resting-state fMRI (task-rest); only MRIQC quality-control derivatives available, no preprocessed fMRI.", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds004386", "label": "partially_relevant", "source": "judged", "reason": "Raw spinal resting fMRI; derivatives hold masks, segmental labels, physio and FEAT designs; pipeline referenced, preprocessed BOLD not stated as shared.", "in_catalogue": true}
+{"query": "qf25_preprocessed_rs_fmri", "acc": "ds004392", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds004450", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds004466", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds004469", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf25_preprocessed_rs_fmri", "acc": "ds004498", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds004510", "label": "not_relevant", "source": "judged", "reason": "Preprocessed data are shared, but tasks are story listening, imagined speech and movies; no resting-state fMRI.", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds004513", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds004564", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
@@ -3152,6 +3215,7 @@
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds004597", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds004630", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds004636", "label": "partially_relevant", "source": "judged", "reason": "Resting-state fMRI present; only MRIQC outputs (in-dataset + OpenNeuro derivatives), no preprocessing pipeline.", "in_catalogue": true}
+{"query": "qf25_preprocessed_rs_fmri", "acc": "ds004645", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds004697", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds004718", "label": "relevant", "source": "judged", "reason": "README: fMRIPrep-based preprocessed resting-state data shared as derivatives/sub-HK*/func/sub-HK*_rest_bold.nii.gz alongside raw.", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds004725", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
@@ -3163,7 +3227,9 @@
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds004958", "label": "partially_relevant", "source": "judged", "reason": "50-rep resting-state fMRI present; only MRIQC OpenNeuro derivatives, no preprocessed fMRI.", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds004965", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds005003", "label": "partially_relevant", "source": "judged", "reason": "Rs-fMRI present (tumor patients); only MRIQC OpenNeuro derivatives, no preprocessing pipeline.", "in_catalogue": true}
+{"query": "qf25_preprocessed_rs_fmri", "acc": "ds005016", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds005017", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
+{"query": "qf25_preprocessed_rs_fmri", "acc": "ds005026", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds005038", "label": "relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds005069", "label": "partially_relevant", "source": "judged", "reason": "rs-fMRI present (task=rest); only MRIQC derivative (QC outputs only), no preprocessed BOLD shared.", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds005072", "label": "partially_relevant", "source": "judged", "reason": "rs-fMRI present (task=rest); only MRIQC derivative (QC outputs only), no preprocessed BOLD shared.", "in_catalogue": true}
@@ -3209,6 +3275,7 @@
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds005875", "label": "partially_relevant", "source": "judged", "reason": "Rs-fMRI present; in-dataset derivatives are HTML/TSV QC reports (MRIQC-style); no preprocessed fMRI shared.", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds005892", "label": "partially_relevant", "source": "judged", "reason": "Rs-fMRI present; only MRIQC QC derivative available via OpenNeuro Derivatives; no preprocessed data.", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds005901", "label": "partially_relevant", "source": "judged", "reason": "Rs-fMRI present; only MRIQC QC derivative via OpenNeuro Derivatives; no preprocessed fMRI shared.", "in_catalogue": true}
+{"query": "qf25_preprocessed_rs_fmri", "acc": "ds005978", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds006040", "label": "relevant", "source": "judged", "reason": "EEG-fMRI with eyes-open/closed rest runs; README: preprocessed files are in derivatives, which holds per-subject func folders.", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds006072", "label": "relevant", "source": "judged", "reason": "Precision-mapping resting scans; README states NON_BIDS folder contains processed CIFTIs alongside raw multi-echo data.", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds006131", "label": "relevant", "source": "reviewed", "reason": "Resting-state fMRI of this study is published preprocessed on OpenNeuro (sibling derivative accessions of the same family, or this accession is one).", "in_catalogue": true}
@@ -3234,9 +3301,11 @@
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds006779", "label": "relevant", "source": "reviewed", "reason": "Resting-state fMRI of this study is published preprocessed on OpenNeuro (sibling derivative accessions of the same family, or this accession is one).", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds006815", "label": "partially_relevant", "source": "judged", "reason": "Rs-fMRI present; only MRIQC derivatives; README states raw data only, preprocessing code on GitHub.", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds006833", "label": "not_relevant", "source": "judged", "reason": "No resting-state fMRI; all tasks are eye-tracking paradigms (gaze-decoding); MRIQC covers only 4/15 subjects.", "in_catalogue": true}
+{"query": "qf25_preprocessed_rs_fmri", "acc": "ds006893", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds006926", "label": "partially_relevant", "source": "judged", "reason": "Rs-fMRI present (eyes-closed rest task); only MRIQC derivatives; raw multi-echo data only shared.", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds006945", "label": "partially_relevant", "source": "judged", "reason": "5-min rest-like baseline run is raw; derivatives hold SPM beta/contrast maps, not preprocessed BOLD; MRIQC companion is the only pipeline output.", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds006948", "label": "not_relevant", "source": "judged", "reason": "Raw rest and movie fMRI plus phenotype only; preprocessing mentioned in passing for one excluded subject, rest runs not analysed, no derivatives.", "in_catalogue": false}
+{"query": "qf25_preprocessed_rs_fmri", "acc": "ds006952", "label": "partially_relevant", "source": "facts", "reason": "recorded facts", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds007022", "label": "relevant", "source": "judged", "reason": "fMRIPrep derivatives (v20.2.3) in-dataset for all 60 subjects; README confirms preproc BOLD and resting-state scans.", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds007063", "label": "partially_relevant", "source": "judged", "reason": "Resting-state fMRI present but only MRIQC QC derivatives exist on OpenNeuro; no preprocessed BOLD shared.", "in_catalogue": true}
 {"query": "qf25_preprocessed_rs_fmri", "acc": "ds007070", "label": "not_relevant", "source": "judged", "reason": "fMRIPrep derivatives of SpaceTop (ds005256), a task and naturalistic fMRI study; no resting-state run named anywhere in card or README.", "in_catalogue": false}
