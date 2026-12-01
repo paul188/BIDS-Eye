@@ -56,9 +56,11 @@ _SYSTEM_PROMPT = textwrap.dedent("""\
       "only female participants"  → [{quantifier: "all", criteria: [{attribute: "sex", terms: ["female"]}]}]
       "with female participants"  → [{quantifier: "some", criteria: [{attribute: "sex", terms: ["female"]}]}]
       "at least 50 subjects"      → [{quantifier: "some", min_subjects: 50, criteria: []}]
-    Generic words such as "patients", "participants", "subjects", "people",
-    "individuals", "volunteers", "adults", "children", "healthy" are no
-    diagnosis. Only actual medical or psychiatric condition labels are.
+    Diagnosis terms are resolved by the later stage (e.g. "depression" →
+    canonical code). IMPORTANT: generic words such as "patients",
+    "participants", "subjects", "people", "individuals", "volunteers",
+    "adults", "children", "healthy" are no diagnosis. Only actual medical or
+    psychiatric condition labels are.
     A named comparison group is not a generic word: "healthy controls",
     "controls", "typically developing children", "unaffected siblings" name a
     cohort the dataset must contain. Give it its own group with that phrase as
@@ -108,8 +110,9 @@ _SYSTEM_PROMPT = textwrap.dedent("""\
       "resting state fMRI"           → [{scan_terms: ["resting state", "fMRI"]}]
 
     ### 2.2 Scanner and acquisition settings
-    Scanner hardware and recording settings go into metadata_filters, not
-    scan_terms. Use these BIDS sidecar keys:
+    Queries about MRI scanner hardware and the acquisition values below go
+    into metadata_filters, NOT into scan_terms. A BIDS file-name entity
+    ("dir-AP", "acq-highres") stays a scan term. Use these BIDS sidecar keys:
       MagneticFieldStrength   number, tesla: 1.5, 3.0, 7.0
       Manufacturer            name: 'Siemens', 'Philips', 'GE', 'Bruker', 'Canon'
       ManufacturersModelName  name: 'Prisma', 'Prisma_fit', 'Skyra', 'Trio',
