@@ -118,8 +118,63 @@ class FieldStrengthType(NumberType):
         found = _STRENGTH_PHRASE_RE.match(phrase)
         return float(found.group(1)) if found else None
 
+    def recorded_range(self, value: float) -> Optional[Tuple[float, float]]:
+        """The recorded values that mean the nominal strength *value*, halfway
+        to its neighbours: vendors write 2.89 for 3 T and 6.98 for 7 T.
+        None when *value* is not a nominal strength."""
+        if value not in self.nominal:
+            return None
+        index = self.nominal.index(value)
+        below = self.nominal[index - 1] if index > 0 else 2 * value - self.nominal[index + 1]
+        above = self.nominal[index + 1] if index + 1 < len(self.nominal) else 2 * value - self.nominal[index - 1]
+        return ((value + below) / 2, (value + above) / 2)
+
 
 _STRENGTH_PHRASE_RE = re.compile(r"^\s*(\d+(?:\.\d+)?)\s*-?\s*(?:t|tesla)\s*$", re.IGNORECASE)
 
 FIELD_STRENGTH = FieldStrengthType(
     unit="tesla", low=0.0, nominal=(0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 4.7, 7.0, 9.4, 10.5, 11.7, 14.0))
+
+
+class SidecarValue(str, Enum):
+    """How the values under a sidecar key compare."""
+    NUMBER = "number"              # a measure: <, <=, =, >=, >
+    TEXT = "text"                  # a name: contains the asked word, in any case
+    RADIONUCLIDE = "radionuclide"  # an isotope, written 'C11', '11C', '[11C]' or 'C-11'
+
+
+@dataclass(frozen=True)
+class SidecarField:
+    """A key of the file sidecars (bids_objects.other_entities)."""
+    keys: Tuple[str, ...]       # the BIDS key first, then other spellings read with it
+    value: SidecarValue
+    # A setting of one kind of recording: the repetition time of the fMRI runs,
+    # not of the field maps (those have short ones too).
+    per_recording: bool = False
+
+
+class SidecarKey(Enum):
+    """The sidecar keys a search compares values of."""
+    MAGNETIC_FIELD_STRENGTH = SidecarField((FIELD_STRENGTH.key,), SidecarValue.NUMBER)
+    MANUFACTURER = SidecarField(("Manufacturer",), SidecarValue.TEXT)
+    # BIDS names the scanner model ManufacturersModelName; DICOM, and a few
+    # datasets' sidecars, ManufacturerModelName (production 2026-11-18: 1,093
+    # datasets the first, 52 the second, 48 of them on files without the first).
+    SCANNER_MODEL = SidecarField(("ManufacturersModelName", "ManufacturerModelName"), SidecarValue.TEXT)
+    SOFTWARE_VERSIONS = SidecarField(("SoftwareVersions",), SidecarValue.TEXT)
+    STATION_NAME = SidecarField(("StationName",), SidecarValue.TEXT)
+    TRACER_NAME = SidecarField(("TracerName",), SidecarValue.TEXT)
+    TRACER_RADIONUCLIDE = SidecarField(("TracerRadionuclide",), SidecarValue.RADIONUCLIDE)
+    REPETITION_TIME = SidecarField(("RepetitionTime",), SidecarValue.NUMBER, per_recording=True)
+    ECHO_TIME = SidecarField(("EchoTime",), SidecarValue.NUMBER, per_recording=True)
+    FLIP_ANGLE = SidecarField(("FlipAngle",), SidecarValue.NUMBER, per_recording=True)
+    SAMPLING_FREQUENCY = SidecarField(("SamplingFrequency",), SidecarValue.NUMBER, per_recording=True)
+    MULTIBAND_FACTOR = SidecarField(("MultibandAccelerationFactor",), SidecarValue.NUMBER,
+                                    per_recording=True)
+
+    @classmethod
+    def named(cls, key: str) -> Optional["SidecarKey"]:
+        """The member one of whose keys is *key*, in any case; None for another key."""
+        wanted = key.strip().lower()
+        return next((member for member in cls
+                     if wanted in (k.lower() for k in member.value.keys)), None)
