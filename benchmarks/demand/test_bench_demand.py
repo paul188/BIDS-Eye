@@ -4,13 +4,17 @@ The search itself runs where the database is (the server), with
 replay_run.py (no model calls) or record_run.py (live models). This test
 scores the file it writes and logs the run:
 
-    python -m pytest benchmarks/demand --bench --demand-run replay.json [--record] [--split validation]
+    python -m pytest benchmarks/demand --bench --demand-run replay.json [--record]
 
 One case per request. Its score is the recall: the share of the request's
 right datasets the search found. A case is "ok" when it found all of them
 (or, for a request with no right dataset, returned nothing). The test fails
 when a request scores lower than in the last logged run of the same kind
-(same split, same recording or live models).
+(same recording or live models).
+
+All requests form one development collection. Search changes before
+2026-11-30 were tuned on every one of them, so no part of the set is an
+unbiased test set; that needs new requests.
 """
 
 from __future__ import annotations
@@ -23,11 +27,12 @@ from typing import Any, Dict, List, Optional
 
 import pytest
 
-from tracking import CodeState, DatabaseState, HashSplit, Item, LlmMode, LlmState, Recording
+from tracking import CodeState, DatabaseState, HashSplit, Item, LlmMode, LlmState, Recording, Split
 
 HERE = Path(__file__).resolve().parent
 TRUTH = HERE / "gold" / "requests_truth.json"
-SPLITTER = HashSplit(salt="demand.gold")
+# Every request is a development case: see the module text.
+SPLITTER = HashSplit(dev=100, validation=0, test=0, salt="demand.gold")
 PAGE = 20
 
 sys.path.insert(0, str(HERE.parent / "recall"))
@@ -117,6 +122,9 @@ def test_demand(record, request) -> None:
     run_file = request.config.getoption("--demand-run")
     if run_file is None:
         pytest.skip("give a replay or record result with --demand-run")
+    if request.config.getoption("--split") != Split.DEV.value:
+        pytest.fail("the demand gold is one development collection; it has no validation or test split",
+                    pytrace=False)
     data = json.loads(Path(run_file).read_text())
     meta = data.get("meta") or {}
     results = {r["id"]: r for r in data["results"]}
