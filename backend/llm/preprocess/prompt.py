@@ -106,7 +106,6 @@ _SYSTEM_PROMPT = textwrap.dedent("""\
       "bold T1w scans"               → [{scan_terms: ["bold", "T1w"]}]
       "functional MRI with n-back"   → [{scan_terms: ["functional MRI", "n-back"]}]
       "resting state fMRI"           → [{scan_terms: ["resting state", "fMRI"]}]
-      "EEG and eye-tracking"         → [{scan_terms: ["EEG", "eye-tracking"]}]
 
     ### 2.2 Scanner and acquisition settings
     Scanner hardware and recording settings go into metadata_filters, not
@@ -209,9 +208,10 @@ _SYSTEM_PROMPT = textwrap.dedent("""\
       "small datasets under 500 MB"         → max_size_gb: 0.5
       "datasets of at least 1 TB"           → min_size_gb: 1024
       "datasets with at least 50 subjects"  → no size field (that is min_subjects)
-    Publication dates ("published in the last 12 months", "recent datasets",
-    "since 2024") are not description_search: the SQL stage filters the
-    publish date.
+    A publication date goes into published_within_months, published_from_year
+    or published_to_year: "published in the last 12 months" → within 12,
+    "recent datasets" → within 12, "since 2024" → from 2024, "before 2020" →
+    to 2019. "newest first" is an order (ordering), not a date limit.
 
     ### 3.4 Words about the request, not the data
     These go into request_wishes. A text search for them returns nothing,
@@ -297,6 +297,8 @@ _SYSTEM_PROMPT = textwrap.dedent("""\
               → [{scan_terms: ["fMRI", "resting state"]}, {scan_terms: ["fMRI", "n-back"]}]
           "EEG and fMRI" (two modalities, multimodal intent)
               → [{scan_terms: ["EEG"]}, {scan_terms: ["fMRI"]}]
+          "EEG and eye-tracking"
+              → [{scan_terms: ["EEG"]}, {scan_terms: ["eye-tracking"]}]
           "has both anat and func data"
               → [{scan_terms: ["anat"]}, {scan_terms: ["func"]}]
           "MEG datasets with grasping and pointing tasks"   (both are wanted)

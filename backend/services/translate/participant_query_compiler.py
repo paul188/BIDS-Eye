@@ -61,6 +61,7 @@ _KNOWN_PLAN_FIELDS = frozenset({
     "age_groups", "description_search", "description_alternatives", "request_wishes",
     "scan_term_alternatives",
     "species", "study_structure", "max_size_gb", "min_size_gb", "topics", "name_search",
+    "published_within_months", "published_from_year", "published_to_year",
     "location_terms",
     # Built here (_fixed_conditions, _sidecar_conditions):
     "doi_required", "min_sessions", "metadata_filters",
@@ -302,7 +303,8 @@ _COMPLETE_LINE_RE = re.compile(
     r"|species \(complete, no other species condition\)"
     r"|not diagnosis \"[^\"]*\" \(complete, datasets that record no diagnosis stay\)"
     r"|study design|age group [a-z ]+ \(complete, no other age condition\)"
-    r"|topic \"[^\"]*\"|location \"[^\"]*\"|dataset text|dataset name|dataset size): (?P<condition>.+)$")
+    r"|topic \"[^\"]*\"|location \"[^\"]*\"|dataset text|dataset name|dataset size|publish date"
+    r"): (?P<condition>.+)$")
 _EXCLUDED_SCAN_LINE_RE = re.compile(r'^  not scan (?P<terms>"[^"]*"(?:, "[^"]*")*) \(complete', re.MULTILINE)
 _HAVING_LINE_RE = re.compile(r"^  subject count: HAVING (?P<condition>.+?)(?: \[.*\])?$")
 _IGNORED_LINE_RE = re.compile(r"^  not searchable \(add NO condition for these\): ")
