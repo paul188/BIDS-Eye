@@ -106,12 +106,12 @@ requests:
     healthy resting-state fMRI where alcohol use was only an exclusion or screening criterion.
   method: recorded facts where they decide; every other candidate read by an LLM judge and reviewed
   counts:
-    relevant: 9
+    relevant: 10
     partially_relevant: 3
-    unsure: 1
+    unsure: 0
     relevant_not_in_catalogue: 0
     candidates_read: 40
-    changed_in_review: 0
+    changed_in_review: 1
   relevant:
   - ds001226
   - ds002080
@@ -121,6 +121,7 @@ requests:
   - ds005237
   - ds005498
   - ds005752
+  - ds007116
   - ds007328
 - id: qf05_task_fmri_fast_tr
   ref: N5
@@ -167,12 +168,12 @@ requests:
   not_checked: Whether a task is run in blocks is often not stated; category localizers and the HCP task battery
     count as block designs by convention.
   counts:
-    relevant: 37
-    partially_relevant: 126
-    unsure: 10
+    relevant: 36
+    partially_relevant: 127
+    unsure: 9
     relevant_not_in_catalogue: 0
     candidates_read: 203
-    changed_in_review: 0
+    changed_in_review: 3
   relevant:
   - ds000114
   - ds000201
@@ -206,7 +207,6 @@ requests:
   - ds005374
   - ds005525
   - ds005598
-  - ds006472
   - ds006805
   - ds007046
   - ds007369
@@ -223,10 +223,10 @@ requests:
   counts:
     relevant: 16
     partially_relevant: 1
-    unsure: 1
+    unsure: 0
     relevant_not_in_catalogue: 4
     candidates_read: 24
-    changed_in_review: 0
+    changed_in_review: 1
   relevant:
   - ds000113
   - ds000224
@@ -336,11 +336,11 @@ requests:
     - rest that nobody describes is not found.
   counts:
     relevant: 8
-    partially_relevant: 14
-    unsure: 5
+    partially_relevant: 13
+    unsure: 4
     relevant_not_in_catalogue: 1
     candidates_read: 71
-    changed_in_review: 28
+    changed_in_review: 30
   relevant:
   - ds003171
   - ds003455
@@ -364,11 +364,11 @@ requests:
   method: recorded facts where they decide; every other candidate read by an LLM judge and reviewed
   counts:
     relevant: 40
-    partially_relevant: 29
-    unsure: 4
+    partially_relevant: 30
+    unsure: 3
     relevant_not_in_catalogue: 7
     candidates_read: 106
-    changed_in_review: 2
+    changed_in_review: 3
   relevant:
   - ds000105
   - ds000113
@@ -746,18 +746,19 @@ requests:
   relevant_if: Diffusion MRI of patients with a brain tumour.
   method: recorded facts where they decide; every other candidate read by an LLM judge and reviewed
   counts:
-    relevant: 7
+    relevant: 8
     partially_relevant: 0
-    unsure: 1
+    unsure: 0
     relevant_not_in_catalogue: 0
     candidates_read: 64
-    changed_in_review: 0
+    changed_in_review: 1
   relevant:
   - ds001226
   - ds002080
   - ds004717
   - ds004910
   - ds006248
+  - ds006318
   - ds006638
   - ds007345
 - id: qf23_fmri_dir_ap_pa_small
@@ -1110,14 +1111,13 @@ requests:
     a comparison group.
   method: recorded facts where they decide; every other candidate read by an LLM judge and reviewed
   counts:
-    relevant: 2
-    partially_relevant: 4
+    relevant: 1
+    partially_relevant: 5
     unsure: 0
     relevant_not_in_catalogue: 0
     candidates_read: 11
-    changed_in_review: 0
+    changed_in_review: 1
   relevant:
-  - ds003474
   - ds003478
 - id: qf39_eeg_rest_adult_man_healthy
   ref: S14
@@ -1131,10 +1131,10 @@ requests:
   counts:
     relevant: 53
     partially_relevant: 0
-    unsure: 11
+    unsure: 10
     relevant_not_in_catalogue: 13
     candidates_read: 120
-    changed_in_review: 0
+    changed_in_review: 1
   relevant_not_in_catalogue:
   - ds007987
   - ds008037
@@ -1179,10 +1179,10 @@ requests:
   counts:
     relevant: 8
     partially_relevant: 179
-    unsure: 1
+    unsure: 0
     relevant_not_in_catalogue: 0
     candidates_read: 45
-    changed_in_review: 0
+    changed_in_review: 1
   relevant:
   - ds000117
   - ds001784
@@ -1483,12 +1483,12 @@ requests:
   method: recorded facts where they decide; every other candidate read by an LLM judge and reviewed
   not_checked: Electrode type comes from the channel types of three subjects per dataset where the README is silent.
   counts:
-    relevant: 41
+    relevant: 42
     partially_relevant: 0
-    unsure: 5
+    unsure: 4
     relevant_not_in_catalogue: 0
     candidates_read: 73
-    changed_in_review: 18
+    changed_in_review: 19
 - id: qx09_female_only
   ref: X11
   url: https://github.com/OpenNeuroOrg/openneuro/issues/2921
@@ -1754,15 +1754,16 @@ requests:
     or without a published paper.
   method: recorded facts where they decide; every other candidate read by an LLM judge and reviewed
   counts:
-    relevant: 15
-    partially_relevant: 22
+    relevant: 16
+    partially_relevant: 21
     unsure: 0
     relevant_not_in_catalogue: 3
     candidates_read: 93
-    changed_in_review: 2
+    changed_in_review: 3
   relevant:
   - ds002382
   - ds003481
+  - ds003643
   - ds003717
   - ds003872
   - ds003974

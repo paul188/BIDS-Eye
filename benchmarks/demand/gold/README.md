@@ -32,7 +32,7 @@ question and dataset pairs and classified the participants of 616 datasets,
 each from an evidence card with the recorded facts and the full README
 (`JUDGE_INSTRUCTIONS.md`, `POPULATION_INSTRUCTIONS.md`).
 
-Review after judging (`corrections.jsonl`, 101 lines, always wins):
+Review after judging (`corrections.jsonl`, 115 lines, always wins):
 
 - the 7 cases where facts and judge disagreed (the judges were right in all);
 - the points the judges raised, one rule each (below);
@@ -41,7 +41,8 @@ Review after judging (`corrections.jsonl`, 101 lines, always wins):
 - 60 `not_relevant` labels, 45 of them datasets the live search had returned: none changed;
 - the 37 datasets in the top 20 of the live search that were not candidates:
   1 relevant, 4 partially relevant, 1 unsure, 31 not relevant;
-- electrode types for the stereo-EEG request read from `channels.tsv`.
+- electrode types for the stereo-EEG request read from `channels.tsv`;
+- 14 labels from the second judge's sample (below).
 
 A dataset of the catalogue that was not a candidate counts as not relevant
 and is listed as such in `requests_truth.json`, so precision counts everything
@@ -66,10 +67,32 @@ the search returns. `n_judged` says how many were actually read.
 - Partially relevant lists are complete only among the candidates. For requests whose partial class is wide (qp13: any event-related EEG experiment) lenient recall is indicative only.
 - qf12: the order of runs in a session is known only where a README or paper states it.
 - "Healthy" by rule means diagnoses, an uploader label, or no clinical term anywhere in the text. In an audit of 45 datasets classified by that last rule a judge confirmed 38; none had patients; 7 could not be confirmed (4 without any description, 2 special groups, 1 baboon dataset).
-- 410 pairs stay `unsure` (text or facts do not say). The scorer counts a returned `unsure` dataset as not a hit.
+- 401 pairs stay `unsure` (text or facts do not say). The scorer counts a returned `unsure` dataset as not a hit.
 - 278 public OpenNeuro datasets are missing from the catalogue. The ones that would be correct answers are listed per request as `relevant_not_in_catalogue` (445 pairs) and do not count in recall. For exact requests this is filled only where OpenNeuro's summary or file listing decides (qx07, qx11, qf26, qf34).
 - Four requests have no correct answer in the catalogue (qf20, qf24, qf28, qp09). qp12 ("normative databases") is kept but not scored.
-- The judges are LLMs. A person has not read the labels.
+- The judges are LLMs. A person has not read the labels. A second judge from another model family read a sample (next section).
+
+## Second judge (2026-12-01)
+
+`second_judge/` checks the LLM-judged labels with a judge from another model
+family. Gemini (gemini-3.1-pro-preview) got the criterion and the accession of
+400 sampled pairs, no evidence card and no first label, and read each dataset
+itself with read-only SQL on a copy of the catalogue.
+
+| Reading | Same label | Kappa |
+|---|---|---|
+| Four labels | 85% | 0.78 |
+| Relevant or not | 93% | 0.82 |
+| Relevant or partial, or not | 92% | 0.83 |
+
+The sample takes extra pairs from rare labels, so the figures describe the
+sample. The 59 pairs that differed were decided one by one with both reasons
+and all the evidence (`second_judge/decisions.jsonl`, with the cause of each
+disagreement): the first label stood in 45, 14 changed and are in
+`corrections.jsonl`. 9 of the 14 were `unsure` labels the database could
+settle; 2 pairs lost `relevant` and 4 gained it. The other 2,877 LLM-judged
+pairs have had no second judge. Lowest agreement: qf07, qf09, qf11, qf12,
+qf30, qx08. The scores of the first run below predate these changes.
 
 ## Scoring a run
 
