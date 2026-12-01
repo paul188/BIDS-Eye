@@ -7,6 +7,8 @@ only for their sidecar filter (recording of 2026-11-30).
 
 from __future__ import annotations
 
+import re
+
 import pytest
 from sqlglot import parse_one
 
@@ -150,3 +152,11 @@ def test_sidecar_keys_are_found_in_any_spelling() -> None:
     assert SidecarKey.named("ManufacturerModelName") is SidecarKey.SCANNER_MODEL
     assert SidecarKey.named("SliceTiming") is None
     assert asked.SCANNER_MODEL_KEYS == ("ManufacturersModelName", "ManufacturerModelName")
+
+
+def test_the_keys_the_planner_is_told_are_the_ones_compiled() -> None:
+    from preprocess.prompt import _SYSTEM_PROMPT
+    section = _SYSTEM_PROMPT.split("### 2.2")[1].split("\n", 1)[1].split("## 3.")[0]
+    named = {key for line in section.splitlines()
+             for key in re.findall(r"^\s+([A-Z]\w+)(?:, ([A-Z]\w+))?\s", line) for key in key if key}
+    assert named and all(SidecarKey.named(key) for key in named), named

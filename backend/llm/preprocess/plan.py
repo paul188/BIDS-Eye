@@ -66,7 +66,7 @@ class RAGRequest(BaseModel):
 
 
 class MetadataFilter(BaseModel):
-    """A filter on bids_objects.other_entities (JSONB sidecar fields)."""
+    """A filter on bids_objects.other_entities (the sidecar values, JSON)."""
     json_field: str = Field(
         description="Exact sidecar key, e.g. 'RepetitionTime', 'AcquisitionTime'"
     )
@@ -342,7 +342,7 @@ class QueryPlan(BaseModel):
     # ── Participant cohorts ───────────────────────────────────────────────────
     groups: List[ParticipantGroup] = Field(
         default_factory=list,
-        description="The participants the dataset must (or must not) have. See section 1.2."
+        description="The participants the dataset must (or must not) have. See section 1.1."
     )
     group_operator: Literal["AND", "OR"] = Field(
         default="AND",
@@ -405,14 +405,14 @@ class QueryPlan(BaseModel):
     scan_term_alternatives: List[TermAlternatives] = Field(
         default_factory=list,
         description="For scan terms that name a task, paradigm, stimulus or measure: the words "
-                    "dataset descriptions use for it instead. See section 1.3.3.",
+                    "dataset descriptions use for it instead. See section 5.",
     )
 
     # ── Subject matter ────────────────────────────────────────────────────────
     topics: List[Topic] = Field(
         default_factory=list,
         description="Subjects whose meaning depends on a qualifier ('social conflict') or that "
-                    "the user abbreviated ('emo'). See the Topics section of the instructions.",
+                    "the user abbreviated ('emo'). See section 3.1.",
     )
 
     # ── Dataset-level text filters ────────────────────────────────────────────
@@ -444,12 +444,8 @@ class QueryPlan(BaseModel):
         default_factory=list,
         description=(
             "Phrases of the request that say what the asker wants or intends, not what the "
-            "data contain, and that no dataset text would state: purpose ('for machine "
-            "learning'), quality or difficulty ('standard manner', 'non-trivial', 'very "
-            "simple'), documentation ('labeled', 'well documented', 'images included'), what "
-            "a publication reports, datasets named only for comparison ('like ABIDE'). "
-            "They are shown to the user as not searched. A phrase listed here must not "
-            "appear in any other field."
+            "data contain (section 3.4). They are shown to the user as not searched. A "
+            "phrase listed here must not appear in any other field."
         ),
     )
     doi_required: Optional[bool] = Field(
@@ -481,7 +477,8 @@ class QueryPlan(BaseModel):
     # ── Sidecar / JSONB metadata filters ─────────────────────────────────────
     metadata_filters: List[MetadataFilter] = Field(
         default_factory=list,
-        description="Filters on bids_objects.other_entities JSONB sidecar fields"
+        description="Values of the BIDS sidecar files: scanner, field strength, tracer, "
+                    "acquisition settings. See section 2.2."
     )
 
     # ── Dataset size ──────────────────────────────────────────────────────────
