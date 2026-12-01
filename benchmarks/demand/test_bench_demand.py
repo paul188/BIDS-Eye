@@ -36,7 +36,7 @@ SPLITTER = HashSplit(dev=100, validation=0, test=0, salt="demand.gold")
 PAGE = 20
 
 sys.path.insert(0, str(HERE.parent / "recall"))
-from eval_recall import ndcg  # noqa: E402
+from eval_recall import f_score, ndcg  # noqa: E402
 
 
 def score_request(truth: Dict[str, Any], result: Optional[Dict[str, Any]]) -> Item:
@@ -71,6 +71,9 @@ def score_request(truth: Dict[str, Any], result: Optional[Dict[str, Any]]) -> It
     if not relevant:
         return Item(truth["id"], ok=not returned, result=summary, expected=expected, score=None)
     recall = len(found) / len(relevant)
+    precision = len(found) / judged_returned if judged_returned else None
+    summary["f1"] = f_score(precision, recall)
+    summary["f2"] = f_score(precision, recall, beta=2)
     return Item(truth["id"], ok=recall == 1.0, result=summary, expected=expected, score=recall)
 
 
@@ -96,6 +99,11 @@ def _metrics(items: List[Item]) -> Dict[str, float]:
         out["ndcg_at_10"] = mean(ndcgs)
     if precision:
         out["precision"] = mean(precision)
+    # Unlike precision, F counts a request that returned nothing (as 0).
+    for name in ("f1", "f2"):
+        values = [i.result[name] for i in scored if name in i.result]
+        if values:
+            out[name] = mean(values)
     return out
 
 
@@ -170,6 +178,25 @@ def test_metrics_match_eval_recall() -> None:
     items = [score_request(GOLD, {"returned": ["x", "a"]}), score_request(GOLD, {"returned": ["a", "b"]})]
     got = _metrics(items)
     assert got["recall"] == 0.75 and got["precision"] == 0.75 and got["all_found"] == 0.5
+
+
+def test_f_joins_precision_and_recall() -> None:
+    assert f_score(0.5, 0.5) == 0.5
+    assert f_score(1.0, 0.5) == pytest.approx(2 / 3)
+    # F2 counts recall more: high recall with low precision beats the reverse.
+    assert f_score(0.25, 1.0, beta=2) > f_score(1.0, 0.25, beta=2)
+    assert f_score(0.25, 1.0) == f_score(1.0, 0.25)
+
+
+def test_f_is_zero_when_nothing_right_was_returned() -> None:
+    assert f_score(None, 0.0) == 0.0            # returned nothing
+    assert f_score(0.0, 0.0) == 0.0             # returned only wrong datasets
+    assert f_score(0.5, None) is None           # no right dataset exists
+    nothing = score_request(GOLD, {"returned": []})
+    assert nothing.result["f1"] == 0.0 and nothing.result["f2"] == 0.0
+    # The average keeps that request; the precision average drops it.
+    got = _metrics([nothing, score_request(GOLD, {"returned": ["a", "b"]})])
+    assert got["f1"] == 0.5 and got["precision"] == 1.0
 
 
 def test_a_run_file_must_say_which_code_ran() -> None:

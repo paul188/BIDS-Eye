@@ -127,6 +127,8 @@ recipe of the second round (`work/recipe/`, scripts in `work/heldout2/`):
 | R@20 | Share of the relevant datasets on the first page of 20 (out of 20 when more exist). |
 | nDCG@10 | Whether the first 10 results are the best ones, in the best order: a relevant dataset gains 1, a partially relevant one 0.5, divided by log2(position + 1) and by the best achievable sum. Never-judged datasets gain 0. |
 | prec | Share of the returned, judged datasets that are relevant. |
+| F1 | Precision and recall as one figure: their harmonic mean, 2PR / (P + R). 0 for a question that returned nothing right, so a question that returned nothing counts here, while the precision average leaves it out. |
+| F2 | The same with recall counting more: 5PR / (4P + R). For a search where a missed dataset costs more than a wrong one. |
 
 ## Running it
 

@@ -22,7 +22,8 @@ scoring needs only files:
 
        python benchmarks/recall/eval_recall.py score run.json
 
-   Prints per-query and average recall, precision, recall@20 (the first
+   Prints per-query and average recall, precision, F1 and F2 (precision
+   and recall as one figure; F2 counts recall more), recall@20 (the first
    page a user sees) and nDCG@10 (are the best datasets at the top), and
    lists returned datasets that nobody judged, so the pool can be widened.
 
@@ -75,6 +76,20 @@ def ndcg(returned: List[str], relevant: set, partial: set, depth: int = NDCG_DEP
     ideal = ([1.0] * len(relevant) + [0.5] * len(partial))[:depth]
     dcg = sum(g / math.log2(i + 2) for i, g in enumerate(gains))
     return dcg / sum(g / math.log2(i + 2) for i, g in enumerate(ideal))
+
+
+def f_score(precision: Optional[float], recall: Optional[float], beta: float = 1.0) -> Optional[float]:
+    """Precision and recall as one figure: their weighted harmonic mean.
+
+    beta 1 weighs both alike (F1); beta 2 counts recall more (F2). A question
+    with no relevant dataset has no F. One that returned nothing judged has
+    no precision and found nothing, so its F is 0.
+    """
+    if recall is None:
+        return None
+    if not precision or not recall:
+        return 0.0
+    return (1 + beta ** 2) * precision * recall / (beta ** 2 * precision + recall)
 
 
 # ── run ───────────────────────────────────────────────────────────────────────
@@ -272,17 +287,21 @@ def _score(run_path: Path, truth_path: Path, show_unjudged: int,
         first_page = set(returned[:PAGE])
         judged_returned = [a for a in returned if a in judged or t["method"] == "structural"]
         lenient = relevant | partial
+        recall = len(hit) / len(relevant) if relevant else None
+        precision = (len(hit) / len(judged_returned)) if judged_returned else None
         rows.append({
             "id": qid,
             "group": _group(t),
             "n_relevant": len(relevant),
             "returned": len(returned),
-            "recall": len(hit) / len(relevant) if relevant else None,
+            "recall": recall,
             # relevant + partially relevant both count as found
             "recall_lenient": len([a for a in returned if a in lenient]) / len(lenient) if lenient else None,
             "recall_at_20": len(first_page & relevant) / min(len(relevant), PAGE) if relevant else None,
             "ndcg": ndcg(returned, relevant, partial),
-            "precision": (len(hit) / len(judged_returned)) if judged_returned else None,
+            "precision": precision,
+            "f1": f_score(precision, recall),
+            "f2": f_score(precision, recall, beta=2),
             "unjudged": [a for a in returned if t["method"] != "structural" and a not in judged],
             "fallback": r.get("fallback"),
             "error": r.get("error"),
@@ -303,12 +322,13 @@ def _score(run_path: Path, truth_path: Path, show_unjudged: int,
             left_out = (f" {n_held} held-out question(s) in this run are left out; score them with "
                         f"--held-out when the change is finished.") if n_held else ""
             print(f"DEVELOPMENT SET: {len(rows)} questions.{left_out}\n")
-        print(f"{'query':30} {'rel':>4} {'ret':>5} {'recall':>6} {'lenient':>7} {'R@20':>5} {'nDCG':>5} {'prec':>5} {'unjdg':>5}  note")
+        print(f"{'query':30} {'rel':>4} {'ret':>5} {'recall':>6} {'lenient':>7} {'R@20':>5} {'nDCG':>5} {'prec':>5} {'F1':>5} {'F2':>5} {'unjdg':>5}  note")
         for row in rows:
             note = "FALLBACK SAMPLE" if row["fallback"] else (row["error"] or "")
             print(f"{row['id']:30} {row['n_relevant']:4d} {row['returned']:5d} {fmt(row['recall']):>6} "
                   f"{fmt(row['recall_lenient']):>7} {fmt(row['recall_at_20']):>5} {fmt(row['ndcg']):>5} "
-                  f"{fmt(row['precision']):>5} {len(row['unjudged']):5d}  {note[:50]}")
+                  f"{fmt(row['precision']):>5} {fmt(row['f1']):>5} {fmt(row['f2']):>5} "
+                  f"{len(row['unjudged']):5d}  {note[:50]}")
 
     def summary(subset: List[dict], label: str) -> None:
         scored = [row for row in subset if row["recall"] is not None]
@@ -319,9 +339,10 @@ def _score(run_path: Path, truth_path: Path, show_unjudged: int,
             return f"{sum(vals) / len(vals):4.0%}" if vals else "   —"
         print(f"{label:22} {len(scored):4d} {avg('recall'):>7} {avg('recall_lenient'):>8} "
               f"{avg('recall_at_20'):>6} {avg('ndcg'):>8} {avg('precision'):>6} "
+              f"{avg('f1'):>5} {avg('f2'):>5} "
               f"{sum(row['recall'] == 0 for row in scored):>9}")
 
-    print(f"\n{'group':22} {'n':>4} {'recall':>7} {'lenient':>8} {'R@20':>6} {'nDCG@' + str(NDCG_DEPTH):>8} {'prec':>6} {'found none':>9}")
+    print(f"\n{'group':22} {'n':>4} {'recall':>7} {'lenient':>8} {'R@20':>6} {'nDCG@' + str(NDCG_DEPTH):>8} {'prec':>6} {'F1':>5} {'F2':>5} {'found none':>9}")
     for group in sorted({row["group"] for row in rows}):
         summary([row for row in rows if row["group"] == group], group)
     summary(rows, "ALL HELD-OUT" if held_out else "ALL DEVELOPMENT" if held_ids else "ALL")
