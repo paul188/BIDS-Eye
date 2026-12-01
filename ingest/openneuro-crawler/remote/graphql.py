@@ -26,7 +26,7 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from db.db import async_session_maker
-from db.models import BIDSDataset, BIDSObject, BIDSParticipant
+from db.models import BIDSDataset, BIDSObject, BIDSParticipant, dataset_type_of
 from remote.openneuro_metadata import (
     METADATA_SELECTION,
     OpenNeuroAPIError,
@@ -162,7 +162,7 @@ async def _upsert_dataset(
             description=description,
             name=name,
             bids_version=bids_version,
-            dataset_type="raw",
+            dataset_type=dataset_type_of(description).value,
             source_type="openneuro_graphql",
             accession_id=accession_id,
             remote_url=remote_url,
@@ -174,6 +174,7 @@ async def _upsert_dataset(
                 "description":      pg_insert(BIDSDataset).excluded.description,
                 "name":             pg_insert(BIDSDataset).excluded.name,
                 "bids_version":     pg_insert(BIDSDataset).excluded.bids_version,
+                "dataset_type":     pg_insert(BIDSDataset).excluded.dataset_type,
                 "source_type":      pg_insert(BIDSDataset).excluded.source_type,
                 "remote_url":       pg_insert(BIDSDataset).excluded.remote_url,
                 "authors":          pg_insert(BIDSDataset).excluded.authors,
