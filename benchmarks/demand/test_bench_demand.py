@@ -36,7 +36,7 @@ SPLITTER = HashSplit(dev=100, validation=0, test=0, salt="demand.gold")
 PAGE = 20
 
 sys.path.insert(0, str(HERE.parent / "recall"))
-from eval_recall import decided, ndcg  # noqa: E402
+from eval_recall import average_precision, decided, f_score, ndcg, precision_at_page  # noqa: E402
 
 
 def score_request(truth: Dict[str, Any], result: Optional[Dict[str, Any]],
@@ -70,6 +70,8 @@ def score_request(truth: Dict[str, Any], result: Optional[Dict[str, Any]],
         "unread_first": unread[:20],
         "in_first_page": len(set(returned[:PAGE]) & relevant),
         "ndcg": ndcg(returned, relevant, partial),
+        "average_precision": average_precision(returned, relevant),
+        "precision_at_20": precision_at_page(returned, relevant, judged),
     }
     if result.get("error"):
         summary["error"] = result["error"]
@@ -78,6 +80,9 @@ def score_request(truth: Dict[str, Any], result: Optional[Dict[str, Any]],
     if not relevant:
         return Item(truth["id"], ok=not returned, result=summary, expected=expected, score=None)
     recall = len(found) / len(relevant)
+    precision = len(found) / judged_returned if judged_returned else None
+    summary["f1"] = f_score(precision, recall)
+    summary["f2"] = f_score(precision, recall, beta=2)
     return Item(truth["id"], ok=recall == 1.0, result=summary, expected=expected, score=recall)
 
 
@@ -104,6 +109,12 @@ def _metrics(items: List[Item]) -> Dict[str, float]:
         out["ndcg_at_10"] = mean(ndcgs)
     if precision:
         out["precision"] = mean(precision)
+    # Unlike precision, F and average precision count a request that returned nothing (as 0).
+    for name, key in (("f1", "f1"), ("f2", "f2"), ("map", "average_precision"),
+                      ("precision_at_20", "precision_at_20")):
+        values = [i.result[key] for i in scored if i.result.get(key) is not None]
+        if values:
+            out[name] = mean(values)
     return out
 
 
@@ -192,6 +203,44 @@ def test_metrics_match_eval_recall() -> None:
     items = [score_request(GOLD, {"returned": ["x", "a"]}), score_request(GOLD, {"returned": ["a", "b"]})]
     got = _metrics(items)
     assert got["recall"] == 0.75 and got["precision"] == 0.75 and got["all_found"] == 0.5
+
+
+def test_f_joins_precision_and_recall() -> None:
+    assert f_score(0.5, 0.5) == 0.5
+    assert f_score(1.0, 0.5) == pytest.approx(2 / 3)
+    # F2 counts recall more: high recall with low precision beats the reverse.
+    assert f_score(0.25, 1.0, beta=2) > f_score(1.0, 0.25, beta=2)
+    assert f_score(0.25, 1.0) == f_score(1.0, 0.25)
+
+
+def test_f_is_zero_when_nothing_right_was_returned() -> None:
+    assert f_score(None, 0.0) == 0.0            # returned nothing
+    assert f_score(0.0, 0.0) == 0.0             # returned only wrong datasets
+    assert f_score(0.5, None) is None           # no right dataset exists
+    nothing = score_request(GOLD, {"returned": []})
+    assert nothing.result["f1"] == 0.0 and nothing.result["f2"] == 0.0
+    # The average keeps that request; the precision average drops it.
+    got = _metrics([nothing, score_request(GOLD, {"returned": ["a", "b"]})])
+    assert got["f1"] == 0.5 and got["precision"] == 1.0
+
+
+def test_average_precision_rewards_right_datasets_early() -> None:
+    relevant = {"a", "b"}
+    assert average_precision(["a", "b", "x"], relevant) == 1.0
+    assert average_precision(["x", "a", "b"], relevant) == pytest.approx((1 / 2 + 2 / 3) / 2)
+    assert average_precision(["a"], relevant) == 0.5        # b was never returned
+    assert average_precision([], relevant) == 0.0
+    assert average_precision(["a"], set()) is None
+
+
+def test_first_page_precision_counts_judged_datasets_only() -> None:
+    item = score_request(GOLD, {"returned": ["x", "a", "zz"]})   # zz was never judged
+    assert item.result["precision_at_20"] == 0.5
+    assert score_request(GOLD, {"returned": []}).result["precision_at_20"] is None
+    by_rule = {**GOLD, "method": "structural"}
+    assert score_request(by_rule, {"returned": ["x", "a", "zz"]}).result["precision_at_20"] == pytest.approx(1 / 3)
+    # Only the first page counts: 20 wrong datasets push the right one off it.
+    assert precision_at_page(["x"] * 20 + ["a"], {"a"}, None) == 0.0
 
 
 def test_a_run_file_must_say_which_code_ran() -> None:
