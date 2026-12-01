@@ -119,14 +119,16 @@ database is. Their result file says which code ran, which recording or live mode
 and the state of the database. Score it on any machine:
 
 ```
-python -m pytest benchmarks/demand --bench --demand-run result.json            # dev split
+python -m pytest benchmarks/demand --bench --demand-run result.json            # all requests
 python -m pytest benchmarks/demand --bench --demand-run result.json --record   # and log it
 ```
 
-Each request is one case; its score is its recall. The requests are split by id
-(`HashSplit`, salt `demand.gold`: 42 dev, 18 validation, 9 test); `--split` picks
-one. The run is compared with the last logged run of the same split and the same
-recording (or live models). The test fails when a request finds fewer right datasets than
+Each request is one case; its score is its recall. All 69 requests form one
+development collection, with no validation or test split: search changes before
+2026-11-30 were tuned on all of them (fixes name qx09, qp05 and qf01, for
+example), and 9 or 18 requests are too few for a stable score. An unbiased test
+set needs new requests, at least 50, collected after a fixed date. The run is
+compared with the last logged run of the same recording (or live models). The test fails when a request finds fewer right datasets than
 there, and lists the requests whose results changed. The averages match
 `../../recall/eval_recall.py score` (checked on the 2026-11-18 replays). A result file
 written before 2026-11-30 does not say which code ran and is refused.
