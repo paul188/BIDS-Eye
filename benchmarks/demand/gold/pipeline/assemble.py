@@ -141,7 +141,7 @@ def exact_label(q, acc, d):
         if not lab and spec.TASK_BOLD(d) and not tr: lab = "unknown"          # task runs without a recorded TR
     if qid.startswith("qf11") and not lab and any("fmriprep" in x for x in deriv_dirs(acc)): lab = "relevant"
     if qid.startswith("qx06") and not lab and any("mriqc" in x for x in deriv_dirs(acc)): lab = "relevant"
-    if qid.startswith(("qf18", "qf25")) and not lab:
+    if qid.startswith(("qf18", "qf25")) and lab != "relevant":
         if q["must"](d) and any(re.search(r"fmriprep|xcp|cpac|c-pac|halfpipe|tedana|aroma", x) for x in deriv_dirs(acc)): lab = "relevant"
     if qid.startswith("qx11"):
         lab = "relevant" if (d.get("n_desc_preproc_bold") or PREPROC_FILES.get(acc) or tree_has(acc, r"desc-preproc_bold\.nii")) else None

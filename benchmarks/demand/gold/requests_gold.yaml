@@ -576,7 +576,7 @@ requests:
     read by an LLM judge, reviewed
   counts:
     relevant: 417
-    partially_relevant: 201
+    partially_relevant: 252
     unsure: 2
     relevant_not_in_catalogue: 26
     read_by_judge: 302
@@ -623,7 +623,7 @@ requests:
     read by an LLM judge, reviewed
   counts:
     relevant: 127
-    partially_relevant: 62
+    partially_relevant: 80
     unsure: 0
     relevant_not_in_catalogue: 7
     read_by_judge: 118

@@ -158,11 +158,25 @@ add(id="qf17_language_fmri_and_dti", method="mixed", must=lambda d: BOLD(d) and 
     partially_if=None, pool_all_must=True)
 
 PREPROC_PIPES = {"fmriprep", "xcpd", "c-pac", "cpac", "halfpipe", "fmripost", "nilearn", "ciftify", "hcp", "aroma", "tedana"}
+# Derivative names that may hold processed fMRI; any of them keeps the MRIQC-only rule silent.
+MAYBE_PREPROC = re.compile(r"fmriprep|xcp|preproc|pre-proc|cpac|c-pac|halfpipe|aroma|tedana|fmripost|ciftify|hcp|denois|clean|nilearn|^func|bold|rs_fmri|timeseries|afni|spm_?pre|fsl|feat|^derivatives?$|^unspecified$")
+SAYS_PREPROC_T = r"pre-?processed|fmriprep|minimally processed|preproc\b|denois"
+
+def _preproc_label(d, text, must):
+    """relevant: a preprocessing pipeline's outputs; partial: only MRIQC, and the text never speaks of preprocessed data."""
+    if not must(d):
+        return None
+    pipes = DERIV(d)
+    if pipes & PREPROC_PIPES:
+        return "relevant"
+    qc_only = "mriqc" in pipes and not any(MAYBE_PREPROC.search(p) for p in pipes) and not d.get("n_desc_preproc_bold")
+    return "partial" if qc_only and not re.search(SAYS_PREPROC_T, text, re.I) else None
+
 for qid, extra_must, crit in (
         ("qf18_preprocessed_fmri_ml", BOLD, "Preprocessed fMRI data are available for the dataset: fMRIPrep, XCP-D or another preprocessing output inside the dataset or as its OpenNeuro Derivatives companion."),
         ("qf25_preprocessed_rs_fmri", REST_BOLD, "Resting-state fMRI for which preprocessed data are available (inside the dataset or as OpenNeuro Derivatives).")):
     add(id=qid, method="mixed", must=extra_must,
-        exact=lambda d, m=extra_must: "relevant" if m(d) and (DERIV(d) & PREPROC_PIPES) else None,
+        exact=lambda d, text, m=extra_must: _preproc_label(d, text, m), exact_text=True,
         relevant_if=crit, partially_if="The fMRI was preprocessed according to the README, but only raw data are shared; or only quality-control outputs (MRIQC) or FreeSurfer surfaces exist.",
         text=[PREPROC_T], needs_deriv_review=True)
 
