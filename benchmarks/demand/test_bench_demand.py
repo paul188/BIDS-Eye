@@ -36,11 +36,15 @@ SPLITTER = HashSplit(dev=100, validation=0, test=0, salt="demand.gold")
 PAGE = 20
 
 sys.path.insert(0, str(HERE.parent / "recall"))
-from eval_recall import average_precision, f_score, ndcg, precision_at_page  # noqa: E402
+from eval_recall import average_precision, decided, f_score, ndcg, precision_at_page  # noqa: E402
 
 
-def score_request(truth: Dict[str, Any], result: Optional[Dict[str, Any]]) -> Item:
-    """One request: what the search found against the gold answer."""
+def score_request(truth: Dict[str, Any], result: Optional[Dict[str, Any]],
+                  catalogue: Optional[set] = None) -> Item:
+    """One request: what the search found against the gold answer.
+
+    catalogue: the datasets the gold covers (requests_truth.json names them).
+    """
     relevant = set(truth["relevant"])
     partial = set(truth.get("partially_relevant", []))
     not_relevant = set(truth.get("not_relevant", []))
@@ -51,21 +55,23 @@ def score_request(truth: Dict[str, Any], result: Optional[Dict[str, Any]]) -> It
     returned: List[str] = result.get("returned") or []
     found = [a for a in returned if a in relevant]
     wrong = [a for a in returned if a in not_relevant]
-    # As eval_recall.py: precision over the returned datasets someone judged
-    # (all of them when the answer was decided by a rule on recorded facts).
-    judged = relevant | partial | not_relevant | set(truth.get("unsure", []))
-    judged_returned = sum(a in judged or truth.get("method") == "structural" for a in returned)
+    # As eval_recall.py: precision over the returned datasets whose label is
+    # known. A dataset nobody has read for the request counts neither way.
+    judged = decided(truth, catalogue)
+    unread = [a for a in returned if judged is not None and a not in judged]
+    judged_returned = len(returned) - len(unread)
     summary = {
         "returned": len(returned),
         "missed": sorted(relevant - set(found)),
         "wrong": len(wrong),             # returned, but judged not relevant
         "wrong_first": wrong[:20],
         "judged_returned": judged_returned,
+        "unread": len(unread),           # returned, label not known: read them (gold/full_read)
+        "unread_first": unread[:20],
         "in_first_page": len(set(returned[:PAGE]) & relevant),
         "ndcg": ndcg(returned, relevant, partial),
         "average_precision": average_precision(returned, relevant),
-        "precision_at_20": precision_at_page(
-            returned, relevant, None if truth.get("method") == "structural" else judged),
+        "precision_at_20": precision_at_page(returned, relevant, judged),
     }
     if result.get("error"):
         summary["error"] = result["error"]
@@ -95,7 +101,8 @@ def _metrics(items: List[Item]) -> Dict[str, float]:
     out = {"recall": mean(i.score for i in scored),
            "all_found": sum(i.ok for i in scored) / len(scored),
            "found_none": float(sum(i.score == 0 for i in scored)),
-           "errors": float(sum("error" in (i.result or {}) for i in items))}
+           "errors": float(sum("error" in (i.result or {}) for i in items)),
+           "unread_returned": float(sum(i.result.get("unread", 0) for i in items if i.result))}
     if first_page:
         out["recall_at_20"] = mean(first_page)
     if ndcgs:
@@ -140,12 +147,14 @@ def test_demand(record, request) -> None:
     data = json.loads(Path(run_file).read_text())
     meta = data.get("meta") or {}
     results = {r["id"]: r for r in data["results"]}
-    truth = json.loads(TRUTH.read_text())["queries"]
+    gold = json.loads(TRUTH.read_text())
+    truth = gold["queries"]
+    catalogue = set(gold.get("catalogue") or []) or None
 
     rec = record("demand.gold", data=TRUTH, splitter=SPLITTER,
                  switches={"rerank": bool(meta.get("rerank_enabled"))}, **run_state(meta))
     for qid in rec.select(sorted(truth), key=str):
-        rec.add(score_request({"id": qid, **truth[qid]}, results.get(qid)))
+        rec.add(score_request({"id": qid, **truth[qid]}, results.get(qid), catalogue))
     outcome = rec.finish(_metrics(rec.items))
     assert outcome.run.items > 0
     if outcome.comparison.regressed:
@@ -164,6 +173,18 @@ def test_a_request_scores_its_recall() -> None:
     assert item.result["missed"] == ["b"] and item.result["wrong"] == 1
     assert item.result["judged_returned"] == 2      # zz was never judged
     assert score_request(GOLD, {"returned": ["b", "a"]}).ok
+
+
+def test_an_unread_dataset_counts_neither_way() -> None:
+    item = score_request(GOLD, {"returned": ["a", "zz"]})
+    assert item.result["unread"] == 1 and item.result["wrong"] == 0
+    assert _metrics([item])["precision"] == 1.0 and _metrics([item])["unread_returned"] == 1
+
+
+def test_a_rule_decides_only_the_datasets_of_the_gold_catalogue() -> None:
+    rule = {"id": "q3", "relevant": ["a"], "method": "structural"}
+    assert score_request(rule, {"returned": ["a", "new"]}, catalogue={"a", "b"}).result["unread"] == 1
+    assert score_request(rule, {"returned": ["a", "new"]}).result["unread"] == 0
 
 
 def test_a_request_missing_from_the_run_counts_as_nothing_found() -> None:

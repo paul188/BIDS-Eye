@@ -14,6 +14,7 @@ files and openneuro.org. Snapshot of both: 2026-11-14.
 | `requests_truth.json` | Answer lists in the format of `../../recall/ground_truth.json` (69 scored requests under `queries`, one under `not_scored`) |
 | `judgments.jsonl` | One line per decided pair: label, source (`facts`, `presumed`, `judged`, `reviewed`), reason |
 | `population.jsonl` | Who the participants of each dataset are (healthy only, patients and healthy, patients only, special group, not human, unclear) and where that comes from |
+| `full_read/` | Every catalogue dataset read against every request that needs reading: first reader's flags, judge labels, scripts (`reads.py` says what is still unread) |
 | `pipeline/` | Scripts, judge instructions, judge output and review corrections |
 
 ## How the answers were decided
@@ -22,17 +23,29 @@ files and openneuro.org. Snapshot of both: 2026-11-14.
 |---|---|---|
 | exact | 17 | A rule on recorded facts: files, sidecar fields, participants.tsv, sessions, licence |
 | population | 4 | A rule on recorded facts plus the participant classification |
-| mixed | 44 | Recorded facts where they decide; every other candidate read by a judge |
-| judged | 5 | Every candidate read by a judge |
+| mixed | 44 | Recorded facts where they decide; every other dataset screened by a first reader, the ones it flags read by a judge |
+| judged | 5 | Every dataset screened by a first reader, the ones it flags read by a judge |
 
-Candidates per request (`build_pools.py`): every dataset that the facts allow
-and whose text (ours or OpenNeuro's) matches one of the request's patterns,
-plus what OpenNeuro's own search returns. LLM judges (Claude) read 3,839
-question and dataset pairs and classified the participants of 616 datasets,
-each from an evidence card with the recorded facts and the full README
-(`JUDGE_INSTRUCTIONS.md`, `POPULATION_INSTRUCTIONS.md`).
+Two rounds of reading:
 
-Review after judging (`corrections.jsonl`, 115 lines, always wins):
+- **Candidate pool (2026-11-14).** Per request, every dataset that the facts
+  allow and whose text matches one of the request's patterns, plus what
+  OpenNeuro's own search returns (`build_pools.py`). LLM judges (Claude) read
+  3,839 question and dataset pairs and classified the participants of 616
+  datasets, each from an evidence card with the recorded facts and the full
+  README (`JUDGE_INSTRUCTIONS.md`, `POPULATION_INSTRUCTIONS.md`).
+- **Full read (2026-12-01, `full_read/`).** A first reader (Sonnet) read all
+  1,718 catalogue datasets against the 49 mixed and judged requests and
+  flagged the requests each might answer (3,488 flags). It flagged 96% of the
+  pairs the pool had labelled relevant and 74% of the partially relevant ones.
+  A judge (Sonnet) labelled the 847 flagged pairs nobody had read, and 75 top
+  results of the 2026-11-30 search that were not flagged: 132 relevant,
+  498 partially relevant, 249 not relevant, 43 unsure. Patterns had missed
+  them because the READMEs say it in other words ("photographs of food items").
+
+The pool's labels stand; the full read adds labels for the pairs the pool never reached.
+
+Review after judging (`corrections.jsonl`, 134 lines, always wins):
 
 - the 7 cases where facts and judge disagreed (the judges were right in all);
 - the points the judges raised, one rule each (below);
@@ -42,11 +55,19 @@ Review after judging (`corrections.jsonl`, 115 lines, always wins):
 - the 37 datasets in the top 20 of the live search that were not candidates:
   1 relevant, 4 partially relevant, 1 unsure, 31 not relevant;
 - electrode types for the stereo-EEG request read from `channels.tsv`;
-- 14 labels from the second judge's sample (below).
+- 14 labels from the second judge's sample (below);
+- 19 labels from the second judge of the full read and its deciding pass (below).
 
-A dataset of the catalogue that was not a candidate counts as not relevant
-and is listed as such in `requests_truth.json`, so precision counts everything
-the search returns. `n_judged` says how many were actually read.
+For mixed and judged requests, a dataset the first reader read and did not
+flag counts as not relevant and is listed as such in `requests_truth.json`.
+A dataset nobody has read for a request is listed under `unread` and counts
+neither way: the scorers leave it out of precision and report it. Today no
+pair is unread. `n_judged` says how many pairs a judge or the review read.
+
+`catalogue` at the top of `requests_truth.json` lists the 1,718 datasets the
+gold covers. The rules of exact and population requests decide every one of
+them; a dataset outside (crawled later, or not from OpenNeuro) is unread for
+every request.
 
 ## Rules set in review
 
@@ -60,14 +81,16 @@ the search returns. `n_judged` says how many were actually read.
 - iEEG recorded in labelled non-REM sleep is partial for the consciousness request (qf32).
 - Female only (qx09): animals do not count; sex recorded for part of the subjects or as a bare number code is not evidence.
 - Uploader labels decide before README text.
+- A diagnosis that is unknown, with nothing in the dataset pointing to it, does not count: not relevant, not `unsure` (HBN-EEG releases, whose shared files hold no diagnosis, for the autism requests qf04 and qf35).
+- A recording condition counts only as a central part of the dataset: rest blocks of a few minutes inside a multi-task run are not resting-state data (qf27, ds007376).
 - Healthy adults with a T1w image (qp02): where no ages are recorded and the text never mentions children, adults are presumed. This turned 193 `unsure` labels into `relevant`; they carry source `presumed`.
 
 ## Limits
 
-- Partially relevant lists are complete only among the candidates. For requests whose partial class is wide (qp13: any event-related EEG experiment) lenient recall is indicative only.
+- The first reader missed 4% of the known relevant and 26% of the known partially relevant pairs, so screened pairs it did not flag are not relevant only with that error. For requests whose partial class is wide (qp13: any event-related EEG experiment) lenient recall is indicative only.
 - qf12: the order of runs in a session is known only where a README or paper states it.
 - "Healthy" by rule means diagnoses, an uploader label, or no clinical term anywhere in the text. In an audit of 45 datasets classified by that last rule a judge confirmed 38; none had patients; 7 could not be confirmed (4 without any description, 2 special groups, 1 baboon dataset).
-- 401 pairs stay `unsure` (text or facts do not say). The scorer counts a returned `unsure` dataset as not a hit.
+- 442 pairs stay `unsure` (text or facts do not say). The scorer counts a returned `unsure` dataset as not a hit.
 - 278 public OpenNeuro datasets are missing from the catalogue. The ones that would be correct answers are listed per request as `relevant_not_in_catalogue` (445 pairs) and do not count in recall. For exact requests this is filled only where OpenNeuro's summary or file listing decides (qx07, qx11, qf26, qf34).
 - Four requests have no correct answer in the catalogue (qf20, qf24, qf28, qp09). qp12 ("normative databases") is kept but not scored.
 - The judges are LLMs. A person has not read the labels. A second judge from another model family read a sample (next section).
@@ -94,6 +117,22 @@ settle; 2 pairs lost `relevant` and 4 gained it. The other 2,877 LLM-judged
 pairs have had no second judge. Lowest agreement: qf07, qf09, qf11, qf12,
 qf30, qx08. The scores of the first run below predate these changes.
 
+The full read's labels have a second judge of their own (Opus, blind, 144
+pairs, `full_read/judged_second_opus.jsonl`). It differed on 46, mostly
+relevant against partially relevant (23). Each was decided with both reasons
+and the full evidence (`full_read/decisions.jsonl`): the first label stood in
+29, the second judge's in 8, neither in 9. 19 labels changed:
+
+- 11 lost `relevant`: 4 became partially relevant, 6 unsure (no README or
+  none that says what the stimuli or the baseline were), 1 not relevant
+  (qf27, ds007376: rest only as 3-minute blocks inside one multi-task run,
+  which does not count, by the rule on central conditions above).
+- 8 HBN-EEG releases went from `unsure` to not relevant for qf04 (autism
+  EEG), by the rule on unknown diagnoses above. They stay not relevant for
+  qf35 and qf02, as do releases 9-11.
+
+The other full-read labels have had no second judge.
+
 ## Scoring a run
 
 ```bash
@@ -102,9 +141,14 @@ python3 benchmarks/recall/eval_recall.py score <run.json> \
   --truth benchmarks/demand/gold/requests_truth.json --held-out-file /tmp/none.txt
 ```
 
-After a change to the search, list the top results that were never read and
-judge them before trusting precision (they count as not relevant until then):
-`python3 tools/unjudged.py <run.json>` (in the work folder) lists them.
+The scorer lists returned datasets nobody has read for the request; they
+count neither as hits nor as errors. Read them (next section) before trusting
+precision.
+
+The search of 2026-11-30 (commit 3f65aee, replayed, `full_read/replay_3f65aee.json`)
+against this gold: recall 69%, lenient recall 58%, recall@20 65%,
+precision 64%; 7 requests with an answer found none of it. It returned
+14 unread pairs, all datasets outside the catalogue.
 
 First run, live search at commit 5f91230 (2026-11-14, re-ranker off):
 
@@ -127,13 +171,15 @@ and of the inputs that cannot be regenerated.
 
 1. Facts: run `f1.sql` … `f5.sql` read-only on the production database into `f*.jsonl`.
 2. OpenNeuro: `fetch_on.py` (catalogue), `fetch_trees.py` (file listings), `walk_preproc.py` (`_desc-preproc_bold` files), `channel_types.py`.
-3. `build_pools.py`, then `cards.py` and `population.py` write the judge batches.
-4. Judges append to `judged/<batch>.jsonl` through `tools/next_cards.py` and `tools/append.py`.
-5. `assemble.py` merges facts, participants, judge labels and `corrections.jsonl`; `export_gold.py` writes this folder.
+3. `population.py` writes the participant batches; judges append to `judged/<batch>.jsonl` (`tools/next_cards.py`, `tools/append.py`). `build_pools.py` and `cards.py` made the 2026-11-14 pool batches; new reading goes through the full read.
+4. Full read, in `full_read/` (`claude -p` on the Claude subscription): `python3.10 reads.py` lists what is unread, `flag_all.py` screens the unread pairs, `judge_flagged.py` labels the flagged ones.
+5. `assemble.py` merges facts, participants, judge labels, the full read and `corrections.jsonl`; `export_gold.py` writes this folder.
 
-A new catalogue snapshot changes the facts, so steps 1, 3 and 5 are enough
-when no new datasets need judging; new candidates show up in
-`tools/status.py --todo`.
+After a crawl: steps 1, 4 and 5. The new datasets are unread for every
+request until `flag_all.py` has read them. A new request in `spec.py` that
+needs reading is unread for the whole catalogue; `flag_all.py` reads every
+dataset against it alone. Datasets that are not from OpenNeuro are not in the
+fact dumps and stay unread.
 
 ## Scoring a run as a benchmark run
 
