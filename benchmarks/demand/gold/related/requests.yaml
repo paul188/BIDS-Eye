@@ -39,7 +39,9 @@ queries:
   not_codes: [adhd, autism_spectrum_disorder, fragile_x_syndrome, prosopagnosia]
 - id: qr05_schizophrenia_related
   question: schizophrenia and related disorders
-  codes: [schizophrenia, schizophrenia_with_avh, schizophrenia_without_avh]
+  codes: [schizophrenia, schizophrenia_with_avh, schizophrenia_without_avh, first_episode_psychosis,
+          clinical_high_risk_psychosis, schizoaffective_disorder, schizophreniform_disorder,
+          brief_psychotic_disorder, delusional_disorder]
   # Psychotic mania belongs to the spectrum only in part.
   partial_codes: [bipolar_disorder]
   not_codes: [eating_disorder, anxiety_disorder, somatoform_disorder,

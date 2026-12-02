@@ -135,3 +135,12 @@ def test_no_relatives_from_a_grandparent() -> None:
 def test_fields_without_links_and_unknown_codes() -> None:
     assert relatives("sex", "female") == []
     assert relatives("diagnosis", "no_such_code") == []
+
+
+def test_psychosis_group() -> None:
+    # Schizophrenia's relatives are the psychotic disorders, not every
+    # psychiatric disorder (eating, anxiety, personality disorders).
+    found = relatives("diagnosis", "schizophrenia")
+    assert {"schizoaffective_disorder", "first_episode_psychosis",
+            "clinical_high_risk_psychosis"} <= set(found)
+    assert "eating_disorder" not in found and "depression" not in found

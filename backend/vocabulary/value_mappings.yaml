@@ -656,11 +656,177 @@ diagnosis:
     - term: psychiatric issues
       type: 1
     is_group: true
+  psychotic_disorders:
+    label: psychotic disorder
+    is_group: true
+    broader:
+    - psychiatric_disorder
+    description: Schizophrenia spectrum and other psychotic disorders (MeSH F03.700),
+      with people at clinical high risk of psychosis.
+    synonyms:
+    - term: psychotic disorders
+      type: 1
+    - term: psychotic disorder
+      type: 1
+    - term: psychosis
+      type: 1
+    - term: psychoses
+      type: 1
+    - term: psychotic
+      type: 1
+    - term: psychotic patients
+      type: 1
+    - term: psychosis patients
+      type: 1
+    - term: schizophrenia spectrum and other psychotic disorders
+      type: 1
+    - term: schizophrenia and other psychotic disorders
+      type: 1
+    - term: psychosis spectrum
+      type: 1
+    - term: psychosis spectrum disorders
+      type: 1
+    - term: non-affective psychosis
+      type: 4
+    - term: nonaffective psychosis
+      type: 4
+  first_episode_psychosis:
+    label: first-episode psychosis
+    standard_code: first_episode_psychosis
+    # Also under schizophrenia: a search for schizophrenia keeps the
+    # first-episode datasets (real request qf01 counts them).
+    broader:
+    - psychotic_disorders
+    - schizophrenia
+    description: A first episode of psychosis, before a lasting diagnosis.
+    synonyms:
+    - term: first episode psychosis
+      type: 1
+    - term: first-episode psychosis
+      type: 1
+    - term: FEP
+      type: 2
+    - term: early psychosis
+      type: 1
+    - term: early-phase psychosis
+      type: 1
+    - term: early phase psychosis
+      type: 1
+    - term: recent-onset psychosis
+      type: 1
+    - term: recent onset psychosis
+      type: 1
+    - term: first-episode psychotic disorder
+      type: 1
+    - term: first episode psychotic disorder
+      type: 1
+    codes:
+    - fep
+    - first_episode_psychosis
+  clinical_high_risk_psychosis:
+    label: clinical high risk for psychosis
+    standard_code: clinical_high_risk_psychosis
+    broader:
+    - psychotic_disorders
+    description: People at clinical high risk of psychosis (attenuated symptoms, at-risk mental state).
+    synonyms:
+    - term: clinical high risk for psychosis
+      type: 1
+    - term: clinical high risk of psychosis
+      type: 1
+    - term: CHR
+      type: 2
+    - term: CHR-P
+      type: 2
+    - term: ultra high risk
+      type: 1
+    - term: ultra-high risk
+      type: 1
+    - term: ultra high risk for psychosis
+      type: 1
+    - term: UHR
+      type: 2
+    - term: at-risk mental state
+      type: 1
+    - term: at risk mental state
+      type: 1
+    - term: ARMS
+      type: 2
+    - term: prodromal psychosis
+      type: 1
+    - term: psychosis risk syndrome
+      type: 1
+    - term: attenuated psychosis syndrome
+      type: 4
+    codes:
+    - chr-p
+    - clinical_high_risk_psychosis
+  schizoaffective_disorder:
+    label: schizoaffective disorder
+    standard_code: schizoaffective_disorder
+    broader:
+    - psychotic_disorders
+    description: Schizoaffective disorder (MeSH, under psychotic disorders).
+    synonyms:
+    - term: schizoaffective
+      type: 1
+    - term: schizo-affective disorder
+      type: 1
+    - term: schizoaffective disorders
+      type: 1
+    - term: schizoaffective psychosis
+      type: 1
+    - term: SZA
+      type: 2
+    codes:
+    - schizoaffective
+    - schizoaffective_disorder
+  schizophreniform_disorder:
+    label: schizophreniform disorder
+    standard_code: schizophreniform_disorder
+    broader:
+    - psychotic_disorders
+    description: Schizophreniform disorder (MeSH, under psychotic disorders).
+    synonyms:
+    - term: schizophreniform
+      type: 1
+    - term: schizophreniform disorders
+      type: 1
+    - term: schizophreniform psychosis
+      type: 1
+  brief_psychotic_disorder:
+    label: brief psychotic disorder
+    standard_code: brief_psychotic_disorder
+    broader:
+    - psychotic_disorders
+    description: "Brief psychotic disorder (MeSH: brief reactive psychosis)."
+    synonyms:
+    - term: brief reactive psychosis
+      type: 1
+    - term: brief reactive psychoses
+      type: 1
+    - term: acute and transient psychotic disorder
+      type: 1
+    - term: ATPD
+      type: 2
+  delusional_disorder:
+    label: delusional disorder
+    standard_code: delusional_disorder
+    broader:
+    - psychotic_disorders
+    description: "Delusional disorder (MeSH: paranoid disorders)."
+    synonyms:
+    - term: delusional disorders
+      type: 1
+    - term: paranoid disorder
+      type: 0
+    - term: paranoid disorders
+      type: 0
   schizophrenia:
     label: schizophrenia
     standard_code: schizophrenia
     broader:
-    - psychiatric_disorder
+    - psychotic_disorders
     description: Schizophrenia spectrum disorder
     synonyms:
     - term: SCHIZ
@@ -693,18 +859,10 @@ diagnosis:
       type: 4
     - term: SCZD
       type: 2
-    - term: non-affective psychosis
-      type: 5
     - term: schizophrenic
       type: 1
     - term: schizophrenic patients
       type: 1
-    - term: psychotic disorder
-      type: 5
-    - term: psychosis
-      type: 5
-    - term: psychotic
-      type: 5
     codes:
     - schizophrenia
     - schz

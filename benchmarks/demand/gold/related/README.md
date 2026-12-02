@@ -12,11 +12,12 @@ the related ones.
 | qr02 depression and similar disorders | depression, MDD, unipolar, bipolar | schizophrenia, ADHD, autism |
 | qr03 Parkinson's and related movement disorders | PD, de novo PD, PD-MCI, synucleinopathy, dystonia | dementias, MS |
 | qr04 dyslexia or similar learning disorders | dyslexia, dyscalculia, spelling deficits | ADHD, autism |
-| qr05 schizophrenia and related disorders | schizophrenia (bipolar partial) | anxiety, eating, personality disorders |
+| qr05 schizophrenia and related disorders | the psychotic disorders (bipolar partial) | anxiety, eating, personality disorders |
 | qr06 ALS and related motor neuron diseases | ALS, motor neuron disease | Parkinson's, AD, MS |
 
-qr05 is expected to show too many results: the vocabulary has no psychosis
-group, so schizophrenia's nearest parent is every psychiatric disorder.
+qr05 checks the psychosis group (value_mappings.yaml psychotic_disorders,
+added 2026-12-02): before it, schizophrenia's nearest parent was every
+psychiatric disorder.
 
 ## Files
 
