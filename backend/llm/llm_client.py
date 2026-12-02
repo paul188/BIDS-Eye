@@ -70,11 +70,6 @@ log = logging.getLogger(__name__)
 
 DEFAULT_CONFIG_PATH = Path(__file__).resolve().parent / "llm_config.yaml"
 
-# Read before llm_config.yaml existed; now they do nothing.
-_LEGACY_ENV = ("GEMINI_MODEL_CASCADE", "ANTHROPIC_FALLBACK_MODEL", "GEMINI_SEED",
-               "GEMINI_CALL_TIMEOUT_SECONDS", "ANTHROPIC_CALL_TIMEOUT_SECONDS",
-               "GEMINI_BUDGET_SECONDS", "GEMINI_RESERVE_SECONDS")
-
 
 class LLMAllFailedError(Exception):
     """Raised when every tier in the cascade fails."""
@@ -244,10 +239,6 @@ def config() -> LLMConfig:
     global _config
     if _config is None:
         _config = load_config()
-        stale = [n for n in _LEGACY_ENV if os.getenv(n)]
-        if stale:
-            log.warning("llm_client: %s set but ignored; models, seed and timeouts are in %s",
-                        ", ".join(stale), _config.source)
     return _config
 
 
