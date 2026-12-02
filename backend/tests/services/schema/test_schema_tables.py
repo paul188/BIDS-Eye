@@ -19,8 +19,8 @@ from services.schema.tables import About, TextKind
 
 def test_every_declared_table_says_what_it_is_about() -> None:
     declared = {value for value in vars(tables).values() if isinstance(value, Table)}
-    assert declared == set(tables.CATALOGUE_TABLES)
-    assert set(tables.TABLE_ABOUT) == {table.name for table in declared}
+    assert declared == set(tables.CATALOGUE_TABLES) | set(tables.INDEXING_TABLES)
+    assert set(tables.TABLE_ABOUT) == {table.name for table in tables.CATALOGUE_TABLES}
 
 
 def test_every_search_vector_says_which_text_it_holds() -> None:

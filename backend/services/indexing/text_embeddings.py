@@ -40,11 +40,12 @@ import text_sources
 from sqlalchemy import bindparam, text
 from sqlalchemy.dialects.postgresql import ARRAY, REAL
 
-from services.schema.check import MissingSchemaError
+from services.schema import tables
+from services.schema.check import check_schema
 
 log = logging.getLogger(__name__)
 
-TABLE = "bids_text_embeddings"
+TABLE = tables.text_embeddings.name
 
 # A small general sentence model (384 dimensions). BioLORD and SapBERT, which
 # the vocabulary retriever uses, are trained on concept names, not sentences.
@@ -102,10 +103,6 @@ class _Pending:
     sha: str
 
 
-async def _table_exists(conn: Any) -> bool:
-    return bool((await conn.execute(text(f"SELECT to_regclass('{TABLE}') IS NOT NULL"))).scalar())
-
-
 async def run(conn: Any, embedder: Embedder, accessions: Optional[Sequence[str]] = None, *,
               force: bool = False, batch_size: int = 64) -> Counter:
     """Embed the texts of EMBEDDED_TEXT whose stored vector is missing or was
@@ -114,8 +111,7 @@ async def run(conn: Any, embedder: Embedder, accessions: Optional[Sequence[str]]
 
     Returns counts: embedded, unchanged, removed, empty.
     """
-    if not await _table_exists(conn):
-        raise MissingSchemaError(f"missing table {TABLE}: run `alembic upgrade head` in backend/ first")
+    await check_schema(conn, (tables.text_embeddings,))
     sources = [source.column for source in text_sources.EMBEDDED_TEXT]
     where, params = "", {}
     if accessions:
