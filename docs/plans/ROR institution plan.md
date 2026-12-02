@@ -1,7 +1,7 @@
 # Plan: one name per institution, through ROR
 
-Status on 2026-12-02: step 1 done on branch `local-ror-registry` (not merged,
-not deployed). Steps 2–5 open.
+Status on 2026-12-02: steps 1 and 2 done on branch `local-ror-registry` (not
+merged, not deployed). Steps 3–5 open.
 
 ## The problem
 
@@ -72,24 +72,44 @@ Where local and online disagree (8 names), local is better or more precise:
 the McConnell centre in Montreal. `CHIBA_UNIV_HOSPITAL` goes to the hospital,
 not the university.
 
-## Step 2: check the old online matches before keeping them
+## Step 2: check the old online matches before keeping them (done)
 
-`match_all()` keeps the old online match when no local rule matches (128 names,
-230 pairs). Some of these are wrong:
+`match_all()` keeps the old online match when no local rule matches (128
+names, 230 pairs). Some of these were wrong:
 
 - `UCSB Brain Imaging Center`, `dartmouth_brain_imaging_center` → "Imaging Center"
-- `Nortwestern_University`, `CAMRI, Nortwestern University` → "Eastern University"
+- `Nortwestern_University` → "Eastern University"
 - `Paul Sabatier University` → "RK University"
-- `Princeton_University_-_Neuroscience_Institute` → "Neuroscience Institute"
+- `Royal Holloway University` → "Royal Ottawa Mental Health Centre"
 
-- [ ] Keep an old match only if the ROR name shares a distinctive word with the
-      raw name (generic words like university, institute, center removed, as
-      in `institution_index`). Otherwise drop it to `ror_id ''`.
-- [ ] Count again how many of the 128 survive. Look at the dropped ones by hand.
+Now an old match is kept only if the ROR name shares a word with the raw name
+that says which place it is (`shares_a_word`: generic words like university,
+institute, center don't count, and neither do words many places share like
+royal, general, western, cancer). Otherwise it becomes `ror_id ''`.
+
+Names are also split at ` - ` now, so `Princeton_University_-_Neuroscience_Institute`
+finds Princeton University instead of keeping the generic "Neuroscience
+Institute".
+
+The check dropped some right matches too (`NIH Clinical Center`, `Penn State
+SLEIC`, `Deutsches_Primatenzentrum_GmbH`); those and a few wrong ones went into
+`site_aliases.yaml` (11 entries).
+
+Result on the 830 scan names:
+
+| | names | pairs |
+|---|---|---|
+| matched locally (exact name or YAML) | 323 | 848 |
+| old online match kept after the check | 84 | 127 |
+| old online match dropped (all 18 checked by hand: wrong) | 18 | 32 |
+| unmatched | 405 | 568 |
+
+So 975 of 1,575 pairs (62%) have a ROR id, against 643 (41%) on production
+now, and the known wrong ones are gone.
 
 ## Step 3: grow the YAML from the unmatched list
 
-406 names (569 pairs) match nothing. The top 50 cover about a third of the
+405 names (568 pairs) match nothing. The top 50 cover about a third of the
 pairs. Frequent ones: `Institute of Psychology` (9, ambiguous), `BIC` (6,
 ambiguous), `Universite_d_aix_Marseille` (6), `Scannexus` (5), `CNI` (4),
 `Fondation_Campus_Biotech_Geneva` (4), `CHUV` (3), `MGH 7T` (3).

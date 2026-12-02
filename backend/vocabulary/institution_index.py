@@ -235,6 +235,12 @@ def _distinctive(toks: Tokens) -> Tokens:
     return tuple(t for t in toks if t not in _GENERIC_TOKENS and len(t) >= 3 and not t.isdigit())
 
 
+def distinctive_tokens(text: str) -> Tokens:
+    """The words of *text* that say which place it is, not what kind:
+    'University of Oldenburg' → ('oldenburg',); 'Imaging Center' → ()."""
+    return _distinctive(tokens(text))
+
+
 def _same_token(query: str, stored: str) -> Optional[bool]:
     """True: identical. False: one edit apart (long tokens only). None: different."""
     if query == stored:

@@ -31,9 +31,12 @@ environmental centre). ROR also lists short codes as aliases, so a one-word
 name shorter than _MIN_ONE_WORD letters is matched only through
 site_aliases.yaml: 'USC' is an alias of the University of the Sunshine Coast,
 while the scanner sites that say USC are in Los Angeles. 'UGent' and
-'Caltech' still match. A name no rule matches keeps the rows it has (ROR's
-online matching filled them until 2026-11-30), else gets one row with
-ror_id ''.
+'Caltech' still match. A name no rule matches keeps the rows ROR's online matching gave it
+(until 2026-11-30) only where the ROR name shares a word that says which
+place it is (shares_a_word): 'University of Oldenburg' keeps Carl von
+Ossietzky Universität Oldenburg, 'UCSB Brain Imaging Center' loses the
+generic 'Imaging Center' and 'Nortwestern_University' loses Eastern
+University. A name left without a match gets one row with ror_id ''.
 
 Matching is local and cheap, so every run checks every name again: a new
 ROR release or alias also reaches names seen before. post_crawl.py calls
@@ -51,7 +54,7 @@ from typing import Any, Dict, List, Mapping, Optional
 
 import institution_index
 import yaml
-from institution_index import normalize
+from institution_index import distinctive_tokens, normalize
 from sqlalchemy import text
 
 log = logging.getLogger(__name__)
@@ -66,7 +69,8 @@ _ALL_NAMES = text("SELECT name_raw, max(coalesce(ror_id, '')) FROM bids_dataset_
 _REGISTRY_LOADED = text("SELECT EXISTS (SELECT 1 FROM bids_ror_names)")
 _BY_KEY = text("SELECT DISTINCT ror_id FROM bids_ror_names WHERE key = :key AND kind = 'name'")
 _PLACE = text(f"SELECT {', '.join(_PLACE_COLUMNS)} FROM bids_ror_names WHERE ror_id = :ror_id LIMIT 1")
-_HAS_ROWS = text("SELECT EXISTS (SELECT 1 FROM bids_site_places WHERE name_raw = :name)")
+_ROWS = text("SELECT ror_id, coalesce(institution, '') FROM bids_site_places WHERE name_raw = :name")
+_DELETE_ONE = text("DELETE FROM bids_site_places WHERE name_raw = :name AND ror_id = :ror_id")
 _DELETE = text("DELETE FROM bids_site_places WHERE name_raw = :name")
 _INSERT = text(
     "INSERT INTO bids_site_places (name_raw, ror_id, institution, city, region, country, "
@@ -137,15 +141,15 @@ def aliases(path: Path = ALIASES_PATH) -> Dict[str, str]:
 
 def name_keys(name: str) -> List[str]:
     """The keys a site name is looked up by: the whole name, then each part of two
-    words or more; each first as stored, then cleaned (clean_name). None for a
-    placeholder."""
+    words or more (split at ',', ';' and ' - '); each first as stored, then
+    cleaned (clean_name). None for a placeholder."""
     cleaned = clean_name(name)
     if not cleaned:
         return []
     keys: List[str] = []
     for text_ in dict.fromkeys((name, cleaned)):
         whole = normalize(text_)
-        parts = [normalize(part) for part in re.split(r"[,;]", text_)]
+        parts = [normalize(part) for part in re.split(r"[,;]|\s-\s", text_)]
         keys += [whole] + [part for part in parts if " " in part]
     return [key for key in dict.fromkeys(keys) if key]
 
@@ -167,13 +171,29 @@ async def ror_id_for(conn: Any, name: str, given: str, known: Mapping[str, str])
     return None
 
 
+# Words that institution_index counts as distinctive but that too many places
+# share to confirm an old match: 'Royal Holloway University' is not the Royal
+# Ottawa Mental Health Centre.
+_WEAK_WORDS = frozenset({"royal", "general", "western", "eastern", "northern", "southern",
+                         "central", "cancer", "mental", "children", "childrens"})
+
+
+def shares_a_word(name: str, institution: str) -> bool:
+    """True when the ROR *institution* and the site *name* share a word that says
+    which place it is (institution_index.distinctive_tokens). 'University of
+    Oldenburg' and 'Carl von Ossietzky Universität Oldenburg' do;
+    'UCSB Brain Imaging Center' and 'Imaging Center' do not."""
+    words = set(distinctive_tokens(name)) | set(distinctive_tokens(clean_name(name)))
+    return bool((words & set(distinctive_tokens(institution))) - _WEAK_WORDS)
+
+
 async def match_all(conn: Any) -> Dict[str, int]:
     """Match every site name again; see the module docstring."""
     if not (await conn.execute(_REGISTRY_LOADED)).scalar():
         log.warning("bids_ror_names is empty: load a ROR release first (python -m remote.ror_registry)")
         return {"skipped": 1}
     known = aliases()
-    stats = {"names": 0, "matched": 0, "kept": 0, "unmatched": 0}
+    stats = {"names": 0, "matched": 0, "kept": 0, "dropped": 0, "unmatched": 0}
     for name, given in (await conn.execute(_ALL_NAMES)).all():
         stats["names"] += 1
         ror_id = await ror_id_for(conn, name, given, known)
@@ -183,12 +203,20 @@ async def match_all(conn: Any) -> Dict[str, int]:
             await conn.execute(_INSERT, {"name_raw": name, "ror_id": ror_id,
                                          **dict(zip(_PLACE_COLUMNS, place))})
             stats["matched"] += 1
-        elif (await conn.execute(_HAS_ROWS, {"name": name})).scalar():
+            continue
+        rows = (await conn.execute(_ROWS, {"name": name})).all()
+        old = [(old_id, institution) for old_id, institution in rows if old_id]
+        good = [old_id for old_id, institution in old if shares_a_word(name, institution)]
+        for old_id, _ in old:
+            if old_id not in good:
+                await conn.execute(_DELETE_ONE, {"name": name, "ror_id": old_id})
+        if good:
             stats["kept"] += 1
-        else:
+            continue
+        if old or not rows:
             await conn.execute(_INSERT, {"name_raw": name, "ror_id": "",
                                          **dict.fromkeys(_PLACE_COLUMNS)})
-            stats["unmatched"] += 1
+        stats["dropped" if old else "unmatched"] += 1
     return stats
 
 

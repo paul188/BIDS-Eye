@@ -41,6 +41,8 @@ _CSV = [
     # ROR lists the code 'USC' as an alias, not an acronym.
     ["https://ror.org/016gb9e15", "active", "University of the Sunshine Coast", "", "en: USC", "",
      "Sippy Downs", "Queensland", "Australia", "AU", "-26.7", "153.06"],
+    ["https://ror.org/00hx57361", "active", "Princeton University", "", "", "",
+     "Princeton", "New Jersey", "United States", "US", "40.35", "-74.65"],
     ["https://ror.org/000000000", "inactive", "Closed Institute", "", "", "", "Nowhere", "", "", "", "", ""],
 ]
 
@@ -90,6 +92,16 @@ def test_the_cleaned_name_is_looked_up_after_the_stored_one() -> None:
     assert site_places.name_keys("anon") == []
 
 
+def test_an_old_match_is_kept_only_when_it_names_the_same_place() -> None:
+    assert site_places.shares_a_word("University of Oldenburg", "Carl von Ossietzky Universität Oldenburg")
+    assert site_places.shares_a_word("Hospital_Univ._of_Pennsylvania", "University of Pennsylvania")
+    assert not site_places.shares_a_word("UCSB Brain Imaging Center", "Imaging Center")
+    assert not site_places.shares_a_word("Nortwestern_University", "Eastern University")
+    assert not site_places.shares_a_word("Paul Sabatier University", "RK University")
+    # A word many places share does not confirm a match.
+    assert not site_places.shares_a_word("Royal Holloway University", "Royal Ottawa Mental Health Centre")
+
+
 def test_every_alias_names_a_ror_id_and_no_spelling_twice() -> None:
     import yaml
     entries = yaml.safe_load(site_places.ALIASES_PATH.read_text())
@@ -117,10 +129,15 @@ def test_names_are_matched_locally_and_old_matches_kept_or_corrected() -> None:
         "NIMH": "",                               # site_aliases.yaml
         "UZH": "",                                # an acronym alone is not matched
         "USC": "",                                # a short code is not matched, even as an alias
+        "UCSB Brain Imaging Center": "",          # old online match shares no word: dropped
+        "Princeton_University_-_Neuroscience_Institute": "",  # a ' - ' part names one organisation
         "Paper affiliation": "https://ror.org/02crff812",  # carries its ROR id
     }
-    old = [("Saint Mary Hospital", "https://ror.org/01aaaaaa1", "London"),
-           ("Mc Gill University", "https://ror.org/03rmrcq20", "Vancouver")]   # a wrong old match
+    old = [("Saint Mary Hospital", "https://ror.org/01aaaaaa1", "Saint Mary Hospital", "London"),
+           ("Mc Gill University", "https://ror.org/03rmrcq20", "UBC MRI Research Centre", "Vancouver"),
+           ("UCSB Brain Imaging Center", "https://ror.org/01ccccccc", "Imaging Center", "Somewhere"),
+           ("Princeton_University_-_Neuroscience_Institute", "https://ror.org/01ddddddd",
+            "Neuroscience Institute", "Elsewhere")]
 
     async def run():
         async with fresh_schema("places") as engine:
@@ -129,8 +146,9 @@ def test_names_are_matched_locally_and_old_matches_kept_or_corrected() -> None:
                 from sqlalchemy import text
                 await conn.execute(text("INSERT INTO bids_dataset_sites VALUES (1, :n, 'dicom', :r)"),
                                    [{"n": n, "r": r} for n, r in sites.items()])
-                await conn.execute(text("INSERT INTO bids_site_places (name_raw, ror_id, city) VALUES (:n, :r, :c)"),
-                                   [{"n": n, "r": r, "c": c} for n, r, c in old])
+                await conn.execute(text("INSERT INTO bids_site_places (name_raw, ror_id, institution, city) "
+                                        "VALUES (:n, :r, :i, :c)"),
+                                   [{"n": n, "r": r, "i": i, "c": c} for n, r, i, c in old])
                 assert await site_places.match_all(conn) == {"skipped": 1}   # no registry yet
                 await ror_registry.load(conn, ror_registry.name_rows(_lines(), "v-test"))
                 stats = await site_places.match_all(conn)
@@ -141,5 +159,6 @@ def test_names_are_matched_locally_and_old_matches_kept_or_corrected() -> None:
     assert dict(rows) == {
         "University of Tuebingen, Germany": "Tübingen", "Mc Gill University": "Montreal",
         "NIH_FMRIF": "Bethesda", "Saint Mary Hospital": "London",
-        "NIMH": "Bethesda", "UZH": "", "USC": "", "Paper affiliation": "Zurich"}
-    assert stats == {"names": 8, "matched": 5, "kept": 1, "unmatched": 2}
+        "NIMH": "Bethesda", "UZH": "", "USC": "", "Paper affiliation": "Zurich",
+        "UCSB Brain Imaging Center": "", "Princeton_University_-_Neuroscience_Institute": "Princeton"}
+    assert stats == {"names": 10, "matched": 6, "kept": 1, "dropped": 1, "unmatched": 2}

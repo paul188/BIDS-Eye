@@ -65,3 +65,16 @@ Hertie-Institut: {ror: https://ror.org/04zzwzx41, why: "Hertie Institute for Cli
 Hih: {ror: https://ror.org/04zzwzx41, why: "Hertie-Institut für klinische Hirnforschung, Tübingen; same datasets as Hertie-Institut"}
 Tierspital_Zuerich: {ror: https://ror.org/02crff812, why: "Animal hospital of the University of Zurich (Vetsuisse faculty)"}
 I.N._Psiquiatria: {ror: https://ror.org/05qjm2261, why: "Instituto Nacional de Psiquiatría Ramón de la Fuente Muñiz, Mexico City"}
+# Added 2026-12-02 (ROR v2.16): names whose old online match the word check
+# (site_places.shares_a_word) cannot confirm, or got wrong.
+NIH Clinical Center: {ror: https://ror.org/04vfsmv21, why: "National Institutes of Health Clinical Center, Bethesda"}
+Penn State SLEIC: {ror: https://ror.org/04p491231, why: "Social, Life, and Engineering Sciences Imaging Center, Pennsylvania State University"}
+Deutsches Primatenzentrum GmbH: {ror: https://ror.org/02f99v835, why: "German Primate Center, Göttingen (German name)"}
+University School for Advanced Studies IUSS: {ror: https://ror.org/0290wsh42, why: "IUSS Pavia; ROR names it in Italian"}
+Royal Holloway University: {ror: https://ror.org/04g2vpn86, why: "Royal Holloway University of London, Egham; online ROR gave Royal Ottawa"}
+Royal Brisbane Hospital: {ror: https://ror.org/05p52kj31, why: "Royal Brisbane and Women's Hospital; online ROR gave Royal Ottawa"}
+Western_CFMM: {ror: https://ror.org/02grkyz14, why: "Centre for Functional and Metabolic Mapping, Western University, London (Ontario)"}
+MD Anderson Cancer Research Center: {ror: https://ror.org/04twxam07, why: "The University of Texas MD Anderson Cancer Center, Houston"}
+Nortwestern_University: {ror: https://ror.org/000e0be47, why: "Typo of Northwestern University, Evanston; ROR also has one in the Philippines"}
+"CAMRI, Nortwestern University": {ror: https://ror.org/000e0be47, why: "Center for Advanced MRI, Northwestern University, Chicago"}
+Mass General Hospital - Martinos Center Bay 1: {ror: https://ror.org/002pd6e78, why: "Athinoula A. Martinos Center, Massachusetts General Hospital, Charlestown"}
