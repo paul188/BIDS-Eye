@@ -290,7 +290,7 @@ def referred_column(column: Column[Any]) -> Column[Any] | None:
 
 # One row per dataset and (datatype, suffix, task) it has files for: a small
 # summary of bids_objects that the executed SQL reads instead
-# (sql_rewriter._use_summaries). Refreshed after each crawl.
+# (sql_rewriter._use_precomputed). Refreshed after each crawl.
 dataset_facets = Table(
     "bids_dataset_facets", metadata,
     _dataset_id(),

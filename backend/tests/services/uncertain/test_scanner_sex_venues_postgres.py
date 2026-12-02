@@ -126,13 +126,13 @@ def test_field_strength_from_sidecars_then_text():
         fmri = await _tiers(session, ids, STRENGTH_7T_FMRI)
         assert set(fmri) == {"sidecar_7t", "readme_7t_func"}   # the anatomy-only one has no fMRI
         # The same with the file part read from the facets summary.
-        from services.database_stats.database_stats import Summaries, database_stats
-        summaries = database_stats.summaries
-        database_stats.summaries = Summaries(facets=True)
+        from services.database_stats.database_stats import PrecomputedTables, database_stats
+        precomputed = database_stats.precomputed
+        database_stats.precomputed = PrecomputedTables(facets=True)
         try:
             assert await _tiers(session, ids, STRENGTH_7T_FMRI) == fmri
         finally:
-            database_stats.summaries = summaries
+            database_stats.precomputed = precomputed
         # With a 'possible' level the full recorded check gives the same states.
         settings_obj.UNCERTAIN_POSSIBLE = True
         try:

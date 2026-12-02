@@ -10,7 +10,7 @@ import pytest
 from sqlalchemy.exc import ProgrammingError
 
 from config.settings import settings_obj
-from services.database_stats.database_stats import ColumnCoverage, DatabaseStats, Names, Summaries, ValueCounts, database_stats
+from services.database_stats.database_stats import ColumnCoverage, DatabaseStats, Names, PrecomputedTables, ValueCounts, database_stats
 from tests.helpers import full_coverage
 from services.schema import tables
 from services.schema.check import MissingSchemaError, check_schema, sql_type
@@ -54,7 +54,7 @@ class _Connection:
 
     *filled*: datasets per optional column, of *total*. *uncovered*: datasets
     with files that the facets table misses. *fails*: the reads ("coverage",
-    "summaries", a table name, "institution names", "site names") that raise
+    "precomputed", a table name, "institution names", "site names") that raise
     a database error. *columns*: the (table, column) pairs information_schema
     lists. *institutions*: bids_datasets.institutions entries. *places*:
     (city, region, country) of the sites; *site_institutions*: their names.
@@ -97,7 +97,7 @@ class _Connection:
             return _Result({"total": self.total,
                             **{name: self.filled.get(name, 0) for name in tables.OPTIONAL_DATASET_COLUMNS}})
         if "count(bids_datasets.n_subjects)" in sql:
-            self._read("summaries", sql)
+            self._read("precomputed", sql)
             return _Result(self.subject_counts)
         if "bids_dataset_facets.dataset_id = bids_datasets.id" in sql:
             return _Result(self.uncovered)
@@ -135,17 +135,17 @@ def test_every_optional_column_is_declared() -> None:
     assert set(tables.OPTIONAL_DATASET_COLUMNS) <= set(tables.datasets.c.keys())
 
 
-# ── Summaries ─────────────────────────────────────────────────────────────────
+# ── Precomputed tables ────────────────────────────────────────────────────────
 
 def test_complete_facets_and_filled_subject_counts_are_used() -> None:
-    assert _load(_Connection()).summaries == Summaries(facets=True, subject_counts=True)
+    assert _load(_Connection()).precomputed == PrecomputedTables(facets=True, subject_counts=True)
 
 
 def test_facets_missing_a_dataset_are_not_used_until_a_later_load_finds_them_complete() -> None:
     state = _load(_Connection(uncovered=3))
-    assert not state.summaries.facets
+    assert not state.precomputed.facets
     _load(_Connection(uncovered=0), into=state)
-    assert state.summaries.facets
+    assert state.precomputed.facets
 
 
 # ── Coded values ──────────────────────────────────────────────────────────────
@@ -236,7 +236,7 @@ def test_a_failed_read_keeps_that_part_and_the_others_still_load() -> None:
     connection = _Connection(fails=("coverage", tables.dataset_facets.name))
     _load(connection, into=state)
     assert state.coverage.filled == {"readme_text": 1}
-    assert state.summaries.facets
+    assert state.precomputed.facets
     assert not state.values.loaded("suffix") and state.values.loaded("diagnosis")
     # Each read in its own savepoint: only the failed ones are rolled back.
     assert connection.savepoints == ["rolled back", "released", "rolled back", "released",
@@ -245,10 +245,10 @@ def test_a_failed_read_keeps_that_part_and_the_others_still_load() -> None:
 
 def test_a_failed_reload_keeps_the_old_values_and_waits_before_trying_again() -> None:
     state = DatabaseStats()
-    state.summaries = Summaries(facets=True, subject_counts=True)
+    state.precomputed = PrecomputedTables(facets=True, subject_counts=True)
     state.values = ValueCounts(dict(KNOWN))
     state._last_attempt = time.monotonic() - DatabaseStats.REFRESH_SECONDS - 1
-    connection = _Connection(fails=("summaries", tables.dataset_facets.name, tables.participants.name))
+    connection = _Connection(fails=("precomputed", tables.dataset_facets.name, tables.participants.name))
     asyncio.run(state.refresh_if_stale(connection))
     asyncio.run(state.refresh_if_stale(connection))
     assert connection.reads.count("coverage") == 1   # one load; the second call waits
@@ -296,7 +296,7 @@ def test_each_part_names_the_modules_that_use_it() -> None:
     folders = (backend,)  # llm/ and vocabulary/ are inside it
     sources = [path for folder in folders for path in folder.rglob("*.py")
                if "tests" not in path.parts and path != own]
-    for part, cls in (("coverage", ColumnCoverage), ("summaries", Summaries), ("values", ValueCounts)):
+    for part, cls in (("coverage", ColumnCoverage), ("precomputed", PrecomputedTables), ("values", ValueCounts)):
         users = {path.name for path in sources
                  if re.search(rf"database_stats\.{part}\b", path.read_text(encoding="utf-8"))}
         assert users, part

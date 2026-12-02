@@ -135,8 +135,8 @@ def test_field_strength_with_a_file_part_keeps_it():
 
 
 def test_file_part_reads_the_facets_summary_when_it_covers_every_dataset(monkeypatch):
-    from services.database_stats.database_stats import Summaries, database_stats
-    monkeypatch.setattr(database_stats, "summaries", Summaries(facets=True))
+    from services.database_stats.database_stats import PrecomputedTables, database_stats
+    monkeypatch.setattr(database_stats, "precomputed", PrecomputedTables(facets=True))
     soft = _classify(STRENGTH_7T_FMRI)
     assert len(soft.ctes) == 1   # only the sidecar lookup
     assert soft.probable.endswith(

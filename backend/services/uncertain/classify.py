@@ -275,7 +275,7 @@ def _patient_count(node, alias: str,
     stored = False
     try:
         from services.database_stats.database_stats import database_stats
-        stored = bool(database_stats.summaries.subject_counts)
+        stored = bool(database_stats.precomputed.subject_counts)
     except ImportError:
         pass
     return ClauseEvidence(kind="patient_count", sql=node.sql(dialect="postgres"), confirming=confirming, evidence=(
