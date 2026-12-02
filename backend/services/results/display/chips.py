@@ -28,12 +28,14 @@ from __future__ import annotations
 
 import logging
 import re
+from enum import Enum
 from typing import Iterable, List, Optional, Tuple
+
+from pydantic import BaseModel, model_validator
 
 from code_names import sidecar_key_name  # backend/vocabulary/ is on the path wherever the backend runs
 from sqlglot import exp
 
-from routers.schemas import ChipKind, QueryFilterSchema as Chip
 from services import asked, sql_tree
 from services.fulltext.text_search import Clause, read_clauses
 from services.results.display.values import (
@@ -47,6 +49,71 @@ from services.translate.sql_rewriter import FALLBACK_SQL
 
 
 log = logging.getLogger(__name__)
+
+
+class ChipKind(str, Enum):
+    """What a chip describes (QueryFilterSchema.kind; frontend api/index.ts)."""
+    DIAGNOSIS = "diagnosis"
+    MODALITY = "modality"
+    TASK = "task"
+    AGE = "age"
+    SEX = "sex"
+    SUBJECTS = "subjects"   # the dataset's subject count
+    COUNT = "count"         # another count: sessions, runs, patients with a diagnosis
+    TEXT = "text"           # only words of the dataset text
+    TOPIC = "topic"         # a qualified subject searched as one unit
+    SENSE = "sense"         # the meanings a topic excludes
+    COLUMN = "column"       # another catalogue column: species, size, location, …
+    SORT = "sort"           # ORDER BY / LIMIT
+    OTHER = "other"         # a condition with no summary of its own
+
+    @classmethod
+    def _missing_(cls, value: object) -> Optional[ChipKind]:
+        # Searches saved before 2026-11-26 call COLUMN "field".
+        return cls.COLUMN if value == "field" else None
+
+    @property
+    def named(self) -> Optional[str]:
+        """The chip's field when its kind decides it ("Diagnosis"); None when
+        the chip names it (a count, a column, a sort)."""
+        return _KIND_NAMES.get(self)
+
+
+_KIND_NAMES = {
+    ChipKind.DIAGNOSIS: "Diagnosis", ChipKind.MODALITY: "Modality", ChipKind.TASK: "Task",
+    ChipKind.AGE: "Age", ChipKind.SEX: "Sex", ChipKind.SUBJECTS: "Subjects",
+    ChipKind.TEXT: "Text", ChipKind.TOPIC: "Topic", ChipKind.SENSE: "Not meant",
+}
+
+
+class QueryFilterSchema(BaseModel):
+    """One condition of the query, shown as a chip (services/results/display/chips.py)."""
+    # Position in the query: "w0" WHERE, "h0" HAVING, "o0" ORDER BY, "w0n" a
+    # topic's excluded meanings.
+    id: str
+    kind: ChipKind
+    field: str = ""     # what the chip is about: "Diagnosis"; ChipKind.named by default
+    label: str          # the asked value: "Parkinson's disease"
+    negated: bool = False   # the dataset must NOT match
+    # Words of the dataset text (README, description) the condition also
+    # searches; the page marks them. A "text" chip is only these.
+    text_words: List[str] = []
+    detail: str = ""    # longer description for a tooltip
+    # Of a label that lists values: all of them, and how many the label lists;
+    # the page shows "+N" for the rest. [] and 0 for any other label.
+    values: List[str] = []
+    shown: int = 0
+
+    @model_validator(mode="after")
+    def _named_by_kind(self) -> QueryFilterSchema:
+        if not self.field:
+            if self.kind.named is None:
+                raise ValueError(f"a {self.kind.value} chip needs its field")
+            self.field = self.kind.named
+        return self
+
+
+Chip = QueryFilterSchema  # the shorter name used below
 
 
 def _asked_values(node, column_names: Iterable[str]) -> Tuple[List[str], bool]:

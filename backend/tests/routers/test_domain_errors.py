@@ -21,7 +21,7 @@ from security import sessions
 from deps import get_db, require_auth
 from exceptions.domain import DomainError
 from exceptions.handlers import INTERNAL_ERROR_DETAIL, add_error_handlers
-from routers.schemas import QueryResponse
+from services.results.display.result_page import QueryResponse
 from services import query_guard
 from services.search import pagination, search
 

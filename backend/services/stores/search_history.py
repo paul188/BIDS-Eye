@@ -29,10 +29,10 @@ from __future__ import annotations
 import logging
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
-from typing import AsyncIterator, Optional, Sequence
+from typing import AsyncIterator, List, Optional, Sequence
 from uuid import UUID, uuid4
 
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 from sqlalchemy import Row, delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import SQLAlchemyError
@@ -40,11 +40,38 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from exceptions.domain import DomainError
 from database.tables.search_history import SearchHistoryConsent, SearchHistoryEntry
-from routers.schemas import HistoryEntry, HistoryEntrySummary, QueryResponse
+from services.results.display.result_page import QueryResponse
 from services.stores.saved_sql import pipeline_version
 from services.stores.open_searches import SavedQuery, open_search_store
 
 log = logging.getLogger(__name__)
+
+
+class HistoryEntrySummary(BaseModel):
+    id: str
+    asked_at: datetime
+    question: str
+    total: int
+
+
+class HistoryList(BaseModel):
+    """A user's saved searches, newest first; none while ``enabled`` is false."""
+    enabled: bool
+    retention_days: int
+    entries: List[HistoryEntrySummary] = []
+
+
+class HistoryEntry(BaseModel):
+    id: str
+    asked_at: datetime
+    question: str
+    # The answer as it was given then, with a new query_id when its later
+    # pages can be served again (services/stores/search_history.py get_entry).
+    answer: QueryResponse
+
+
+class HistoryEnabled(BaseModel):
+    enabled: bool
 
 RETENTION_DAYS = 365
 

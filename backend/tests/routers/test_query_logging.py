@@ -18,7 +18,8 @@ from __future__ import annotations
 import asyncio
 
 import routers.search as query_router
-from routers.schemas import QueryRequest, TextToSQLResult
+from routers.search import QueryRequest
+from services.translate.result import TextToSQLResult
 from services.search import search, search_runner
 
 

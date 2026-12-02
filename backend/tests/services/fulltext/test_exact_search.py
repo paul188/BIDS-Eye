@@ -384,7 +384,7 @@ class _Session:
 
 def test_the_excerpt_is_the_passage_with_the_exact_word(exact) -> None:
     from services.results.display import readme_snippets
-    from routers.schemas import DatasetSchema
+    from services.results.display.dataset_cards import DatasetSchema
 
     datasets = [DatasetSchema(id=UUID(int=n), name=f"ds{n}", dataset_type="raw",
                               source_type="openneuro") for n in (1, 2)]

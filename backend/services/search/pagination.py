@@ -11,7 +11,7 @@ from __future__ import annotations
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from exceptions.domain import DomainError
-from routers.schemas import QueryResponse
+from services.results.display.result_page import QueryResponse
 from services.search import search_runner
 from services.results.display import result_page
 from services.stores.open_searches import open_search_store

@@ -14,15 +14,32 @@ catches it.
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Optional
 
 from fastapi import APIRouter, Path, Response
+from pydantic import BaseModel, StringConstraints
 
 from deps import AsyncSessionDep, GithubIdDep
 from security.rate_limits import Category, rate_limit
-from routers.schemas import QueryRequest, QueryResponse, SearchReply
+from services.results.display.result_page import QueryResponse
 from services.search import pagination, search
 from services.stores import search_history
+
+
+class QueryRequest(BaseModel):
+    # The frontend sends nothing blank and at most 2000 characters; the same
+    # rules here, so no search (and no daily search) is spent on whitespace.
+    question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+
+
+class SearchReply(BaseModel):
+    """POST /query: the search's answer, the same for everyone who asked, and
+    where it was saved for this user."""
+    answer: QueryResponse
+    # The search_history row the answer was saved as; None for a user who
+    # has not turned the history on (services/stores/search_history.py).
+    history_id: Optional[str] = None
+
 
 search_router = APIRouter(prefix="/query", tags=["query"])
 

@@ -25,7 +25,8 @@ from deps import get_db, require_auth, user_id
 from exceptions.handlers import add_error_handlers
 from database.tables.query_log import QueryLog
 from database.tables.search_history import SearchHistoryConsent, SearchHistoryEntry
-from routers.schemas import QueryRequest, QueryResponse
+from routers.search import QueryRequest
+from services.results.display.result_page import QueryResponse
 from services.search import search
 from services.fulltext.ranking import RankQuery
 from services.stores import search_history

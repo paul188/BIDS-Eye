@@ -23,7 +23,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from routers.schemas import DatasetSchema
+from services.results.display.dataset_cards import DatasetSchema
 from services.results.display import dataset_cards, highlights, match_reasons, readme_snippets
 from services import query_guard
 from services.stores.open_searches import OpenSearch, open_search_store
