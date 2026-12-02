@@ -156,7 +156,7 @@ def test_values_and_counts_are_loaded_with_complete_facets() -> None:
     # One query per table, every field at once.
     assert [r for r in connection.reads if r.startswith("bids_")] == [
         tables.dataset_facets.name, tables.participants.name]
-    assert all(values.loaded(field) for field in DatabaseStats.FIELDS)
+    assert all(values.loaded(field) for field in ValueCounts.FIELDS)
     assert "fmri_bold" in values.known_values("suffix") and "bold" not in values.known_values("suffix")
     assert values.dataset_count("diagnosis", "epilepsy") == 7
     assert values.dataset_count("diagnosis", "frontotemporal_dementia") == 0
@@ -170,7 +170,7 @@ def test_incomplete_facets_leave_the_facet_fields_unread() -> None:
     connection = _Connection(uncovered=3)
     _load(connection, into=state)
     assert tables.dataset_facets.name not in connection.reads
-    assert not any(state.values.loaded(field) for field in DatabaseStats.FACET_FIELDS)
+    assert not any(state.values.loaded(field) for field in ValueCounts.FACET_FIELDS)
     assert state.values.dataset_count("diagnosis", "healthy_control") == 155
 
 

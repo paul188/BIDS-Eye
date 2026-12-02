@@ -131,12 +131,12 @@ def datasets_with_files(row: str, conditions: Sequence[exp.Expr],
     dataset_id = exp.column("dataset_id", table=row)
     if columns is not None:
         try:
-            from services.database_stats.database_stats import DatabaseStats, database_stats
+            from services.database_stats.database_stats import ValueCounts, database_stats
             from services.schema.tables import dataset_facets
             facets = database_stats.precomputed.facets
         except ImportError:  # pragma: no cover
             facets = False
-        if facets and columns <= set(DatabaseStats.FACET_FIELDS):
+        if facets and columns <= set(ValueCounts.FACET_FIELDS):
             return DatasetIds(exp.select(dataset_id).from_(exp.table_(dataset_facets.name, alias=row))
                               .where(where_all))
     select = exp.select(dataset_id).distinct().from_(exp.table_(objects.name, alias=row)).where(where_all)
