@@ -70,6 +70,10 @@ log = logging.getLogger(__name__)
 
 
 # ── The four parts ────────────────────────────────────────────────────────────
+# Each part reads itself: read(connection, before=...) returns the part as the
+# database holds it now. A read that fails with a database error logs it and
+# keeps what *before* held. Each read runs in a savepoint, so a failure leaves
+# the caller's transaction usable.
 
 @dataclass(frozen=True)
 class ColumnCoverage:
@@ -92,6 +96,31 @@ class ColumnCoverage:
     total: int = 0
     filled: Mapping[str, int] = field(default_factory=dict)
 
+    @classmethod
+    async def read(cls, connection: AsyncConnection | AsyncSession, *,
+                   before: ColumnCoverage) -> ColumnCoverage:
+        columns = [datasets.c[name] for name in OPTIONAL_DATASET_COLUMNS]
+        statement = select(func.count().label("total"),
+                           *(func.count().filter(_filled(column)).label(column.name)
+                             for column in columns))
+        try:
+            async with connection.begin_nested():
+                row = (await connection.execute(statement)).mappings().one()
+        except SQLAlchemyError as exc:
+            log.warning("Counting the filled dataset columns failed (%s); keeping the old counts", exc)
+            return before
+        return cls(total=int(row["total"] or 0),
+                   filled={column.name: int(row[column.name] or 0) for column in columns})
+
+
+def _filled(column: Column) -> ColumnElement[bool]:
+    """True for a row whose *column* holds something: not NULL, not blank, not an empty array."""
+    if isinstance(column.type, ARRAY):
+        return func.cardinality(column) > 0
+    if isinstance(column.type, Text):
+        return func.nullif(func.btrim(column), "").is_not(None)
+    return column.is_not(None)
+
 
 @dataclass(frozen=True)
 class PrecomputedTables:
@@ -105,7 +134,7 @@ class PrecomputedTables:
           scan condition asks for, from the facets table (facets).
       services/uncertain/classify.py       the subject count of a cohort
           condition, from n_subjects (subject_counts).
-      DatabaseStats._read_values                   the facet values are read only
+      ValueCounts.read                     the facet values are read only
           while the facets table is complete (facets).
     """
 
@@ -114,6 +143,31 @@ class PrecomputedTables:
     # bids_datasets.n_subjects is filled.
     subject_counts: bool = False
 
+    @classmethod
+    async def read(cls, connection: AsyncConnection | AsyncSession, *,
+                   before: PrecomputedTables) -> PrecomputedTables:
+        subject_counts = select(func.count(datasets.c.n_subjects))
+        uncovered = select(func.count()).select_from(datasets).where(
+            ~exists().where(dataset_facets.c.dataset_id == datasets.c.id),
+            exists().where(objects.c.dataset_id == datasets.c.id))
+        try:
+            async with connection.begin_nested():
+                filled = (await connection.execute(subject_counts)).scalar_one()
+                missed = (await connection.execute(uncovered)).scalar_one()
+        except SQLAlchemyError as exc:
+            log.warning("Checking the precomputed tables failed (%s); keeping the old state", exc)
+            return before
+        if missed:
+            log.warning("%s misses %d datasets that have files: not used until "
+                        "remote/dataset_facets.py --refresh-all fills it.",
+                        dataset_facets.name, missed)
+        precomputed = cls(facets=not missed, subject_counts=bool(filled))
+        if precomputed != before:
+            log.info("Precomputed tables: facets table %s, stored subject count %s",
+                     "used" if precomputed.facets else "not used",
+                     "used" if precomputed.subject_counts else "not used")
+        return precomputed
+
 
 @dataclass(frozen=True)
 class ValueCounts:
@@ -121,7 +175,7 @@ class ValueCounts:
 
     A field is missing until its table was read. "Not read" and "no dataset
     has it" call for opposite answers (do not check; reject the value), so
-    callers ask loaded() first. The other two parts need no such question:
+    callers ask loaded() first. The other parts need no such question:
     unread, they say what an empty catalogue says.
 
     Used by:
@@ -132,6 +186,11 @@ class ValueCounts:
           no dataset has are left out of the resolved filters
           (loaded, dataset_count).
     """
+
+    FACET_COLUMNS = tuple(dataset_facets.c[name] for name in FILE_FIELDS)
+    PARTICIPANT_COLUMNS = tuple(participants.c[name] for name in PARTICIPANT_FIELDS)
+    FACET_FIELDS = FILE_FIELDS
+    FIELDS = CODED_FIELDS
 
     counts: Mapping[str, Mapping[str, int]] = field(default_factory=dict)
 
@@ -146,6 +205,51 @@ class ValueCounts:
     def dataset_count(self, field_name: str, value: str) -> int:
         """How many datasets have *value* in *field_name*; 0 when unknown or not read."""
         return self.counts.get(field_name, {}).get(value, 0)
+
+    @classmethod
+    async def read(cls, connection: AsyncConnection | AsyncSession, *,
+                   before: ValueCounts, facets: bool) -> ValueCounts:
+        """One query per table. The facet fields are read only when *facets*
+        (the facets table is complete) and dropped otherwise: a value of a
+        dataset missing from the table would look unknown."""
+        groups = [cls.PARTICIPANT_COLUMNS]
+        counts = dict(before.counts)
+        if facets:
+            groups.insert(0, cls.FACET_COLUMNS)
+        else:
+            for name in cls.FACET_FIELDS:
+                counts.pop(name, None)
+        for columns in groups:
+            read = await cls._read_counts(connection, columns, before=before)
+            if read is not None:
+                counts.update(read)
+        log.info("Catalogue values: %s",
+                 ", ".join(f"{len(counts[name])} {name}" for name in cls.FIELDS if name in counts)
+                 or "none")
+        return cls(counts)
+
+    @staticmethod
+    async def _read_counts(connection: AsyncConnection | AsyncSession, columns: tuple[Column, ...], *,
+                           before: ValueCounts) -> dict[str, dict[str, int]] | None:
+        """The values of *columns*, all of one table, and how many datasets have each."""
+        table = columns[0].table
+        assert all(column.table is table for column in columns), "columns of more than one table"
+        statement = union_all(*(
+            select(literal(column.name, Text), column, func.count(distinct(table.c.dataset_id)))
+            .where(column.is_not(None)).group_by(column)
+            for column in columns))
+        try:
+            async with connection.begin_nested():
+                rows = (await connection.execute(statement)).all()
+        except SQLAlchemyError as exc:
+            note = "keeping the old values" if before.loaded(columns[0].name) else "not checked for now"
+            log.warning("Reading %s from %s failed (%s); %s",
+                        ", ".join(column.name for column in columns), table.name, exc, note)
+            return None
+        counts: dict[str, dict[str, int]] = {column.name: {} for column in columns}
+        for name, value, datasets_with_it in rows:
+            counts[name][value] = int(datasets_with_it)
+        return counts
 
 
 @dataclass(frozen=True)
@@ -169,6 +273,36 @@ class Names:
     # Distinct ROR institution names of bids_site_places.
     site_institutions: tuple[str, ...] | None = None
 
+    @classmethod
+    async def read(cls, connection: AsyncConnection | AsyncSession, *, before: Names) -> Names:
+        """Two reads: a list whose read fails stays as it was in *before*."""
+        dataset_institutions = before.dataset_institutions
+        try:
+            async with connection.begin_nested():
+                rows = (await connection.execute(
+                    select(distinct(func.unnest(datasets.c.institutions))))).all()
+        except SQLAlchemyError as exc:
+            log.warning("Reading the institution names of %s failed (%s); %s", datasets.name, exc,
+                        "using name_index.json" if dataset_institutions is None else "keeping the old names")
+        else:
+            dataset_institutions = tuple(sorted(name for (name,) in rows if name and name.strip()))
+
+        places, site_institutions = before.site_places, before.site_institutions
+        place = [func.coalesce(site_places.c[column], "") for column in place_index.COLUMNS]
+        try:
+            async with connection.begin_nested():
+                place_rows = (await connection.execute(select(*place).distinct())).all()
+                institution_rows = (await connection.execute(
+                    select(site_places.c.institution).distinct()
+                    .where(site_places.c.institution != ""))).all()
+        except SQLAlchemyError as exc:
+            log.warning("Reading the places of %s failed (%s); %s", site_places.name, exc,
+                        "place names are searched as text" if places is None else "keeping the old places")
+        else:
+            places = tuple(sorted(tuple(row) for row in place_rows if any(row)))
+            site_institutions = tuple(sorted(name for (name,) in institution_rows))
+        return cls(dataset_institutions, places, site_institutions)
+
 
 def fill_name_indexes(names: Names, before: Names) -> None:
     """Rebuild the name indexes of backend/vocabulary/ whose lists differ from *before*."""
@@ -188,15 +322,12 @@ def fill_name_indexes(names: Names, before: Names) -> None:
 class DatabaseStats:
     """Coverage, precomputed tables, coded values and names of the catalogue database.
 
-    *on_new_names(names, before)* is called when a load read name lists that
-    differ from the ones held. The shared instance passes fill_name_indexes;
-    without it nothing outside the instance changes (tests).
+    Holds the four parts and decides when they are read again; each part
+    reads itself. *on_new_names(names, before)* is called when a load read
+    name lists that differ from the ones held. The shared instance passes
+    fill_name_indexes; without it nothing outside the instance changes (tests).
     """
 
-    FACET_COLUMNS = tuple(dataset_facets.c[name] for name in FILE_FIELDS)
-    PARTICIPANT_COLUMNS = tuple(participants.c[name] for name in PARTICIPANT_FIELDS)
-    FACET_FIELDS = FILE_FIELDS
-    FIELDS = CODED_FIELDS
     # post_crawl.py refreshes the precomputed tables after each crawl, so a value or
     # dataset added by a crawl is missed for at most 10 minutes.
     REFRESH_SECONDS = 600
@@ -253,18 +384,11 @@ class DatabaseStats:
         search may use, so a failed read must not fail startup or a search.
         The facet values are read only while the facets table is complete.
         """
-        coverage = await self._read_coverage(connection)
-        if coverage is not None:
-            self.coverage = coverage
-        precomputed = await self._read_precomputed(connection)
-        if precomputed is not None:
-            if precomputed != self.precomputed:
-                log.info("Precomputed tables: facets table %s, stored subject count %s",
-                         "used" if precomputed.facets else "not used",
-                         "used" if precomputed.subject_counts else "not used")
-            self.precomputed = precomputed
-        self.values = await self._read_values(connection)
-        names = await self._read_names(connection)
+        self.coverage = await ColumnCoverage.read(connection, before=self.coverage)
+        self.precomputed = await PrecomputedTables.read(connection, before=self.precomputed)
+        self.values = await ValueCounts.read(connection, before=self.values,
+                                             facets=self.precomputed.facets)
+        names = await Names.read(connection, before=self.names)
         if names != self.names:
             before, self.names = self.names, names
             if self._on_new_names is not None:
@@ -273,120 +397,6 @@ class DatabaseStats:
         # bug (any other exception) skips this line, so every search fails until
         # it is fixed instead of the bug going quiet for REFRESH_SECONDS.
         self._last_attempt = time.monotonic()
-
-    # ── Reading ───────────────────────────────────────────────────────────────
-    # Each read runs in a savepoint, so a failure leaves the caller's
-    # transaction usable.
-
-    async def _read_coverage(self, connection: AsyncConnection | AsyncSession) -> ColumnCoverage | None:
-        columns = [datasets.c[name] for name in OPTIONAL_DATASET_COLUMNS]
-        statement = select(func.count().label("total"),
-                           *(func.count().filter(_filled(column)).label(column.name)
-                             for column in columns))
-        try:
-            async with connection.begin_nested():
-                row = (await connection.execute(statement)).mappings().one()
-        except SQLAlchemyError as exc:
-            log.warning("Counting the filled dataset columns failed (%s); keeping the old counts", exc)
-            return None
-        return ColumnCoverage(total=int(row["total"] or 0),
-                              filled={column.name: int(row[column.name] or 0) for column in columns})
-
-    async def _read_precomputed(self, connection: AsyncConnection | AsyncSession) -> PrecomputedTables | None:
-        subject_counts = select(func.count(datasets.c.n_subjects))
-        uncovered = select(func.count()).select_from(datasets).where(
-            ~exists().where(dataset_facets.c.dataset_id == datasets.c.id),
-            exists().where(objects.c.dataset_id == datasets.c.id))
-        try:
-            async with connection.begin_nested():
-                filled = (await connection.execute(subject_counts)).scalar_one()
-                missed = (await connection.execute(uncovered)).scalar_one()
-        except SQLAlchemyError as exc:
-            log.warning("Checking the precomputed tables failed (%s); keeping the old state", exc)
-            return None
-        if missed:
-            log.warning("%s misses %d datasets that have files: not used until "
-                        "remote/dataset_facets.py --refresh-all fills it.",
-                        dataset_facets.name, missed)
-        return PrecomputedTables(facets=not missed, subject_counts=bool(filled))
-
-    async def _read_values(self, connection: AsyncConnection | AsyncSession) -> ValueCounts:
-        groups = [self.PARTICIPANT_COLUMNS]
-        counts = dict(self.values.counts)
-        if self.precomputed.facets:
-            groups.insert(0, self.FACET_COLUMNS)
-        else:
-            for name in self.FACET_FIELDS:
-                counts.pop(name, None)
-        for columns in groups:
-            read = await self._read_counts(connection, columns)
-            if read is not None:
-                counts.update(read)
-        log.info("Catalogue values: %s",
-                 ", ".join(f"{len(counts[name])} {name}" for name in self.FIELDS if name in counts)
-                 or "none")
-        return ValueCounts(counts)
-
-    async def _read_counts(self, connection: AsyncConnection | AsyncSession,
-                           columns: tuple[Column, ...]) -> dict[str, dict[str, int]] | None:
-        """The values of *columns*, all of one table, and how many datasets have each."""
-        table = columns[0].table
-        assert all(column.table is table for column in columns), "columns of more than one table"
-        statement = union_all(*(
-            select(literal(column.name, Text), column, func.count(distinct(table.c.dataset_id)))
-            .where(column.is_not(None)).group_by(column)
-            for column in columns))
-        try:
-            async with connection.begin_nested():
-                rows = (await connection.execute(statement)).all()
-        except SQLAlchemyError as exc:
-            note = "keeping the old values" if self.values.loaded(columns[0].name) else "not checked for now"
-            log.warning("Reading %s from %s failed (%s); %s",
-                        ", ".join(column.name for column in columns), table.name, exc, note)
-            return None
-        counts: dict[str, dict[str, int]] = {column.name: {} for column in columns}
-        for name, value, datasets_with_it in rows:
-            counts[name][value] = int(datasets_with_it)
-        return counts
-
-
-    async def _read_names(self, connection: AsyncConnection | AsyncSession) -> Names:
-        """The name lists; a list whose read fails stays as it was."""
-        dataset_institutions = self.names.dataset_institutions
-        try:
-            async with connection.begin_nested():
-                rows = (await connection.execute(
-                    select(distinct(func.unnest(datasets.c.institutions))))).all()
-        except SQLAlchemyError as exc:
-            log.warning("Reading the institution names of %s failed (%s); %s", datasets.name, exc,
-                        "using name_index.json" if dataset_institutions is None else "keeping the old names")
-        else:
-            dataset_institutions = tuple(sorted(name for (name,) in rows if name and name.strip()))
-
-        places, site_institutions = self.names.site_places, self.names.site_institutions
-        place = [func.coalesce(site_places.c[column], "") for column in place_index.COLUMNS]
-        try:
-            async with connection.begin_nested():
-                place_rows = (await connection.execute(select(*place).distinct())).all()
-                institution_rows = (await connection.execute(
-                    select(site_places.c.institution).distinct()
-                    .where(site_places.c.institution != ""))).all()
-        except SQLAlchemyError as exc:
-            log.warning("Reading the places of %s failed (%s); %s", site_places.name, exc,
-                        "place names are searched as text" if places is None else "keeping the old places")
-        else:
-            places = tuple(sorted(tuple(row) for row in place_rows if any(row)))
-            site_institutions = tuple(sorted(name for (name,) in institution_rows))
-        return Names(dataset_institutions, places, site_institutions)
-
-
-def _filled(column: Column) -> ColumnElement[bool]:
-    """True for a row whose *column* holds something: not NULL, not blank, not an empty array."""
-    if isinstance(column.type, ARRAY):
-        return func.cardinality(column) > 0
-    if isinstance(column.type, Text):
-        return func.nullif(func.btrim(column), "").is_not(None)
-    return column.is_not(None)
 
 
 # The instance the backend uses: main.py starts it, search.py refreshes it.
