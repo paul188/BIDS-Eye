@@ -10,7 +10,7 @@ import pytest
 from sqlalchemy.exc import ProgrammingError
 
 from config.settings import settings_obj
-from services.database_stats.database_stats import ColumnCoverage, DatabaseStats, Names, ValueCounts, check_summaries, database_stats
+from services.database_stats.database_stats import ColumnCoverage, DatabaseStats, InstitutionAndPlaceNames, ValueCounts, check_summaries, database_stats
 from tests.helpers import full_coverage
 from services.schema import tables
 from services.schema.check import MissingSchemaError, check_schema, sql_type
@@ -148,39 +148,39 @@ def test_values_and_counts_are_loaded_with_complete_facets() -> None:
     assert values.dataset_count("handedness", "right_handed") == 120
 
 
-# ── Names ─────────────────────────────────────────────────────────────────────
+# ── Institution and place names ───────────────────────────────────────────────
 
 _PLACES = [("Bonn", "North Rhine-Westphalia", "Germany"), ("", "", "Mexico"), ("", "", "")]
 
 
 def test_names_are_read_sorted_without_blank_ones() -> None:
     names = _load(_Connection(institutions=["University of Bonn", " ", None, "MIT"], places=_PLACES,
-                              site_institutions=["University of Bonn"])).names
-    assert names.dataset_institutions == ("MIT", "University of Bonn")
-    assert names.site_places == (("", "", "Mexico"), ("Bonn", "North Rhine-Westphalia", "Germany"))
-    assert names.site_institutions == ("University of Bonn",)
+                              site_institutions=["University of Bonn"])).institutions_and_places
+    assert names.sidecar_institutions == ("MIT", "University of Bonn")
+    assert names.ror_locations == (("", "", "Mexico"), ("Bonn", "North Rhine-Westphalia", "Germany"))
+    assert names.ror_institutions == ("University of Bonn",)
 
 
 def test_new_names_are_handed_on_once_and_again_only_when_they_change() -> None:
-    handed: list[tuple[Names, Names]] = []
+    handed: list[tuple[InstitutionAndPlaceNames, InstitutionAndPlaceNames]] = []
     state = DatabaseStats(on_new_names=lambda names, before: handed.append((names, before)))
     _load(_Connection(institutions=["MIT"]), into=state)
     _load(_Connection(institutions=["MIT"]), into=state)
-    assert len(handed) == 1 and handed[0][1] == Names()
+    assert len(handed) == 1 and handed[0][1] == InstitutionAndPlaceNames()
     _load(_Connection(institutions=["MIT", "University of Bonn"]), into=state)
     assert len(handed) == 2
-    assert handed[1][0].dataset_institutions == ("MIT", "University of Bonn")
-    assert handed[1][1].dataset_institutions == ("MIT",)
+    assert handed[1][0].sidecar_institutions == ("MIT", "University of Bonn")
+    assert handed[1][1].sidecar_institutions == ("MIT",)
 
 
 def test_a_failed_read_of_names_keeps_them_and_unread_names_stay_unread() -> None:
     state = _load(_Connection(fails=("institution names",), places=_PLACES))
-    assert state.names.dataset_institutions is None   # name_index.json stays the source
-    assert state.names.site_places is not None
+    assert state.institutions_and_places.sidecar_institutions is None   # name_index.json stays the source
+    assert state.institutions_and_places.ror_locations is not None
     _load(_Connection(institutions=["MIT"], places=_PLACES), into=state)
     _load(_Connection(fails=("institution names", "site names")), into=state)
-    assert state.names.dataset_institutions == ("MIT",)
-    assert len(state.names.site_places) == 2
+    assert state.institutions_and_places.sidecar_institutions == ("MIT",)
+    assert len(state.institutions_and_places.ror_locations) == 2
 
 
 def test_the_name_indexes_are_rebuilt_from_changed_lists_only(monkeypatch) -> None:
@@ -192,13 +192,16 @@ def test_the_name_indexes_are_rebuilt_from_changed_lists_only(monkeypatch) -> No
     monkeypatch.setattr(institution_index, "set_names", lambda names: built.append(f"institutions {len(names)}"))
     monkeypatch.setattr(place_index, "set_places",
                         lambda places, rows: built.append(f"places {len(places)} {len(rows)}") or ())
-    first = Names(("MIT",), (("Bonn", "", "Germany"),), ("University of Bonn",))
-    fill_name_indexes(first, Names())
+    first = InstitutionAndPlaceNames(sidecar_institutions=("MIT",), ror_institutions=("University of Bonn",),
+                                     ror_locations=(("Bonn", "", "Germany"),))
+    fill_name_indexes(first, InstitutionAndPlaceNames())
     assert built == ["institutions 1", "places 1 1"]
-    fill_name_indexes(Names(("MIT", "Yale"), first.site_places, first.site_institutions), first)
+    fill_name_indexes(InstitutionAndPlaceNames(sidecar_institutions=("MIT", "Yale"),
+                                               ror_institutions=first.ror_institutions,
+                                               ror_locations=first.ror_locations), first)
     assert built[2:] == ["institutions 2"]
     # Unread lists replace nothing.
-    fill_name_indexes(Names(), first)
+    fill_name_indexes(InstitutionAndPlaceNames(), first)
     assert len(built) == 3
 
 

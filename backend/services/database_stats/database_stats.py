@@ -25,12 +25,14 @@ they are, and DatabaseStats keeps that in three parts:
              diagnoses). Free text (dx_status) and the optional participant
              columns are left out on purpose: they would grow with every
              dataset.
-  names      Names: the institution names of the datasets and the places and
-             institutions of their sites, as lists. Names in a question are
-             matched against them (backend/vocabulary/institution_index.py,
-             backend/vocabulary/place_index.py). Those two indexes are rebuilt when a load
-             finds the lists changed, so a name a crawl adds can be asked for
-             after the next load.
+  institutions_and_places
+             InstitutionAndPlaceNames: the institution names of the datasets
+             and the places and institutions of their sites, as lists.
+             Names in a question are matched against them
+             (backend/vocabulary/institution_index.py,
+             backend/vocabulary/place_index.py). Those two indexes are
+             rebuilt when a load finds the lists changed, so a name a crawl
+             adds can be asked for after the next load.
 
 The search also reads two per-dataset summaries of bids_objects that
 post_crawl.py fills (its "summaries" step): bids_dataset_facets and
@@ -200,12 +202,23 @@ class ValueCounts:
 
 
 @dataclass(frozen=True)
-class Names:
-    """The institution and place names that occur, each list sorted.
+class InstitutionAndPlaceNames:
+    """The institution and place names that occur in the catalogue, so a
+    question that names one ("datasets from Oxford") can be matched.
 
-    A list is None until it was read: the institution index then still works
-    from backend/vocabulary/name_index.json (backend/vocabulary/retriever.py), and place names are searched
-    as text.
+    Two sources:
+      1. What the datasets' own files say: InstitutionName in the scan
+         sidecars (bids_datasets.institutions).
+      2. The sites: the institution names found for a dataset
+         (bids_dataset_sites: InstitutionName in the sidecars, ethics boards
+         in dataset_description.json, the authors' affiliations of its
+         papers). The crawler (remote/site_places.py) looks each one up in
+         ROR, the Research Organization Registry (ror.org), to get one
+         official name and a city, region and country (bids_site_places).
+
+    Each list is sorted. A list is None until it was read: the institution
+    index then still works from backend/vocabulary/name_index.json
+    (backend/vocabulary/retriever.py), and place names are searched as text.
 
     Used by:
       fill_name_indexes (below)                hands them to
@@ -213,28 +226,35 @@ class Names:
           names in a question against them.
     """
 
-    # Distinct, non-blank entries of bids_datasets.institutions.
-    dataset_institutions: tuple[str, ...] | None = None
-    # Distinct (city, region, country) of bids_site_places; '' for a missing one.
-    site_places: tuple[tuple[str, str, str], ...] | None = None
-    # Distinct ROR institution names of bids_site_places.
-    site_institutions: tuple[str, ...] | None = None
+    # InstitutionName as written in the datasets' sidecar JSON files
+    # (bids_datasets.institutions), not normalised: 'Univ. of Oxford' and
+    # 'University of Oxford' are two entries. institution_index matches
+    # the words of a question against these.
+    sidecar_institutions: tuple[str, ...] | None = None
+    # The official names of the datasets' sites from the Research
+    # Organization Registry (bids_site_places.institution).
+    ror_institutions: tuple[str, ...] | None = None
+    # (city, region, country) of those same ROR records; '' for a part
+    # ROR does not give. place_index matches a question against these and
+    # ror_institutions together.
+    ror_locations: tuple[tuple[str, str, str], ...] | None = None
 
     @classmethod
-    async def read(cls, connection: AsyncConnection | AsyncSession, *, before: Names) -> Names:
+    async def read(cls, connection: AsyncConnection | AsyncSession, *,
+                   before: InstitutionAndPlaceNames) -> InstitutionAndPlaceNames:
         """Two reads: a list whose read fails stays as it was in *before*."""
-        dataset_institutions = before.dataset_institutions
+        sidecar_institutions = before.sidecar_institutions
         try:
             async with connection.begin_nested():
                 rows = (await connection.execute(
                     select(distinct(func.unnest(datasets.c.institutions))))).all()
         except SQLAlchemyError as exc:
             log.warning("Reading the institution names of %s failed (%s); %s", datasets.name, exc,
-                        "using name_index.json" if dataset_institutions is None else "keeping the old names")
+                        "using name_index.json" if sidecar_institutions is None else "keeping the old names")
         else:
-            dataset_institutions = tuple(sorted(name for (name,) in rows if name and name.strip()))
+            sidecar_institutions = tuple(sorted(name for (name,) in rows if name and name.strip()))
 
-        places, site_institutions = before.site_places, before.site_institutions
+        ror_institutions, ror_locations = before.ror_institutions, before.ror_locations
         place = [func.coalesce(site_places.c[column], "") for column in place_index.COLUMNS]
         try:
             async with connection.begin_nested():
@@ -244,23 +264,24 @@ class Names:
                     .where(site_places.c.institution != ""))).all()
         except SQLAlchemyError as exc:
             log.warning("Reading the places of %s failed (%s); %s", site_places.name, exc,
-                        "place names are searched as text" if places is None else "keeping the old places")
+                        "place names are searched as text" if ror_locations is None else "keeping the old places")
         else:
-            places = tuple(sorted(tuple(row) for row in place_rows if any(row)))
-            site_institutions = tuple(sorted(name for (name,) in institution_rows))
-        return cls(dataset_institutions, places, site_institutions)
+            ror_locations = tuple(sorted(tuple(row) for row in place_rows if any(row)))
+            ror_institutions = tuple(sorted(name for (name,) in institution_rows))
+        return cls(sidecar_institutions=sidecar_institutions, ror_institutions=ror_institutions,
+                   ror_locations=ror_locations)
 
 
-def fill_name_indexes(names: Names, before: Names) -> None:
+def fill_name_indexes(names: InstitutionAndPlaceNames, before: InstitutionAndPlaceNames) -> None:
     """Rebuild the name indexes of backend/vocabulary/ whose lists differ from *before*."""
-    if names.dataset_institutions is not None and names.dataset_institutions != before.dataset_institutions:
-        institution_index.set_names(names.dataset_institutions)
+    if names.sidecar_institutions is not None and names.sidecar_institutions != before.sidecar_institutions:
+        institution_index.set_names(names.sidecar_institutions)
         log.info("Loaded %d distinct institution names for query matching",
-                 len(names.dataset_institutions))
-    places, institutions = names.site_places, names.site_institutions
-    if (places is not None and institutions is not None
-            and (places, institutions) != (before.site_places, before.site_institutions)):
-        index = place_index.set_places([("institution", name) for name in institutions], places)
+                 len(names.sidecar_institutions))
+    institutions, locations = names.ror_institutions, names.ror_locations
+    if (institutions is not None and locations is not None
+            and (institutions, locations) != (before.ror_institutions, before.ror_locations)):
+        index = place_index.set_places([("institution", name) for name in institutions], locations)
         log.info("Loaded %d place names for query matching", len(index))
 
 
@@ -327,10 +348,10 @@ class DatabaseStats:
     # dataset added by a crawl is missed for at most 10 minutes.
     REFRESH_SECONDS = 600
 
-    def __init__(self, on_new_names: Callable[[Names, Names], None] | None = None) -> None:
+    def __init__(self, on_new_names: Callable[[InstitutionAndPlaceNames, InstitutionAndPlaceNames], None] | None = None) -> None:
         self.coverage = ColumnCoverage()
         self.values = ValueCounts()
-        self.names = Names()
+        self.institutions_and_places = InstitutionAndPlaceNames()
         self._on_new_names = on_new_names
         # time.monotonic() of the last load(), whether it succeeded or not.
         self._last_attempt: float | None = None
@@ -345,7 +366,7 @@ class DatabaseStats:
         """
         self.coverage = ColumnCoverage()
         self.values = ValueCounts()
-        self.names = Names()
+        self.institutions_and_places = InstitutionAndPlaceNames()
 
     async def start(self, engine: AsyncEngine) -> None:
         """At startup: check_schema(), check_summaries(), then the first load()."""
@@ -379,9 +400,9 @@ class DatabaseStats:
         """
         self.coverage = await ColumnCoverage.read(connection, before=self.coverage)
         self.values = await ValueCounts.read(connection, before=self.values)
-        names = await Names.read(connection, before=self.names)
-        if names != self.names:
-            before, self.names = self.names, names
+        names = await InstitutionAndPlaceNames.read(connection, before=self.institutions_and_places)
+        if names != self.institutions_and_places:
+            before, self.institutions_and_places = self.institutions_and_places, names
             if self._on_new_names is not None:
                 self._on_new_names(names, before)
         # Set only after the reads succeeded or failed with a database error. A
