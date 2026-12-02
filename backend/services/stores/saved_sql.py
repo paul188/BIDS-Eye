@@ -89,6 +89,9 @@ _VERSION_FILES = (
     _BACKEND / "services" / "sql_tree.py",
     _BACKEND / "services" / "asked.py",
     _BACKEND / "services" / "schema" / "value_types.py",
+    # Which sidecar keys compile, and the planner prompt's list of them.
+    _BACKEND / "services" / "schema" / "sidecar_fields.py",
+    _BACKEND / "services" / "schema" / "sidecar_fields.yaml",
     _BACKEND / "services" / "switches.py",
     _BACKEND / "services" / "uncertain" / "tier.py",
     _BACKEND / "services" / "uncertain" / "classify.py",

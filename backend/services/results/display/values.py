@@ -163,6 +163,35 @@ class Size(Quantity):
 
 
 @dataclass(frozen=True)
+class Measured(Quantity):
+    """A number in a BIDS schema unit ("s", "Hz", "mm", "degree"), each bound
+    with its unit; times in the unit that reads best: "> 10 min", "< 30 ms",
+    "1.5 min–1.5 h", "≥ 1000 Hz"."""
+    unit: str = ""
+
+    def _scale(self) -> Tuple[float, str]:
+        """(divisor, unit as shown), one for both bounds: "0.9–1.1 s", not "900 ms–1.1 s"."""
+        if self.unit != "s":
+            return 1.0, {"degree": "°", "": ""}.get(self.unit, f" {self.unit}")
+        # The unit of the smaller bound: "1.5–90 min", not "0.025–1.5 h".
+        values = [abs(v) for v in (self.bounds.low, self.bounds.high) if v is not None]
+        smallest = min((v for v in values if v > 0), default=0.0)
+        if smallest >= 3600:
+            return 3600.0, " h"
+        if smallest >= 60:
+            return 60.0, " min"
+        if 0 < max(values) < 1:
+            return 0.001, " ms"
+        return 1.0, " s"
+
+    def number(self, value: float) -> str:
+        return number_text(round(value / self._scale()[0], 3))
+
+    def format(self) -> Label:
+        return Label(super().format().text + self._scale()[1])
+
+
+@dataclass(frozen=True)
 class Age(Value):
     """Ages in years: "18+", "under 18", "up to 12", "10–19", "6 months+"."""
     bounds: Bounds

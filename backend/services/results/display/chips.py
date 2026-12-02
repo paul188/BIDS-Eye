@@ -37,11 +37,12 @@ from routers.schemas import ChipKind, QueryFilterSchema as Chip
 from services import asked, sql_tree
 from services.fulltext.text_search import Clause, read_clauses
 from services.results.display.values import (
-    Age, Codes, Counted, Listed, Ordering, OtherThan, Patients, Phrases, Plain, Quantity, Size,
+    Age, Codes, Counted, Listed, Measured, Ordering, OtherThan, Patients, Phrases, Plain, Size,
     Value, PHRASES_SHOWN, capitalised, words_of,
 )
 from services.schema import tables as _tables
 from services.schema.tables import About
+from services.schema import sidecar_fields
 from services.schema.value_types import FIELD_STRENGTH
 from services.translate.sql_rewriter import FALLBACK_SQL
 
@@ -86,6 +87,17 @@ def _venue_words(node) -> List[str]:
         if values:
             words.extend(tier_scanner.sidecar_words(key, values))
     return words
+
+
+def _setting(node, key: str, bounds) -> Value:
+    """The asked values of a sidecar number in its BIDS unit ("> 10 min",
+    "≥ 1000 Hz"); a field strength as the nominal one ("1.5 T", not "1.4–1.6")."""
+    if key == FIELD_STRENGTH.key:
+        strengths = asked.field_strengths(node)
+        if len(strengths) == 1:
+            return Plain(FIELD_STRENGTH.shown(strengths[0]))
+    known = sidecar_fields.field(key)
+    return Measured(bounds, unit=known.unit if known else "")
 
 
 def describe_condition(clause: Clause) -> Chip:
@@ -172,6 +184,18 @@ def describe_condition(clause: Clause) -> Chip:
 
     found = [(column, *_asked_values(node, [column])) for column in ("datatype", "suffix")]
     modalities = [name for column, codes, _ in found for name in Codes(column, codes).names()]
+    json_key = asked.json_key(node)
+    if json_key and json_key[1]:
+        # A setting of one recording ("TR < 1 s" on the fMRI files, "> 10 min" on
+        # the MEG files) names its recording too; the recording has a chip of its
+        # own, so this one shows the setting (it read "Modality · MEG" twice).
+        key, bounds = json_key
+        value = _setting(node, key, bounds)
+        if modalities:
+            # The recording stays on the chip: the SQL model may write "7T fMRI"
+            # as one condition, with no modality chip of its own.
+            value = Plain(f"{value.format().text} on {' or '.join(dict.fromkeys(modalities))}")
+        return chip(ChipKind.COLUMN, value, field_name=capitalised(sidecar_key_name(key)))
     if modalities:
         other = all(other for _, codes, other in found if codes)
         return chip(ChipKind.MODALITY, _other_than(Listed(modalities), other))
@@ -205,12 +229,9 @@ def describe_condition(clause: Clause) -> Chip:
     if size:
         return chip(ChipKind.COLUMN, Size(size), field_name="Size")
 
-    json_key = asked.json_key(node)
     if json_key:
         key, bounds = json_key
         field_name = capitalised(sidecar_key_name(key))   # 'MagneticFieldStrength' -> 'Magnetic field strength'
-        if bounds:
-            return chip(ChipKind.COLUMN, Quantity(bounds), field_name=field_name)
         # A text value ("Prisma", "Siemens"); none: the key need only be recorded.
         values = asked.sidecar_values(node, key)
         return chip(ChipKind.COLUMN, Listed(values) if values else Plain("recorded"), field_name=field_name)

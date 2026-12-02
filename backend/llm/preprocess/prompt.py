@@ -305,6 +305,16 @@ _SYSTEM_PROMPT = textwrap.dedent("""\
     PET tracers are sidecar fields too (metadata_filters, not description_search):
       TracerName             → string, e.g. 'FDG', 'PiB', 'raclopride', 'UCB-J'
       TracerRadionuclide     → string, e.g. 'C11', 'F18', 'O15' (element and mass number)
+    Every other recording setting is a sidecar key of the BIDS standard. The keys
+    datasets record, with the BIDS unit (convert the request to it: TE 30 ms →
+    EchoTime 0.03, 10 minutes → 600 seconds), and where they are recorded:
+    {sidecar_keys}
+    Name the recording in scan_terms too ("EEG", "fMRI"): a setting such as the
+    repetition time means something else for field maps. A length (RecordingDuration,
+    AcquisitionDuration) is of ONE recording: "10 hours of EEG per participant" is
+    no sidecar filter. A channel count of an "N-channel system" varies by the
+    reference and EOG channels: use >= N-2 and <= N+2. true/false keys take
+    operator "=" and value "true" or "false"; keys with listed values take one of them.
 
     Examples:
       "3 Tesla datasets"         → metadata_filters: [{"json_field": "MagneticFieldStrength", "operator": "=", "value": 3.0}]
@@ -314,6 +324,11 @@ _SYSTEM_PROMPT = textwrap.dedent("""\
       "has software version info"→ metadata_filters: [{"json_field": "SoftwareVersions", "operator": "exists"}]
       "PET with a carbon-11 tracer" → scan_terms: ["PET"],
                                    metadata_filters: [{"json_field": "TracerRadionuclide", "operator": "=", "value": "C11"}]
+      "64-channel EEG"           → scan_terms: ["EEG"],
+                                   metadata_filters: [{"json_field": "EEGChannelCount", "operator": ">=", "value": 62},
+                                                      {"json_field": "EEGChannelCount", "operator": "<=", "value": 66}]
+      "MEG recordings longer than 10 minutes" → scan_terms: ["MEG"],
+                                   metadata_filters: [{"json_field": "RecordingDuration", "operator": ">", "value": 600}]
 
     ### 1.6 Study design
     "longitudinal", "follow-up study", "the same people scanned again years
@@ -431,3 +446,19 @@ _SYSTEM_PROMPT = textwrap.dedent("""\
     ## 3. Output
     Return ONLY valid JSON matching the QueryPlan schema — no prose, no fences.
 """)
+
+
+# Explained above with examples of their values.
+_EXPLAINED_KEYS = ("Manufacturer", "ManufacturersModelName", "MagneticFieldStrength", "SoftwareVersions",
+                   "TracerName", "TracerRadionuclide")
+
+
+def _sidecar_key_lines() -> str:
+    """The other searchable sidecar keys (services/schema/sidecar_fields.py),
+    one per line, indented like the prompt around them."""
+    from services.schema import sidecar_fields
+    return "\n  ".join(line for line in sidecar_fields.prompt_lines()
+                        if line.split(":", 1)[0] not in _EXPLAINED_KEYS)
+
+
+_SYSTEM_PROMPT = _SYSTEM_PROMPT.replace("{sidecar_keys}", "  " + _sidecar_key_lines())

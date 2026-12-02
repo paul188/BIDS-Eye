@@ -33,6 +33,10 @@ def test_a_sidecar_key_is_named_by_its_entry():
     # Both spellings of the model key are one entry.
     assert sidecar_key_name("ManufacturersModelName") == sidecar_key_name("ManufacturerModelName") == "scanner model"
     assert sidecar_key_name("SliceThickness") == "slice thickness"   # no entry: its words
+    # An abbreviation stays in capitals.
+    assert sidecar_key_name("EEGChannelCount") == "EEG channel count"
+    assert sidecar_key_name("SEEGChannelCount") == "SEEG channel count"
+    assert sidecar_key_name("B0FieldIdentifier") == "B0 field identifier"
 
 
 def test_unknown_code_keeps_its_words():

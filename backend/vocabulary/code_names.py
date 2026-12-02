@@ -57,8 +57,10 @@ def _sidecar_entries() -> Dict[str, str]:
 def sidecar_key_name(key: str) -> str:
     """The name of a sidecar *key* ("ManufacturersModelName" → "scanner
     model"); the key split into words when the vocabulary has no entry for it
-    ("SliceThickness" → "slice thickness")."""
+    ("SliceThickness" → "slice thickness"), an abbreviation kept in capitals
+    ("EEGChannelCount" → "EEG channel count")."""
     code = _sidecar_entries().get(str(key or "").strip().lower())
     if code:
         return code_name("sidecar_fields", code)
-    return re.sub(r"(?<=[a-z])(?=[A-Z])", " ", str(key or "").strip()).lower()
+    words = re.findall(r"[A-Z0-9]+(?![a-z])|[A-Z]?[a-z]+", str(key or "").strip())
+    return " ".join(w if w.isupper() and len(w) > 1 else w.lower() for w in words)
