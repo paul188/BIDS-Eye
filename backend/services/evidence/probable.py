@@ -15,7 +15,7 @@ from __future__ import annotations
 from abc import abstractmethod
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import List, Optional, Sequence, Tuple
+from typing import ClassVar, List, Optional, Sequence, Tuple
 
 from services.evidence.base import Source, Strength, UncertainEvidence
 from sqlglot import exp
@@ -145,6 +145,18 @@ class ProbableWeakerSearchEvidence(UncertainEvidence):
             parts.append(_words_missing(missing) if missing
                          else _readme_only(self._words(Weakening.README_ONLY)))
         return "; ".join(parts)
+
+
+@dataclass(frozen=True)
+class ProbableWordsApartEvidence(ProbableWeakerSearchEvidence):
+    """Probable: every word of a 'near' search occurs, but not close
+    together: "the words structural, connectivity occur, but not together".
+
+    Every word the user asked for is there, so a dataset met only this way
+    does not use up an unconfirmed condition: "Structural and effective brain
+    connectivity" (ds005448) was dropped for "structural connectivity" next to
+    another condition it met only in part (gold request qf31, 2026-12-02)."""
+    counts_as_unsure: ClassVar[bool] = False
 
 
 @dataclass(frozen=True)

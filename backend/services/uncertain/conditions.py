@@ -339,11 +339,24 @@ class QueryEvidence:
         one is confirmed or probable: a dataset that only matches the
         modality while everything else is unknown is not evidence of anything."""
         states = self._states()
-        unsure = " + ".join(f"(CASE WHEN {state} > {int(Strength.CONFIRMED)} THEN 1 ELSE 0 END)"
-                            for state in states)
+        unsure = " + ".join(self._unsure_sql(i, state) for i, state in enumerate(states))
         some_evidence = " OR ".join(f"{state} <= {int(Strength.PROBABLE)}" for state in states)
         return (f"{self.strength_sql()} < {int(Strength.CONTRADICTED)} "
                 f"AND ({unsure}) <= {max_unsure} AND ({some_evidence})")
+
+    def _unsure_sql(self, i: int, state: str) -> str:
+        """SQL: 1 when condition *i* counts as not confirmed, else 0. A
+        condition met by evidence that uses up none (counts_as_unsure:
+        every word, but apart) does not count."""
+        counted = f"{state} > {int(Strength.CONFIRMED)}"
+        pieces = self.conditions[i].weaker
+        free = [j for j, piece in enumerate(pieces) if not piece.counts_as_unsure]
+        if free:
+            # One weaker piece: the probable state says it held; several: their flags.
+            flags = self.flag_columns(i)
+            held = (" OR ".join(f"{self.row}.{flags[j]}" for j in free) if len(pieces) > 1 else "TRUE")
+            counted += f" AND NOT ({state} = {int(Strength.PROBABLE)} AND ({held}))"
+        return f"(CASE WHEN {counted} THEN 1 ELSE 0 END)"
 
     def reason_sql(self) -> str:
         """SQL for what the result card says: for each condition that is not

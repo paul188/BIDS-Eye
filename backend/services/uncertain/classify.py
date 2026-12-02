@@ -23,7 +23,7 @@ from services import sql_tree
 from services.fulltext.text_search import Clause
 from services.fulltext.tsquery import is_near, query_words, without_labels
 from services.uncertain.conditions import ClauseEvidence
-from services.uncertain.text import relax_text_condition
+from services.uncertain.text import text_evidence
 from services.evidence.base import Source, Strength, UncertainEvidence
 from services.evidence.branches import confirming_evidence
 from services.evidence.confirmed import ConfirmedEvidence
@@ -166,7 +166,7 @@ def loose_term(clause: Clause, alias: str, papers: bool = False) -> Optional[Cla
     every_word = node.left.sql(dialect="postgres")
     core = node.right.sql(dialect="postgres")
     # A topic search (phrase OR alternatives AND NOT unwanted meanings, or a
-    # 'near' search) has its own weaker forms (text.relax_text_condition).
+    # 'near' search) has its own weaker forms (text.text_evidence).
     if node.find(exp.Not) is not None or is_near(every_word):
         return None
     left, right = clause.part(node.left), clause.part(node.right)
@@ -212,8 +212,7 @@ def classify(clause: Clause, alias: str, papers: bool = False) -> Optional[Claus
         if loose is not None:
             return loose
     # Part of a text search the condition holds, anywhere in the text.
-    relaxed = relax_text_condition(clause, alias)
-    weaker_search: Tuple[UncertainEvidence, ...] = (relaxed,) if relaxed else ()
+    weaker_search: Tuple[UncertainEvidence, ...] = text_evidence(clause, alias)
     paper = _paper_only(clause, alias, papers)
     if kind != "text":
         # A field a dataset may not record. What is particular to the field
@@ -232,7 +231,7 @@ def classify(clause: Clause, alias: str, papers: bool = False) -> Optional[Claus
         evidence = ((*weaker, *records, not_recorded) if field.text_beats_recorded
                     else (*records, *weaker, not_recorded))
         return ClauseEvidence(kind=kind, sql=sql, evidence=evidence, confirming=confirming)
-    if relaxed or paper:
+    if weaker_search or paper:
         return ClauseEvidence(kind="text", sql=sql, evidence=(*paper, *weaker_search),
                               confirming=confirming)
     return None
