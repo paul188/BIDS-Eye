@@ -405,7 +405,8 @@ def test_augmented_question_hands_the_model_text_match_placeholders(monkeypatch)
         "AND p2.diagnosis IN ('epilepsy')) OR text_match('epilepsy | seizures | epileptic', 'short'))"
     ) in question
     assert "dataset text: text_match('bilingual')" in question
-    assert "For free-text search use: text_match('eye tracking', 'loose')]" in question
+    # "eye tracking" is a listed term: its words close together, not 'loose'.
+    assert "For free-text search use: text_match('eye tracking', 'near')]" in question
     assert "ILIKE '%" not in question
 
 
@@ -414,7 +415,7 @@ def test_unresolved_term_alone_still_gets_its_text_filter() -> None:
 
     plan = preprocess.QueryPlan(natural_language_summary="Datasets with eye tracking")
     question = preprocess._build_augmented_question(plan, [], unresolved_terms={"scan": ["eye tracking"]})
-    assert "text_match('eye tracking', 'loose')" in question
+    assert "text_match('eye tracking', 'near')" in question
     rewritten = SERVICE.rewrite_generated_sql(BASE + "GROUP BY d.id", question)
     assert "search_tsv @@" in rewritten.sql
 

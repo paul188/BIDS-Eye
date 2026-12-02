@@ -37,15 +37,21 @@ compile_formula() turns a formula into SQL over text_match() placeholders
     by AND without outer parentheses, so a NOT stays a hard condition of its
     own (backend/services/uncertain/tier.py never weakens a NOT);
   - anything else is written out with AND / OR / NOT and parentheses.
+
+A phrase can be marked `near` (backend/llm/preprocess/word_pairs.py): its
+words form one term ("auditory hallucinations") and must stand close
+together, text_match('auditory hallucinations', 'near'). Such a phrase is
+never merged with the other phrases of an AND, and an OR is one placeholder
+only when its phrases agree on the mode (a single word fits either).
 """
 
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Callable, List, Optional, Sequence, Union
+from typing import Callable, List, Optional, Sequence, Tuple, Union
 
-from text_terms import format_text_match, split_words
+from text_terms import MODE_ALL, MODE_NEAR, format_text_match, split_words
 
 # ── Tree ─────────────────────────────────────────────────────────────────────
 
@@ -53,6 +59,8 @@ from text_terms import format_text_match, split_words
 @dataclass(frozen=True)
 class Phrase:
     text: str
+    # The words form one term and must stand close together ('near').
+    near: bool = False
 
 
 @dataclass(frozen=True)
@@ -246,11 +254,34 @@ def map_phrases(node: Optional[Node], change: Callable[[str], str]) -> Optional[
         return None
     if isinstance(node, Phrase):
         text = " ".join((change(node.text) or "").split())
-        return Phrase(text) if split_words(text) else None
+        return Phrase(text, node.near) if split_words(text) else None
     if isinstance(node, Not):
         child = map_phrases(node.child, change)
         return Not(child) if child is not None else None
     children = [map_phrases(child, change) for child in node.children]
+    return _or(children) if isinstance(node, Or) else _and(children)
+
+
+def split_phrases(node: Optional[Node],
+                  split: Callable[[str], Sequence[Tuple[str, bool]]]) -> Optional[Node]:
+    """*node* with every plain phrase replaced by the AND of its parts.
+
+    *split* gives (text, near) parts: "auditory hallucinations schizophrenia"
+    → [("auditory hallucinations", True), ("schizophrenia", False)].
+    A phrase already marked near is left as it is.
+    """
+    if node is None:
+        return None
+    if isinstance(node, Phrase):
+        if node.near:
+            return node
+        parts = [Phrase(" ".join(text.split()), near and len(split_words(text)) > 1)
+                 for text, near in split(node.text) if split_words(text)]
+        return _and(parts) if parts else node
+    if isinstance(node, Not):
+        child = split_phrases(node.child, split)
+        return Not(child) if child is not None else None
+    children = [split_phrases(child, split) for child in node.children]
     return _or(children) if isinstance(node, Or) else _and(children)
 
 
@@ -275,38 +306,72 @@ def phrases(node: Optional[Node], positive: bool = True) -> List[str]:
 
 
 def conjuncts(node: Optional[Node]) -> List[Node]:
-    """The parts of a top-level AND, phrases merged into one (see compile_formula)."""
+    """The parts of a top-level AND, plain phrases merged into one (see compile_formula).
+
+    A near phrase stays a part of its own.
+    """
     if node is None:
         return []
     parts = list(node.children) if isinstance(node, And) else [node]
-    words = [p.text for p in parts if isinstance(p, Phrase)]
+    words = [p.text for p in parts if isinstance(p, Phrase) and not p.near]
+    near = [p for p in parts if isinstance(p, Phrase) and p.near]
     rest = [p for p in parts if not isinstance(p, Phrase)]
-    return ([Phrase(" ".join(words))] if words else []) + rest
+    return near + ([Phrase(" ".join(words))] if words else []) + rest
 
 
 # ── Writing ──────────────────────────────────────────────────────────────────
 
-def alternatives(node: Node) -> Optional[List[str]]:
-    """*node* as text_match alternatives (an OR of ANDs of phrases), else None."""
+def _phrase_mode(text: str, near: bool) -> Optional[str]:
+    """The mode a phrase needs; None for a single word, which fits either."""
+    if len(split_words(text)) < 2:
+        return None
+    return MODE_NEAR if near else MODE_ALL
+
+
+def _search(node: Node) -> Optional[Tuple[List[str], Optional[str]]]:
+    """(alternatives, mode) when *node* is one text_match(), else None.
+
+    The mode is None when every alternative is a single word.
+    """
     if isinstance(node, Phrase):
-        return [node.text]
-    if isinstance(node, And) and all(isinstance(c, Phrase) for c in node.children):
-        return [" ".join(c.text for c in node.children)]
+        return [node.text], _phrase_mode(node.text, node.near)
+    if isinstance(node, And) and all(isinstance(c, Phrase) and not c.near for c in node.children):
+        text = " ".join(c.text for c in node.children)
+        return [text], _phrase_mode(text, False)
     if isinstance(node, Or):
         found: List[str] = []
+        modes = set()
         for child in node.children:
-            sub = alternatives(child)
+            sub = _search(child)
             if sub is None:
                 return None
-            found.extend(sub)
-        return found
+            found.extend(sub[0])
+            if sub[1] is not None:
+                modes.add(sub[1])
+        if len(modes) > 1:
+            return None
+        return found, next(iter(modes), None)
     return None
+
+
+def alternatives(node: Node) -> Optional[List[str]]:
+    """*node* as text_match alternatives (an OR of ANDs of phrases), else None."""
+    found = _search(node)
+    return found[0] if found else None
+
+
+def search_mode(node: Node) -> str:
+    """The text_match() mode of *node*'s alternatives (see alternatives())."""
+    found = _search(node)
+    return (found[1] if found else None) or MODE_ALL
 
 
 def placeholder(node: Node) -> Optional[str]:
     """One text_match() for *node* when it is an OR of ANDs of phrases, else None."""
-    found = alternatives(node)
-    return format_text_match(found) if found else None
+    found = _search(node)
+    if not found or not found[0]:
+        return None
+    return format_text_match(found[0], found[1] or MODE_ALL)
 
 
 def _sql(node: Node, top: bool = False) -> Optional[str]:

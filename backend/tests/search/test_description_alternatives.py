@@ -69,7 +69,8 @@ def test_without_counts_alternatives_are_kept_unchecked() -> None:
 
 # 'also': searched like 'near', but a dataset that has only the other words
 # ranks after those with the user's own (services/fulltext/ranking.py).
-CONDITION = ("(text_match('dead people') OR "
+# "dead people" is one term (an adjective and its noun): its words close together.
+CONDITION = ("(text_match('dead people', 'near') OR "
              "text_match('post-mortem | ex vivo | deceased', 'also'))")
 
 
@@ -81,7 +82,7 @@ def test_filter_line_adds_the_alternatives_to_the_users_words() -> None:
 
 
 def test_words_no_dataset_says_stay_a_filter_when_they_have_alternatives(monkeypatch) -> None:
-    monkeypatch.setattr(pp.augment, "_matches_too_few", lambda text: True)
+    monkeypatch.setattr(pp.augment, "_matches_too_few", lambda text, mode="all": True)
     plan = _plan(description_search="dead people",
                  description_alternatives=["post-mortem", "ex vivo", "deceased"])
     assert f"dataset text: {CONDITION}" in pp.augment_with_rag(plan, {}).augmented_question
@@ -94,7 +95,7 @@ def test_words_no_dataset_says_stay_a_filter_when_they_have_alternatives(monkeyp
 def test_words_no_dataset_says_stay_when_they_are_the_whole_question(monkeypatch) -> None:
     # "bonn" (2026-11-18) answered with all 1,721 datasets: its only condition
     # was dropped as matching too few, which left no condition at all.
-    monkeypatch.setattr(pp.augment, "_matches_too_few", lambda text: True)
+    monkeypatch.setattr(pp.augment, "_matches_too_few", lambda text, mode="all": True)
     question = pp.augment_with_rag(_plan(description_search="Bonn"), {}).augmented_question
     assert "dataset text: text_match('bonn')" in question and "not searchable" not in question
 
@@ -103,7 +104,7 @@ def test_the_search_the_chip_and_the_tier_read_the_condition() -> None:
     sql = text_search.expand_text_search(
         f"SELECT d.id FROM bids_datasets AS d WHERE {CONDITION} GROUP BY d.id",
         papers=False).sql
-    assert "'dead & people'" in sql
+    assert "dead <1> people" in sql and "people <1> dead" in sql
     assert "(post <-> mortem) | (ex <1> vivo" in sql and "| deceased'" in sql
 
     chips = describe(sql)
@@ -139,7 +140,7 @@ def test_rewriter_restores_alternatives_the_model_left_out() -> None:
 # ── Words no dataset says ─────────────────────────────────────────────────────
 
 def _question(monkeypatch, **fields) -> str:
-    monkeypatch.setattr(pp.augment, "_matches_too_few", lambda text: True)
+    monkeypatch.setattr(pp.augment, "_matches_too_few", lambda text, mode="all": True)
     return pp.augment_with_rag(_plan(**fields), {}).augmented_question
 
 

@@ -104,7 +104,8 @@ def test_pediatric_left_in_description_search_becomes_the_age_group() -> None:
 
 def test_other_words_stay_a_text_search() -> None:
     augmented = _augmented(description_search="bilingual children", age_groups=["children"])
-    assert "dataset text: text_match('bilingual children')" in augmented
+    # An adjective and its noun: one term, its words close together.
+    assert "dataset text: text_match('bilingual children', 'near')" in augmented
     assert "age group children (complete" in augmented
 
 

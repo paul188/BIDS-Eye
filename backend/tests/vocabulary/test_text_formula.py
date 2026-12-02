@@ -99,16 +99,16 @@ def test_not_reaches_the_filter_line() -> None:
 def test_alternatives_join_an_or_but_not_a_negation() -> None:
     question = _question(description_search="dead people or corpses",
                          description_alternatives=["post-mortem"])
-    assert ("dataset text: (text_match('dead people | corpses') OR "
+    assert ("dataset text: (text_match('dead people | corpses', 'near') OR "
             "text_match('post-mortem', 'also'))") in question
     negated = _question(description_search="dead people and not mice",
                         description_alternatives=["post-mortem"])
     assert "post-mortem" not in negated
-    assert "text_match('dead people') AND NOT text_match('mice')" in negated
+    assert "text_match('dead people', 'near') AND NOT text_match('mice')" in negated
 
 
 def test_rare_parts_are_not_searched_but_a_negation_stays(monkeypatch) -> None:
-    monkeypatch.setattr(pp.augment, "_matches_too_few", lambda text: text == "zyx")
+    monkeypatch.setattr(pp.augment, "_matches_too_few", lambda text, mode="all": text == "zyx")
     # Next to another filter; alone the parts stay searched
     # (test_description_alternatives.py, words no dataset says).
     question = _question(description_search="zyx and not sleep", name_search="connectome")
@@ -122,7 +122,7 @@ def test_a_part_left_out_is_named_in_the_explanation(monkeypatch) -> None:
     import retriever
     from services.translate import text_to_sql
 
-    monkeypatch.setattr(pp.augment, "_matches_too_few", lambda text: text == "postictal")
+    monkeypatch.setattr(pp.augment, "_matches_too_few", lambda text, mode="all": text == "postictal")
     plan = pp.QueryPlan(natural_language_summary="Epilepsy datasets about the postictal state.",
                         description_search="postictal", name_search="epilepsy")
     augmented = pp.augment_with_rag(plan, {})
@@ -374,6 +374,17 @@ def test_an_and_of_two_ors_is_two_conditions(monkeypatch, full_text) -> None:
 
 
 def test_the_old_and_search_is_unchanged_through_the_rewrite(monkeypatch, full_text) -> None:
+    # Nouns side by side that the vocabulary does not list as one term.
+    sql, _, chips = _rewrite(monkeypatch, "music dance painting", tier=False)
+    assert "'music & dance & painting'" in sql
+    assert chips[0].label == "“music dance painting”"
+
+
+def test_a_word_pair_is_searched_close_together_through_the_rewrite(monkeypatch, full_text) -> None:
+    """An adjective binds to its noun; an adjective before it stays a word of its own."""
     sql, _, chips = _rewrite(monkeypatch, "structural functional connectivity", tier=False)
-    assert "'structural & functional & connectivity'" in sql
-    assert chips[0].label == "“structural functional connectivity”"
+    assert "functional <1> connectivity" in sql and "connectivity <1> functional" in sql
+    assert "'structural'" in sql
+    assert "structural & functional" not in sql
+    # A pair reads as one subject (a topic chip), the lone word as text.
+    assert sorted(c.label for c in chips) == ["functional connectivity", "“structural”"]

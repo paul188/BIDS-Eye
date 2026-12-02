@@ -32,6 +32,7 @@ from criteria import normalise_age_groups as _normalise_age_groups, age_conditio
     age_group_label as _age_group_label
 
 from . import catalogue as _catalogue
+from . import word_pairs as _word_pairs
 from .plan import AugmentedQueryPlan, ParticipantAttribute, QueryPlan, RAGField, ResolvedTerms, ResolvedTopic, ScoredFilter
 from .rag import _HEALTHY_WORDS, _build_scored_filters, _is_healthy_term, _participant_conditions
 
@@ -336,8 +337,9 @@ def _without_phrases(text: str, phrases: Sequence[str]) -> str:
 _MIN_TEXT_MATCHES = 3
 
 
-def _matches_too_few(text: str) -> bool:
-    """True when fewer than _MIN_TEXT_MATCHES datasets contain every word of *text*.
+def _matches_too_few(text: str, mode: str = _MODE_ALL) -> bool:
+    """True when fewer than _MIN_TEXT_MATCHES datasets match *text*: every word
+    of it, or with *mode* 'near' its words close together.
 
     False when the catalogue cannot be asked (no database): the condition is
     then kept, as before.
@@ -346,7 +348,7 @@ def _matches_too_few(text: str) -> bool:
         tsquery = _catalogue.tsquery()
     except ImportError:
         return False
-    counts = tsquery.count_matches([text], _MODE_ALL)
+    counts = tsquery.count_matches([text], mode)
     return bool(counts) and counts[0] is not None and counts[0] < _MIN_TEXT_MATCHES
 
 
@@ -360,16 +362,59 @@ def _formula_matches_too_few(part: "_text_formula.Node") -> bool:
     alternatives = _text_formula.alternatives(part)
     if not alternatives:
         return False
+    mode = _text_formula.search_mode(part)
     if len(alternatives) == 1:
-        return _matches_too_few(alternatives[0])
+        return _matches_too_few(alternatives[0], mode)
     try:
         tsquery = _catalogue.tsquery()
     except ImportError:
         return False
-    counts = tsquery.count_matches(alternatives, _MODE_ALL)
+    counts = tsquery.count_matches(alternatives, mode)
     if not counts or any(c is None for c in counts):
         return False
     return sum(counts) < _MIN_TEXT_MATCHES
+
+
+def _word_parts(text: str) -> List[Tuple[str, bool]]:
+    """*text* as (words, together) parts: the terms in it and its other words.
+
+    backend/llm/preprocess/word_pairs.py finds the terms ("auditory
+    hallucinations"); a term is kept only when at least _MIN_TEXT_MATCHES
+    datasets write its words close together, the 'near' search it becomes.
+    A term the catalogue writes only apart stays words anywhere, as before.
+    Without a database the grammar decides alone.
+    """
+    groups = _word_pairs.word_groups(text)
+    terms = [g for g in groups if g.together]
+    if not terms:
+        return [(text, False)]
+    counts = None
+    try:
+        counts = _catalogue.tsquery().count_matches([g.text for g in terms], _MODE_NEAR)
+    except ImportError:
+        pass
+    rare = {g.start for g, n in zip(terms, counts or []) if n is not None and n < _MIN_TEXT_MATCHES}
+    kept = [(g.text, True) for g in terms if g.start not in rare]
+    apart = " ".join(g.text for g in groups if not g.together or g.start in rare)
+    if not kept:
+        return [(text, False)]
+    if rare:
+        log.info("word pairs searched apart (fewer than %d datasets write them close): %s",
+                 _MIN_TEXT_MATCHES, [g.text for g in terms if g.start in rare])
+    return kept + ([(apart, False)] if apart else [])
+
+
+def _unresolved_text_match(term: str) -> Optional[str]:
+    """The text search for a term the vocabulary does not know.
+
+    A term that is one pair of words throughout ("auditory hallucinations")
+    is searched with its words close together; otherwise 'loose' keeps its
+    rarest words (backend/services/fulltext/tsquery.py).
+    """
+    parts = _word_parts(term)
+    if len(parts) == 1 and parts[0][1]:
+        return _format_text_match([parts[0][0]], _MODE_NEAR)
+    return _format_text_match([term], _MODE_LOOSE)
 
 
 def _content_words(text: str) -> str:
@@ -982,7 +1027,7 @@ def _build_augmented_question(
                 continue
             for field_name, missed in unresolved_terms.items():
                 if field_name != RAGField.INSTITUTION.value and any(_term_key(m) == _term_key(term) for m in missed):
-                    text_only = with_alternatives(term, _format_text_match([term], _MODE_LOOSE))
+                    text_only = with_alternatives(term, _unresolved_text_match(term))
                     if text_only:
                         held[_term_key(term)] = text_only
                         unresolved_terms[field_name] = [m for m in missed if _term_key(m) != _term_key(term)]
@@ -1060,6 +1105,12 @@ def _build_augmented_question(
         return " ".join(kept_words)
 
     formula = _text_formula.map_phrases(formula, searched_words)
+    # One search before the words of a term are paired: the other words below
+    # stand for the whole of it, pairs included.
+    single_search = formula is not None and _text_formula.placeholder(formula) is not None
+    # The words of one term close together, the others anywhere
+    # ("auditory hallucinations", see _word_parts).
+    formula = _text_formula.split_phrases(formula, _word_parts)
     if said_healthy:
         not_searched.append("healthy (most datasets include healthy participants and few record it)")
     context_lines.extend(participant_lines)
@@ -1069,7 +1120,6 @@ def _build_augmented_question(
     # filter even when no dataset text says them. They stand for the whole
     # search, so they are used only when it is one text search: a phrase or
     # phrases joined by OR, not "memory AND NOT sleep".
-    single_search = formula is not None and _text_formula.placeholder(formula) is not None
     other_words = (_format_text_match(plan.description_alternatives, _MODE_ALSO)
                    if single_search else None)
     # Other conditions of the question; "[...]" lines are notes, not filters.
@@ -1099,6 +1149,8 @@ def _build_augmented_question(
     description_match = _text_formula.compile_formula(formula)
     if description_match:
         if other_words:
+            if " AND " in description_match:
+                description_match = f"({description_match})"
             description_match = f"({description_match} OR {other_words})"
         context_lines.append(f"  dataset text: {description_match}")
     if not_searched:
@@ -1174,7 +1226,7 @@ def _build_augmented_question(
         text_suggestions = []
         for terms in unresolved_terms.values():
             for term in terms:
-                suggestion = with_alternatives(term, _format_text_match([term], _MODE_LOOSE))
+                suggestion = with_alternatives(term, _unresolved_text_match(term))
                 if suggestion and suggestion not in text_suggestions:
                     text_suggestions.append(suggestion)
         ilike_hint = ""
