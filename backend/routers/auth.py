@@ -8,10 +8,10 @@ from urllib.parse import urlsplit
 from fastapi import APIRouter, Request
 from fastapi.responses import RedirectResponse
 
+from config.settings import settings_obj
 from deps import CurrentUserDep
 from exceptions.domain import DomainError
 from security.rate_limits import Category, rate_limit
-from security.settings import AuthSettings
 from services import github_oauth
 
 logger = logging.getLogger(__name__)
@@ -21,11 +21,6 @@ logger = logging.getLogger(__name__)
 
 # What the session cookie holds and how long it lasts: security/sessions.py.
 _OAUTH_STATE_SECONDS = 10 * 60
-
-
-def _settings(request: Request) -> AuthSettings:
-    """The settings install_security_middleware (security/middleware.py) read at startup."""
-    return request.app.state.auth_settings
 
 
 auth_router = APIRouter(prefix="/auth", tags=["auth"])
@@ -46,7 +41,7 @@ LOGIN_REFUSED = "refused"
 
 
 def _github_redirect_uri(request: Request) -> str:
-    return _settings(request).GITHUB_REDIRECT_URI or str(request.url_for("github_callback"))
+    return settings_obj.sign_in().GITHUB_REDIRECT_URI or str(request.url_for("github_callback"))
 
 
 @auth_router.get("/github", dependencies=[rate_limit(Category.LOGIN)])
@@ -69,7 +64,7 @@ async def github_login(request: Request):
     state = secrets.token_urlsafe(32)
     request.session["oauth_state"] = {"value": state, "exp": time.time() + _OAUTH_STATE_SECONDS}
 
-    return RedirectResponse(github_oauth.authorize_url(_settings(request), redirect_uri, state))
+    return RedirectResponse(github_oauth.authorize_url(settings_obj.sign_in(), redirect_uri, state))
 
 
 def _take_oauth_state(request: Request, returned: str) -> bool:
@@ -90,7 +85,7 @@ def _take_oauth_state(request: Request, returned: str) -> bool:
 
 @auth_router.get("/github/callback", name="github_callback", dependencies=[rate_limit(Category.LOGIN)])
 async def github_callback(request: Request):
-    settings = _settings(request)
+    settings = settings_obj.sign_in()
     params = request.query_params
     state_ok = _take_oauth_state(request, params.get("state", ""))
 
