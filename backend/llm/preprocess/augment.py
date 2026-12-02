@@ -259,6 +259,16 @@ def _location_lines(plan: QueryPlan) -> List[str]:
 _BYTES_PER_GB = 1024 ** 3
 
 
+def _publish_condition(plan: QueryPlan, available_columns: Collection[str]) -> Optional[str]:
+    """SQL condition on d.publish_date for the plan's publication dates; None
+    without one, or when the database does not fill the column."""
+    if "publish_date" not in available_columns:
+        return None
+    return _catalogue.sources().dataset_columns.published_text(
+        within_months=plan.published_within_months, from_year=plan.published_from_year,
+        to_year=plan.published_to_year)
+
+
 def _size_conditions(plan: QueryPlan) -> List[str]:
     """SQL conditions on d.size_bytes for the size limits in the plan."""
     conds: List[str] = []
@@ -704,6 +714,7 @@ def _build_augmented_question(
     """
     name_pattern = _contains_pattern(plan.name_search)
     size_conds = _size_conditions(plan) if "size_bytes" in available_columns else []
+    publish_cond = _publish_condition(plan, available_columns)
     participant_lines = _participant_conditions(plan)
     design_cond = _study_structure_condition(plan, available_columns)
     species_cond = _species_condition(plan.species, "species" in available_columns)
@@ -725,7 +736,7 @@ def _build_augmented_question(
     # Unresolved terms count too: their text filter is the only thing that
     # keeps a question like "eye tracking datasets" from returning everything.
     if (not resolved and not plan.description_search and not name_pattern
-            and not size_conds and not participant_lines
+            and not size_conds and not publish_cond and not participant_lines
             and not design_cond and not species_cond and not age_cond
             and not plan.institution_terms
             and not plan.excluded_institution_terms
@@ -1064,7 +1075,7 @@ def _build_augmented_question(
     # Other conditions of the question; "[...]" lines are notes, not filters.
     filters_besides_text = bool(
         any(line.startswith("  ") for line in context_lines)
-        or name_pattern or size_conds or design_cond or species_cond or age_cond
+        or name_pattern or size_conds or publish_cond or design_cond or species_cond or age_cond
         or unresolved_terms
         or any(g.min_subjects is not None for g in plan.groups)
     )
@@ -1100,6 +1111,9 @@ def _build_augmented_question(
     # Dataset size limit — a plain condition on bids_datasets, no EXISTS needed.
     if size_conds:
         context_lines.append("  dataset size: " + " AND ".join(size_conds))
+
+    if publish_cond:
+        context_lines.append(f"  publish date: {publish_cond}")
 
     if design_cond:
         context_lines.append(f"  study design: {design_cond}")

@@ -21,7 +21,7 @@ def tables():
 def sources():
     """backend/services/sources: where the catalogue keeps each kind of data."""
     from services import sources
-    from services.sources import file_metadata, participants, rows, sites  # noqa: F401  (loaded as attributes)
+    from services.sources import dataset_columns, file_metadata, participants, rows, sites  # noqa: F401  (loaded as attributes)
     return sources
 
 

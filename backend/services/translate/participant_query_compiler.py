@@ -61,6 +61,7 @@ _KNOWN_PLAN_FIELDS = frozenset({
     "age_groups", "description_search", "description_alternatives", "request_wishes",
     "scan_term_alternatives",
     "species", "study_structure", "max_size_gb", "min_size_gb", "topics", "name_search",
+    "published_within_months", "published_from_year", "published_to_year",
     "location_terms",
     # Built here (_fixed_conditions, _sidecar_conditions):
     "doi_required", "min_sessions", "metadata_filters",
@@ -302,7 +303,8 @@ _COMPLETE_LINE_RE = re.compile(
     r"|species \(complete, no other species condition\)"
     r"|not diagnosis \"[^\"]*\" \(complete, datasets that record no diagnosis stay\)"
     r"|study design|age group [a-z ]+ \(complete, no other age condition\)"
-    r"|topic \"[^\"]*\"|location \"[^\"]*\"|dataset text|dataset name|dataset size): (?P<condition>.+)$")
+    r"|topic \"[^\"]*\"|location \"[^\"]*\"|dataset text|dataset name|dataset size|publish date"
+    r"): (?P<condition>.+)$")
 _EXCLUDED_SCAN_LINE_RE = re.compile(r'^  not scan (?P<terms>"[^"]*"(?:, "[^"]*")*) \(complete', re.MULTILINE)
 _HAVING_LINE_RE = re.compile(r"^  subject count: HAVING (?P<condition>.+?)(?: \[.*\])?$")
 _IGNORED_LINE_RE = re.compile(r"^  not searchable \(add NO condition for these\): ")
@@ -395,8 +397,9 @@ def _filter_conditions(augmented_question: Optional[str], plan: Any,
         terms = [(field, term) for field, listed in _VOCAB_FIELD_RE.findall(block.group("fields"))
                  for term in re.findall(r"'((?:[^']|'')*)'", listed)]
         hint = _VOCAB_HINT_RE.search(block.group(0))
-        calls = _TEXT_MATCH_RE.findall(hint.group("hint")) if hint else []
-        if len(calls) != len(terms):
+        # One search per term, ANDed; a term with other words is "(text_match(...) OR ...)".
+        calls = top_level_and(hint.group("hint")) if hint else []
+        if len(calls) != len(terms) or not all(_TEXT_MATCH_RE.search(call) for call in calls):
             return None, [], "vocabulary miss without a text search per term"
         for (field, term), call in zip(terms, calls):
             if field == "diagnosis":
@@ -409,6 +412,22 @@ def _filter_conditions(augmented_question: Optional[str], plan: Any,
             else:
                 where.append(call)
     return where, having, ""
+
+
+def top_level_and(text: str) -> List[str]:
+    """The parts of *text* joined by AND outside parentheses and quotes: the
+    search of each term of a VOCABULARY MISS hint."""
+    parts, depth, quoted, start = [], 0, False, 0
+    for index, char in enumerate(text):
+        if char == "'":
+            quoted = not quoted
+        elif not quoted and char in "()":
+            depth += 1 if char == "(" else -1
+        elif not quoted and depth == 0 and text.startswith(" AND ", index):
+            parts.append(text[start:index].strip())
+            start = index + len(" AND ")
+    parts.append(text[start:].strip())
+    return [part for part in parts if part]
 
 
 def _has_unwritten_exclusion(scans: Iterable[Any], augmented_question: Optional[str]) -> bool:

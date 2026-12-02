@@ -150,9 +150,11 @@ _SYSTEM_PROMPT = textwrap.dedent("""\
     human participants" → species: ["human"]); a question that names no
     species gets no species. Only an animal model
     of a disease ("3xTg Alzheimer mice") also keeps its disease as a
-    diagnosis. Publication dates ("published in the last 12 months",
-    "recent datasets", "since 2024") are not description_search either: the
-    SQL stage filters the publish date.
+    diagnosis. A publication date goes into published_within_months,
+    published_from_year or published_to_year, not description_search:
+    "published in the last 12 months" → within 12, "recent datasets" → within
+    12, "since 2024" → from 2024, "before 2020" → to 2019. "newest first" is
+    an order (ordering), not a date limit.
     Age groups named in words go into age_groups (codes: children, adolescents,
     infants, older_adults) and nowhere else — not a diagnosis or
     description_search. "children", "kids", "pediatric", "youth" → children
@@ -184,7 +186,6 @@ _SYSTEM_PROMPT = textwrap.dedent("""\
       "bold T1w scans"               → scan_terms: ["bold", "T1w"]
       "functional MRI with n-back"   → scan_terms: ["functional MRI", "n-back"]
       "resting state fMRI"           → scan_terms: ["resting state", "fMRI"]
-      "EEG and eye-tracking"         → scan_terms: ["EEG", "eye-tracking"]
       "has both anat and func data"  → two ScanRequirements:
                                          [{scan_terms: ["anat"]}, {scan_terms: ["func"]}]
 
@@ -202,6 +203,8 @@ _SYSTEM_PROMPT = textwrap.dedent("""\
           → [{scan_terms: ["fMRI", "resting state"]}, {scan_terms: ["fMRI", "n-back"]}]
       "EEG and fMRI" (two modalities, multimodal intent)
           → [{scan_terms: ["EEG"]}, {scan_terms: ["fMRI"]}]
+      "EEG and eye-tracking"
+          → [{scan_terms: ["EEG"]}, {scan_terms: ["eye-tracking"]}]
 
     Contrast — do NOT split when terms describe the same scan:
       "resting state fMRI"           → single ScanRequirement: ["resting state", "fMRI"]
