@@ -212,7 +212,7 @@ def test_a_code_that_is_not_a_plain_code_is_never_written_into_sql() -> None:
 def test_every_plan_field_is_known_or_must_be_default() -> None:
     """A field added to QueryPlan later declines until the compiler learns it."""
     for name, info in QueryPlan.model_fields.items():
-        if name in pqc._KNOWN_PLAN_FIELDS or name in ("rag_requests",):
+        if name in pqc._KNOWN_PLAN_FIELDS:
             continue
         default = info.get_default(call_default_factory=True)
         annotation = str(info.annotation)

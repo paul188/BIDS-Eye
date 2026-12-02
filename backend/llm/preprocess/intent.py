@@ -39,10 +39,27 @@ class QueryPlanWithSameMeaning(QueryPlan):
 def _plan_output_schema(include_same_meaning: bool = False) -> Dict[str, Any]:
     """The JSON Schema of the answer, for the provider's structured output.
 
+    Without titles and class docstrings: the model reads the field
+    descriptions and the system prompt; docstrings are for developers.
     Provider limits on JSON Schema (Gemini drops `default`) are the adapters' job
     (backend/llm/llm_client.py)."""
     answer = QueryPlanWithSameMeaning if include_same_meaning else QueryPlan
-    return answer.model_json_schema()
+    schema = _without_titles(answer.model_json_schema())
+    schema.pop("description", None)
+    for definition in schema.get("$defs", {}).values():
+        definition.pop("description", None)
+    return schema
+
+
+def _without_titles(node: Any) -> Any:
+    """*node* without `title` keywords; a property named "title" stays."""
+    if isinstance(node, dict):
+        return {key: (_without_titles(value) if key != "properties"
+                      else {name: _without_titles(sub) for name, sub in value.items()})
+                for key, value in node.items() if key != "title"}
+    if isinstance(node, list):
+        return [_without_titles(value) for value in node]
+    return node
 
 
 def create_query_plan(

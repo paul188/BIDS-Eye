@@ -71,7 +71,6 @@ _UNSUPPORTED_PLAN_FIELDS = (
     "excluded_institution_terms",
     "metadata_filters",
     "count_comparison",
-    "rag_requests",
 )
 
 # Participant criteria with a filter line or a condition built here: the
