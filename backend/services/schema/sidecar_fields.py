@@ -140,6 +140,12 @@ def field(key: str) -> Optional[SidecarField]:
     return found.field if found else None
 
 
+def stored_keys() -> Tuple[str, ...]:
+    """Every spelling of every searchable key, sorted: the keys
+    bids_sidecar_values holds (services/schema/sidecar_values.py)."""
+    return tuple(sorted({key for known in _known().values() for key in known.field.keys}))
+
+
 def searchable(min_datasets: int = 1) -> List[Known]:
     """The searchable keys recorded by at least *min_datasets* datasets, most recorded first."""
     unique = {k.field.keys[0]: k for k in _known().values()}

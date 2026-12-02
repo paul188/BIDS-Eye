@@ -28,6 +28,10 @@ The database gets all of them from the Alembic migrations
   checked like the others, at startup and before an indexing run, but are
   not CATALOGUE_TABLES: no evidence, chips or SQL-model schema names them.
 
+  And bids_sidecar_values (REWRITE_TABLES): the search reads it, but only
+  where sql_rewriter._use_precomputed puts it in place of bids_objects. The
+  SQL model, the chips and the evidence see the file conditions as written.
+
 A flag is a switch (services/switches.py) that turns an optional search
 feature on. Two matter here, PAPERS_FLAG and EXACT_FLAG. A column or table that
 names a flag is needed only while that flag is on; the others are always
@@ -121,6 +125,8 @@ _BASELINE = "0001"
 _SNAPSHOT = "0003"
 # 0009_text_embeddings.py: bids_text_embeddings.
 _TEXT_EMBEDDINGS = "0009"
+# 0010_sidecar_values.py: bids_sidecar_values.
+_SIDECAR_VALUES = "0010"
 
 
 def _created_by(migration: str, flag: str | None = None) -> dict[str, str]:
@@ -475,6 +481,24 @@ text_embeddings = Table(
     info=_created_by(_TEXT_EMBEDDINGS),
 )
 
+# The sidecar values of the files, one row per distinct (dataset, datatype,
+# suffix, task, key, value), for the keys the search compares
+# (services/schema/sidecar_fields.py). A condition on one sidecar key reads
+# these rows instead of the JSON of every file (sql_rewriter._use_precomputed).
+# Filled by services/schema/sidecar_values.py after each crawl.
+sidecar_values = Table(
+    "bids_sidecar_values", metadata,
+    _dataset_id(),
+    Column("datatype", Text),
+    Column("suffix", Text),
+    Column("task", Text),
+    # The sidecar key as the files write it, e.g. 'RecordingDuration'.
+    Column("key", Text),
+    # other_entities ->> key of the file, e.g. '3600.5'.
+    Column("value", Text),
+    info=_created_by(_SIDECAR_VALUES),
+)
+
 
 # The tables the search reads that a migration creates or extends.
 _SEARCHED_TABLES = (datasets, dataset_facets, word_forms, papers, dataset_papers, derivatives,
@@ -483,8 +507,11 @@ _SEARCHED_TABLES = (datasets, dataset_facets, word_forms, papers, dataset_papers
 # Written by services/indexing/ and not read by the search.
 INDEXING_TABLES = (dataset_facts, text_embeddings)
 
+# Read only in place of bids_objects (sql_rewriter._use_precomputed).
+REWRITE_TABLES = (sidecar_values,)
+
 # What check_schema checks: in each table, the columns a migration creates.
-MIGRATED_TABLES = (*_SEARCHED_TABLES, *INDEXING_TABLES)
+MIGRATED_TABLES = (*_SEARCHED_TABLES, *INDEXING_TABLES, *REWRITE_TABLES)
 
 # Every table the search reads, declared here or taken from BIDS-SQL.
 CATALOGUE_TABLES = (objects, participants, *_SEARCHED_TABLES)
