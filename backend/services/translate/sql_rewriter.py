@@ -47,8 +47,9 @@ from services.uncertain import tier as _uncertain_tier  # noqa: E402
 from services.schema.fields import CONCEPT_FIELDS, FILE_FIELDS, CatalogueField  # noqa: E402
 from services.schema.tables import (  # noqa: E402
     dataset_facets as _dataset_facets, datasets as _datasets, derivatives as _derivatives, objects as _objects,
-    participants as _participants,
+    participants as _participants, sidecar_values as _sidecar_values,
 )
+from services.database_stats.database_stats import database_stats as _database_stats  # noqa: E402
 from services import sql_tree  # noqa: E402
 from services import asked  # noqa: E402
 from services.sources import dataset_columns, file_metadata, participants, query as source_query  # noqa: E402
@@ -455,13 +456,16 @@ class SqlRewriteService:
     _FACET_COLUMNS = frozenset(_dataset_facets.c.keys())
 
     def _use_precomputed(self, sql: str) -> str:
-        """Read bids_dataset_facets and bids_datasets.n_subjects where that gives the same rows.
+        """Read bids_dataset_facets, bids_sidecar_values and bids_datasets.n_subjects
+        where that gives the same rows.
 
         bids_objects has 2.7 million rows; its distinct (dataset, datatype,
         suffix, task) combinations are 21,000. A search asked the file table
         once per result and vocabulary code for its ranking score (40 of 44
         seconds for "resting-state fMRI") and sorted all of it to count
-        subjects (2 to 4 seconds on every search).
+        subjects (2 to 4 seconds on every search). A sidecar key without an
+        expression index took 13 to 32 seconds ("EEG longer than an hour",
+        production 2026-12-02).
 
         Always on: post_crawl.py refreshes the summaries after each crawl,
         and startup logs an error when they differ from the files
@@ -477,6 +481,10 @@ class SqlRewriteService:
                     changed = True
             for select in list(parsed.find_all(exp.Select)):
                 if self._facet_table(select):
+                    changed = True
+            stored = _database_stats.values.sidecar_keys()
+            for select in list(parsed.find_all(exp.Select)):
+                if self._sidecar_table(select, stored):
                     changed = True
             return parsed.sql(dialect="postgres") if changed else sql
         except SqlglotError as exc:  # the unchanged query is always correct
@@ -558,20 +566,27 @@ class SqlRewriteService:
                 select.set("having", None)
         return True
 
-    def _facet_table(self, select: Any) -> bool:
-        """EXISTS / IN subquery on bids_objects that looks only at datatype, suffix, task."""
+    @staticmethod
+    def _files_subquery(select: Any) -> Any:
+        """The bids_objects table of an EXISTS / IN subquery that only filters
+        the files of a dataset; None for any other SELECT."""
         source = select.args.get("from") or select.args.get("from_")
         table = source.this if source is not None else None
         if not isinstance(table, exp.Table) or table.name.lower() != _objects.name:
-            return False
+            return None
         if any(select.args.get(k) for k in ("joins", "group", "having", "limit", "order", "distinct")):
-            return False
+            return None
         parent = select.parent
         in_exists = isinstance(parent, exp.Exists)
         in_list = (isinstance(parent, exp.Subquery) and isinstance(parent.parent, exp.In)
                    and len(select.expressions) == 1 and isinstance(select.expressions[0], exp.Column)
                    and select.expressions[0].name.lower() == "dataset_id")
-        if not (in_exists or in_list):
+        return table if in_exists or in_list else None
+
+    def _facet_table(self, select: Any) -> bool:
+        """EXISTS / IN subquery on bids_objects that looks only at datatype, suffix, task."""
+        table = self._files_subquery(select)
+        if table is None:
             return False
         alias = table.alias_or_name
         for column in select.find_all(exp.Column):
@@ -584,6 +599,115 @@ class SqlRewriteService:
         if not table.alias:
             table.set("alias", exp.TableAlias(this=exp.to_identifier(_objects.name)))
         return True
+
+    _SIDECAR_ROW_COLUMNS = frozenset(_sidecar_values.c.keys()) - {"key", "value"}
+
+    def _sidecar_table(self, select: Any, stored: Any) -> bool:
+        """EXISTS / IN subquery on bids_objects that compares one sidecar key -> bids_sidecar_values.
+
+        "EEG recordings longer than an hour" (participant_query_compiler):
+
+            EXISTS (SELECT 1 FROM bids_objects AS sc WHERE sc.dataset_id = d.id
+                    AND CASE WHEN (sc.other_entities ->> 'RecordingDuration') ~ '…'
+                        THEN CAST(… AS DOUBLE PRECISION) END > 3600)
+
+        reads the rows of that key, its values in place of the lookups:
+
+            EXISTS (SELECT 1 FROM bids_sidecar_values AS sc
+                    WHERE sc.key = 'RecordingDuration' AND sc.dataset_id = d.id
+                    AND CASE WHEN (sc.value) ~ '…' THEN CAST(… ) END > 3600)
+
+        The table holds one row per distinct value of a key in a dataset's
+        (datatype, suffix, task), so this finds the same datasets when a file
+        without the key cannot match: every condition on the key is false or
+        NULL for a missing value (_rejects_missing). Only for one key, written
+        `other_entities ->> 'Key'`, that *stored* holds rows of
+        (database_stats.ValueCounts.sidecar_keys); besides that, only the
+        columns the table has.
+        """
+        table = self._files_subquery(select)
+        where = select.args.get("where")
+        if table is None or where is None or not stored:
+            return False
+        if any(node is not select for node in select.find_all(exp.Select)):
+            return False
+        alias = table.alias_or_name
+        lookups, keys = [], set()
+        for column in select.find_all(exp.Column):
+            if column.table not in (alias, ""):
+                continue
+            name = column.name.lower()
+            if name in self._SIDECAR_ROW_COLUMNS:
+                continue
+            key = self._sidecar_lookup_key(column)
+            if name != file_metadata.SIDECAR_COLUMN or key is None:
+                return False
+            lookups.append(column.parent)
+            keys.add(key)
+        if len(keys) != 1 or next(iter(keys)) not in stored:
+            return False
+        key = keys.pop()
+        for part in self._flatten_and(where.this):
+            inside = {id(node) for node in part.walk()}
+            if any(id(lookup) in inside for lookup in lookups) and not self._rejects_missing(part, lookups):
+                return False
+        for lookup in lookups:
+            lookup.replace(exp.column("value", table=alias))
+        table.set("this", exp.to_identifier(_sidecar_values.name))
+        if not table.alias:
+            table.set("alias", exp.TableAlias(this=exp.to_identifier(_objects.name)))
+        key_row = exp.column("key", table=table.alias_or_name).eq(exp.Literal.string(key))
+        select.set("where", exp.Where(this=exp.and_(key_row, exp.paren(where.this))))
+        return True
+
+    @staticmethod
+    def _sidecar_lookup_key(column: Any) -> Optional[str]:
+        """'Key' when *column* is the JSON of `other_entities ->> 'Key'`; None otherwise."""
+        lookup = column.parent
+        if not isinstance(lookup, exp.JSONExtractScalar) or lookup.this is not column:
+            return None
+        path = lookup.expression
+        steps = path.expressions if isinstance(path, exp.JSONPath) else []
+        if (len(steps) == 2 and isinstance(steps[0], exp.JSONPathRoot)
+                and isinstance(steps[1], exp.JSONPathKey) and isinstance(steps[1].this, str)):
+            return steps[1].this
+        return None
+
+    _COMPARISONS = (exp.EQ, exp.NEQ, exp.GT, exp.GTE, exp.LT, exp.LTE, exp.Like, exp.ILike,
+                    exp.RegexpLike, exp.RegexpILike) if exp is not None else ()
+    _NULL_IN_NULL_OUT = (exp.Paren, exp.Lower, exp.Upper, exp.Trim, exp.Cast) if exp is not None else ()
+
+    def _rejects_missing(self, node: Any, lookups: Sequence[Any]) -> bool:
+        """True when *node* cannot be true for a file whose value of the key is NULL.
+
+        Decided on the shape alone, and only for what the generated
+        conditions use: comparisons, IN, LIKE and regular expressions of
+        the value, with AND, OR, LOWER, TRIM, CAST and the number guard's CASE
+        without ELSE. Anything else (COALESCE, IS NULL, NOT) counts as able to
+        match a missing value, and the subquery stays on the files.
+        """
+        if isinstance(node, exp.Paren):
+            return self._rejects_missing(node.this, lookups)
+        if isinstance(node, exp.And):
+            return self._rejects_missing(node.this, lookups) or self._rejects_missing(node.expression, lookups)
+        if isinstance(node, exp.Or):
+            return self._rejects_missing(node.this, lookups) and self._rejects_missing(node.expression, lookups)
+        if isinstance(node, self._COMPARISONS):
+            return self._null_when_missing(node.this, lookups) or self._null_when_missing(node.expression, lookups)
+        if isinstance(node, exp.In):
+            return not node.args.get("query") and self._null_when_missing(node.this, lookups)
+        return False
+
+    def _null_when_missing(self, node: Any, lookups: Sequence[Any]) -> bool:
+        """True when the value *node* is NULL for a file without the key."""
+        if any(node is lookup for lookup in lookups):
+            return True
+        if isinstance(node, self._NULL_IN_NULL_OUT):
+            return self._null_when_missing(node.this, lookups)
+        if isinstance(node, exp.Case):
+            return (node.args.get("default") is None and node.this is None
+                    and all(self._rejects_missing(branch.this, lookups) for branch in node.args.get("ifs") or []))
+        return False
 
     def _normalize_sql(self, sql: str) -> str:
         sql = sql.strip().rstrip(";").strip()

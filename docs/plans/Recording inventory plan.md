@@ -178,15 +178,18 @@ Paul (2026-12-02): no hand-made list of keys; the BIDS schema decides.
 - `value_types.SidecarKey` keeps only keys with special handling (field
   strength ranges, the two scanner-model spellings, isotopes).
 
-**Open: speed.** Checked on production 2026-12-02 (read-only): the results
-are right (EEG recordings over 1 h: 102 datasets; PET with plasma data: 17;
-spinal cord: 14), but keys without an expression index take 13–32 s, because
-the query reads all 2.7M file rows. The indexed keys (field strength, TR,
-sampling frequency) take under 2 s. One index per key does not scale. Proposal:
-a summary table built after each crawl, one row per distinct
-(dataset, datatype, suffix, key, value), indexed by (key, number) and
-(key, lower(text)); the compiler compares there. Needs a migration (Paul's OK)
-and belongs with the summary tables of step 2.
+**Speed: `bids_sidecar_values` (branch `sidecar-values-table`, migration
+0010).** Checked on production 2026-12-02 (read-only): the results were right
+(EEG recordings over 1 h: 102 datasets; PET with plasma data: 17; spinal
+cord: 14), but keys without an expression index took 13–32 s, because the
+query read all 2.7M file rows. The table has one row per distinct
+(dataset, datatype, suffix, task, key, value) for the searchable keys, filled
+after each crawl (post_crawl step `sidecar_values`). The SQL rewriter puts it
+in place of `bids_objects` in the executed SQL when a subquery compares one
+key and a file without the key cannot match; chips, cache and SQL model are
+unchanged. On a local copy of 80% of production's files: 120k rows, 17 MB,
+37 s to fill; the seven test questions find the same datasets as before, in
+4–620 ms instead of 3–18 s.
 
 ### 2. Per-participant table and recording criteria (main work)
 
