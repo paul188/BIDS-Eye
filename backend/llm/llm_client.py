@@ -20,8 +20,8 @@ Three layers, three places:
   * profiles   policy (fallback order, retries, timeouts, deadline): llm_config.yaml
   * providers  where a model runs and how it is called: an entry in
                llm_config.yaml names its adapter `type`; one adapter class per
-               type below holds the mechanics (requests, error types, usage
-               counts, the API's quirks). The loop in llm_generate only sees
+               type in llm_providers/ holds the mechanics (requests, error
+               types, usage counts, the API's quirks). The loop in llm_generate only sees
                the `Provider` interface and never asks which provider it talks to.
 
 Adapter types: `gemini` (google-genai), `anthropic` (anthropic SDK) and
@@ -52,15 +52,19 @@ failing in the middle of a request.
 from __future__ import annotations
 
 import contextvars
-import json
 import logging
 import os
 import re
 import time
-from dataclasses import KW_ONLY, asdict, dataclass, replace
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
-from typing import (Any, Dict, List, Literal, Optional, Protocol, Sequence, Tuple, Type,
-                    get_args)
+from typing import Dict, List, Optional, Sequence, Tuple
+
+from llm_providers.anthropic import AnthropicProvider
+from llm_providers.base import (THINKING_LEVELS, LLMConfigError, LLMRequest, ModelSpec, Provider,
+                                ThinkingLevel, Usage)
+from llm_providers.gemini import GeminiProvider
+from llm_providers.openai_compatible import OpenAICompatibleProvider
 
 log = logging.getLogger(__name__)
 
@@ -76,111 +80,14 @@ class LLMAllFailedError(Exception):
     """Raised when every tier in the cascade fails."""
 
 
-class LLMConfigError(Exception):
-    """llm_config.yaml (or a call) names something that is not defined."""
-
-
 class _EmptyResponseError(Exception):
     """A tier answered without text; the next tier is tried."""
-
-
-# ── request / result ────────────────────────────────────────────────────────────
-
-ThinkingLevel = Literal["minimal", "low", "medium", "high"]
-THINKING_LEVELS: Tuple[str, ...] = get_args(ThinkingLevel)
 
 
 def _check_thinking_level(value: Optional[str], where: str) -> None:
     if value is not None and value not in THINKING_LEVELS:
         raise LLMConfigError(f"{where}: thinking_level {value!r} is not one of "
                              f"{', '.join(THINKING_LEVELS)}")
-
-
-@dataclass(frozen=True)
-class LLMRequest:
-    """What the caller wants, independent of the provider that answers."""
-    prompt: str
-    _: KW_ONLY
-    system: Optional[str] = None
-    temperature: float = 0.0
-    # The most tokens the model may produce, thinking included on models that
-    # think. None: no limit is sent and the model's own applies.
-    max_tokens: Optional[int] = None
-    json_schema: Optional[dict] = None     # the answer must be JSON following this schema
-    thinking_level: Optional[ThinkingLevel] = None
-
-
-@dataclass(frozen=True)
-class Usage:
-    """Token counts of one call; a count the provider leaves out is 0."""
-    input_tokens: int = 0        # cached ones included
-    cached_tokens: int = 0
-    output_tokens: int = 0
-    thinking_tokens: int = 0
-
-
-@dataclass(frozen=True)
-class LLMResult:
-    text: str
-    usage: Optional[Usage] = None   # None when the provider reported nothing
-
-
-@dataclass(frozen=True)
-class ModelSpec:
-    """What one model can do (the `models` section of llm_config.yaml)."""
-    name: str
-    provider: str
-    temperature: bool = True       # False: the model rejects temperature, it is left out
-    seed: bool = False             # True: the provider's seed is sent
-    json_schema: str = "prompt"    # "native": enforced by the API; "prompt": an instruction
-    thinking: str = "none"         # "level": takes a thinking level; "none": nothing is sent
-    max_tokens: Optional[int] = None  # used when neither the tier nor the profile sets one
-
-
-class Provider(Protocol):
-    name: str
-    api_key_env: Tuple[str, ...]   # env vars that may hold the key; empty: none needed
-    # True: the API refuses a call without a token limit, so each of the
-    # provider's models must set max_tokens in llm_config.yaml.
-    needs_max_tokens: bool
-
-    def available(self) -> bool:
-        """Can it be called: key configured (if it needs one), SDK installed?"""
-
-    def errors(self) -> Tuple[Type[Exception], ...]:
-        """What a call raises when the provider, not the code, fails."""
-
-    def is_transient(self, exc: Exception) -> bool:
-        """Is a retry on the same model worth it?"""
-
-    def generate(self, model: ModelSpec, req: LLMRequest, timeout: float) -> LLMResult:
-        ...
-
-
-def _int(value: Any) -> int:
-    return value if isinstance(value, int) else 0
-
-
-def _count(obj, name: str) -> int:
-    return _int(getattr(obj, name, None))
-
-
-def _installed(module: str) -> bool:
-    """Is the SDK an adapter needs installed? (The crawler image has google-genai only.)"""
-    import importlib.util
-    try:
-        return importlib.util.find_spec(module) is not None
-    except ImportError:  # the parent package is missing
-        return False
-
-
-def _first_env(names: Sequence[str]) -> Optional[str]:
-    return next((os.environ[n] for n in names if os.getenv(n)), None)
-
-
-def _schema_instruction(prompt: str, schema: dict) -> str:
-    return (f"{prompt}\n\nReturn only a JSON value that follows this JSON Schema, "
-            f"no prose, no code fences:\n{json.dumps(schema)}")
 
 
 # An answer wrapped in a Markdown code fence (```json ... ```), the closing fence optional.
@@ -191,240 +98,6 @@ def _without_code_fence(text: str) -> str:
     """*text* without a code fence around it: models add one despite the instruction."""
     fenced = _CODE_FENCE_RE.fullmatch(text)
     return fenced.group(1) if fenced else text
-
-
-# ── Gemini ──────────────────────────────────────────────────────────────────────
-
-def _without_defaults(node: Any) -> Any:
-    """The schema without `default` keywords: Gemini's responseJsonSchema accepts
-    a subset of JSON Schema that leaves them out (Pydantic emits them)."""
-    if isinstance(node, dict):
-        return {k: _without_defaults(v) for k, v in node.items() if k != "default"}
-    if isinstance(node, list):
-        return [_without_defaults(v) for v in node]
-    return node
-
-
-class GeminiProvider:
-    name = "gemini"
-    needs_max_tokens = False
-
-    def __init__(self, api_key_env: Sequence[str], seed: Optional[int] = None):
-        self.api_key_env = tuple(api_key_env)
-        self.seed = seed
-
-    def available(self) -> bool:
-        return _first_env(self.api_key_env) is not None and _installed("google.genai")
-
-    def errors(self) -> Tuple[Type[Exception], ...]:
-        # google-genai raises httpx's own errors for timeouts and broken connections.
-        import httpx
-        from google.genai import errors as genai_errors
-        return (genai_errors.APIError, genai_errors.UnknownApiResponseError, httpx.TransportError)
-
-    def is_transient(self, exc: Exception) -> bool:
-        """5xx (UNAVAILABLE, INTERNAL, DEADLINE_EXCEEDED), 408, 429
-        (RESOURCE_EXHAUSTED), a timeout or a broken connection."""
-        import httpx
-        from google.genai import errors as genai_errors
-        if isinstance(exc, genai_errors.ServerError):
-            return True
-        if isinstance(exc, genai_errors.APIError):
-            return exc.code in (408, 429)
-        return isinstance(exc, httpx.TransportError)
-
-    def generate(self, model: ModelSpec, req: LLMRequest, timeout: float) -> LLMResult:
-        from google import genai
-        from google.genai import types
-        prompt = req.prompt
-        extra: dict[str, Any] = {}
-        if req.json_schema is not None:
-            if model.json_schema == "native":
-                extra["response_mime_type"] = "application/json"
-                extra["response_json_schema"] = _without_defaults(req.json_schema)
-            else:
-                prompt = _schema_instruction(prompt, req.json_schema)
-        if req.max_tokens is not None:
-            extra["max_output_tokens"] = req.max_tokens
-        if req.thinking_level and model.thinking == "level":
-            extra["thinking_config"] = types.ThinkingConfig(thinking_level=req.thinking_level.upper())
-        if model.seed and self.seed is not None:
-            extra["seed"] = self.seed
-        cfg = types.GenerateContentConfig(
-            system_instruction=req.system or None,
-            temperature=req.temperature if model.temperature else None,
-            **extra,
-        )
-        client = genai.Client(api_key=_first_env(self.api_key_env),
-                              http_options=types.HttpOptions(timeout=int(timeout * 1000)))
-        resp = client.models.generate_content(model=model.name, contents=prompt, config=cfg)
-        return LLMResult(resp.text or "", self._usage(resp))
-
-    @staticmethod
-    def _usage(resp) -> Optional[Usage]:
-        meta = getattr(resp, "usage_metadata", None)
-        if meta is None:
-            return None
-        return Usage(
-            input_tokens=_count(meta, "prompt_token_count"),
-            cached_tokens=_count(meta, "cached_content_token_count"),
-            output_tokens=_count(meta, "candidates_token_count"),
-            thinking_tokens=_count(meta, "thoughts_token_count"),
-        )
-
-
-# ── Anthropic ───────────────────────────────────────────────────────────────────
-
-class AnthropicProvider:
-    name = "anthropic"
-    needs_max_tokens = True
-
-    def __init__(self, api_key_env: Sequence[str]):
-        self.api_key_env = tuple(api_key_env)
-
-    def available(self) -> bool:
-        return _first_env(self.api_key_env) is not None and _installed("anthropic")
-
-    def errors(self) -> Tuple[Type[Exception], ...]:
-        # anthropic wraps timeouts and broken connections in APIConnectionError.
-        import anthropic
-        return (anthropic.APIError,)
-
-    def is_transient(self, exc: Exception) -> bool:
-        import anthropic
-        if isinstance(exc, (
-            anthropic.RateLimitError,
-            anthropic.InternalServerError,
-            anthropic.APIConnectionError,   # covers APITimeoutError
-        )):
-            return True
-        overloaded = getattr(anthropic, "OverloadedError", None)
-        if overloaded is not None and isinstance(exc, overloaded):
-            return True
-        if isinstance(exc, anthropic.APIStatusError):
-            return int(getattr(exc, "status_code", 0)) >= 500
-        return False
-
-    def generate(self, model: ModelSpec, req: LLMRequest, timeout: float) -> LLMResult:
-        import anthropic
-        if req.max_tokens is None:  # parse_config makes every Anthropic model set one
-            raise LLMConfigError(f"{model.name}: the Anthropic API needs max_tokens")
-        prompt = req.prompt
-        if req.json_schema is not None:
-            prompt = _schema_instruction(prompt, req.json_schema)
-        # The loop does the retrying; the SDK's own retries would hide time from the deadline.
-        client = anthropic.Anthropic(api_key=_first_env(self.api_key_env),
-                                     timeout=timeout, max_retries=0)
-        kwargs: dict[str, Any] = {
-            "model": model.name,
-            "max_tokens": req.max_tokens,
-            "messages": [{"role": "user", "content": prompt}],
-        }
-        if req.system:
-            kwargs["system"] = req.system
-        if model.temperature:
-            kwargs["temperature"] = req.temperature
-        resp = client.messages.create(**kwargs)
-        text = next((b.text for b in resp.content if b.type == "text"), "")
-        return LLMResult(text, self._usage(resp))
-
-    @staticmethod
-    def _usage(resp) -> Optional[Usage]:
-        usage = getattr(resp, "usage", None)
-        if usage is None:
-            return None
-        cached = _count(usage, "cache_read_input_tokens")
-        return Usage(
-            # Anthropic reports uncached, cache-read and cache-write input apart.
-            input_tokens=(_count(usage, "input_tokens") + cached
-                          + _count(usage, "cache_creation_input_tokens")),
-            cached_tokens=cached,
-            output_tokens=_count(usage, "output_tokens"),
-        )
-
-
-# ── OpenAI-compatible servers (local models, OpenAI, Mistral, ...) ────────────
-
-class OpenAICompatibleError(Exception):
-    """The server answered with an error status."""
-
-    def __init__(self, status: int, body: str):
-        super().__init__(f"HTTP {status}: {body[:300]}")
-        self.status = status
-
-
-class OpenAICompatibleProvider:
-    """POST {base_url}/chat/completions. A local server usually needs no key."""
-    needs_max_tokens = False
-
-    def __init__(self, name: str, base_url: str, api_key_env: Sequence[str] = (),
-                 seed: Optional[int] = None):
-        self.name = name
-        self.base_url = base_url.rstrip("/")
-        self.api_key_env = tuple(api_key_env)
-        self.seed = seed
-
-    def available(self) -> bool:
-        has_key = not self.api_key_env or _first_env(self.api_key_env) is not None
-        return has_key and _installed("httpx")
-
-    def errors(self) -> Tuple[Type[Exception], ...]:
-        import httpx
-        return (OpenAICompatibleError, httpx.TransportError)
-
-    def is_transient(self, exc: Exception) -> bool:
-        import httpx
-        if isinstance(exc, OpenAICompatibleError):
-            return exc.status in (408, 429) or exc.status >= 500
-        return isinstance(exc, httpx.TransportError)
-
-    def generate(self, model: ModelSpec, req: LLMRequest, timeout: float) -> LLMResult:
-        import httpx
-        prompt = req.prompt
-        body: dict[str, Any] = {"model": model.name}
-        if req.max_tokens is not None:
-            body["max_tokens"] = req.max_tokens
-        if req.json_schema is not None:
-            if model.json_schema == "native":
-                body["response_format"] = {"type": "json_schema", "json_schema": {
-                    "name": "answer", "schema": req.json_schema}}
-            else:
-                prompt = _schema_instruction(prompt, req.json_schema)
-        messages = [{"role": "system", "content": req.system}] if req.system else []
-        body["messages"] = messages + [{"role": "user", "content": prompt}]
-        if model.temperature:
-            body["temperature"] = req.temperature
-        if model.seed and self.seed is not None:
-            body["seed"] = self.seed
-        if req.thinking_level and model.thinking == "level":
-            body["reasoning_effort"] = req.thinking_level
-        headers = {}
-        key = _first_env(self.api_key_env) if self.api_key_env else None
-        if key:
-            headers["Authorization"] = f"Bearer {key}"
-        resp = httpx.post(f"{self.base_url}/chat/completions", json=body, headers=headers,
-                          timeout=timeout)
-        if resp.status_code >= 400:
-            raise OpenAICompatibleError(resp.status_code, resp.text)
-        try:
-            data = resp.json()
-            text = data["choices"][0]["message"].get("content") or ""
-        except (ValueError, KeyError, IndexError, TypeError) as exc:
-            raise OpenAICompatibleError(resp.status_code, f"unreadable answer: {exc}") from exc
-        return LLMResult(text, self._usage(data.get("usage")))
-
-    @staticmethod
-    def _usage(usage) -> Optional[Usage]:
-        if not isinstance(usage, dict):
-            return None
-        details = usage.get("prompt_tokens_details") or {}
-        reasoning = (usage.get("completion_tokens_details") or {}).get("reasoning_tokens")
-        return Usage(
-            input_tokens=_int(usage.get("prompt_tokens")),
-            cached_tokens=_int(details.get("cached_tokens")),
-            output_tokens=_int(usage.get("completion_tokens")),
-            thinking_tokens=_int(reasoning),
-        )
 
 
 # ── config ──────────────────────────────────────────────────────────────────────
@@ -517,6 +190,9 @@ def parse_config(data: dict, source: str = "<dict>") -> LLMConfig:
                                  f"{spec.provider} needs a limit on every call)")
         if spec.json_schema not in ("native", "prompt"):
             raise LLMConfigError(f"model {name}: json_schema must be native or prompt")
+        if spec.json_schema == "native" and not providers[spec.provider].native_json_schema:
+            raise LLMConfigError(f"model {name}: provider {spec.provider!r} cannot enforce a "
+                                 "JSON schema natively; use json_schema: prompt")
         if spec.thinking not in ("level", "none"):
             raise LLMConfigError(f"model {name}: thinking must be level or none")
         models[name] = spec
