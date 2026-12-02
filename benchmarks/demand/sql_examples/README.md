@@ -95,4 +95,56 @@ The others stay as cases marked `sql_path: compiled`.
 
 ## Results
 
-See `report.py`; the table of the first study is below.
+### 2026-12-02: plans e5d35a5b8e9e, code 642efce, gemini-2.5-flash
+
+12 requests in the ladder; with these plans the compiler took 5 (qf05,
+qf27, qf32, qp14, qx09), so 7 reached the SQL model. Each level ran twice:
+the two runs gave the same result for every request (temperature 0 with a
+seed), so the differences below are not noise. About 160 SQL calls of ~6.5k
+input tokens each.
+
+| level | recall | precision | F1 | all found |
+|---|---|---|---|---|
+| reference (no model) | 0.98 | 0.84 | 0.87 | 5 of 7 |
+| exact | 0.73 | 0.94 | 0.71 | 4 of 7 |
+| same_shape | 0.72 | 0.88 | 0.70 | 4 of 7 |
+| partial | 0.59 | 0.77 | 0.58 | 3 of 7 |
+| production | 0.58 | 0.82 | 0.59 | 3 of 7 |
+| unrelated | 0.74 | 0.86 | 0.73 | 4 of 7 |
+| none | 0.73 | 0.94 | 0.71 | 4 of 7 |
+
+F1 per request (identical in both runs):
+
+| request | reference | exact | same_shape | partial | production | unrelated | none |
+|---|---|---|---|---|---|---|---|
+| qf07 decoding, block design, sessions | 0.32 | 0.20 | 0.05 | 0.24 | 0.20 | 0.20 | 0.20 |
+| qf21 low field paired with 3 T | 1.00 | 1.00 | 1.00 | 0.00 | 1.00 | 1.00 | 1.00 |
+| qf34 MRI, public domain | 1.00 | 0.99 | 0.99 | 0.99 | 0.97 | 0.99 | 0.99 |
+| qf40 MRI and CT, same subjects | 0.86 | 0.86 | 0.86 | 0.86 | 0.00 | 0.86 | 0.86 |
+| qp01 T1w and BOLD per subject | 0.98 | 0.95 | 0.95 | 0.95 | 0.95 | 0.95 | 0.95 |
+| qp05 rest, T1w same session, TR | 0.98 | 0.00 | 0.02 | 0.00 | 0.00 | 0.11 | 0.00 |
+| qx11 file name | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+
+What it shows:
+
+- **Good examples add nothing measurable.** Even the request itself with
+  its correct SQL (exact) scores the same as no examples (0.73 / 0.73).
+  The model writes nearly the same SQL either way: it follows the
+  augmented question's "Resolved DB filters, copy verbatim" block, not the
+  example. The gap to the ceiling (0.98) comes from the plan, not the
+  examples: for qp05 the plan resolved "EPI" to `epi_field_map` (a field
+  map, not a BOLD run), so every model level asks for field maps; for qf07
+  it added task codes and a block-design condition.
+- **Poor examples can cost a whole request.** With today's picks qf40 got
+  SQL with a missing parenthesis (the picks were licence examples, "CCO
+  license"); with the partial example qf21 got a per-subject shape that
+  hit the statement timeout. In live use the repair call might save these;
+  here both fell back to the 200-dataset sample. Today's picker scores
+  lowest of all levels (0.58), below no examples (0.73) and below examples
+  from unrelated families (0.74).
+- Seven requests and one plan recording: a direction, not a measurement
+  to tune weights on.
+
+Side finding (not part of this benchmark): when recording the plans, the
+live SQL repair for qf40 turned `{{COLS}}` into `STRUCT(STRUCT(COLS))`, so
+the corrected SQL failed too and the search fell back to the sample.
