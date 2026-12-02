@@ -656,11 +656,177 @@ diagnosis:
     - term: psychiatric issues
       type: 1
     is_group: true
+  psychotic_disorders:
+    label: psychotic disorder
+    is_group: true
+    broader:
+    - psychiatric_disorder
+    description: Schizophrenia spectrum and other psychotic disorders (MeSH F03.700),
+      with people at clinical high risk of psychosis.
+    synonyms:
+    - term: psychotic disorders
+      type: 1
+    - term: psychotic disorder
+      type: 1
+    - term: psychosis
+      type: 1
+    - term: psychoses
+      type: 1
+    - term: psychotic
+      type: 1
+    - term: psychotic patients
+      type: 1
+    - term: psychosis patients
+      type: 1
+    - term: schizophrenia spectrum and other psychotic disorders
+      type: 1
+    - term: schizophrenia and other psychotic disorders
+      type: 1
+    - term: psychosis spectrum
+      type: 1
+    - term: psychosis spectrum disorders
+      type: 1
+    - term: non-affective psychosis
+      type: 4
+    - term: nonaffective psychosis
+      type: 4
+  first_episode_psychosis:
+    label: first-episode psychosis
+    standard_code: first_episode_psychosis
+    # Also under schizophrenia: a search for schizophrenia keeps the
+    # first-episode datasets (real request qf01 counts them).
+    broader:
+    - psychotic_disorders
+    - schizophrenia
+    description: A first episode of psychosis, before a lasting diagnosis.
+    synonyms:
+    - term: first episode psychosis
+      type: 1
+    - term: first-episode psychosis
+      type: 1
+    - term: FEP
+      type: 2
+    - term: early psychosis
+      type: 1
+    - term: early-phase psychosis
+      type: 1
+    - term: early phase psychosis
+      type: 1
+    - term: recent-onset psychosis
+      type: 1
+    - term: recent onset psychosis
+      type: 1
+    - term: first-episode psychotic disorder
+      type: 1
+    - term: first episode psychotic disorder
+      type: 1
+    codes:
+    - fep
+    - first_episode_psychosis
+  clinical_high_risk_psychosis:
+    label: clinical high risk for psychosis
+    standard_code: clinical_high_risk_psychosis
+    broader:
+    - psychotic_disorders
+    description: People at clinical high risk of psychosis (attenuated symptoms, at-risk mental state).
+    synonyms:
+    - term: clinical high risk for psychosis
+      type: 1
+    - term: clinical high risk of psychosis
+      type: 1
+    - term: CHR
+      type: 2
+    - term: CHR-P
+      type: 2
+    - term: ultra high risk
+      type: 1
+    - term: ultra-high risk
+      type: 1
+    - term: ultra high risk for psychosis
+      type: 1
+    - term: UHR
+      type: 2
+    - term: at-risk mental state
+      type: 1
+    - term: at risk mental state
+      type: 1
+    - term: ARMS
+      type: 2
+    - term: prodromal psychosis
+      type: 1
+    - term: psychosis risk syndrome
+      type: 1
+    - term: attenuated psychosis syndrome
+      type: 4
+    codes:
+    - chr-p
+    - clinical_high_risk_psychosis
+  schizoaffective_disorder:
+    label: schizoaffective disorder
+    standard_code: schizoaffective_disorder
+    broader:
+    - psychotic_disorders
+    description: Schizoaffective disorder (MeSH, under psychotic disorders).
+    synonyms:
+    - term: schizoaffective
+      type: 1
+    - term: schizo-affective disorder
+      type: 1
+    - term: schizoaffective disorders
+      type: 1
+    - term: schizoaffective psychosis
+      type: 1
+    - term: SZA
+      type: 2
+    codes:
+    - schizoaffective
+    - schizoaffective_disorder
+  schizophreniform_disorder:
+    label: schizophreniform disorder
+    standard_code: schizophreniform_disorder
+    broader:
+    - psychotic_disorders
+    description: Schizophreniform disorder (MeSH, under psychotic disorders).
+    synonyms:
+    - term: schizophreniform
+      type: 1
+    - term: schizophreniform disorders
+      type: 1
+    - term: schizophreniform psychosis
+      type: 1
+  brief_psychotic_disorder:
+    label: brief psychotic disorder
+    standard_code: brief_psychotic_disorder
+    broader:
+    - psychotic_disorders
+    description: "Brief psychotic disorder (MeSH: brief reactive psychosis)."
+    synonyms:
+    - term: brief reactive psychosis
+      type: 1
+    - term: brief reactive psychoses
+      type: 1
+    - term: acute and transient psychotic disorder
+      type: 1
+    - term: ATPD
+      type: 2
+  delusional_disorder:
+    label: delusional disorder
+    standard_code: delusional_disorder
+    broader:
+    - psychotic_disorders
+    description: "Delusional disorder (MeSH: paranoid disorders)."
+    synonyms:
+    - term: delusional disorders
+      type: 1
+    - term: paranoid disorder
+      type: 0
+    - term: paranoid disorders
+      type: 0
   schizophrenia:
     label: schizophrenia
     standard_code: schizophrenia
     broader:
-    - psychiatric_disorder
+    - psychotic_disorders
     description: Schizophrenia spectrum disorder
     synonyms:
     - term: SCHIZ
@@ -693,18 +859,10 @@ diagnosis:
       type: 4
     - term: SCZD
       type: 2
-    - term: non-affective psychosis
-      type: 5
     - term: schizophrenic
       type: 1
     - term: schizophrenic patients
       type: 1
-    - term: psychotic disorder
-      type: 5
-    - term: psychosis
-      type: 5
-    - term: psychotic
-      type: 5
     codes:
     - schizophrenia
     - schz
@@ -942,6 +1100,10 @@ diagnosis:
     broader:
     - mood_disorders
     synonyms:
+    - term: mania
+      type: 4
+    - term: manic episode
+      type: 4
     - term: BD
       type: 2
     - term: pediatric bipolar disorder
@@ -1696,6 +1858,12 @@ diagnosis:
     broader:
     - neurological
     synonyms:
+    - term: epileptic seizures
+      type: 1
+    - term: seizure disorder
+      type: 1
+    - term: seizure disorders
+      type: 1
     - term: seizures
       type: 5
     - term: seizure
@@ -3049,6 +3217,10 @@ diagnosis:
     broader:
     - benign_tumors
     synonyms:
+    - term: meningioma
+      type: 5
+    - term: meningiomas
+      type: 5
     - term: WHO grade I meningioma
       type: 1
     - term: grade I meningiomas
@@ -3249,11 +3421,15 @@ diagnosis:
     label: aphasia
     standard_code: aphasia
     broader:
-    - neurological
+    - speech_and_language_disorders
     description: Aphasia, mostly after stroke. Added 2026-11-17 next to
       frontotemporal_dementia, whose primary progressive aphasia synonyms would
       otherwise take a plain "aphasia" by fuzzy containment.
     synonyms:
+    - term: anomia
+      type: 4
+    - term: anomic aphasia
+      type: 4
     - term: aphasia
       type: 1
     - term: aphasic
@@ -3456,6 +3632,8 @@ diagnosis:
     description: Parkinson's disease without further specification regarding cognitive
       status or treatment phase.
     synonyms:
+    - term: parkinsonism
+      type: 5
     - term: Parkinson
       type: 1
     - term: PD
@@ -4320,7 +4498,7 @@ diagnosis:
     label: perinatal thalamic bleeding with hippocampal atrophy/sclerosis
     standard_code: perinatal_thalamic_bleeding_hippocampal_sclerosis
     broader:
-    - neurological
+    - epilepsy
     description: A complex condition involving perinatal thalamic bleeding, leading
       to hippocampal atrophy and sclerosis, observed in pediatric epilepsy patients.
     synonyms:
@@ -4360,7 +4538,7 @@ diagnosis:
     label: epilepsy with unclear etiology
     standard_code: epilepsy_unclear_etiology
     broader:
-    - neurological
+    - epilepsy
     description: Patients diagnosed with epilepsy where the underlying cause or etiology
       is not yet determined.
     synonyms:
@@ -4408,7 +4586,7 @@ diagnosis:
     label: complex epilepsy (LGS, West syndrome history, unknown etiology)
     standard_code: complex_epilepsy_lgs_west_syndrome_history
     broader:
-    - neurological
+    - epilepsy
     description: Pediatric epilepsy patient with a history of West Syndrome, currently
       diagnosed with Lennox-Gastaut Syndrome, and an unclear or potentially genetic
       etiology.
@@ -4451,7 +4629,7 @@ diagnosis:
     label: zoster-associated neuralgia
     standard_code: zoster_associated_neuralgia
     broader:
-    - neurological
+    - chronic_pain_spectrum
     description: A neuropathic pain condition resulting from herpes zoster (shingles)
       infection.
     synonyms:
@@ -6237,6 +6415,616 @@ diagnosis:
       type: 2
     - term: character disorder
       type: 0
+  substance_use_disorders:
+    label: substance use disorder
+    is_group: true
+    broader:
+    - psychiatric_disorder
+    description: "Substance-related and addictive disorders (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: substance use disorders
+      type: 1
+    - term: substance use disorder
+      type: 1
+    - term: SUD
+      type: 2
+    - term: addiction
+      type: 1
+    - term: addictions
+      type: 1
+    - term: drug addiction
+      type: 1
+    - term: drug dependence
+      type: 1
+    - term: substance dependence
+      type: 1
+    - term: substance abuse
+      type: 1
+    - term: drug abuse
+      type: 1
+    - term: addictive disorders
+      type: 1
+    - term: addictive disorder
+      type: 1
+  alcohol_use_disorder:
+    label: alcohol use disorder
+    standard_code: alcohol_use_disorder
+    broader:
+    - substance_use_disorders
+    description: "Alcohol use disorder, alcohol dependence (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: alcohol use disorders
+      type: 1
+    - term: alcoholism
+      type: 1
+    - term: alcohol dependence
+      type: 1
+    - term: alcohol-dependent
+      type: 1
+    - term: alcohol dependent patients
+      type: 1
+    - term: alcohol abuse
+      type: 1
+    - term: alcohol addiction
+      type: 1
+    - term: chronic alcoholism
+      type: 4
+    codes:
+    - alcohol_use_disorder
+  nicotine_dependence:
+    label: nicotine dependence
+    standard_code: nicotine_dependence
+    broader:
+    - substance_use_disorders
+    description: "Tobacco use disorder (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: nicotine addiction
+      type: 1
+    - term: tobacco use disorder
+      type: 1
+    - term: tobacco dependence
+      type: 1
+    - term: nicotine-dependent
+      type: 1
+    - term: dependent smokers
+      type: 1
+    codes:
+    - nicotine_dependence
+  cocaine_use_disorder:
+    label: cocaine use disorder
+    standard_code: cocaine_use_disorder
+    broader:
+    - substance_use_disorders
+    description: "Cocaine dependence (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: cocaine dependence
+      type: 1
+    - term: cocaine addiction
+      type: 1
+    - term: cocaine-dependent
+      type: 1
+    - term: cocaine dependent individuals
+      type: 1
+    - term: cocaine users
+      type: 6
+    codes:
+    - cocaine_use_disorder
+  cannabis_use_disorder:
+    label: cannabis use disorder
+    standard_code: cannabis_use_disorder
+    broader:
+    - substance_use_disorders
+    description: "Cannabis dependence (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: cannabis dependence
+      type: 1
+    - term: cannabis addiction
+      type: 1
+    - term: marijuana dependence
+      type: 1
+    - term: marijuana use disorder
+      type: 1
+  gambling_disorder:
+    label: gambling disorder
+    standard_code: gambling_disorder
+    broader:
+    - substance_use_disorders
+    description: "Pathological gambling (MeSH 2025; in catalogue texts 2026-12-02: gambling). Not the gambling task."
+    synonyms:
+    - term: pathological gambling
+      type: 1
+    - term: problem gambling
+      type: 1
+    - term: problem gamblers
+      type: 1
+    - term: pathological gamblers
+      type: 1
+    - term: gambling addiction
+      type: 1
+    - term: compulsive gambling
+      type: 1
+  generalized_anxiety_disorder:
+    label: generalized anxiety disorder
+    standard_code: generalized_anxiety_disorder
+    broader:
+    - anxiety_disorder
+    description: "Generalized anxiety disorder (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: generalised anxiety disorder
+      type: 1
+    - term: GAD
+      type: 2
+    - term: generalized anxiety
+      type: 1
+    - term: generalised anxiety
+      type: 1
+  social_anxiety_disorder:
+    label: social anxiety disorder
+    standard_code: social_anxiety_disorder
+    broader:
+    - anxiety_disorder
+    description: "Social phobia (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: social anxiety
+      type: 1
+    - term: social phobia
+      type: 1
+    - term: social phobias
+      type: 1
+  specific_phobia:
+    label: specific phobia
+    standard_code: specific_phobia
+    broader:
+    - anxiety_disorder
+    description: "Phobic disorders (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: specific phobias
+      type: 1
+    - term: phobia
+      type: 1
+    - term: phobias
+      type: 1
+    - term: phobic disorder
+      type: 1
+    - term: phobic disorders
+      type: 1
+    - term: spider phobia
+      type: 4
+    - term: snake phobia
+      type: 4
+    - term: animal phobia
+      type: 4
+    - term: blood-injection-injury phobia
+      type: 4
+  separation_anxiety_disorder:
+    label: separation anxiety disorder
+    standard_code: separation_anxiety_disorder
+    broader:
+    - anxiety_disorder
+    description: "Separation anxiety (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: separation anxiety
+      type: 1
+  hearing_disorders:
+    label: hearing disorder
+    is_group: true
+    broader:
+    - sensory_metabolic_trauma
+    description: "Hearing disorders (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: hearing disorders
+      type: 1
+    - term: hearing problems
+      type: 1
+  hearing_loss:
+    label: hearing loss
+    standard_code: hearing_loss
+    broader:
+    - hearing_disorders
+    description: "Hearing loss and deafness (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: deafness
+      type: 1
+    - term: deaf
+      type: 1
+    - term: deaf participants
+      type: 1
+    - term: hearing impairment
+      type: 1
+    - term: hearing impaired
+      type: 1
+    - term: hard of hearing
+      type: 1
+    - term: sensorineural hearing loss
+      type: 4
+    - term: age-related hearing loss
+      type: 4
+    - term: presbycusis
+      type: 4
+    - term: cochlear implant users
+      type: 4
+    - term: acoustic trauma
+      type: 4
+    codes:
+    - hearing_loss
+    - deaf
+  tinnitus:
+    label: tinnitus
+    standard_code: tinnitus
+    broader:
+    - hearing_disorders
+    description: "Tinnitus (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: chronic tinnitus
+      type: 4
+    - term: tinnitus patients
+      type: 1
+    codes:
+    - tinnitus
+  color_vision_deficiency:
+    label: color vision deficiency
+    standard_code: color_vision_deficiency
+    broader:
+    - visual_impairment_spectrum
+    description: "Color blindness (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: color blindness
+      type: 1
+    - term: colour blindness
+      type: 1
+    - term: colour vision deficiency
+      type: 1
+    - term: color blind
+      type: 1
+    - term: colour blind
+      type: 1
+    - term: colorblind
+      type: 1
+    - term: dichromacy
+      type: 4
+    - term: protanopia
+      type: 4
+    - term: deuteranopia
+      type: 4
+  amblyopia:
+    label: amblyopia
+    standard_code: amblyopia
+    broader:
+    - visual_impairment_spectrum
+    description: "Amblyopia (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: lazy eye
+      type: 1
+    - term: amblyopic
+      type: 1
+    - term: amblyopias
+      type: 1
+  visual_field_defect:
+    label: visual field defect
+    standard_code: visual_field_defect
+    broader:
+    - visual_impairment_spectrum
+    description: "Hemianopia, quadrantanopia and scotoma (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: visual field defects
+      type: 1
+    - term: visual field loss
+      type: 1
+    - term: hemianopia
+      type: 4
+    - term: hemianopsia
+      type: 4
+    - term: homonymous hemianopia
+      type: 4
+    - term: quadrantanopia
+      type: 4
+    - term: quadrantanopsia
+      type: 4
+    - term: scotoma
+      type: 4
+  glaucoma:
+    label: glaucoma
+    standard_code: glaucoma
+    broader:
+    - visual_impairment_spectrum
+    description: "Glaucoma (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: glaucoma patients
+      type: 1
+  sleep_disorders:
+    label: sleep disorder
+    is_group: true
+    broader:
+    - neurological
+    description: "Sleep wake disorders (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: sleep disorders
+      type: 1
+    - term: sleep-wake disorders
+      type: 1
+    - term: sleep wake disorders
+      type: 1
+    - term: sleep disturbance
+      type: 6
+  narcolepsy:
+    label: narcolepsy
+    standard_code: narcolepsy
+    broader:
+    - sleep_disorders
+    description: "Narcolepsy (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: narcolepsy with cataplexy
+      type: 4
+    - term: narcoleptic
+      type: 1
+    - term: excessive daytime sleepiness
+      type: 6
+  sleep_apnea:
+    label: sleep apnea
+    standard_code: sleep_apnea
+    broader:
+    - sleep_disorders
+    description: "Sleep apnea syndromes (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: sleep apnoea
+      type: 1
+    - term: obstructive sleep apnea
+      type: 4
+    - term: obstructive sleep apnoea
+      type: 4
+    - term: OSA
+      type: 2
+    - term: OSAS
+      type: 2
+  insomnia:
+    label: insomnia
+    standard_code: insomnia
+    broader:
+    - sleep_disorders
+    description: "Insomnia (MeSH 2025; in catalogue texts 2026-12-02; no catalogue dataset yet)."
+    synonyms:
+    - term: insomnia disorder
+      type: 1
+    - term: chronic insomnia
+      type: 4
+    - term: primary insomnia
+      type: 4
+  headache_disorders:
+    label: headache disorder
+    is_group: true
+    broader:
+    - neurological
+    description: "Headache disorders (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: headache disorders
+      type: 1
+    - term: headache
+      type: 6
+  migraine:
+    label: migraine
+    standard_code: migraine
+    broader:
+    - headache_disorders
+    description: "Migraine disorders (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: migraine headache
+      type: 1
+    - term: migraine disorders
+      type: 1
+    - term: migraineurs
+      type: 1
+    - term: migraine patients
+      type: 1
+    - term: migraine with aura
+      type: 4
+    - term: migraine without aura
+      type: 4
+    - term: chronic migraine
+      type: 4
+  disorders_of_consciousness:
+    label: disorder of consciousness
+    is_group: true
+    broader:
+    - neurological
+    description: "Consciousness disorders (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: disorders of consciousness
+      type: 1
+    - term: DoC
+      type: 2
+    - term: consciousness disorders
+      type: 1
+  coma:
+    label: coma
+    standard_code: coma
+    broader:
+    - disorders_of_consciousness
+    description: "Coma (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: comatose
+      type: 1
+    - term: comatose patients
+      type: 1
+  unresponsive_wakefulness_syndrome:
+    label: unresponsive wakefulness syndrome
+    standard_code: unresponsive_wakefulness_syndrome
+    broader:
+    - disorders_of_consciousness
+    description: "Persistent vegetative state (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: vegetative state
+      type: 1
+    - term: persistent vegetative state
+      type: 1
+    - term: UWS
+      type: 2
+    - term: VS/UWS
+      type: 2
+  minimally_conscious_state:
+    label: minimally conscious state
+    standard_code: minimally_conscious_state
+    broader:
+    - disorders_of_consciousness
+    description: "Minimally conscious state."
+    synonyms:
+    - term: minimally conscious
+      type: 1
+  speech_and_language_disorders:
+    label: speech or language disorder
+    is_group: true
+    broader:
+    - neurological
+    description: "Language and speech disorders (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: language disorders
+      type: 1
+    - term: language disorder
+      type: 1
+    - term: speech disorders
+      type: 1
+    - term: speech disorder
+      type: 1
+    - term: communication disorders
+      type: 1
+    - term: communication disorder
+      type: 1
+  stuttering:
+    label: stuttering
+    standard_code: stuttering
+    broader:
+    - speech_and_language_disorders
+    description: "Stuttering (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: stammering
+      type: 1
+    - term: stutterers
+      type: 1
+    - term: persons who stutter
+      type: 1
+    - term: people who stutter
+      type: 1
+    - term: childhood-onset fluency disorder
+      type: 1
+    - term: developmental stuttering
+      type: 4
+  developmental_language_disorder:
+    label: developmental language disorder
+    standard_code: developmental_language_disorder
+    broader:
+    - speech_and_language_disorders
+    description: "Developmental language disorder (specific language impairment)."
+    synonyms:
+    - term: DLD
+      type: 2
+    - term: specific language impairment
+      type: 0
+    - term: SLI
+      type: 2
+  down_syndrome:
+    label: Down syndrome
+    standard_code: down_syndrome
+    broader:
+    - genetic_syndromes
+    description: "Down syndrome (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: "down's syndrome"
+      type: 1
+    - term: downs syndrome
+      type: 1
+    - term: trisomy 21
+      type: 1
+    - term: trisomy-21
+      type: 1
+    codes:
+    - down_syndrome
+  obesity:
+    label: obesity
+    standard_code: obesity
+    broader:
+    - weight_metabolic_status
+    description: "Obesity (BMI 30 and above)."
+    synonyms:
+    - term: obese
+      type: 1
+    - term: obese participants
+      type: 1
+    - term: morbid obesity
+      type: 4
+    - term: severe obesity
+      type: 4
+  hypertension:
+    label: hypertension
+    standard_code: hypertension
+    broader:
+    - physical_health
+    description: "High blood pressure."
+    synonyms:
+    - term: high blood pressure
+      type: 1
+    - term: hypertensive
+      type: 1
+    - term: arterial hypertension
+      type: 1
+  hiv_infection:
+    label: HIV infection
+    standard_code: hiv_infection
+    broader:
+    - physical_health
+    description: "People living with HIV."
+    synonyms:
+    - term: HIV
+      type: 2
+    - term: HIV-positive
+      type: 1
+    - term: HIV positive
+      type: 1
+    - term: people living with HIV
+      type: 1
+    - term: PLWH
+      type: 2
+    - term: HIV+
+      type: 2
+  phantom_limb_pain:
+    label: phantom limb pain
+    standard_code: phantom_limb_pain
+    broader:
+    - chronic_pain_spectrum
+    description: "Phantom limb (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: phantom limb
+      type: 1
+    - term: phantom pain
+      type: 1
+    - term: amputees with phantom pain
+      type: 1
+  intracranial_aneurysm:
+    label: intracranial aneurysm
+    standard_code: intracranial_aneurysm
+    broader:
+    - cerebrovascular
+    description: "Intracranial aneurysm (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: brain aneurysm
+      type: 1
+    - term: cerebral aneurysm
+      type: 1
+    - term: intracranial aneurysms
+      type: 1
+    - term: cerebral aneurysms
+      type: 1
+  pituitary_adenoma:
+    label: pituitary adenoma
+    standard_code: pituitary_adenoma
+    broader:
+    - benign_tumors
+    description: "Pituitary adenoma (MeSH 2025; in catalogue texts 2026-12-02)."
+    synonyms:
+    - term: pituitary adenomas
+      type: 1
+    - term: pituitary tumor
+      type: 1
+    - term: pituitary tumour
+      type: 1
 task:
   resting_state:
     label: resting-state
@@ -66007,6 +66795,154 @@ suffix:
       type: 6
     codes:
     - mrsref
+  proton_density_mri:
+    label: proton density weighted MRI
+    standard_code: proton_density_mri
+    broader:
+    - mri_anatomical
+    description: "PD / PDw (BIDS schema 1.11 suffix, found raw in catalogue files 2026-12-02)."
+    synonyms:
+    - term: proton density weighted
+      type: 1
+    - term: proton density-weighted
+      type: 1
+    - term: proton density weighted mri
+      type: 1
+    - term: proton density mri
+      type: 1
+    - term: pd-weighted
+      type: 1
+    - term: pd weighted
+      type: 1
+    - term: pdw
+      type: 2
+    - term: pd-weighted mri
+      type: 1
+    # Not "PD": as a shorthand it is Parkinson's disease, and a third
+    # meaning would make every "PD" question ambiguous.
+    codes:
+    - PDw
+    - PDT2
+  field_map_phase:
+    label: field map phase image
+    standard_code: field_map_phase
+    broader:
+    - field_maps
+    description: "phase1 / phase2 / phase (BIDS schema 1.11 suffix, found raw in catalogue files 2026-12-02)."
+    synonyms:
+    - term: field map phase
+      type: 1
+    - term: fieldmap phase
+      type: 1
+    - term: phase image
+      type: 1
+    - term: phase images
+      type: 1
+    - term: phase map
+      type: 1
+    codes:
+    - phase1
+    - phase2
+    - phase
+  cerebral_blood_volume:
+    label: cerebral blood volume (CBV) fMRI
+    standard_code: cerebral_blood_volume
+    broader:
+    - mri_quantitative_and_misc
+    description: "cbv: functional MRI with a blood-volume contrast, e.g. VASO or MION (BIDS schema 1.11 suffix, found raw in catalogue files 2026-12-02)."
+    synonyms:
+    - term: cbv
+      type: 2
+    - term: cerebral blood volume
+      type: 1
+    - term: cbv-weighted fmri
+      type: 1
+    - term: vaso
+      type: 2
+    - term: vascular space occupancy
+      type: 1
+    - term: mion fmri
+      type: 1
+    codes:
+    - cbv
+  meg_headshape:
+    label: MEG head shape
+    standard_code: meg_headshape
+    broader:
+    - electrophysiology
+    description: "headshape: digitised head points (BIDS schema 1.11 suffix, found raw in catalogue files 2026-12-02)."
+    synonyms:
+    - term: head shape
+      type: 1
+    - term: headshape
+      type: 1
+    - term: head shape points
+      type: 1
+    - term: digitized head shape
+      type: 1
+    - term: polhemus head shape
+      type: 1
+    codes:
+    - headshape
+  electrode_photo:
+    label: electrode placement photo
+    standard_code: electrode_photo
+    broader:
+    - other_modalities
+    description: "photo (BIDS schema 1.11 suffix, found raw in catalogue files 2026-12-02)."
+    synonyms:
+    - term: electrode photo
+      type: 1
+    - term: photos of electrode placement
+      type: 1
+    - term: electrode placement photograph
+      type: 1
+    codes:
+    - photo
+  fractional_anisotropy_map:
+    label: fractional anisotropy map
+    standard_code: fractional_anisotropy_map
+    broader:
+    - diffusion
+    description: "FA (BIDS schema 1.11 suffix, found raw in catalogue files 2026-12-02)."
+    synonyms:
+    - term: fractional anisotropy
+      type: 1
+    - term: fa map
+      type: 2
+    - term: fa maps
+      type: 2
+    codes:
+    - FA
+    - colFA
+  s0_map:
+    label: S0 map
+    standard_code: s0_map
+    broader:
+    - mri_quantitative
+    description: "S0map: baseline signal amplitude (BIDS schema 1.11 suffix, found raw in catalogue files 2026-12-02)."
+    synonyms:
+    - term: s0 map
+      type: 1
+    - term: baseline signal amplitude map
+      type: 1
+    codes:
+    - S0map
+  multi_echo_spin_echo:
+    label: multi-echo spin echo
+    standard_code: multi_echo_spin_echo
+    broader:
+    - mri_quantitative
+    description: "MESE (BIDS schema 1.11 suffix, found raw in catalogue files 2026-12-02)."
+    synonyms:
+    - term: multi echo spin echo
+      type: 1
+    - term: mese
+      type: 2
+    - term: multi-echo spin-echo
+      type: 1
+    codes:
+    - MESE
   field_maps:
     is_group: true
     broader: []
@@ -66303,6 +67239,15 @@ suffix:
     - field_maps
     codes:
     - B1
+    - TB1map
+    - TB1TFL
+    - TB1AFI
+    - TB1EPI
+    - TB1DAM
+    - TB1RFM
+    - TB1SRGE
+    - RB1map
+    - RB1COR
     synonyms:
     - term: B1+ map
       type: 4

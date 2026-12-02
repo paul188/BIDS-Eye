@@ -82,7 +82,6 @@ def test_possessive_variant_is_tried_for_exact_match() -> None:
         ("Rett syndrome", "rett_syndrome"),
         ("conduct disorder", "conduct_disorder"),   # used to give unipolar_depression ("disorder")
         ("cerebral palsy", "cerebral_palsy"),       # used to give ALS ("als" inside "palsy")
-        ("phobia", "phobic_disorders"),             # used to give panic_disorder ("agoraphobia")
     ],
 )
 def test_no_curated_code_of_another_disease(term: str, official: str) -> None:
@@ -91,6 +90,12 @@ def test_no_curated_code_of_another_disease(term: str, official: str) -> None:
     # official concept (backend/vocabulary/reference_vocabulary.py, MeSH), whose code no
     # participant row carries; the diagnosis line then searches its terms.
     assert _resolve_yaml_term("diagnosis", term) == [official]
+
+
+def test_phobia_is_its_own_concept() -> None:
+    # Used to give panic_disorder ("agoraphobia"), then the MeSH concept;
+    # curated since 2026-12-02 (catalogue texts mention phobias).
+    assert _resolve_yaml_term("diagnosis", "phobia") == ["specific_phobia"]
 
 
 def test_abbreviation_label_must_match_a_whole_word() -> None:
