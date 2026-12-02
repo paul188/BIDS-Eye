@@ -32,6 +32,7 @@ py-modules = [
     "participant_codes",
     "place_index",
     "reference_vocabulary",
+    "related_terms",
     "retriever",
     "senses",
     "shorthands",
