@@ -22,7 +22,8 @@ from typing import Optional, Sequence, Tuple
 
 from sqlglot import exp
 
-from services.schema.tables import objects
+from services.schema.fields import FILE_FIELDS
+from services.schema.tables import dataset_facets, objects
 from services.sources import query, rows
 from services.sources.comparisons import RECORDED, compare
 from services.sources.expressions import json_text, literal
@@ -130,13 +131,7 @@ def datasets_with_files(row: str, conditions: Sequence[exp.Expr],
     where_all = exp.and_(*(exp.Paren(this=condition.copy()) for condition in conditions))
     dataset_id = exp.column("dataset_id", table=row)
     if columns is not None:
-        try:
-            from services.database_stats.database_stats import ValueCounts, database_stats
-            from services.schema.tables import dataset_facets
-            facets = database_stats.precomputed.facets
-        except ImportError:  # pragma: no cover
-            facets = False
-        if facets and columns <= set(ValueCounts.FACET_FIELDS):
+        if columns <= set(FILE_FIELDS):
             return DatasetIds(exp.select(dataset_id).from_(exp.table_(dataset_facets.name, alias=row))
                               .where(where_all))
     select = exp.select(dataset_id).distinct().from_(exp.table_(objects.name, alias=row)).where(where_all)

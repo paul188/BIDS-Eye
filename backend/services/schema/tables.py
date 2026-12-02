@@ -177,7 +177,10 @@ datasets = extend(
     # search_tsv_papers unstemmed.
     _migration_column("search_tsv_exact_papers", TSVECTOR, _BASELINE, EXACT_FLAG, TextKind.TEXT_AND_PAPERS),
 
-    # Distinct subjects in bids_objects, refreshed after each crawl (dataset_facets.py).
+    # Per-dataset summary of bids_objects: its number of distinct subjects, so
+    # "How many subjects does this dataset have?" needs no count over its files.
+    # Filled by post_crawl.py after each crawl (ingest/openneuro-crawler/remote/
+    # dataset_facets.py); startup checks it (services/schema/precomputed.py).
     _migration_column("n_subjects", Integer, _BASELINE),
 
     # From the OpenNeuro API; "uploader" fields are free text, often empty.
@@ -288,9 +291,12 @@ def referred_column(column: Column[Any]) -> Column[Any] | None:
     return cast("Column[Any] | None", column.info.get(REFERS_TO))
 
 
-# One row per dataset and (datatype, suffix, task) it has files for: a small
-# summary of bids_objects that the executed SQL reads instead
-# (sql_rewriter._use_precomputed). Refreshed after each crawl.
+# Per-dataset summary of bids_objects: one row per dataset and (datatype,
+# suffix, task) it has files for, ~21,000 rows instead of 2.7 million. The
+# search reads it instead of the files ("Which datasets have BOLD fMRI
+# files?"; sql_rewriter._use_precomputed). Filled by post_crawl.py after each
+# crawl (ingest/openneuro-crawler/remote/dataset_facets.py); startup checks it
+# (services/schema/precomputed.py).
 dataset_facets = Table(
     "bids_dataset_facets", metadata,
     _dataset_id(),

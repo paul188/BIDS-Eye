@@ -245,15 +245,13 @@ class ProbablePatientsNotCountedEvidence(UncertainEvidence):
     participants to hold them."""
     codes: Tuple[str, ...]
     minimum: int
-    stored_subject_counts: bool   # bids_datasets.n_subjects is filled
     alias: str = dataclasses.field(kw_only=True)   # the dataset row of the query
     source: Source = dataclasses.field(default=Source.NOT_RECORDED, kw_only=True)
     strength: Strength = dataclasses.field(default=Strength.PROBABLE, kw_only=True)
 
     def sql(self) -> Optional[str]:
         from services.schema.tables import datasets
-        stored = (dataset_columns.value(datasets.c.n_subjects.name, exp.Literal.number(0), alias=self.alias)
-                  if self.stored_subject_counts else None)
+        stored = dataset_columns.value(datasets.c.n_subjects.name, exp.Literal.number(0), alias=self.alias)
         return cohort_count.unknown_sql(list(self.codes), self.minimum, self.alias, subject_count=stored)
 
     def reason(self) -> str:
@@ -272,12 +270,6 @@ def _patient_count(node, alias: str,
     if found is None:
         return None
     codes, minimum = found
-    stored = False
-    try:
-        from services.database_stats.database_stats import database_stats
-        stored = bool(database_stats.precomputed.subject_counts)
-    except ImportError:
-        pass
     return ClauseEvidence(kind="patient_count", sql=node.sql(dialect="postgres"), confirming=confirming, evidence=(
-        ProbablePatientsNotCountedEvidence(tuple(codes), minimum, stored, alias=alias),
+        ProbablePatientsNotCountedEvidence(tuple(codes), minimum, alias=alias),
     ))

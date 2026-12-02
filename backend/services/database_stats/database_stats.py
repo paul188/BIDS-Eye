@@ -7,20 +7,12 @@ search need not ask the database for them.
 The structure is fixed: the tables and columns the search reads are declared
 in services/schema/tables.py, and services/schema/check.py stops startup when
 the database lacks one of them. What changes with every crawl is how full
-they are, and DatabaseStats keeps that in four parts:
+they are, and DatabaseStats keeps that in three parts:
 
   coverage   ColumnCoverage: per optional bids_datasets column
              (tables.OPTIONAL_DATASET_COLUMNS), how many datasets fill it.
              Only the counts: which columns the search then uses is decided
              in services/translate/optional_columns.py.
-  precomputed
-             PrecomputedTables: whether the per-dataset tables that
-             post_crawl.py computes from bids_objects (its "summaries" step)
-             are ready: bids_dataset_facets covers every dataset that has
-             files, bids_datasets.n_subjects is filled. The executed SQL then
-             reads them instead of bids_objects
-             (sql_rewriter._use_precomputed). A crawl adds datasets before
-             post_crawl.py fills them in, so this can switch off and on.
   values     ValueCounts: per coded field, each value that occurs and how many
              datasets have it. A value is known when one dataset has it.
                datatype, suffix, task         from bids_dataset_facets
@@ -41,7 +33,8 @@ they are, and DatabaseStats keeps that in four parts:
              after the next load.
 
 The backend uses one shared instance, database_stats. start() checks the schema
-and reads all four at startup; refresh_if_stale() reads them again before a
+and the precomputed summaries (services/schema/precomputed.py) and reads all
+three at startup; refresh_if_stale() reads them again before a
 search once they are REFRESH_SECONDS old. Each part is replaced whole, so a
 search never sees half of a reload.
 """
@@ -53,7 +46,7 @@ import time
 from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass, field
 
-from sqlalchemy import ColumnElement, Text, distinct, exists, func, literal, select, union_all
+from sqlalchemy import ColumnElement, Text, distinct, func, literal, select, union_all
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession
@@ -62,14 +55,15 @@ from sqlalchemy.sql.schema import Column
 import institution_index
 import place_index
 from services.schema.check import check_schema
+from services.schema.precomputed import check_precomputed
 from services.schema.fields import CODED_FIELDS, FILE_FIELDS, PARTICIPANT_FIELDS
-from services.schema.tables import (OPTIONAL_DATASET_COLUMNS, dataset_facets, datasets, objects,
-                                    participants, site_places)
+from services.schema.tables import (OPTIONAL_DATASET_COLUMNS, dataset_facets, datasets, participants,
+                                    site_places)
 
 log = logging.getLogger(__name__)
 
 
-# ── The four parts ────────────────────────────────────────────────────────────
+# ── The three parts ───────────────────────────────────────────────────────────
 # Each part reads itself: read(connection, before=...) returns the part as the
 # database holds it now. A read that fails with a database error logs it and
 # keeps what *before* held. Each read runs in a savepoint, so a failure leaves
@@ -123,53 +117,6 @@ def _filled(column: Column) -> ColumnElement[bool]:
 
 
 @dataclass(frozen=True)
-class PrecomputedTables:
-    """Whether queries can read the precomputed per-dataset tables instead of bids_objects.
-
-    Used by:
-      services/translate/sql_rewriter.py       _use_precomputed: executed SQL
-          reads the facets table and n_subjects instead of bids_objects
-          (facets, subject_counts).
-      services/sources/file_metadata.py    the datasets with the files a
-          scan condition asks for, from the facets table (facets).
-      services/uncertain/classify.py       the subject count of a cohort
-          condition, from n_subjects (subject_counts).
-      ValueCounts.read                     the facet values are read only
-          while the facets table is complete (facets).
-    """
-
-    # bids_dataset_facets has rows for every dataset that has files.
-    facets: bool = False
-    # bids_datasets.n_subjects is filled.
-    subject_counts: bool = False
-
-    @classmethod
-    async def read(cls, connection: AsyncConnection | AsyncSession, *,
-                   before: PrecomputedTables) -> PrecomputedTables:
-        subject_counts = select(func.count(datasets.c.n_subjects))
-        uncovered = select(func.count()).select_from(datasets).where(
-            ~exists().where(dataset_facets.c.dataset_id == datasets.c.id),
-            exists().where(objects.c.dataset_id == datasets.c.id))
-        try:
-            async with connection.begin_nested():
-                filled = (await connection.execute(subject_counts)).scalar_one()
-                missed = (await connection.execute(uncovered)).scalar_one()
-        except SQLAlchemyError as exc:
-            log.warning("Checking the precomputed tables failed (%s); keeping the old state", exc)
-            return before
-        if missed:
-            log.warning("%s misses %d datasets that have files: not used until "
-                        "remote/dataset_facets.py --refresh-all fills it.",
-                        dataset_facets.name, missed)
-        precomputed = cls(facets=not missed, subject_counts=bool(filled))
-        if precomputed != before:
-            log.info("Precomputed tables: facets table %s, stored subject count %s",
-                     "used" if precomputed.facets else "not used",
-                     "used" if precomputed.subject_counts else "not used")
-        return precomputed
-
-
-@dataclass(frozen=True)
 class ValueCounts:
     """Per coded field, each value and the number of datasets that have it.
 
@@ -208,18 +155,11 @@ class ValueCounts:
 
     @classmethod
     async def read(cls, connection: AsyncConnection | AsyncSession, *,
-                   before: ValueCounts, facets: bool) -> ValueCounts:
-        """One query per table. The facet fields are read only when *facets*
-        (the facets table is complete) and dropped otherwise: a value of a
-        dataset missing from the table would look unknown."""
-        groups = [cls.PARTICIPANT_COLUMNS]
+                   before: ValueCounts) -> ValueCounts:
+        """One query per table: the file fields from bids_dataset_facets,
+        the participant fields from bids_participants."""
         counts = dict(before.counts)
-        if facets:
-            groups.insert(0, cls.FACET_COLUMNS)
-        else:
-            for name in cls.FACET_FIELDS:
-                counts.pop(name, None)
-        for columns in groups:
+        for columns in (cls.FACET_COLUMNS, cls.PARTICIPANT_COLUMNS):
             read = await cls._read_counts(connection, columns, before=before)
             if read is not None:
                 counts.update(read)
@@ -320,21 +260,20 @@ def fill_name_indexes(names: Names, before: Names) -> None:
 # ── The stats ─────────────────────────────────────────────────────────────────
 
 class DatabaseStats:
-    """Coverage, precomputed tables, coded values and names of the catalogue database.
+    """Coverage, coded values and names of the catalogue database.
 
-    Holds the four parts and decides when they are read again; each part
+    Holds the three parts and decides when they are read again; each part
     reads itself. *on_new_names(names, before)* is called when a load read
     name lists that differ from the ones held. The shared instance passes
     fill_name_indexes; without it nothing outside the instance changes (tests).
     """
 
-    # post_crawl.py refreshes the precomputed tables after each crawl, so a value or
-    # dataset added by a crawl is missed for at most 10 minutes.
+    # A value or dataset added by a crawl is missed for at most 10 minutes
+    # after post_crawl.py has refreshed the precomputed summaries.
     REFRESH_SECONDS = 600
 
     def __init__(self, on_new_names: Callable[[Names, Names], None] | None = None) -> None:
         self.coverage = ColumnCoverage()
-        self.precomputed = PrecomputedTables()
         self.values = ValueCounts()
         self.names = Names()
         self._on_new_names = on_new_names
@@ -344,20 +283,20 @@ class DatabaseStats:
         self._refreshing = False
 
     def clear(self) -> None:
-        """Forget everything read: no optional column, no precomputed tables, no values.
+        """Forget everything read: no optional column, no values.
 
         The name lists are forgotten too, but the indexes of backend/vocabulary/ built from
         them stay as they are until the next load.
         """
         self.coverage = ColumnCoverage()
-        self.precomputed = PrecomputedTables()
         self.values = ValueCounts()
         self.names = Names()
 
     async def start(self, engine: AsyncEngine) -> None:
-        """At startup: check_schema(), then the first load()."""
+        """At startup: check_schema(), check_precomputed(), then the first load()."""
         async with engine.connect() as connection:
             await check_schema(connection)
+            await check_precomputed(connection)
             await self.load(connection)
 
     async def refresh_if_stale(self, connection: AsyncConnection | AsyncSession) -> None:
@@ -378,16 +317,13 @@ class DatabaseStats:
             self._refreshing = False
 
     async def load(self, connection: AsyncConnection | AsyncSession) -> None:
-        """Read coverage, precomputed tables, values and names.
+        """Read coverage, values and names.
 
         A part whose read fails keeps what it held: these only decide what the
         search may use, so a failed read must not fail startup or a search.
-        The facet values are read only while the facets table is complete.
         """
         self.coverage = await ColumnCoverage.read(connection, before=self.coverage)
-        self.precomputed = await PrecomputedTables.read(connection, before=self.precomputed)
-        self.values = await ValueCounts.read(connection, before=self.values,
-                                             facets=self.precomputed.facets)
+        self.values = await ValueCounts.read(connection, before=self.values)
         names = await Names.read(connection, before=self.names)
         if names != self.names:
             before, self.names = self.names, names
