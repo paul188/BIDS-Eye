@@ -58,7 +58,7 @@ _ADJECTIVE = "ADJ"
 _NOT_TERM_ADJECTIVES = frozenset("""
 many more most several various different other same new recent available public open
 free whole entire specific certain such similar additional multiple numerous few
-large small big huge
+large small big huge complete full good ideal suitable preferred
 """.split())
 
 # Endings of adjectives the tagger reads as nouns without a sentence around
