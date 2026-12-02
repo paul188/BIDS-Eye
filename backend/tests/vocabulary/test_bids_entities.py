@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from bids_entities import entity_condition
+from bids_entities import entity_condition, file_ending_condition
 
 MIGRATION = Path(__file__).resolve().parents[2] / "migrations" / "versions" / "0004_entity_indexes.py"
 
@@ -76,3 +76,37 @@ def test_other_unknown_scan_terms_keep_their_text_search() -> None:
     assert "'direction') = 'ap')" in augmented
     assert "VOCABULARY MISS" in augmented and "'eye tracking'" in augmented
     assert "'dir-AP'" not in augmented.split("VOCABULARY MISS")[1]
+
+
+# ── File-name endings ─────────────────────────────────────────────────────────
+
+def test_a_file_name_ending_is_a_condition_on_the_paths() -> None:
+    # Gold request qx11: as text it found none of the 3 datasets with such files.
+    assert file_ending_condition("_desc-preproc_bold.nii.gz") == (
+        "EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id "
+        "AND LOWER(RIGHT(o2.path, 25)) = '_desc-preproc_bold.nii.gz')")
+    assert "= '_events.tsv'" in file_ending_condition("_events.TSV")
+
+
+@pytest.mark.parametrize("term", [".nii.gz", "nii.gz files", "bold", "_desc-preproc_bold",
+                                  "it's_bold.nii.gz", "50%_bold.nii.gz"])
+def test_other_terms_are_not_file_endings(term: str) -> None:
+    assert file_ending_condition(term) is None
+
+
+def test_a_file_ending_passes_the_query_guard() -> None:
+    from services.query_guard import check_static
+    sql = ("SELECT d.id FROM bids_datasets d WHERE "
+           + file_ending_condition("_desc-preproc_bold.nii.gz") + " GROUP BY d.id")
+    assert check_static(sql) is None
+
+
+def test_a_file_ending_scan_term_gets_a_filter_line_and_no_text_search() -> None:
+    from preprocess import ScanRequirement, _build_augmented_question
+
+    term = "_desc-preproc_bold.nii.gz"
+    plan = _plan(natural_language_summary="Datasets with preprocessed BOLD files.",
+                 scan_requirements=[ScanRequirement(scan_terms=[term])])
+    augmented = _build_augmented_question(plan, [], unresolved_terms={"scan": [term]})
+    assert f"  scan \"{term}\": {file_ending_condition(term)}" in augmented
+    assert "VOCABULARY MISS" not in augmented

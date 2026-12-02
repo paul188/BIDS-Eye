@@ -43,9 +43,10 @@ They are in the private archive described in [section 8](#8-moving-to-another-ma
 3. **Compiler** (`backend/services/translate/participant_query_compiler.py`): builds the
    SQL in code for about 80% of recorded questions. It also writes `ORDER BY` and `LIMIT`
    now. It declines sidecar fields, licences, authors/funding/institutions, same-subject
-   scans and contradictions; those go to the **SQL model** (`text_to_sql.py`). Its
-   few-shot examples are chosen from the families the plan's fields show
-   (`prompt/example_families.py`, #48), not from a label the model picks.
+   scans and contradictions; those go to the **SQL model** (`text_to_sql.py`). It gets
+   no example queries unless `SQL_EXAMPLES=true`: with gemini-2.5-flash they did not
+   help (`benchmarks/demand/sql_examples/`). When on, they are chosen from the families
+   the plan's fields show (`prompt/example_families.py`, #48).
 4. **Rewriter** (`sql_rewriter.py`): concept keys, catalogue value check, patient counts
    (`vocabulary/cohort_count.py`, recognised on the SQL tree, #29), summary tables.
 5. **Text search** (`services/fulltext/`), **uncertain tier** (`services/uncertain/`, which
