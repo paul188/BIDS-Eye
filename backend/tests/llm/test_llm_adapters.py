@@ -83,6 +83,13 @@ def test_a_native_schema_goes_to_the_api_a_prompt_schema_into_the_prompt(sent):
     assert cfg0.max_output_tokens == cfg1.max_output_tokens == 99
 
 
+def test_gemini_sends_max_tokens_when_set_with_or_without_a_schema(sent):
+    provider, spec = _gemini()
+    provider.generate(spec, llm_client.LLMRequest("q", max_tokens=99), timeout=12)
+    provider.generate(spec, llm_client.LLMRequest("q"), timeout=12)
+    assert [c[1].max_output_tokens for c in sent] == [99, None]
+
+
 @pytest.fixture
 def anthropic_sent(monkeypatch):
     import anthropic
@@ -105,13 +112,23 @@ def anthropic_sent(monkeypatch):
 
 def test_anthropic_leaves_out_temperature_where_the_model_rejects_it(anthropic_sent):
     provider = llm_client.AnthropicProvider(["ANTHROPIC_API_KEY"])
-    req = llm_client.LLMRequest("q", temperature=0.2, json_schema=SCHEMA)
+    req = llm_client.LLMRequest("q", temperature=0.2, max_tokens=300, json_schema=SCHEMA)
     provider.generate(llm_client.ModelSpec("claude-a", "anthropic"), req, timeout=20)
     provider.generate(llm_client.ModelSpec("claude-b", "anthropic", temperature=False), req, timeout=20)
     client0, call0, client1, call1 = anthropic_sent
     assert client0 == {"api_key": "key", "timeout": 20, "max_retries": 0}
     assert call0["temperature"] == 0.2 and "temperature" not in call1
+    assert call0["max_tokens"] == 300
     assert "JSON Schema" in call0["messages"][0]["content"]
+
+
+def test_anthropic_refuses_a_request_without_max_tokens(anthropic_sent):
+    # parse_config makes every Anthropic model set one; this is the guard behind it.
+    provider = llm_client.AnthropicProvider(["ANTHROPIC_API_KEY"])
+    with pytest.raises(llm_client.LLMConfigError, match="max_tokens"):
+        provider.generate(llm_client.ModelSpec("claude-a", "anthropic"),
+                          llm_client.LLMRequest("q"), timeout=20)
+    assert anthropic_sent == []
 
 
 def test_gemini_drops_the_schema_keywords_it_does_not_accept(sent):
@@ -163,8 +180,8 @@ def test_openai_compatible_sends_a_chat_completion(posted):
     result = provider.generate(spec, req, timeout=30)
 
     assert result.text == "ok"
-    assert result.usage == {"input_tokens": 10, "cached_tokens": 4, "output_tokens": 2,
-                            "thinking_tokens": 0}
+    assert result.usage == llm_client.Usage(input_tokens=10, cached_tokens=4, output_tokens=2,
+                                            thinking_tokens=0)
     call = calls[0]
     assert call["url"] == "http://gpu:11434/v1/chat/completions" and call["timeout"] == 30
     assert call["headers"] == {}   # a local server needs no key
@@ -185,6 +202,7 @@ def test_openai_compatible_key_and_prompt_schema(posted, monkeypatch):
     body = calls[0]["json"]
     assert calls[0]["headers"] == {"Authorization": "Bearer secret"}
     assert "temperature" not in body and "response_format" not in body
+    assert "max_tokens" not in body   # none set: the server's own limit
     assert "JSON Schema" in body["messages"][0]["content"]
 
 
