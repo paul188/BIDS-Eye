@@ -21,7 +21,7 @@ from security import sessions
 from deps import require_auth
 from exceptions.handlers import add_error_handlers
 from routers import auth
-from config.settings import Settings
+from config.settings import Settings, settings_obj
 from services import github_oauth
 
 SECRET = "test-secret-" + "x" * 40
@@ -59,6 +59,18 @@ def _set_github_env(monkeypatch: pytest.MonkeyPatch, org: str | None = None) -> 
         monkeypatch.delenv("ALLOW_ANY_GITHUB_USER", raising=False)
 
 
+def _install(app: FastAPI, monkeypatch: pytest.MonkeyPatch) -> None:
+    """install_security_middleware with the settings the environment holds now.
+
+    The middleware and routers/auth.py read settings_obj, which was built when
+    config.settings was first imported, so copy a fresh read onto it.
+    """
+    fresh = Settings()
+    for name in Settings.model_fields:
+        monkeypatch.setattr(settings_obj, name, getattr(fresh, name))
+    middleware.install_security_middleware(app)
+
+
 def _answer_with(monkeypatch: pytest.MonkeyPatch, answer) -> list[httpx.Request]:
     """Let ``answer`` play GitHub; returns the requests it gets, in order."""
     seen: list[httpx.Request] = []
@@ -89,7 +101,7 @@ def _build_app(
     monkeypatch.setenv("FRONTEND_URL", frontend_url)
 
     app = FastAPI()
-    middleware.install_security_middleware(app, Settings())
+    _install(app, monkeypatch)
     add_error_handlers(app)
     app.include_router(auth.auth_router, prefix="/api")
 
@@ -495,7 +507,7 @@ def test_missing_or_placeholder_secret_refuses_to_start(
     else:
         monkeypatch.setenv("SESSION_SECRET", value)
     with pytest.raises(ValidationError, match="SESSION_SECRET") as refused:
-        middleware.install_security_middleware(FastAPI(), Settings())
+        _install(FastAPI(), monkeypatch)
     # A rejected value never reaches the logs.
     if value and value.strip():
         assert value not in str(refused.value)
@@ -522,7 +534,7 @@ def test_missing_org_refuses_to_start_unless_open_is_asked_for(
         else:
             monkeypatch.setenv(name, value)
     with pytest.raises(ValidationError, match="ALLOW_ANY_GITHUB_USER"):
-        middleware.install_security_middleware(FastAPI(), Settings())
+        _install(FastAPI(), monkeypatch)
 
 
 def test_org_or_explicit_open_starts(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -553,7 +565,7 @@ def test_missing_oauth_app_credentials_refuse_to_start(
     else:
         monkeypatch.setenv(name, value)
     with pytest.raises(ValidationError, match=name):
-        middleware.install_security_middleware(FastAPI(), Settings())
+        _install(FastAPI(), monkeypatch)
 
 
 def test_client_secret_stays_out_of_error_and_repr(monkeypatch: pytest.MonkeyPatch) -> None:

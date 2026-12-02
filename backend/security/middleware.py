@@ -26,7 +26,7 @@ from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 from starlette_csrf import CSRFMiddleware
 
-from config.settings import Settings, settings_obj
+from config.settings import settings_obj
 from security.sessions import (
     SESSION_COOKIE,
     NotSignedInError,
@@ -78,14 +78,13 @@ def _needs_login(path: str) -> bool:
     return in_api and path not in PUBLIC_API_PATHS
 
 
-def install_security_middleware(app: FastAPI, all_settings: Settings = settings_obj) -> None:
-    """Add the middleware stack and leave the sign-in settings in app.state.
+def install_security_middleware(app: FastAPI) -> None:
+    """Add the middleware stack.
 
     Raises when a setting is missing or unusable: SESSION_SECRET, the GitHub
     OAuth App's credentials, or the choice of who may sign in (AuthSettings).
     """
-    settings = all_settings.sign_in()
-    app.state.auth_settings = settings  # read by routers/auth.py at each sign-in
+    settings = settings_obj.sign_in()
     secret = settings.SESSION_SECRET.get_secret_value()
 
     # add_middleware wraps the app: the last one added runs first.
@@ -104,7 +103,7 @@ def install_security_middleware(app: FastAPI, all_settings: Settings = settings_
         cookie_samesite="strict",
     )
 
-    frontend_url = all_settings.FRONTEND_URL.strip().rstrip("/")
+    frontend_url = settings_obj.FRONTEND_URL.strip().rstrip("/")
     if frontend_url and frontend_url != "*":
         app.add_middleware(
             CORSMiddleware,
