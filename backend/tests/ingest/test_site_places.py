@@ -38,6 +38,9 @@ _CSV = [
      "United Kingdom", "GB", "51.5", "-0.17"],
     ["https://ror.org/01bbbbbb2", "active", "Saint Mary Hospital", "", "", "", "Rochester", "Minnesota",
      "United States", "US", "44.0", "-92.5"],
+    # ROR lists the code 'USC' as an alias, not an acronym.
+    ["https://ror.org/016gb9e15", "active", "University of the Sunshine Coast", "", "en: USC", "",
+     "Sippy Downs", "Queensland", "Australia", "AU", "-26.7", "153.06"],
     ["https://ror.org/000000000", "inactive", "Closed Institute", "", "", "", "Nowhere", "", "", "", "", ""],
 ]
 
@@ -113,6 +116,7 @@ def test_names_are_matched_locally_and_old_matches_kept_or_corrected() -> None:
         "Saint Mary Hospital": "",               # two organisations: kept as it was
         "NIMH": "",                               # site_aliases.yaml
         "UZH": "",                                # an acronym alone is not matched
+        "USC": "",                                # a short code is not matched, even as an alias
         "Paper affiliation": "https://ror.org/02crff812",  # carries its ROR id
     }
     old = [("Saint Mary Hospital", "https://ror.org/01aaaaaa1", "London"),
@@ -137,5 +141,5 @@ def test_names_are_matched_locally_and_old_matches_kept_or_corrected() -> None:
     assert dict(rows) == {
         "University of Tuebingen, Germany": "Tübingen", "Mc Gill University": "Montreal",
         "NIH_FMRIF": "Bethesda", "Saint Mary Hospital": "London",
-        "NIMH": "Bethesda", "UZH": "", "Paper affiliation": "Zurich"}
-    assert stats == {"names": 7, "matched": 5, "kept": 1, "unmatched": 1}
+        "NIMH": "Bethesda", "UZH": "", "USC": "", "Paper affiliation": "Zurich"}
+    assert stats == {"names": 8, "matched": 5, "kept": 1, "unmatched": 2}

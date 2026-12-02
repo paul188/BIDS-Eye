@@ -27,7 +27,11 @@ order:
 
 Acronyms are not matched by themselves: ROR shares most of them, and even
 unique ones went wrong ('CISC' was a steel institute, 'ECAT' an
-environmental centre). A name no rule matches keeps the rows it has (ROR's
+environmental centre). ROR also lists short codes as aliases, so a one-word
+name shorter than _MIN_ONE_WORD letters is matched only through
+site_aliases.yaml: 'USC' is an alias of the University of the Sunshine Coast,
+while the scanner sites that say USC are in Los Angeles. 'UGent' and
+'Caltech' still match. A name no rule matches keeps the rows it has (ROR's
 online matching filled them until 2026-11-30), else gets one row with
 ror_id ''.
 
@@ -53,6 +57,8 @@ from sqlalchemy import text
 log = logging.getLogger(__name__)
 
 ALIASES_PATH = Path(institution_index.__file__).with_name("site_aliases.yaml")
+# One-word names shorter than this go through site_aliases.yaml only.
+_MIN_ONE_WORD = 5
 _PLACE_COLUMNS = ("institution", "city", "region", "country", "country_code", "lat", "lng")
 
 _ALL_NAMES = text("SELECT name_raw, max(coalesce(ror_id, '')) FROM bids_dataset_sites "
@@ -153,6 +159,8 @@ async def ror_id_for(conn: Any, name: str, given: str, known: Mapping[str, str])
         if key in known:
             return known[key]
     for key in keys:
+        if " " not in key and len(key) < _MIN_ONE_WORD:
+            continue
         ids = (await conn.execute(_BY_KEY, {"key": key})).scalars().all()
         if len(ids) == 1:
             return ids[0]
