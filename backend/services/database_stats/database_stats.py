@@ -25,6 +25,9 @@ they are, and DatabaseStats keeps that in three parts:
              diagnoses). Free text (dx_status) and the optional participant
              columns are left out on purpose: they would grow with every
              dataset.
+             Also the sidecar keys bids_sidecar_values holds rows of
+             (sidecar_keys): the SQL rewriter reads that table only for
+             those (sql_rewriter._use_precomputed).
   names      Names: the institution names of the datasets and the places and
              institutions of their sites, as lists. Names in a question are
              matched against them (backend/vocabulary/institution_index.py,
@@ -58,7 +61,7 @@ from services.schema.check import check_schema
 from services.schema.precomputed import check_precomputed
 from services.schema.fields import CODED_FIELDS, FILE_FIELDS, PARTICIPANT_FIELDS
 from services.schema.tables import (OPTIONAL_DATASET_COLUMNS, dataset_facets, datasets, participants,
-                                    site_places)
+                                    sidecar_values, site_places)
 
 log = logging.getLogger(__name__)
 
@@ -132,10 +135,13 @@ class ValueCounts:
       backend/llm/preprocess/catalogue.py verify_codes: vocabulary codes
           no dataset has are left out of the resolved filters
           (loaded, dataset_count).
+      services/translate/sql_rewriter.py       a condition on a sidecar key
+          reads bids_sidecar_values only for a key it holds (sidecar_keys).
     """
 
     FACET_COLUMNS = tuple(dataset_facets.c[name] for name in FILE_FIELDS)
     PARTICIPANT_COLUMNS = tuple(participants.c[name] for name in PARTICIPANT_FIELDS)
+    SIDECAR_COLUMNS = (sidecar_values.c.key,)
     FACET_FIELDS = FILE_FIELDS
     FIELDS = CODED_FIELDS
 
@@ -149,6 +155,10 @@ class ValueCounts:
         """The values of *field_name* that occur in some dataset; empty when not read."""
         return self.counts.get(field_name, {}).keys()
 
+    def sidecar_keys(self) -> Collection[str]:
+        """The sidecar keys bids_sidecar_values holds rows of; empty when not read."""
+        return self.known_values(sidecar_values.c.key.name)
+
     def dataset_count(self, field_name: str, value: str) -> int:
         """How many datasets have *value* in *field_name*; 0 when unknown or not read."""
         return self.counts.get(field_name, {}).get(value, 0)
@@ -157,15 +167,18 @@ class ValueCounts:
     async def read(cls, connection: AsyncConnection | AsyncSession, *,
                    before: ValueCounts) -> ValueCounts:
         """One query per table: the file fields from bids_dataset_facets,
-        the participant fields from bids_participants."""
+        the participant fields from bids_participants, the sidecar keys from
+        bids_sidecar_values."""
         counts = dict(before.counts)
-        for columns in (cls.FACET_COLUMNS, cls.PARTICIPANT_COLUMNS):
+        for columns in (cls.FACET_COLUMNS, cls.PARTICIPANT_COLUMNS, cls.SIDECAR_COLUMNS):
             read = await cls._read_counts(connection, columns, before=before)
             if read is not None:
                 counts.update(read)
         log.info("Catalogue values: %s",
                  ", ".join(f"{len(counts[name])} {name}" for name in cls.FIELDS if name in counts)
                  or "none")
+        if sidecar_values.c.key.name in counts:
+            log.info("Sidecar keys with stored values: %d", len(counts[sidecar_values.c.key.name]))
         return cls(counts)
 
     @staticmethod
