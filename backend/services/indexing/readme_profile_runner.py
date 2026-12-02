@@ -26,18 +26,17 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import IO, Any, List, Optional, Sequence
+from typing import IO, Any, Optional, Sequence
 
 from config.settings import settings_obj
 from services.indexing import readme_profile as rp
-from services.schema.check import MissingSchemaError
+from services.schema import tables
+from services.schema.check import check_schema
 
 log = logging.getLogger(__name__)
 
 DEFAULT_MODEL = settings_obj.README_PROFILE_MODEL
 DEFAULT_THINKING = settings_obj.README_PROFILE_THINKING
-
-_REQUIRED_COLUMNS = ("llm_profile", "llm_conditions", "llm_profile_meta")
 
 _SELECT_SQL = """
     SELECT id, accession_id, name, readme_text, dx_status, study_domain,
@@ -66,22 +65,6 @@ class ResolverUnavailableError(Exception):
 
 class ProfileAnswerError(Exception):
     """The model's answer could not be used, twice."""
-
-
-async def missing_schema(conn: Any) -> List[str]:
-    """The columns and tables the run writes that the database lacks."""
-    from sqlalchemy import text
-
-    rows = await conn.execute(text(
-        "SELECT column_name FROM information_schema.columns "
-        "WHERE table_schema = current_schema() AND table_name = 'bids_datasets'"
-    ))
-    present = {row[0] for row in rows}
-    missing = [c for c in _REQUIRED_COLUMNS if c not in present]
-    facts = await conn.execute(text("SELECT to_regclass('bids_dataset_facts') IS NOT NULL"))
-    if not facts.scalar():
-        missing.append("table bids_dataset_facts")
-    return missing
 
 
 def code_lookup() -> rp.CodeLookup:
@@ -189,10 +172,7 @@ async def run(
     if accessions:
         where, params = "WHERE accession_id = ANY(:acc)", {"acc": list(accessions)}
     async with engine.connect() as conn:
-        missing = await missing_schema(conn)
-        if missing:
-            raise MissingSchemaError(
-                f"missing {', '.join(missing)}: run `alembic upgrade head` in backend/ first")
+        await check_schema(conn, (tables.datasets, tables.dataset_facts))
         rows = (await conn.execute(text(_SELECT_SQL.format(where=where)), params)).mappings().all()
     ids = {(r["accession_id"] or str(r["id"])): r["id"] for r in rows}
     todo = rp.sources_needing_work([dict(r) for r in rows], force=force)
