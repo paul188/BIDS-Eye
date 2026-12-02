@@ -15,8 +15,10 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 from sql_text import sql_string
 
-from services.evidence.base import SourceGroup, Strength, UncertainEvidence
+from services.evidence.base import PieceOfEvidence, SourceGroup, Strength
 from services.evidence.confirmed import ConfirmedEvidence
+from services.evidence.possible import PossibleNotRecordedEvidence
+from services.evidence.probable import ProbableEvidence
 from services.switches import Switch
 
 
@@ -67,7 +69,7 @@ class ClauseEvidence:
     """
     kind: str                         # a field in fields/ (age, diagnosis, sex), text, sidecar or patient_count
     sql: str                          # the condition as generated
-    evidence: Tuple[UncertainEvidence, ...]
+    evidence: Tuple[PieceOfEvidence, ...]   # never confirmed: checked below
     # (name, SELECT) sets the condition reads more than once: computed once
     # as a WITH query (a sidecar lookup scans file metadata; scanner.sidecar).
     ctes: Tuple[Tuple[str, str], ...] = ()
@@ -102,14 +104,14 @@ class ClauseEvidence:
     # ── The parts of the list ─────────────────────────────────────────────────
 
     @property
-    def weaker(self) -> Tuple[UncertainEvidence, ...]:
+    def weaker(self) -> Tuple[ProbableEvidence, ...]:
         """The evidence for the probable state, in the order it counts."""
-        return tuple(e for e in self.evidence if e.strength == Strength.PROBABLE)
+        return tuple(e for e in self.evidence if isinstance(e, ProbableEvidence))
 
     @property
-    def not_recorded(self) -> Optional[UncertainEvidence]:
+    def not_recorded(self) -> Optional[PossibleNotRecordedEvidence]:
         """The evidence for the possible state."""
-        return next((e for e in self.evidence if e.strength == Strength.POSSIBLE), None)
+        return next((e for e in self.evidence if isinstance(e, PossibleNotRecordedEvidence)), None)
 
     @property
     def probable(self) -> Optional[str]:

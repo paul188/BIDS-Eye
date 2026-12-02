@@ -24,11 +24,12 @@ from services.fulltext.text_search import Clause
 from services.fulltext.tsquery import is_near, query_words, without_labels
 from services.uncertain.conditions import ClauseEvidence
 from services.uncertain.text import relax_text_condition
-from services.evidence.base import Source, Strength, UncertainEvidence
+from services.evidence.base import Source
 from services.evidence.branches import confirming_evidence
 from services.evidence.confirmed import ConfirmedEvidence
 from services.evidence.possible import PossibleNotRecordedEvidence
-from services.evidence.probable import ProbableCoreOfTermEvidence, ProbablePaperOnlyEvidence, TextSearch
+from services.evidence.probable import (ProbableCoreOfTermEvidence, ProbableEvidence, ProbablePaperOnlyEvidence,
+                                        TextSearch)
 from services.schema.tables import SEARCH_VECTORS
 from services.sources import dataset_columns
 from services.uncertain import fields
@@ -181,7 +182,7 @@ def loose_term(clause: Clause, alias: str, papers: bool = False) -> Optional[Cla
     ))
 
 
-def _paper_only(clause: Clause, alias: str, papers: bool) -> Tuple[UncertainEvidence, ...]:
+def _paper_only(clause: Clause, alias: str, papers: bool) -> Tuple[ProbableEvidence, ...]:
     """The evidence that the text searches of the condition *clause* match only
     in a paper; none without paper text or without a positive text search."""
     searches = paper_searches(clause) if papers else ()
@@ -213,7 +214,7 @@ def classify(clause: Clause, alias: str, papers: bool = False) -> Optional[Claus
             return loose
     # Part of a text search the condition holds, anywhere in the text.
     relaxed = relax_text_condition(clause, alias)
-    weaker_search: Tuple[UncertainEvidence, ...] = (relaxed,) if relaxed else ()
+    weaker_search: Tuple[ProbableEvidence, ...] = (relaxed,) if relaxed else ()
     paper = _paper_only(clause, alias, papers)
     if kind != "text":
         # A field a dataset may not record. What is particular to the field
@@ -222,7 +223,7 @@ def classify(clause: Clause, alias: str, papers: bool = False) -> Optional[Claus
         # The dataset's own text names the asked value: counts in place of a
         # part of the search.
         named = field.named_in_text(node, alias) if field.named_in_text else None
-        weaker: Tuple[UncertainEvidence, ...] = (named,) if named is not None else weaker_search
+        weaker: Tuple[ProbableEvidence, ...] = (named,) if named is not None else weaker_search
         if field.paper_evidence:
             # Without it a paper-only match is 'possible' like any other
             # dataset that records nothing.
@@ -239,7 +240,7 @@ def classify(clause: Clause, alias: str, papers: bool = False) -> Optional[Claus
 
 
 @dataclass(frozen=True)
-class ProbablePatientsNotCountedEvidence(UncertainEvidence):
+class ProbablePatientsNotCountedEvidence(ProbableEvidence):
     """Probable, for "at least *minimum* participants with one of *codes*":
     the dataset does not record who has the diagnosis, and it has enough
     participants to hold them."""
@@ -247,7 +248,6 @@ class ProbablePatientsNotCountedEvidence(UncertainEvidence):
     minimum: int
     alias: str = dataclasses.field(kw_only=True)   # the dataset row of the query
     source: Source = dataclasses.field(default=Source.NOT_RECORDED, kw_only=True)
-    strength: Strength = dataclasses.field(default=Strength.PROBABLE, kw_only=True)
 
     def sql(self) -> Optional[str]:
         from services.schema.tables import datasets

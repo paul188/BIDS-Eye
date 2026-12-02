@@ -10,13 +10,16 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Optional
 
-from services.evidence.base import Source, Strength, UncertainEvidence
+from services.evidence.base import PieceOfEvidence, Source, Strength
 
 
 @dataclass(frozen=True)
-class PossibleNotRecordedEvidence(UncertainEvidence):
+class PossibleNotRecordedEvidence(PieceOfEvidence):
     """Possible: the field is not recorded and nothing hints either way:
     "ages not recorded".
+
+    The only possible kind, and the base of its variants. Like probable
+    evidence it has one card sentence for every dataset.
 
     The last entry of a list: what is left when no other evidence holds. It
     keeps a dataset only while the 'possible' level is on
