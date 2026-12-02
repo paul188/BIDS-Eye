@@ -133,7 +133,7 @@ def datasets_with_files(row: str, conditions: Sequence[exp.Expr],
         try:
             from services.database_stats.database_stats import DatabaseStats, database_stats
             from services.schema.tables import dataset_facets
-            facets = database_stats.summaries.facets
+            facets = database_stats.precomputed.facets
         except ImportError:  # pragma: no cover
             facets = False
         if facets and columns <= set(DatabaseStats.FACET_FIELDS):

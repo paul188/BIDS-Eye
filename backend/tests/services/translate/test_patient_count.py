@@ -188,8 +188,8 @@ def test_the_count_has_one_weaker_piece_so_its_score_needs_no_source_group():
 
 
 def test_the_tier_reads_the_stored_subject_count_when_there_is_one(monkeypatch):
-    from services.database_stats.database_stats import Summaries, database_stats
-    monkeypatch.setattr(database_stats, "summaries", Summaries(subject_counts=True))
+    from services.database_stats.database_stats import PrecomputedTables, database_stats
+    monkeypatch.setattr(database_stats, "precomputed", PrecomputedTables(subject_counts=True))
     soft = tier_classify._patient_count(_where(cohort_count.confirmed_sql(["parkinsons_disease"], 40)), "d")
     assert "d.n_subjects" in soft.probable and "bids_objects" not in soft.probable
 

@@ -371,7 +371,7 @@ class SqlRewriteService:
 
     def build_count_sql(self, base_sql: str) -> str:
         """Wrap a cached base query in a COUNT(*) query for pagination metadata."""
-        base = self._use_summaries(self._normalize_sql(base_sql))
+        base = self._use_precomputed(self._normalize_sql(base_sql))
         return f"SELECT COUNT(*) FROM (\n{base}\n) AS count_result"
 
     def build_page_sql(
@@ -405,7 +405,7 @@ class SqlRewriteService:
             if apply_relevance else base_sql
         )
         ranked = ordered != base_sql
-        ordered = self._use_summaries(self._normalize_sql(ordered))
+        ordered = self._use_precomputed(self._normalize_sql(ordered))
         params: dict[str, Any] = {"_limit": limit, "_offset": offset}
         judged = bool(rerank_ordered or rerank_demoted)
         if judged:
@@ -440,14 +440,14 @@ class SqlRewriteService:
         )
         return sql, params
 
-    # ── Executed SQL: per-dataset summaries instead of the file table ─────────
+    # ── Executed SQL: precomputed per-dataset tables instead of the file table
     #
     # Applied to the SQL that runs, never to the stored translation: the
     # cache, the filter chips and the logs keep the query as it was written.
 
     _FACET_COLUMNS = frozenset(_dataset_facets.c.keys())
 
-    def _use_summaries(self, sql: str) -> str:
+    def _use_precomputed(self, sql: str) -> str:
         """Read bids_dataset_facets and bids_datasets.n_subjects where that gives the same rows.
 
         bids_objects has 2.7 million rows; its distinct (dataset, datatype,
@@ -456,8 +456,8 @@ class SqlRewriteService:
         seconds for "resting-state fMRI") and sorted all of it to count
         subjects (2 to 4 seconds on every search).
         """
-        facets = _database_stats.summaries.facets
-        counts = _database_stats.summaries.subject_counts
+        facets = _database_stats.precomputed.facets
+        counts = _database_stats.precomputed.subject_counts
         if parse_one is None or exp is None or not (facets or counts) or _objects.name not in sql:
             return sql
         try:
@@ -471,7 +471,7 @@ class SqlRewriteService:
                     changed = True
             return parsed.sql(dialect="postgres") if changed else sql
         except SqlglotError as exc:  # the unchanged query is always correct
-            log.warning("Summary rewrite skipped: %s", exc)
+            log.warning("Precomputed-table rewrite skipped: %s", exc)
             return sql
 
     @staticmethod
