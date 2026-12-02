@@ -13,11 +13,13 @@ variation without adding information: the same request came back as 0, 23 or
     diagnosis or scan is one: "not diagnosis", "not scan");
   - fixed conditions for plan fields that have no line: a primary paper
     (doi_required), sessions per subject (min_sessions), a named
-    preprocessing pipeline (fMRIPrep, MRIQC, ... from bids_derivatives).
+    preprocessing pipeline (fMRIPrep, MRIQC, ... from bids_derivatives);
+  - sidecar values (metadata_filters): field strength, scanner, tracer,
+    repetition time, sampling rate (_sidecar_conditions).
 
 Anything that needs interpretation declines with a reason and goes through
-the SQL model: sidecar fields, ordering, comparisons, institutions, authors,
-licences, per-subject scan requirements, contradictions. The check
+the SQL model: comparisons, institutions, authors, licences, per-subject
+scan requirements, contradictions. The check
 is a whitelist: a plan field this module does not know must hold its default,
 so a field added later never compiles by accident.
 """
@@ -26,7 +28,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
 from cohort_count import placeholder as patients_placeholder
 from text_terms import MODE_ALL, MODE_SHORT, diagnosis_alternatives, diagnosis_qualifier, format_text_match
@@ -35,7 +37,9 @@ from services.schema.tables import datasets as _datasets, objects as _objects
 from sqlglot import exp
 
 from services.sources import derivatives, file_metadata, papers, participants, query
-from services.sources.comparisons import RECORDED, OneOf, compare_columns
+from services.schema.value_types import FIELD_STRENGTH, SidecarKey, SidecarValue
+from services.sources.comparisons import (RECORDED, Above, AtLeast, AtMost, Below, Comparison, Contains,
+                                          OneOf, compare, compare_columns)
 
 
 _CODE_RE = re.compile(r"^[a-z0-9_]+$")
@@ -58,8 +62,8 @@ _KNOWN_PLAN_FIELDS = frozenset({
     "scan_term_alternatives",
     "species", "study_structure", "max_size_gb", "min_size_gb", "topics", "name_search",
     "location_terms",
-    # Built here (_fixed_conditions):
-    "doi_required", "min_sessions",
+    # Built here (_fixed_conditions, _sidecar_conditions):
+    "doi_required", "min_sessions", "metadata_filters",
 })
 
 # For plans that are not pydantic models (tests, dicts): the fields that must be empty.
@@ -69,7 +73,6 @@ _UNSUPPORTED_PLAN_FIELDS = (
     "funding_terms",
     "institution_terms",
     "excluded_institution_terms",
-    "metadata_filters",
     "count_comparison",
 )
 
@@ -447,6 +450,138 @@ def _fixed_conditions(plan: Any) -> List[str]:
     return conditions
 
 
+# ── Sidecar values (metadata_filters) ────────────────────────────────────────
+
+_SIDECAR_ROW = "sc"   # the file row of a sidecar condition
+_BOUNDS: Dict[str, Callable[[float], Comparison]] = {">": Above, ">=": AtLeast, "<": Below, "<=": AtMost}
+_RADIONUCLIDE_RE = re.compile(r"^\[?(?:(?P<el1>[a-z]{1,2})-?(?P<mass1>\d+)|(?P<mass2>\d+)-?(?P<el2>[a-z]{1,2}))\]?$",
+                              re.IGNORECASE)
+
+
+def _number(value: Any) -> Optional[float]:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return float(value)
+
+
+def _number_comparisons(field: SidecarKey, operator: str, value: float) -> List[Comparison]:
+    """The comparisons of a number; a nominal field strength as the range vendors record for it."""
+    strength = FIELD_STRENGTH.recorded_range(value) if field is SidecarKey.MAGNETIC_FIELD_STRENGTH else None
+    if strength is None:
+        return [value] if operator == "=" else [_BOUNDS[operator](value)]
+    low, high = strength
+    ranges: Dict[str, List[Comparison]] = {"=": [AtLeast(low), AtMost(high)], ">=": [AtLeast(low)],
+                                           ">": [Above(high)], "<": [Below(low)], "<=": [AtMost(high)]}
+    return ranges[operator]
+
+
+def _sidecar_file_conditions(field: SidecarKey, asked: List[Tuple[str, Any]]
+                             ) -> Tuple[Optional[List[exp.Expr]], str]:
+    """The file conditions for the comparisons *asked* of one sidecar key: each
+    one a file the dataset must have. Several '=' are alternatives ("GE or
+    Philips"); a lower and an upper bound that leave values between them hold
+    for one file, other bounds each for a file of their own ("below 1 T and at
+    least 3 T": two scans)."""
+    spec = field.value
+    row = _SIDECAR_ROW
+    operators = {operator for operator, _ in asked}
+    if not operators <= {"=", *_BOUNDS}:
+        return None, f"sidecar operator {sorted(operators - {'=', *_BOUNDS})[0]}"
+    if spec.value is not SidecarValue.NUMBER:
+        if operators != {"="} or not all(isinstance(value, str) and value.strip() for _, value in asked):
+            return None, f"sidecar {spec.keys[0]} compared as a number"
+        text = file_metadata.sidecar_text(row, spec.keys)
+        if spec.value is SidecarValue.TEXT:
+            return [exp.or_(*(compare(text.copy(), Contains(value.strip())) for _, value in asked))], ""
+        isotopes = []
+        for _, value in asked:
+            found = _RADIONUCLIDE_RE.match(value.strip())
+            if not found:
+                return None, "radionuclide not understood"
+            element, mass = found.group("el1") or found.group("el2"), found.group("mass1") or found.group("mass2")
+            isotopes.append(file_metadata.radionuclide_is(text.copy(), element, int(mass)))
+        return [exp.or_(*isotopes)], ""
+    numbers: List[Tuple[str, float]] = []
+    for operator, raw in asked:
+        number = _number(raw)
+        if number is None:
+            return None, f"sidecar {spec.keys[0]} compared with a text"
+        numbers.append((operator, number))
+    value = file_metadata.sidecar_number(row, spec.keys[0])
+
+    def condition(comparisons: List[Comparison]) -> exp.Expr:
+        return exp.and_(*(compare(value.copy(), c) for c in comparisons))
+
+    equal = [n for operator, n in numbers if operator == "="]
+    bounds = [(operator, n) for operator, n in numbers if operator != "="]
+    if equal and bounds:
+        return None, f"sidecar {spec.keys[0]} both equal and bounded"
+    if equal:
+        return [exp.or_(*(exp.Paren(this=condition(_number_comparisons(field, "=", n))) for n in equal))], ""
+    lower = [(o, n) for o, n in bounds if o in (">", ">=")]
+    upper = [(o, n) for o, n in bounds if o in ("<", "<=")]
+    if len(lower) == 1 and len(upper) == 1 and lower[0][1] < upper[0][1]:
+        return [condition(_number_comparisons(field, *lower[0]) + _number_comparisons(field, *upper[0]))], ""
+    return [condition(_number_comparisons(field, o, n)) for o, n in bounds], ""
+
+
+def _recording_files(plan: Any, resolved_terms: Iterable[Any]) -> Optional[exp.Expr]:
+    """The files of the one recording the plan asks for (datatype, suffix or
+    task codes of its terms); None when it asks for none or several."""
+    required = [s for s in _value(plan, "scan_requirements", []) or [] if _value(s, "required", True) is True]
+    if len(required) != 1:
+        return None
+    terms = {str(t).strip().casefold() for t in _value(required[0], "scan_terms", []) or []}
+    codes: Dict[str, List[str]] = {}
+    for item in resolved_terms or []:
+        column = getattr(_value(item, "field"), "value", _value(item, "field"))
+        if column not in ("datatype", "suffix", "task"):
+            continue
+        for term, found in (_value(item, "term_to_codes", {}) or {}).items():
+            if str(term).strip().casefold() in terms:
+                codes.setdefault(column, []).extend(c for c in found or [] if c not in codes.get(column, []))
+    if not codes:
+        return None
+    return exp.or_(*(compare_columns(_SIDECAR_ROW, **{column: OneOf(tuple(found))})
+                     for column, found in codes.items()))
+
+
+def _sidecar_conditions(plan: Any, resolved_terms: Iterable[Any]) -> Tuple[Optional[List[str]], str]:
+    """(conditions, reason) for the plan's sidecar values; None when declined.
+
+    A setting of one kind of recording (repetition time, sampling rate) is
+    compared on the files of the recording the plan asks for, and declined
+    when it asks for none or several: field maps have short repetition times
+    too. The scanner and the field strength hold for any file.
+    """
+    asked: Dict[SidecarKey, List[Tuple[str, Any]]] = {}
+    conditions: List[str] = []
+    for item in _value(plan, "metadata_filters", []) or []:
+        key = str(_value(item, "json_field", "") or "").strip()
+        operator = _value(item, "operator")
+        field = SidecarKey.named(key)
+        if operator in ("exists", "not_exists"):
+            recorded = file_metadata.key_recorded(*(field.value.keys if field else (key,)))
+            conditions.append(query.sql(recorded if operator == "exists" else exp.not_(recorded)))
+            continue
+        if field is None:
+            return None, f"sidecar key {key} not known"
+        asked.setdefault(field, []).append((str(operator), _value(item, "value")))
+    for field, comparisons in asked.items():
+        files = None
+        if field.value.per_recording:
+            files = _recording_files(plan, resolved_terms)
+            if files is None:
+                return None, f"sidecar {field.value.keys[0]} without one resolved recording"
+        file_conditions, reason = _sidecar_file_conditions(field, comparisons)
+        if file_conditions is None:
+            return None, reason
+        for condition in file_conditions:
+            where = exp.and_(files.copy(), exp.Paren(this=condition)) if files is not None else condition
+            conditions.append(query.sql(file_metadata.any_file(where, row=_SIDECAR_ROW)))
+    return conditions, ""
+
+
 # The column of each SortKey (llm/preprocess/plan.py). Every one exists for
 # every dataset; NULLS LAST keeps datasets without the value at the end in
 # both directions.
@@ -489,6 +624,7 @@ def compile_plan(plan: Any, resolved_terms: Iterable[Any],
     versus OR between them, the diagnoses within one group are alternatives.
     Everything else is ANDed.
     """
+    resolved_terms = list(resolved_terms or [])  # read twice: diagnoses, recordings
     groups = _value(plan, "groups", []) or []
     operator = _value(plan, "group_operator", "AND")
     if operator not in {"AND", "OR"}:
@@ -537,6 +673,10 @@ def compile_plan(plan: Any, resolved_terms: Iterable[Any],
         where.append(f"({joined})" if len(cohort_conditions) > 1 else joined)
 
     where.extend(_fixed_conditions(plan))
+    sidecar, reason = _sidecar_conditions(plan, resolved_terms)
+    if sidecar is None:
+        return _decline(reason)
+    where.extend(sidecar)
     where = list(dict.fromkeys(where))
     order = order_clause(_value(plan, "ordering"))
     if not where and not having and not order:

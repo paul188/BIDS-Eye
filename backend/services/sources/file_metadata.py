@@ -52,6 +52,25 @@ def sidecar_value(sidecars: exp.Expr, keys: Sequence[str]) -> exp.Expr:
     return values[0] if len(values) == 1 else exp.Coalesce(this=values[0], expressions=values[1:])
 
 
+def sidecar_text(row: str, keys: Sequence[str]) -> exp.Expr:
+    """The value under the first of the sidecar *keys* the file *row* has, as text."""
+    return sidecar_value(exp.column(SIDECAR_COLUMN, table=row), keys)
+
+
+def sidecar_number(row: str, key: str) -> exp.Expr:
+    """The value under the sidecar *key* of the file *row*, as a number. A plain
+    cast: the SQL rewriter guards it (a value such as 'n/a' does not match), in
+    the expression the sidecar indexes are built on."""
+    return exp.cast(sidecar_text(row, (key,)), exp.DataType.build("DOUBLE PRECISION"))
+
+
+def radionuclide_is(value: exp.Expr, element: str, mass: int) -> exp.Condition:
+    """*value* names the isotope in one of the forms sidecars use: 'C11',
+    'C-11', '11C' or '[11C]'."""
+    element = element.lower()
+    return exp.RegexpILike(this=value, expression=exp.Literal.string(f"({element}-?{mass}|{mass}{element})"))
+
+
 def key_recorded(*keys: str, alias: str = "d") -> exp.Exists:
     """Some file of the dataset has a value under one of the sidecar *keys*."""
     value = sidecar_value(exp.column(SIDECAR_COLUMN, table=_ROW), keys)

@@ -25,17 +25,15 @@ from services import sql_tree
 from services.fulltext.text_search import Clause
 from services.fulltext.tsquery import is_near, query_phrases
 from services.schema import tables as _tables
-from services.schema.value_types import AGE, AGE_COLUMNS, FIELD_STRENGTH
+from services.schema.value_types import AGE, AGE_COLUMNS, FIELD_STRENGTH, SidecarKey
 from services.sql_tree import Bounds
 
 # A participant's age, and the dataset's range of them.
 # The stored codes that name one sex.
 ONE_SEX = ("female", "male")
-# BIDS names the scanner model ManufacturersModelName; DICOM, and a few
-# datasets' sidecars, ManufacturerModelName (production 2026-11-18: 1,093
-# datasets the first, 52 the second, 48 of them on files without the
-# first). The BIDS key first: it names the model wherever one key must.
-SCANNER_MODEL_KEYS = ("ManufacturersModelName", "ManufacturerModelName")
+# The two spellings of the scanner model key (value_types.SidecarKey). The
+# BIDS key first: it names the model wherever one key must.
+SCANNER_MODEL_KEYS = SidecarKey.SCANNER_MODEL.value.keys
 # What a count can count, in the order a chip prefers them.
 COUNTED_COLUMNS = ("subject", "participant_id", "session", "run")
 PLACE_COLUMNS = ("city", "region", "country")
