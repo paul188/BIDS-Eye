@@ -126,16 +126,16 @@ class ValueCounts:
 
     A field is missing until its table was read. "Not read" and "no dataset
     has it" call for opposite answers (do not check; reject the value), so
-    callers ask loaded() first. The other parts need no such question:
+    callers ask has_field() first. The other parts need no such question:
     unread, they say what an empty catalogue says.
 
     Used by:
       services/translate/value_check.py        datatype, suffix and task
           values in generated SQL are corrected or dropped when no dataset
-          has them (loaded, known_values).
+          has them (has_field, values_of).
       backend/llm/preprocess/catalogue.py verify_codes: vocabulary codes
           no dataset has are left out of the resolved filters
-          (loaded, dataset_count).
+          (has_field, dataset_count).
     Both only ask whether a value occurs; no caller uses the counts
     themselves yet.
     """
@@ -147,12 +147,13 @@ class ValueCounts:
 
     counts: Mapping[str, Mapping[str, int]] = field(default_factory=dict)
 
-    def loaded(self, field_name: str) -> bool:
-        """True when the values of *field_name* were read."""
+    def has_field(self, field_name: str) -> bool:
+        """True when *field_name* is a key of counts: its values were read. A
+        field read with no values found is still there, with an empty dict."""
         return field_name in self.counts
 
-    def known_values(self, field_name: str) -> Collection[str]:
-        """The values of *field_name* that occur in some dataset; empty when not read."""
+    def values_of(self, field_name: str) -> Collection[str]:
+        """The keys of counts[*field_name*]: the values some dataset has; empty when not read."""
         return self.counts.get(field_name, {}).keys()
 
     def dataset_count(self, field_name: str, value: str) -> int:
@@ -166,7 +167,7 @@ class ValueCounts:
         groups = [cls.FACET_COLUMNS, cls.PARTICIPANT_COLUMNS]
         counts = dict(before.counts)
         for columns in groups:
-            read = await cls._read_counts(connection, columns, before=before)
+            read = await cls._read_table(connection, columns, before=before)
             if read is not None:
                 counts.update(read)
         log.info("Catalogue values: %s",
@@ -175,9 +176,9 @@ class ValueCounts:
         return cls(counts)
 
     @staticmethod
-    async def _read_counts(connection: AsyncConnection | AsyncSession, columns: tuple[Column, ...], *,
+    async def _read_table(connection: AsyncConnection | AsyncSession, columns: tuple[Column, ...], *,
                            before: ValueCounts) -> dict[str, dict[str, int]] | None:
-        """The values of *columns*, all of one table, and how many datasets have each."""
+        """One query for *columns*, all of one table: each value and how many datasets have it."""
         table = columns[0].table
         assert all(column.table is table for column in columns), "columns of more than one table"
         statement = union_all(*(
@@ -188,7 +189,7 @@ class ValueCounts:
             async with connection.begin_nested():
                 rows = (await connection.execute(statement)).all()
         except SQLAlchemyError as exc:
-            note = "keeping the old values" if before.loaded(columns[0].name) else "not checked for now"
+            note = "keeping the old values" if before.has_field(columns[0].name) else "not checked for now"
             log.warning("Reading %s from %s failed (%s); %s",
                         ", ".join(column.name for column in columns), table.name, exc, note)
             return None

@@ -69,7 +69,7 @@ def _vocabulary() -> Optional[Tuple[dict, dict]]:
 
 def correction(field: str, value: str) -> List[str]:
     """Known codes the vocabulary gives for an unknown *value*; [] if none."""
-    known = database_stats.values.known_values(field)
+    known = database_stats.values.values_of(field)
     forms = list(dict.fromkeys(f for f in (
         value, value.strip(), value.strip().lower(),
         value.strip().lower().replace("-", "_").replace(" ", "_"),
@@ -111,7 +111,7 @@ def enabled() -> bool:
     Without known values every value would look unknown and be dropped, so
     "nothing loaded" means "do not check".
     """
-    return (all(database_stats.values.loaded(field) for field in FIELDS)
+    return (all(database_stats.values.has_field(field) for field in FIELDS)
             and settings_obj.CATALOGUE_VALUE_CHECK)
 
 
@@ -177,7 +177,7 @@ def _shown(codes: List[str]) -> str:
 def _like_matches(field: str, pattern: str, case_insensitive: bool) -> bool:
     regex = "".join(".*" if c == "%" else "." if c == "_" else re.escape(c) for c in pattern)
     flags = re.IGNORECASE if case_insensitive else 0
-    return any(re.fullmatch(regex, value, flags) for value in database_stats.values.known_values(field))
+    return any(re.fullmatch(regex, value, flags) for value in database_stats.values.values_of(field))
 
 
 # One function per kind of condition. Each changes the tree in place and
@@ -190,7 +190,7 @@ def _check_in_list(node: Any, field: str) -> List[str]:
     values = [s for v in literals if (s := _string(v)) is not None]
     if not literals or len(values) < len(literals) or node.args.get("query"):
         return []
-    known = database_stats.values.known_values(field)
+    known = database_stats.values.values_of(field)
     unknown = [v for v in values if v not in known]
     if not unknown:
         return []
@@ -219,7 +219,7 @@ def _check_comparison(node: Any, field: str, column: Any, value_node: Any) -> Li
     """field = 'x' / field != 'x': replace an unknown value; else drop an =
     (it matches nothing) and keep a != (it excludes nothing)."""
     value = _string(value_node)
-    if value is None or value in database_stats.values.known_values(field):
+    if value is None or value in database_stats.values.values_of(field):
         return []
     fixed = correction(field, value)
     if fixed:
