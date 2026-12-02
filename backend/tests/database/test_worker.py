@@ -54,8 +54,16 @@ def test_a_database_error_is_a_worker_db_error(pooled) -> None:
 def test_a_slow_database_is_a_worker_db_error(pooled) -> None:
     async def slow(connection):
         await asyncio.sleep(5)
-    with pytest.raises(WorkerDbError, match="TimeoutError"):
+    with pytest.raises(WorkerDbError, match=r"^TimeoutError: no answer within 0\.05 s$"):
         pooled.run(slow, timeout=0.05)
+
+
+def test_installing_a_worker_db_is_logged(monkeypatch, loop, caplog) -> None:
+    """Without the log line nobody would notice main.py not installing the pool."""
+    monkeypatch.setattr(worker_db, "_current", worker_db.current())  # restored afterwards
+    with caplog.at_level("INFO", logger="database.worker"):
+        worker_db.install(worker_db.PooledWorkerDb(FakeEngine(), loop))
+    assert "Worker threads reach the database through PooledWorkerDb" in caplog.text
 
 
 def test_a_timed_out_query_is_cancelled_on_the_app_loop(loop) -> None:

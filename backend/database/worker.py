@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import asyncio
 import concurrent.futures
+import logging
 from abc import ABC, abstractmethod
 from typing import Any, Awaitable, Callable, TypeVar
 
@@ -35,6 +36,8 @@ from sqlalchemy.exc import DBAPIError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 T = TypeVar("T")
+
+log = logging.getLogger(__name__)
 
 
 class WorkerDbError(Exception):
@@ -45,11 +48,13 @@ class OnEventLoopError(Exception):
     """A bug: called from an event loop, where waiting would block it."""
 
 
+# asyncio's and concurrent's are separate classes before Python 3.11.
+_TIMEOUTS = (asyncio.TimeoutError, concurrent.futures.TimeoutError)
+
 # Always an outage: a refused connection (asyncpg raises ConnectionRefusedError,
-# an OSError, unwrapped at connect); a timeout (asyncio's and concurrent's are
-# separate classes before Python 3.11); the loop cancelling the task at shutdown.
-_OUTAGES = (OSError, asyncio.TimeoutError,
-            concurrent.futures.TimeoutError, concurrent.futures.CancelledError)
+# an OSError, unwrapped at connect); a timeout; the loop cancelling the task at
+# shutdown.
+_OUTAGES = (OSError, *_TIMEOUTS, concurrent.futures.CancelledError)
 
 # Postgres error codes (SQLSTATE) whose first two characters mean an outage:
 # 08 connection lost, 53 too many connections / out of resources, 57 query
@@ -70,8 +75,15 @@ def _is_outage(exc: Exception) -> bool:
             or sqlstate[:2] in _OUTAGE_SQLSTATE_CLASSES)
 
 
-def _error(exc: BaseException) -> WorkerDbError:
-    return WorkerDbError(f"{type(exc).__name__}: {exc}" if str(exc) else type(exc).__name__)
+def _error(exc: BaseException, timeout: float | None = None) -> WorkerDbError:
+    """The WorkerDbError for *exc*. A timeout's own text is empty, so with the
+    *timeout* that ran out the message says how long it waited."""
+    name = type(exc).__name__
+    text = str(exc)
+    if timeout is not None and isinstance(exc, _TIMEOUTS):
+        waited = f"no answer within {timeout:g} s"
+        text = f"{waited} ({text})" if text else waited
+    return WorkerDbError(f"{name}: {text}" if text else name)
 
 
 class WorkerDb(ABC):
@@ -109,7 +121,7 @@ class PooledWorkerDb(WorkerDb):
             future.cancel()
             if not _is_outage(exc):
                 raise
-            raise _error(exc) from exc
+            raise _error(exc, timeout) from exc
 
 
 class OwnConnectionWorkerDb(WorkerDb):
@@ -151,16 +163,21 @@ class OwnConnectionWorkerDb(WorkerDb):
         except Exception as exc:
             if not _is_outage(exc):
                 raise
-            raise _error(exc) from exc
+            raise _error(exc, timeout) from exc
 
 
 _current: WorkerDb = OwnConnectionWorkerDb()
 
 
 def install(db: WorkerDb) -> None:
-    """Make *db* the one every run() from a worker thread uses (main.py at startup)."""
+    """Make *db* the one every run() from a worker thread uses (main.py at startup).
+
+    Logged, because nothing else shows it: without main.py's PooledWorkerDb
+    the answers stay the same, but every call opens a new connection.
+    """
     global _current
     _current = db
+    log.info("Worker threads reach the database through %s", type(db).__name__)
 
 
 def reset() -> None:
