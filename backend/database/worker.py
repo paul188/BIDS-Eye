@@ -94,12 +94,17 @@ class WorkerDb(ABC):
         try:
             asyncio.get_running_loop()
         except RuntimeError:
-            return self._run(fn, timeout)
+            return self._connect_and_run(fn, timeout)
         raise OnEventLoopError("WorkerDb.run() was called on an event loop")
 
     @abstractmethod
-    def _run(self, fn: Callable[[AsyncConnection], Awaitable[T]], timeout: float) -> T:
-        """Like run(); called only off any event loop."""
+    def _connect_and_run(self, fn: Callable[[AsyncConnection], Awaitable[T]],
+                         timeout: float) -> T:
+        """Gets a connection, runs *fn* on it and waits for the answer.
+
+        run() calls it only off any event loop. Each subclass gets its
+        connection a different way.
+        """
 
 
 class PooledWorkerDb(WorkerDb):
@@ -109,7 +114,8 @@ class PooledWorkerDb(WorkerDb):
         self._engine = engine
         self._loop = loop
 
-    def _run(self, fn: Callable[[AsyncConnection], Awaitable[T]], timeout: float) -> T:
+    def _connect_and_run(self, fn: Callable[[AsyncConnection], Awaitable[T]],
+                         timeout: float) -> T:
         async def with_connection() -> T:
             async with self._engine.connect() as connection:
                 return await fn(connection)
@@ -132,7 +138,8 @@ class OwnConnectionWorkerDb(WorkerDb):
     with pydantic's ValidationError) or the asyncpg driver is not installed.
     """
 
-    def _run(self, fn: Callable[[AsyncConnection], Awaitable[T]], timeout: float) -> T:
+    def _connect_and_run(self, fn: Callable[[AsyncConnection], Awaitable[T]],
+                         timeout: float) -> T:
         from pydantic import ValidationError
         try:
             from db.db import engine as app_engine

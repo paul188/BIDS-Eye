@@ -213,7 +213,7 @@ class _CannedWorkerDb(worker_db.WorkerDb):
         self.answers = list(answers)
         self.statements = []
 
-    def _run(self, fn, timeout):
+    def _connect_and_run(self, fn, timeout):
         answer = self.answers.pop(0)
         statements = self.statements
 
