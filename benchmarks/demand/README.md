@@ -103,6 +103,10 @@ the catalogue snapshot. It needs no server and gives a reference point:
 Held out (340): BM25 62% and embedding 53% in the top 20. The BIDS-Eye
 pipeline has not been run on these questions yet.
 
+`sql_examples/` replays the requests whose SQL the model writes with better
+and worse few-shot examples, to measure how much the examples matter
+(component `demand.sql_examples`; see its README).
+
 ## What it shows so far
 
 What reuse papers needed (share of 585 needs): a modality 98%, a patient
