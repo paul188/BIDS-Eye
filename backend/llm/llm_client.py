@@ -143,6 +143,7 @@ class Provider(Protocol):
     # True: the API refuses a call without a token limit, so each of the
     # provider's models must set max_tokens in llm_config.yaml.
     needs_max_tokens: bool
+    native_json_schema: bool       # can a model of it take `json_schema: native`?
 
     def available(self) -> bool:
         """Can it be called: key configured (if it needs one), SDK installed?"""
@@ -159,10 +160,6 @@ class Provider(Protocol):
 
 def _int(value: Any) -> int:
     return value if isinstance(value, int) else 0
-
-
-def _count(obj, name: str) -> int:
-    return _int(getattr(obj, name, None))
 
 
 def _installed(module: str) -> bool:
@@ -208,6 +205,7 @@ def _without_defaults(node: Any) -> Any:
 class GeminiProvider:
     name = "gemini"
     needs_max_tokens = False
+    native_json_schema = True
 
     def __init__(self, api_key_env: Sequence[str], seed: Optional[int] = None):
         self.api_key_env = tuple(api_key_env)
@@ -265,11 +263,12 @@ class GeminiProvider:
         meta = getattr(resp, "usage_metadata", None)
         if meta is None:
             return None
+        # A count that does not apply is None or missing (no cache, no thinking).
         return Usage(
-            input_tokens=_count(meta, "prompt_token_count"),
-            cached_tokens=_count(meta, "cached_content_token_count"),
-            output_tokens=_count(meta, "candidates_token_count"),
-            thinking_tokens=_count(meta, "thoughts_token_count"),
+            input_tokens=getattr(meta, "prompt_token_count", None) or 0,
+            cached_tokens=getattr(meta, "cached_content_token_count", None) or 0,
+            output_tokens=getattr(meta, "candidates_token_count", None) or 0,
+            thinking_tokens=getattr(meta, "thoughts_token_count", None) or 0,
         )
 
 
@@ -278,6 +277,7 @@ class GeminiProvider:
 class AnthropicProvider:
     name = "anthropic"
     needs_max_tokens = True
+    native_json_schema = False     # the schema always goes in as an instruction
 
     def __init__(self, api_key_env: Sequence[str]):
         self.api_key_env = tuple(api_key_env)
@@ -333,13 +333,14 @@ class AnthropicProvider:
         usage = getattr(resp, "usage", None)
         if usage is None:
             return None
-        cached = _count(usage, "cache_read_input_tokens")
+        # Anthropic reports uncached, cache-read and cache-write input apart.
+        uncached = getattr(usage, "input_tokens", None) or 0
+        cache_read = getattr(usage, "cache_read_input_tokens", None) or 0
+        cache_write = getattr(usage, "cache_creation_input_tokens", None) or 0
         return Usage(
-            # Anthropic reports uncached, cache-read and cache-write input apart.
-            input_tokens=(_count(usage, "input_tokens") + cached
-                          + _count(usage, "cache_creation_input_tokens")),
-            cached_tokens=cached,
-            output_tokens=_count(usage, "output_tokens"),
+            input_tokens=uncached + cache_read + cache_write,
+            cached_tokens=cache_read,
+            output_tokens=getattr(usage, "output_tokens", None) or 0,
         )
 
 
@@ -356,6 +357,7 @@ class OpenAICompatibleError(Exception):
 class OpenAICompatibleProvider:
     """POST {base_url}/chat/completions. A local server usually needs no key."""
     needs_max_tokens = False
+    native_json_schema = True
 
     def __init__(self, name: str, base_url: str, api_key_env: Sequence[str] = (),
                  seed: Optional[int] = None):
@@ -517,6 +519,9 @@ def parse_config(data: dict, source: str = "<dict>") -> LLMConfig:
                                  f"{spec.provider} needs a limit on every call)")
         if spec.json_schema not in ("native", "prompt"):
             raise LLMConfigError(f"model {name}: json_schema must be native or prompt")
+        if spec.json_schema == "native" and not providers[spec.provider].native_json_schema:
+            raise LLMConfigError(f"model {name}: provider {spec.provider!r} cannot enforce a "
+                                 "JSON schema natively; use json_schema: prompt")
         if spec.thinking not in ("level", "none"):
             raise LLMConfigError(f"model {name}: thinking must be level or none")
         models[name] = spec

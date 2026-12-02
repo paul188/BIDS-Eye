@@ -379,6 +379,10 @@ def test_the_callers_profiles_and_default_models_are_defined():
     (lambda d: d["profiles"]["p"]["tiers"][0].update(thinking_level="max"), "thinking_level"),
     (lambda d: d["providers"].update(anthropic={"api_key_env": "Y"})
      or d["models"].update({"claude-a": {"provider": "anthropic"}}), "max_tokens is missing"),
+    (lambda d: d["providers"].update(anthropic={"api_key_env": "Y"})
+     or d["models"].update({"claude-a": {"provider": "anthropic", "max_tokens": 100,
+                                         "json_schema": "native"}}),
+     "cannot enforce a JSON schema natively"),
 ])
 def test_a_bad_config_is_refused(change, message):
     data = {"providers": {"gemini": {"api_key_env": "X"}},
