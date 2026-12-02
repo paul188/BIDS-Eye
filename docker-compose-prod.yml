@@ -139,6 +139,9 @@ services:
       POSTGRES_PASSWORD: ${METADATA_DB_PASSWORD}
     volumes:
       - postgres-data:/var/lib/postgresql/data
+      # The search's synonym dictionary (migration 0008); after it changes,
+      # recreate this container: the server reads the file per connection.
+      - ./deploy/postgres/bidseye_irregular.syn:/usr/share/postgresql/16/tsearch_data/bidseye_irregular.syn:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${METADATA_DB_USER} -d ${METADATA_DB_NAME}"]
       interval: 5s
