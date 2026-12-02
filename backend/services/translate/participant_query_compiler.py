@@ -31,7 +31,8 @@ from dataclasses import dataclass
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
 from cohort_count import placeholder as patients_placeholder
-from text_terms import MODE_ALL, MODE_SHORT, diagnosis_alternatives, diagnosis_qualifier, format_text_match
+from text_terms import (MODE_ALL, MODE_SHORT, diagnosis_alternatives, diagnosis_qualifier, format_text_match,
+                        unknown_term_alternatives)
 
 from services.schema.tables import datasets as _datasets, objects as _objects
 from sqlglot import exp
@@ -241,7 +242,7 @@ def _group_condition(group: Any, resolved: Dict[str, List[str]]) -> Optional[str
         if text:
             parts.append(text)
     for term in unknown:
-        unknown_text = format_text_match([term.lower()], MODE_SHORT)
+        unknown_text = format_text_match(unknown_term_alternatives(term), MODE_SHORT)
         if unknown_text:  # None when nothing searchable is left
             parts.append(unknown_text)
     if not parts:

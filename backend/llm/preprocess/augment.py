@@ -19,6 +19,7 @@ from text_terms import (
     diagnosis_qualifier as _diagnosis_qualifier,
     format_text_match as _format_text_match,
     format_task_text_match as _format_task_text_match,
+    unknown_term_alternatives as _unknown_term_alternatives,
 )
 from institution_index import text_alternatives as _institution_text_alternatives
 import place_index as _place_index
@@ -546,7 +547,7 @@ def _excluded_diagnosis_lines(plan: QueryPlan, resolved: List[ResolvedTerms],
             if stated:
                 conditions.setdefault(term, stated)
     for term in unresolved:
-        text = _format_text_match([term], _MODE_SHORT)
+        text = _format_text_match(_unknown_term_alternatives(term), _MODE_SHORT)
         if _term_key(term) in excluded and text:
             conditions.setdefault(term, text)
     return [f'  not diagnosis "{term.replace(chr(34), chr(39))}" (complete, datasets that record '
@@ -1177,7 +1178,8 @@ def _build_augmented_question(
         text_suggestions = []
         for terms in unresolved_terms.values():
             for term in terms:
-                suggestion = with_alternatives(term, _format_text_match([term], _MODE_LOOSE))
+                suggestion = with_alternatives(term, _format_text_match(_unknown_term_alternatives(term),
+                                                                        _MODE_LOOSE))
                 if suggestion and suggestion not in text_suggestions:
                     text_suggestions.append(suggestion)
         ilike_hint = ""

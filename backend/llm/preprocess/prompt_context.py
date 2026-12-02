@@ -90,13 +90,18 @@ def listed_shorthands(query: str) -> Dict[str, List[str]]:
     """
     try:
         from retriever import _PURE_MODALITY_TERMS, is_shorthand, shorthand_meanings
+        from shorthands import written_out
         from text_terms import POSTGRES_STOPWORDS
     except ImportError as exc:
         log.warning("Shorthands left out of the prompt (%s)", exc)
         return {}
     found: Dict[str, List[str]] = {}
     for token in _TOKEN_RE.findall(query or ""):
-        if token in found or token.lower() in POSTGRES_STOPWORDS or not is_shorthand(token):
+        if token in found or not is_shorthand(token):
+            continue
+        if token.lower() in POSTGRES_STOPWORDS and not (token.isupper() and written_out(token)):
+            # A stop word in capitals is emphasis ("ONLY", "BEFORE"), unless
+            # shorthands.yaml lists it: "ALL" is acute lymphoblastic leukemia.
             continue
         if token.lower() in _PURE_MODALITY_TERMS:
             # "fMRI", "EEG", "MRI": the model knows them and 60 of the 70 gold

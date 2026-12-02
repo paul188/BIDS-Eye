@@ -22,6 +22,12 @@ def test_the_shorthands_of_a_question_with_their_listed_meanings() -> None:
     assert prompt_context.listed_shorthands("resting-state fMRI and EEG, MRI at 3T") == {}
     # Capitals for emphasis are not a shorthand; neither is a plain question.
     assert prompt_context.listed_shorthands("epilepsy ONLY postictal") == {}
+    assert prompt_context.listed_shorthands("scans BEFORE and AFTER treatment, OTHER tasks") == {}
+    # A stop word is a shorthand where shorthands.yaml lists it, and only in capitals.
+    assert prompt_context.listed_shorthands("EEG in children with ALL") == {
+        "ALL": ["Brocanto language task (task)", "acute lymphoblastic leukemia",
+                "acute lymphoblastic leukaemia"]}
+    assert prompt_context.listed_shorthands("EEG in all children") == {}
     assert prompt_context.listed_shorthands("datasets of people listening to music") == {}
 
 
