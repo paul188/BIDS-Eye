@@ -65073,6 +65073,10 @@ suffix:
     synonyms:
     - term: fmri bold
       type: 1
+    # "an EPI" in a request is usually the functional series; the BIDS
+    # suffix "epi" (raw code of epi_field_map) keeps the field-map reading.
+    - term: EPI
+      type: 5
     - term: fmri bold signal
       type: 1
     - term: bold fmri
