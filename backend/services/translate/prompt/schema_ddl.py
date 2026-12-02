@@ -150,7 +150,7 @@ _OBJECT_NOTES: Dict[str, List[str]] = {
     "dataset_id": [],
     "subject": [],
     "subject_index": [],
-    "session": [],
+    "session": ["NULL in datasets without sessions (no ses- folders)"],
     "task": [
         "normalized standard_code, e.g. 'resting_state', 'nback'",
         "A broad category key is expanded to its task codes at runtime:",
@@ -359,6 +359,8 @@ _QUERY_CONVENTIONS = """\
 --   NOT EXISTS (SELECT 1 FROM bids_objects s WHERE s.dataset_id = d.id AND s.subject IS NOT NULL
 --               AND NOT EXISTS (SELECT 1 FROM bids_objects x WHERE x.dataset_id = d.id
 --                               AND x.subject = s.subject AND x.suffix = 't1_weighted_mri'))
+-- "In the same session": x.session IS NOT DISTINCT FROM s.session, never x.session = s.session
+--   (session is NULL in datasets without sessions, and NULL = NULL is never true).
 -- "At least N sessions (or runs) per subject": one grouped subquery over the whole table, never an
 --   EXISTS with GROUP BY per dataset (that runs for minutes):
 --   d.id NOT IN (SELECT s.dataset_id FROM bids_objects s WHERE s.subject IS NOT NULL
