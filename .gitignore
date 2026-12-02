@@ -88,3 +88,6 @@ benchmarks/*/work/
 
 # Real visitors' searches, never committed
 LIVE_SEARCH_TODO.md
+
+# Copyrighted reference books, kept local only
+*.pdf
