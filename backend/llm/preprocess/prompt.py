@@ -109,6 +109,28 @@ _SYSTEM_PROMPT = textwrap.dedent("""\
       "functional MRI with n-back"   → [{scan_terms: ["functional MRI", "n-back"]}]
       "resting state fMRI"           → [{scan_terms: ["resting state", "fMRI"]}]
 
+    #### 2.1.1 Other words for scan terms
+    Dataset descriptions often name a task family, paradigm or kind of stimulus
+    by its specific instances rather than by the general word the user typed.
+    For every scan term that names a task, paradigm, stimulus kind, recording
+    condition or measure, add an entry to scan_term_alternatives with up to 8
+    words or short phrases (one to three words each, abbreviations included)
+    that a dataset description would write for it; the rules of section 5
+    apply. No entry for a modality or file type ("fMRI", "EEG", "T1w",
+    "diffusion", "bold") or for a term that is already the usual word with no
+    other names.
+      "vestibular experiments with MEG"
+          → scan_requirements: [{scan_terms: ["MEG"]}, {scan_terms: ["vestibular"]}]
+            scan_term_alternatives: [{term: "vestibular",
+                alternatives: ["galvanic vestibular stimulation", "GVS",
+                               "caloric stimulation", "self-motion",
+                               "passive rotation"]}]
+      "body ownership illusions with EEG"
+          → scan_requirements: [{scan_terms: ["EEG"]}, {scan_terms: ["body ownership illusion"]}]
+            scan_term_alternatives: [{term: "body ownership illusion",
+                alternatives: ["rubber hand illusion", "full-body illusion",
+                               "enfacement", "visuotactile stimulation"]}]
+
     ### 2.2 Scanner and acquisition settings
     Queries about MRI scanner hardware and the acquisition values below go
     into metadata_filters, NOT into scan_terms. A BIDS file-name entity
@@ -341,22 +363,7 @@ _SYSTEM_PROMPT = textwrap.dedent("""\
     Per field:
       • topic alternatives: never the head word alone, never a phrase that
         also fits another meaning.
-      • scan_term_alternatives: for every scan term that names a task,
-        paradigm, stimulus kind, recording condition or measure, one to three
-        words each, abbreviations included. No entry for a modality or file
-        type ("fMRI", "EEG", "T1w", "diffusion", "bold") or for a term that is
-        already the usual word with no other names.
-          "vestibular experiments with MEG"
-              → scan_requirements: [{scan_terms: ["MEG"]}, {scan_terms: ["vestibular"]}]
-                scan_term_alternatives: [{term: "vestibular",
-                    alternatives: ["galvanic vestibular stimulation", "GVS",
-                                   "caloric stimulation", "self-motion",
-                                   "passive rotation"]}]
-          "body ownership illusions with EEG"
-              → scan_requirements: [{scan_terms: ["EEG"]}, {scan_terms: ["body ownership illusion"]}]
-                scan_term_alternatives: [{term: "body ownership illusion",
-                    alternatives: ["rubber hand illusion", "full-body illusion",
-                                   "enfacement", "visuotactile stimulation"]}]
+      • scan_term_alternatives: section 2.1.1.
       • description_alternatives: when description_search names a
         population, a state, a kind of stimulus or material in everyday or
         general words. Include the technical term, its spelling variants

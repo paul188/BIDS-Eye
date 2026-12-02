@@ -405,7 +405,7 @@ class QueryPlan(BaseModel):
     scan_term_alternatives: List[TermAlternatives] = Field(
         default_factory=list,
         description="For scan terms that name a task, paradigm, stimulus or measure: the words "
-                    "dataset descriptions use for it instead. See section 5.",
+                    "dataset descriptions use for it instead. See section 2.1.1.",
     )
 
     # ── Subject matter ────────────────────────────────────────────────────────
