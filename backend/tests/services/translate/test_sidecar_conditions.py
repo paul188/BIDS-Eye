@@ -12,6 +12,7 @@ from sqlglot import parse_one
 
 from preprocess import MetadataFilter, QueryPlan, RAGField, ResolvedTerms, ScanRequirement
 from services import asked
+from services.schema import sidecar_fields
 from services.schema.value_types import FIELD_STRENGTH, SidecarKey
 from services.translate import participant_query_compiler as pqc
 from services.translate.sql_rewriter import sql_rewrite_service
@@ -132,7 +133,9 @@ def test_a_recorded_key_is_any_file_with_a_value() -> None:
 
 @pytest.mark.parametrize("filters, reason", [
     ([_filter("SoftwareVersions", "!=", "vNavs")], "sidecar operator !="),
-    ([_filter("PulseSequenceType", "=", "EPI")], "sidecar key PulseSequenceType not known"),
+    ([_filter("DeviceSerialNumber", "=", "1234")], "sidecar key DeviceSerialNumber not known"),
+    # A sequence of several kinds of recording, with none named.
+    ([_filter("PulseSequenceType", "=", "EPI")], "sidecar PulseSequenceType without one resolved recording"),
     ([_filter("Manufacturer", ">", 3.0)], "sidecar Manufacturer compared as a number"),
     ([_filter("MagneticFieldStrength", "=", "high")], "sidecar MagneticFieldStrength compared with a text"),
     ([_filter("MagneticFieldStrength", "=", 3.0), _filter("MagneticFieldStrength", ">", 1.0)],
@@ -146,7 +149,8 @@ def test_what_is_unclear_goes_to_the_sql_model(filters, reason) -> None:
 
 
 def test_sidecar_keys_are_found_in_any_spelling() -> None:
-    assert SidecarKey.named("repetitiontime") is SidecarKey.REPETITION_TIME
+    assert sidecar_fields.field("repetitiontime").keys == ("RepetitionTime",)
     assert SidecarKey.named("ManufacturerModelName") is SidecarKey.SCANNER_MODEL
-    assert SidecarKey.named("SliceTiming") is None
+    assert sidecar_fields.field("ManufacturerModelName") is SidecarKey.SCANNER_MODEL.value
+    assert sidecar_fields.field("SliceTiming") is None   # a list of times: only "recorded"
     assert asked.SCANNER_MODEL_KEYS == ("ManufacturersModelName", "ManufacturerModelName")

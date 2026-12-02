@@ -276,17 +276,19 @@ def test_chips_mark_the_words_of_their_text_venue():
 
 def test_two_bounds_are_one_range():
     # "> 6.5 AND < 7.5" read as "> 6.5" and marked 9.4T and 14T as asked.
+    # The range vendors record for 7 T reads as the nominal strength.
     chip = describe(_HEAD + STRENGTH_7T)[0]
-    assert chip.field == "Magnetic field strength" and chip.label == "6.5–7.5"
+    assert chip.field == "Magnetic field strength" and chip.label == "7 T"
     one_sided = STRENGTH_7T.replace(f" AND {_CAST} < 7.5", "")
-    assert describe(_HEAD + one_sided)[0].label == "> 6.5"
+    assert describe(_HEAD + one_sided)[0].label == "> 6.5 T"
 
 
 def test_field_strength_inside_a_modality_chip_is_still_marked():
-    # "7T fMRI" as one condition is labelled by the modality; the strength
-    # travels as the phrase "7T", which page and excerpt read as a strength.
+    # "7T fMRI" as one condition is labelled by the strength and names the
+    # recording; the strength travels as the phrase "7T", which page and
+    # excerpt read as a strength.
     chip = describe(_HEAD + STRENGTH_7T_FMRI)[0]
-    assert chip.kind == "modality" and "7T" in chip.text_words
+    assert chip.label == "7 T on fMRI" and "7T" in chip.text_words
     assert highlights.highlight_field_strengths(_HEAD + STRENGTH_7T_FMRI) == [7.0]
 
 

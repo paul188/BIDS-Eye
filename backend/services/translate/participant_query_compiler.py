@@ -37,7 +37,8 @@ from services.schema.tables import datasets as _datasets, objects as _objects
 from sqlglot import exp
 
 from services.sources import derivatives, file_metadata, papers, participants, query
-from services.schema.value_types import FIELD_STRENGTH, SidecarKey, SidecarValue
+from services.schema import sidecar_fields
+from services.schema.value_types import FIELD_STRENGTH, SidecarField, SidecarKey, SidecarValue
 from services.sources.comparisons import (RECORDED, Above, AtLeast, AtMost, Below, Comparison, Contains,
                                           OneOf, compare, compare_columns)
 
@@ -483,9 +484,19 @@ def _number(value: Any) -> Optional[float]:
     return float(value)
 
 
-def _number_comparisons(field: SidecarKey, operator: str, value: float) -> List[Comparison]:
+_TRUE_WORDS = frozenset({"true", "yes", "1", "1.0"})
+_FALSE_WORDS = frozenset({"false", "no", "0", "0.0"})
+
+
+def _flag(value: Any) -> Optional[bool]:
+    """True or False for a true/false value as the model writes it; None for anything else."""
+    word = str(value).strip().lower()
+    return True if word in _TRUE_WORDS else False if word in _FALSE_WORDS else None
+
+
+def _number_comparisons(field: SidecarField, operator: str, value: float) -> List[Comparison]:
     """The comparisons of a number; a nominal field strength as the range vendors record for it."""
-    strength = FIELD_STRENGTH.recorded_range(value) if field is SidecarKey.MAGNETIC_FIELD_STRENGTH else None
+    strength = FIELD_STRENGTH.recorded_range(value) if field is SidecarKey.MAGNETIC_FIELD_STRENGTH.value else None
     if strength is None:
         return [value] if operator == "=" else [_BOUNDS[operator](value)]
     low, high = strength
@@ -494,18 +505,30 @@ def _number_comparisons(field: SidecarKey, operator: str, value: float) -> List[
     return ranges[operator]
 
 
-def _sidecar_file_conditions(field: SidecarKey, asked: List[Tuple[str, Any]]
+def _sidecar_file_conditions(field: SidecarField, asked: List[Tuple[str, Any]]
                              ) -> Tuple[Optional[List[exp.Expr]], str]:
     """The file conditions for the comparisons *asked* of one sidecar key: each
     one a file the dataset must have. Several '=' are alternatives ("GE or
     Philips"); a lower and an upper bound that leave values between them hold
     for one file, other bounds each for a file of their own ("below 1 T and at
     least 3 T": two scans)."""
-    spec = field.value
+    spec = field
     row = _SIDECAR_ROW
     operators = {operator for operator, _ in asked}
     if not operators <= {"=", *_BOUNDS}:
         return None, f"sidecar operator {sorted(operators - {'=', *_BOUNDS})[0]}"
+    if spec.value is SidecarValue.FLAG:
+        flags = {_flag(value) for _, value in asked}
+        if operators != {"="} or None in flags or len(flags) != 1:
+            return None, f"sidecar {spec.keys[0]} is true or false"
+        # JSON true reads 'true'; a few sidecars write the string "True".
+        text = exp.Lower(this=file_metadata.sidecar_text(row, spec.keys))
+        return [compare(text, "true" if flags.pop() else "false")], ""
+    if spec.value is SidecarValue.CHOICE:
+        if operators != {"="} or not all(isinstance(value, str) and value.strip() for _, value in asked):
+            return None, f"sidecar {spec.keys[0]} is one of its listed values"
+        text = exp.Lower(this=file_metadata.sidecar_text(row, spec.keys))
+        return [compare(text, OneOf(tuple(dict.fromkeys(value.strip().lower() for _, value in asked))))], ""
     if spec.value is not SidecarValue.NUMBER:
         if operators != {"="} or not all(isinstance(value, str) and value.strip() for _, value in asked):
             return None, f"sidecar {spec.keys[0]} compared as a number"
@@ -571,16 +594,17 @@ def _sidecar_conditions(plan: Any, resolved_terms: Iterable[Any]) -> Tuple[Optio
     A setting of one kind of recording (repetition time, sampling rate) is
     compared on the files of the recording the plan asks for, and declined
     when it asks for none or several: field maps have short repetition times
-    too. The scanner and the field strength hold for any file.
+    too. The scanner and the field strength hold for any file. Which keys are
+    known, and how they compare: services/schema/sidecar_fields.py.
     """
-    asked: Dict[SidecarKey, List[Tuple[str, Any]]] = {}
+    asked: Dict[SidecarField, List[Tuple[str, Any]]] = {}
     conditions: List[str] = []
     for item in _value(plan, "metadata_filters", []) or []:
         key = str(_value(item, "json_field", "") or "").strip()
         operator = _value(item, "operator")
-        field = SidecarKey.named(key)
+        field = sidecar_fields.field(key)
         if operator in ("exists", "not_exists"):
-            recorded = file_metadata.key_recorded(*(field.value.keys if field else (key,)))
+            recorded = file_metadata.key_recorded(*(field.keys if field else (key,)))
             conditions.append(query.sql(recorded if operator == "exists" else exp.not_(recorded)))
             continue
         if field is None:
@@ -588,10 +612,10 @@ def _sidecar_conditions(plan: Any, resolved_terms: Iterable[Any]) -> Tuple[Optio
         asked.setdefault(field, []).append((str(operator), _value(item, "value")))
     for field, comparisons in asked.items():
         files = None
-        if field.value.per_recording:
+        if field.per_recording:
             files = _recording_files(plan, resolved_terms)
             if files is None:
-                return None, f"sidecar {field.value.keys[0]} without one resolved recording"
+                return None, f"sidecar {field.keys[0]} without one resolved recording"
         file_conditions, reason = _sidecar_file_conditions(field, comparisons)
         if file_conditions is None:
             return None, reason
