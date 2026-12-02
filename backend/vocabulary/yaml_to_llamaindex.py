@@ -110,6 +110,11 @@ measures_db: Dict[str, List[str]] = {}
 #   code_name_db     {category: {standard_code: name}}
 code_name_db: Dict[str, Dict[str, str]] = {}
 
+# The KINDOF links as written, groups included (related_terms.py reads them
+# to find the concepts that share a parent with a code).
+#   broader_db {category: {key: (standard_code or None, [broader key, ...])}}
+broader_db: Dict[str, Dict[str, Tuple[Optional[str], List[str]]]] = {}
+
 
 # Shorthands the vocabulary lists, lower-cased: a label or synonym written as
 # one short token with at least two capitals ("APT", "TLE", "fMRI", "T1w").
@@ -432,12 +437,15 @@ def build_knowledge_base(yaml_path: str, ca_constructs_path: Optional[str] = Non
     synonym_type_db: Dict[str, Dict[str, int]]        = {cat: {} for cat in _CATEGORIES}
 
     construct_parts = load_construct_parts()
+    broader_db.clear()
     for cat in _CATEGORIES:
         if cat not in schema:
             continue
         cat_data = schema[cat]
         if not isinstance(cat_data, dict):
             continue
+        broader_db[cat] = {key: (value.get("standard_code"), list(value.get("broader") or []))
+                           for key, value in cat_data.items() if isinstance(value, dict)}
         _parse_flat(
             cat, cat_data,
             leaf_db, display_db, group_db, group_display_db, hierarchy_db, synonym_type_db,

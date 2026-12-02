@@ -15,6 +15,7 @@ from .prompt_context import count_stem_forms
 from .rag import build_rag_requests
 from .topics import _count_topic_matches, _detach_topic_terms, _keep_ambiguity_topics, check_description_alternatives, check_scan_term_alternatives, resolve_topics
 from .augment import augment_with_rag
+from .related import rewrite_relation_words, widen_related
 
 log = logging.getLogger("preprocess")
 
@@ -148,6 +149,9 @@ def run_pipeline(
     else:
         plan = create_query_plan(query)
         decided = {}
+    # "Alzheimer's or related diseases": the relation words are no search
+    # words; the named terms are widened to their relatives after the lookup.
+    widen = rewrite_relation_words(plan)
     _names_that_are_conditions(plan, query, retriever)
     _keep_ambiguity_topics(plan)
     _detach_topic_terms(plan)
@@ -244,6 +248,8 @@ def run_pipeline(
                         term_map[term] = codes
             if term_map:
                 rag_results[req.field.value] = term_map
+
+    widen_related(rag_results, rag_scores, widen)
 
     # DB back-check: remove codes that no dataset has and surface them as
     # DB_MISS warnings so the SQL model omits those filters. In the API the
