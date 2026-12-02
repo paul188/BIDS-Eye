@@ -44,7 +44,7 @@ class FakeProvider:
 
 _MODELS = {name: {"provider": "gemini"} for name in
            ("gemini-a", "gemini-b", "gemini-c", "gemini-2.5-flash")}
-_MODELS["claude-x"] = {"provider": "anthropic"}
+_MODELS["claude-x"] = {"provider": "anthropic", "max_tokens": 4096}
 
 
 def _install(monkeypatch, profiles, gemini=None, anthropic=None):
@@ -107,7 +107,8 @@ def test_a_text_answer_keeps_its_code_fence(monkeypatch):
 # ── usage ────────────────────────────────────────────────────────────────────
 
 def test_usage_is_collected_with_purpose_and_model(monkeypatch):
-    usage = {"input_tokens": 4500, "cached_tokens": 4000, "output_tokens": 300, "thinking_tokens": 900}
+    usage = llm_client.Usage(input_tokens=4500, cached_tokens=4000, output_tokens=300,
+                             thinking_tokens=900)
     _install(monkeypatch, {"p": _profile("gemini-2.5-flash")},
              gemini=FakeProvider("gemini", lambda *a: llm_client.LLMResult("ok", usage)))
     collected = llm_client.start_usage_collection()
@@ -118,11 +119,11 @@ def test_usage_is_collected_with_purpose_and_model(monkeypatch):
     entry = collected[0]
     assert entry["purpose"] == "intent"
     assert (entry["provider"], entry["model"]) == ("gemini", "gemini-2.5-flash")
-    assert {k: entry[k] for k in usage} == usage
+    assert {k: entry[k] for k in dataclasses.asdict(usage)} == dataclasses.asdict(usage)
 
 
 def test_the_purpose_defaults_to_the_profile(monkeypatch):
-    usage = {"input_tokens": 1, "cached_tokens": 0, "output_tokens": 1, "thinking_tokens": 0}
+    usage = llm_client.Usage(input_tokens=1, output_tokens=1)
     _install(monkeypatch, {"sql": _profile("gemini-a")},
              gemini=FakeProvider("gemini", lambda *a: llm_client.LLMResult("ok", usage)))
     collected = llm_client.start_usage_collection()
@@ -141,15 +142,17 @@ def test_gemini_usage_missing_counts_are_zero():
     # The API leaves out counts that do not apply (no thinking, nothing cached).
     usage = llm_client.GeminiProvider._usage(SimpleNamespace(usage_metadata=SimpleNamespace(
         prompt_token_count=10, candidates_token_count=2, thoughts_token_count=None)))
-    assert usage == {"input_tokens": 10, "cached_tokens": 0, "output_tokens": 2, "thinking_tokens": 0}
+    assert usage == llm_client.Usage(input_tokens=10, cached_tokens=0, output_tokens=2,
+                                     thinking_tokens=0)
 
 
 def test_anthropic_input_includes_cached_tokens():
     usage = llm_client.AnthropicProvider._usage(SimpleNamespace(usage=SimpleNamespace(
         input_tokens=100, cache_read_input_tokens=900,
         cache_creation_input_tokens=0, output_tokens=50)))
-    assert usage["input_tokens"] == 1000
-    assert usage["cached_tokens"] == 900
+    assert usage.input_tokens == 1000
+    assert usage.cached_tokens == 900
+    assert usage.thinking_tokens == 0
 
 
 # ── errors and retries ───────────────────────────────────────────────────────
@@ -190,6 +193,14 @@ def test_a_client_error_that_mentions_a_timeout_is_not_retried(monkeypatch):
     assert calls == ["gemini-a", "gemini-b"]
 
 
+def test_the_answer_is_stripped_and_whitespace_counts_as_empty(monkeypatch):
+    gemini, _ = _install(monkeypatch, {"p": _profile("gemini-a", "gemini-b")},
+                         gemini=FakeProvider("gemini", lambda m, *a: " \n" if m == "gemini-a"
+                                             else "  ok\n"))
+    assert llm_client.llm_generate("q", profile="p") == "ok"
+    assert [c[0] for c in gemini.calls] == ["gemini-a", "gemini-b"]
+
+
 def test_an_empty_answer_moves_on_without_a_retry(monkeypatch):
     gemini, _ = _install(monkeypatch, {"p": _profile("gemini-a", "gemini-b", attempts=2, waits=[2])},
                          gemini=FakeProvider("gemini", lambda m, *a: "" if m == "gemini-a" else "ok"))
@@ -221,8 +232,43 @@ def test_the_profile_sets_the_request_and_a_call_may_set_the_thinking_level(monk
     schema = {"type": "object"}
     llm_client.llm_generate("p", profile="p", system="s", json_schema=schema)
     llm_client.llm_generate("p", profile="p", thinking_level="high")
-    assert gemini.calls[0][1] == llm_client.LLMRequest("p", "s", 0.3, 99, schema, "low")
-    assert gemini.calls[1][1] == llm_client.LLMRequest("p", None, 0.3, 99, None, "high")
+    assert gemini.calls[0][1] == llm_client.LLMRequest(
+        "p", system="s", temperature=0.3, max_tokens=99, json_schema=schema, thinking_level="low")
+    assert gemini.calls[1][1] == llm_client.LLMRequest(
+        "p", temperature=0.3, max_tokens=99, thinking_level="high")
+
+
+def test_the_request_fields_after_the_prompt_are_keywords_only():
+    with pytest.raises(TypeError):
+        llm_client.LLMRequest("p", "s")
+
+
+def test_max_tokens_comes_from_the_tier_else_the_profile_else_the_model(monkeypatch):
+    gemini, claude = _install(monkeypatch, {
+        "tier": {"deadline_seconds": 10, "max_tokens": 1024,
+                 "tiers": [{"model": "claude-x", "max_tokens": 77}]},
+        "profile": {"deadline_seconds": 10, "max_tokens": 1024, "tiers": [{"model": "claude-x"}]},
+        "model": _profile("claude-x", deadline=10),
+        "none": _profile("gemini-a", deadline=10)})
+    for profile in ("tier", "profile", "model", "none"):
+        llm_client.llm_generate("q", profile=profile)
+    assert [c[1].max_tokens for c in claude.calls] == [77, 1024, 4096]
+    assert gemini.calls[0][1].max_tokens is None   # nothing set: the model's own limit
+
+
+@pytest.mark.parametrize("level", ["hgih", "HIGH", ""])
+def test_an_unknown_thinking_level_of_a_call_is_refused(monkeypatch, level):
+    gemini, _ = _install(monkeypatch, {"p": _profile("gemini-a")})
+    with pytest.raises(llm_client.LLMConfigError, match="thinking_level"):
+        llm_client.llm_generate("q", profile="p", thinking_level=level)
+    assert gemini.calls == []
+
+
+def test_the_settings_know_the_same_thinking_levels():
+    import typing
+
+    from config import settings
+    assert typing.get_args(settings.ThinkingLevel) == llm_client.THINKING_LEVELS
 
 
 def test_a_tier_sets_its_own_values_for_its_model(monkeypatch):
@@ -329,6 +375,10 @@ def test_the_callers_profiles_and_default_models_are_defined():
     (lambda d: d["providers"].update(openai={"api_key_env": "K"}), "unknown type"),
     (lambda d: d["providers"].update(box={"type": "openai_compatible"}), "base_url"),
     (lambda d: d["profiles"]["p"]["tiers"][0].update(max_token=5), "unknown setting"),
+    (lambda d: d["profiles"]["p"].update(thinking_level="hgih"), "thinking_level"),
+    (lambda d: d["profiles"]["p"]["tiers"][0].update(thinking_level="max"), "thinking_level"),
+    (lambda d: d["providers"].update(anthropic={"api_key_env": "Y"})
+     or d["models"].update({"claude-a": {"provider": "anthropic"}}), "max_tokens is missing"),
 ])
 def test_a_bad_config_is_refused(change, message):
     data = {"providers": {"gemini": {"api_key_env": "X"}},
@@ -345,7 +395,7 @@ def test_providers_are_named_entries_of_a_type():
                       "box": {"type": "openai_compatible", "base_url": "http://gpu:11434/v1/"},
                       "claude": {"type": "anthropic", "api_key_env": "Y"}},
         "models": {"qwen3:32b": {"provider": "box", "json_schema": "native"},
-                   "claude-x": {"provider": "claude"}},
+                   "claude-x": {"provider": "claude", "max_tokens": 1024}},
         "profiles": {"p": {"deadline_seconds": 10, "tiers": [{"model": "qwen3:32b"}]}}})
     box = cfg.providers["box"]
     assert isinstance(box, llm_client.OpenAICompatibleProvider)

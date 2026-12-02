@@ -25,6 +25,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from security.settings import AuthSettings
 
+# The thinking levels llm_client accepts (llm_client.THINKING_LEVELS; a test
+# checks the two agree). Typed here so a wrong value stops the start.
+ThinkingLevel = Literal["minimal", "low", "medium", "high"]
+
 
 def _true_or_false(value: object) -> object:
     if isinstance(value, bool):
@@ -69,7 +73,7 @@ class Settings(BaseSettings):
     DATASET_DESCRIPTION_MODEL: str = "gemini-2.5-flash"
     README_PROFILE_MODEL: str = "gemini-3.8-flash"
     # Empty for none.
-    README_PROFILE_THINKING: Optional[str] = None
+    README_PROFILE_THINKING: Optional[ThinkingLevel] = None
 
     # ── Feature switches (services/switches.py) ───────────────────────────────
     TEXT_SEARCH_PAPERS: OnOff = False
@@ -89,7 +93,7 @@ class Settings(BaseSettings):
     # Comma-separated, tried in order; empty: the profile in llm_config.yaml.
     RERANK_MODEL: str = ""
     # Empty for none.
-    RERANK_THINKING: Optional[str] = None
+    RERANK_THINKING: Optional[ThinkingLevel] = None
     RERANK_CANDIDATES: int = 40
     RERANK_BATCH: int = 20
     RERANK_TIMEOUT_SECONDS: float = 20
