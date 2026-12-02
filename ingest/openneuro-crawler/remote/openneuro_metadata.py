@@ -22,7 +22,7 @@ Columns written (all on bids_datasets, created by the migrations in backend/migr
     readme_text   TEXT      sanitised README of the latest snapshot
     dx_status     TEXT      metadata.dxStatus     e.g. "Healthy / Control", "Epilepsy"
     study_domain  TEXT      metadata.studyDomain  e.g. "Basal Ganglia in Parkinson"
-    study_design  TEXT      metadata.studyDesign  e.g. "Longitudinal"
+    study_design  TEXT      metadata.studyDesign  e.g. "Event-related", "Within-subject"
     species       TEXT      metadata.species      e.g. "Human", "Mouse", "Macaque"
     study_longitudinal TEXT metadata.studyLongitudinal  "Cross-Sectional", "Longitudinal", …
     senior_author TEXT      metadata.seniorAuthor
