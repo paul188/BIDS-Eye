@@ -522,13 +522,13 @@ def _sidecar_file_conditions(field: SidecarField, asked: List[Tuple[str, Any]]
         if operators != {"="} or None in flags or len(flags) != 1:
             return None, f"sidecar {spec.keys[0]} is true or false"
         # JSON true reads 'true'; a few sidecars write the string "True".
-        text = exp.Lower(this=file_metadata.sidecar_text(row, spec.keys))
-        return [compare(text, "true" if flags.pop() else "false")], ""
+        flag = exp.Lower(this=file_metadata.sidecar_text(row, spec.keys))
+        return [compare(flag, "true" if flags.pop() else "false")], ""
     if spec.value is SidecarValue.CHOICE:
         if operators != {"="} or not all(isinstance(value, str) and value.strip() for _, value in asked):
             return None, f"sidecar {spec.keys[0]} is one of its listed values"
-        text = exp.Lower(this=file_metadata.sidecar_text(row, spec.keys))
-        return [compare(text, OneOf(tuple(dict.fromkeys(value.strip().lower() for _, value in asked))))], ""
+        listed = exp.Lower(this=file_metadata.sidecar_text(row, spec.keys))
+        return [compare(listed, OneOf(tuple(dict.fromkeys(value.strip().lower() for _, value in asked))))], ""
     if spec.value is not SidecarValue.NUMBER:
         if operators != {"="} or not all(isinstance(value, str) and value.strip() for _, value in asked):
             return None, f"sidecar {spec.keys[0]} compared as a number"
