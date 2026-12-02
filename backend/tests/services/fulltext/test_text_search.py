@@ -207,13 +207,13 @@ def test_loose_term_survives_a_failing_or_empty_lookup() -> None:
 
 
 class _CannedWorkerDb(worker_db.WorkerDb):
-    """Answers every query with the next canned result, recording the SQL."""
+    """Answers every call with the next canned result, recording the SQL."""
 
     def __init__(self, answers):
         self.answers = list(answers)
         self.statements = []
 
-    def _run(self, query, timeout):
+    def _run(self, fn, timeout):
         answer = self.answers.pop(0)
         statements = self.statements
 
@@ -222,7 +222,7 @@ class _CannedWorkerDb(worker_db.WorkerDb):
                 statements.append((str(statement), params))
                 return [(count,) for count in answer]
 
-        return asyncio.run(query(Connection()))
+        return asyncio.run(fn(Connection()))
 
 
 @pytest.fixture

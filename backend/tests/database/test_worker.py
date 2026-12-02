@@ -134,11 +134,11 @@ def test_a_sqlalchemy_error_outside_the_database_is_a_bug(pooled) -> None:
 @pytest.mark.parametrize("db", [worker_db.OwnConnectionWorkerDb(),
                                 worker_db.PooledWorkerDb(engine=object(), loop=None)])
 def test_a_call_on_an_event_loop_is_refused_before_it_can_block(db) -> None:
-    async def query(connection):
+    async def fn(connection):
         pytest.fail("ran on the event loop")
 
     async def on_loop():
-        return db.run(query, timeout=5)
+        return db.run(fn, timeout=5)
 
     with pytest.raises(OnEventLoopError):
         asyncio.run(on_loop())
@@ -150,10 +150,10 @@ def test_an_own_connection_to_an_unreachable_database_is_a_worker_db_error(monke
 
     monkeypatch.setattr(db.db.engine, "url", "postgresql+asyncpg://x:y@127.0.0.1:1/none", raising=False)
 
-    async def query(connection):
+    async def fn(connection):
         return 1
     with pytest.raises(WorkerDbError) as caught:
-        worker_db.OwnConnectionWorkerDb().run(query, timeout=5)
+        worker_db.OwnConnectionWorkerDb().run(fn, timeout=5)
     assert isinstance(caught.value.__cause__, (OSError, OperationalError)), repr(caught.value.__cause__)
 
 
