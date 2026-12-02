@@ -40,6 +40,8 @@ import text_sources
 from sqlalchemy import bindparam, text
 from sqlalchemy.dialects.postgresql import ARRAY, REAL
 
+from services.schema.check import MissingSchemaError
+
 log = logging.getLogger(__name__)
 
 TABLE = "bids_text_embeddings"
@@ -72,10 +74,6 @@ class SentenceTransformerEmbedder:
         vectors = self._model.encode(list(texts), normalize_embeddings=True,
                                      convert_to_numpy=True, show_progress_bar=False)
         return np.asarray(vectors, dtype=np.float32)
-
-
-class SchemaMissingError(Exception):
-    """bids_text_embeddings does not exist yet: run `alembic upgrade head`."""
 
 
 def text_sha(model: str, value: str) -> str:
@@ -117,7 +115,7 @@ async def run(conn: Any, embedder: Embedder, accessions: Optional[Sequence[str]]
     Returns counts: embedded, unchanged, removed, empty.
     """
     if not await _table_exists(conn):
-        raise SchemaMissingError(f"missing table {TABLE}: run `alembic upgrade head` in backend/ first")
+        raise MissingSchemaError(f"missing table {TABLE}: run `alembic upgrade head` in backend/ first")
     sources = [source.column for source in text_sources.EMBEDDED_TEXT]
     where, params = "", {}
     if accessions:

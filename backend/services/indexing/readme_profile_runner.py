@@ -30,6 +30,7 @@ from typing import IO, Any, List, Optional, Sequence
 
 from config.settings import settings_obj
 from services.indexing import readme_profile as rp
+from services.schema.check import MissingSchemaError
 
 log = logging.getLogger(__name__)
 
@@ -57,10 +58,6 @@ _INSERT_FACT_SQL = """
     INSERT INTO bids_dataset_facts (dataset_id, kind, term, role, code, score, evidence, verified)
     VALUES (:dataset_id, :kind, :term, :role, :code, :score, :evidence, :verified)
 """
-
-
-class SchemaMissingError(Exception):
-    """The profile columns or bids_dataset_facts do not exist yet."""
 
 
 class ResolverUnavailableError(Exception):
@@ -178,7 +175,7 @@ async def run(
     skipped (up to date), unverified (facts whose quote was not found), and
     role:<role>/<ok|unverified> for the conditions.
 
-    Raises SchemaMissingError before any model call when the tables are not
+    Raises MissingSchemaError before any model call when the tables are not
     migrated, and ResolverUnavailableError when codes are wanted but the
     resolver cannot load: facts stored without codes count as done, so a
     broken resolver must stop the run instead of leaving every dataset without
@@ -194,7 +191,7 @@ async def run(
     async with engine.connect() as conn:
         missing = await missing_schema(conn)
         if missing:
-            raise SchemaMissingError(
+            raise MissingSchemaError(
                 f"missing {', '.join(missing)}: run `alembic upgrade head` in backend/ first")
         rows = (await conn.execute(text(_SELECT_SQL.format(where=where)), params)).mappings().all()
     ids = {(r["accession_id"] or str(r["id"])): r["id"] for r in rows}
