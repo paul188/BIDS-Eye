@@ -35,6 +35,7 @@ except ImportError:  # pragma: no cover - keep the service usable when the dep i
 
 from services.translate.concept_keys import expand_concept_keys as _expand_concept_keys  # noqa: E402
 from services.translate.participant_query_compiler import derivatives_condition as _derivatives_condition  # noqa: E402
+from services.translate.participant_query_compiler import top_level_and as _top_level_and  # noqa: E402
 from text_terms import parse_alternatives as _parse_alternatives  # noqa: E402
 import cohort_count as _cohort_count  # noqa: E402
 from participant_codes import handedness_code as _handedness_code, sex_code as _sex_code  # noqa: E402
@@ -1564,9 +1565,11 @@ class SqlRewriteService:
         datasets with the text ANDed in, all 633 without).
         """
         cleaned, _ = self._strip_outer_scan_filters_fallback(sql)
+        # One search per term; a term with other words is "(text_match(...) OR ...)",
+        # and its first call holds the term itself.
         hinted: list[str] = []
         for hint in _VOCAB_MISS_HINT_RE.finditer(augmented_question):
-            hinted.extend(m.group(0) for m in _TEXT_MATCH_CALL_RE.finditer(hint.group(1)))
+            hinted.extend(part for part in _top_level_and(hint.group(1)) if _TEXT_MATCH_CALL_RE.search(part))
         if not hinted:
             return cleaned
 
@@ -1574,13 +1577,16 @@ class SqlRewriteService:
             argument = _TEXT_MATCH_CALL_RE.match(call).group(1)  # type: ignore[union-attr]
             return tuple(sorted(str(term) for term in _parse_alternatives(argument)))
 
-        def looked_up(call: str) -> bool:
-            condition = _derivatives_condition(_TEXT_MATCH_CALL_RE.match(call).group(1))  # type: ignore[union-attr]
+        def first_call(search: str) -> str:
+            return _TEXT_MATCH_CALL_RE.search(search).group(0)  # type: ignore[union-attr]
+
+        def looked_up(search: str) -> bool:
+            condition = _derivatives_condition(_TEXT_MATCH_CALL_RE.match(first_call(search)).group(1))  # type: ignore[union-attr]
             return condition is not None and _derivatives.name in cleaned
 
         present = {key(m.group(0)) for m in _TEXT_MATCH_CALL_RE.finditer(cleaned)}
-        missing = [call for call in dict.fromkeys(hinted)
-                   if key(call) not in present and not looked_up(call)]
+        missing = [search for search in dict.fromkeys(hinted)
+                   if key(first_call(search)) not in present and not looked_up(search)]
         if not missing:
             return cleaned
 

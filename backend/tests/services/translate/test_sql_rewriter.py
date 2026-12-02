@@ -251,6 +251,26 @@ def test_vocab_miss_naming_a_pipeline_is_not_added_next_to_its_derivatives_looku
     assert "to_tsquery" not in rewritten.sql.lower()
 
 
+@pytest.mark.parametrize("copied", ["", " AND text_match('vestibular', 'loose')"])
+def test_a_vocab_miss_term_with_other_words_is_one_search(copied) -> None:
+    """The hint writes a term with other words as (text_match(term) OR
+    text_match(other words)). Its other words are never ANDed in on their own:
+    for qx06 that kept 36 of 633 MRIQC datasets (replay, 2026-12-02)."""
+    hint_mriqc = ("(text_match('mriqc derivatives', 'loose') OR "
+                  "text_match('mriqc outputs | mriqc reports', 'also'))")
+    lookup = ("SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o "
+              "ON o.dataset_id = d.id AND o.subject IS NOT NULL "
+              "WHERE EXISTS (SELECT 1 FROM bids_derivatives dv WHERE dv.dataset_id = d.id "
+              "AND dv.pipeline IN ('mriqc'))" + copied + " GROUP BY d.id")
+    augmented = ("[VOCABULARY MISS — these terms are not in the known concept vocabulary: "
+                 "scan: 'MRIQC derivatives', 'vestibular'. Do NOT filter. For free-text search use: "
+                 + hint_mriqc + " AND (text_match('vestibular', 'loose') OR text_match('caloric', 'also'))]")
+    rewritten = SERVICE.rewrite_generated_sql(lookup, augmented).sql.lower()
+    assert "outputs" not in rewritten          # the pipeline is looked up: no text for it
+    assert "vestibular" in rewritten           # copied, or added with its other words
+    assert ("caloric" in rewritten) == (copied == "")
+
+
 def test_vocab_miss_naming_a_pipeline_is_added_without_a_derivatives_lookup() -> None:
     raw_sql = (
         "SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o "
