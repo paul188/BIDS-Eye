@@ -129,12 +129,17 @@ What it shows:
 
 - **Good examples add nothing measurable.** Even the request itself with
   its correct SQL (exact) scores the same as no examples (0.73 / 0.73).
-  The model writes nearly the same SQL either way: it follows the
-  augmented question's "Resolved DB filters, copy verbatim" block, not the
-  example. The gap to the ceiling (0.98) comes from the plan, not the
-  examples: for qp05 the plan resolved "EPI" to `epi_field_map` (a field
-  map, not a BOLD run), so every model level asks for field maps; for qf07
-  it added task codes and a block-design condition.
+  The model does read the examples: at level exact its SQL is close to the
+  reference for qf21, qf34, qf40 and qp01 (text similarity 0.83 to 1.00,
+  against 0.48 to 0.63 for its SQL at level none). But it found the same
+  datasets for those without the example. Where the example and the
+  augmented question's "Resolved DB filters, copy verbatim" block disagree,
+  the block wins (as the system prompt tells it to): for qp05 the plan
+  resolved "EPI" to `epi_field_map` (a field map, not a BOLD run), and the
+  exact-level SQL keeps the field maps although the example shows
+  `fmri_bold` (similarity 0.26); for qf07 it keeps the plan's task codes
+  and block-design condition (0.20). The gap to the ceiling (0.98) comes
+  from the plan, not from how the examples are shown.
 - **Poor examples can cost a whole request.** With today's picks qf40 got
   SQL with a missing parenthesis (the picks were licence examples, "CCO
   license"); with the partial example qf21 got a per-subject shape that
