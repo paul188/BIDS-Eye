@@ -11,9 +11,10 @@ hook). They are in the private archive described in [section 10](#10-moving-to-a
 
 - **`main`** holds everything merged up to PR #147. The backend suite passes on it (about
   2,650 passed with Postgres), ruff and mypy are clean.
-- **Live backend is `67c7b39`** (deployed 2026-12-02 18:58 UTC); frontend and crawler image
-  are `642efce` (12:15 UTC). The database is at Alembic revision **0009**, the same as
-  `main`: no migration waits.
+- **Live backend and crawler image are `afe9b85`** (deployed 2026-12-02 23:41 UTC, with
+  #144 and #149); frontend is `642efce` (12:15 UTC). The database is at Alembic revision
+  **0010** (`bids_sidecar_values`, filled once: 149,192 rows), the same as `main`: no
+  migration waits.
 - **Nothing is lost on the sending machine.** Every worktree and local branch was compared
   with GitHub (by author date and name, not by hash, because of the history rewrites).
   Work that existed only there is now on GitHub: the main checkout's uncommitted edits
@@ -97,16 +98,14 @@ nginx bind-mount rule and the rollback tags are in the private notes.
 
 ## 4. Open pull requests and pushed branches
 
-**Migration numbers clash.** `main` is at 0009. Three open PRs each add a **0010**
-(#98 `0010_query_log_request`, #140 `0010_ror_names`, #149 `0010_sidecar_values`) and
-#102 still adds **0008**. Whichever merges first keeps 0010; renumber the others to
-0011, 0012, … with `down_revision` pointing at the one before, or Alembic sees two heads.
+**Migration numbers clash.** `main` is at **0010** (`0010_sidecar_values`, from #149).
+Two open PRs still add their own **0010** (#98 `0010_query_log_request`, #140
+`0010_ror_names`) and #102 still adds **0008**. Renumber them to 0011, 0012, … with
+`down_revision` pointing at the one before, or Alembic sees two heads.
 
 | PR | Branch | What | State / what to do |
 |---|---|---|---|
-| #149 | `sidecar-values-table` | `bids_sidecar_values`: sidecar conditions without reading every file | opened by a running session; **migration 0010** |
 | #148 | `ror-name-cleaning` | clean scan-file site names before asking ROR | conflicts with #140 in `site_places.py`; merge after #140 |
-| #144 | `sidecar-recording-keys` | recording settings from the BIDS schema (step 1 of `docs/plans/Recording inventory plan.md`) | #149 builds on it |
 | #140 | `local-ror-registry` | site names matched against a local copy of ROR | **migration 0010**; plan steps 3–5 open |
 | #135 | `grammar-pairs` | words of one term searched close together ("auditory hallucinations") | benchmark owed |
 | #134 | `sql-examples-ladder` | benchmark: how much the few-shot examples matter | result already used by #143 |
@@ -191,9 +190,13 @@ the questions are `qr_pmc*` in `demand_queries.yaml`; nothing scores them yet).
 
 ## 6. Open work outside the benchmarks
 
-- **Recording inventory** (`docs/plans/Recording inventory plan.md` on #144): recording
-  lengths and settings per participant, combined with diagnosis and age. Step 1 is #144,
-  the sidecar values table is #149; later steps open.
+- **Recording inventory** (`docs/plans/Recording inventory plan.md`): recording
+  lengths and settings per participant, combined with diagnosis and age. It started from
+  [this EEGLAB list question about dense-sampling EEG](https://sccn.ucsd.edu/pipermail/eeglablist/2026/019172.html)
+  (long recordings per person): the data can answer it, the live search could not. Step 1
+  (#144, recording settings from the BIDS schema) and the sidecar values table (#149) are
+  merged and live; step 2 (per-participant recordings, median participant, hours summed
+  across sessions) and step 3 (fMRI run lengths from MRIQC) are open.
 - **ROR institution matching** (#140, #148): local ROR copy; 975 of 1,575 site pairs
   matched; plan steps 3–5 open.
 - **Embeddings (#103, a sketch):** title and README profile can be embedded
