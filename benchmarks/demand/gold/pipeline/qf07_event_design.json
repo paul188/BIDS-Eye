@@ -1,0 +1,624 @@
+{
+ "ds000006": {
+  "design": "event_related",
+  "tasks": {
+   "livingnonlivingdecisionwithplainormirrorreversedtext": "event_related"
+  }
+ },
+ "ds000017": {
+  "design": "event_related",
+  "tasks": {
+   "probabilisticclassification": "unsettled",
+   "selectivestopsignaltask": "event_related"
+  }
+ },
+ "ds000224": {
+  "design": "block",
+  "tasks": {
+   "glasslexical": "event_related",
+   "memoryfaces": "event_related",
+   "memoryscenes": "event_related",
+   "memorywords": "event_related",
+   "motor": "block"
+  }
+ },
+ "ds000232": {
+  "design": "block",
+  "tasks": {
+   "localizer": "block",
+   "main": "event_related"
+  }
+ },
+ "ds001293": {
+  "design": "unsettled",
+  "tasks": {
+   "orientation": "unsettled"
+  }
+ },
+ "ds001344": {
+  "design": "event_related",
+  "tasks": {
+   "eyemovement": "event_related",
+   "workingmemory": "event_related"
+  }
+ },
+ "ds001417": {
+  "design": "unsettled",
+  "tasks": {
+   "BDM": "unsettled",
+   "probe": "unsettled",
+   "responsetosnacks": "unsettled"
+  }
+ },
+ "ds001486": {
+  "design": "event_related",
+  "tasks": {
+   "Mult": "event_related",
+   "Num": "event_related",
+   "Rhyming": "event_related",
+   "Sub": "event_related"
+  }
+ },
+ "ds001597": {
+  "design": "unsettled",
+  "tasks": {
+   "cuedMFM": "unsettled"
+  }
+ },
+ "ds001894": {
+  "design": "event_related",
+  "tasks": {
+   "AANonWord": "event_related",
+   "AAWord": "event_related",
+   "AVNonWord": "event_related",
+   "AVWord": "event_related",
+   "VVNonWord": "event_related",
+   "VVWord": "event_related"
+  }
+ },
+ "ds001907": {
+  "design": "event_related",
+  "tasks": {
+   "ANT": "event_related"
+  }
+ },
+ "ds001942": {
+  "design": "unsettled",
+  "tasks": {}
+ },
+ "ds002134": {
+  "design": "block",
+  "tasks": {
+   "opto10": "block",
+   "opto20": "block",
+   "opto5": "block"
+  }
+ },
+ "ds002295": {
+  "design": "block",
+  "tasks": {
+   "checkerboard": "block",
+   "fixation": "block"
+  }
+ },
+ "ds002547": {
+  "design": "unsettled",
+  "tasks": {
+   "other": "unsettled",
+   "self": "unsettled"
+  }
+ },
+ "ds002672": {
+  "design": "block",
+  "tasks": {
+   "locLREye": "block"
+  }
+ },
+ "ds002684": {
+  "design": "block",
+  "tasks": {
+   "check": "block",
+   "movie": "block",
+   "prf": "block"
+  }
+ },
+ "ds002776": {
+  "design": "unsettled",
+  "tasks": {
+   "motorseq": "unsettled"
+  }
+ },
+ "ds002814": {
+  "design": "unsettled",
+  "error": "could not convert string to float: '2.9999.1'"
+ },
+ "ds002843": {
+  "design": "unsettled",
+  "tasks": {
+   "itc": "unsettled",
+   "risk": "unsettled"
+  }
+ },
+ "ds002862": {
+  "design": "event_related",
+  "tasks": {
+   "read": "event_related"
+  }
+ },
+ "ds003425": {
+  "design": "unsettled",
+  "tasks": {
+   "learning": "unsettled",
+   "prelearning": "unsettled",
+   "training": "unsettled"
+  }
+ },
+ "ds003437": {
+  "design": "unsettled",
+  "tasks": {}
+ },
+ "ds003495": {
+  "design": "block",
+  "tasks": {
+   "emomatching": "block"
+  }
+ },
+ "ds003545": {
+  "design": "block",
+  "tasks": {
+   "compL1": "block",
+   "compLn": "block",
+   "prodL1": "block",
+   "prodLn": "block"
+  }
+ },
+ "ds003604": {
+  "design": "event_related",
+  "tasks": {
+   "Gram": "unsettled",
+   "Phon": "event_related"
+  }
+ },
+ "ds003691": {
+  "design": "unsettled",
+  "tasks": {}
+ },
+ "ds003696": {
+  "design": "block",
+  "tasks": {
+   "affordance": "event_related",
+   "localizer": "block"
+  }
+ },
+ "ds003823": {
+  "design": "unsettled",
+  "tasks": {
+   "emotionRegulation": "unsettled"
+  }
+ },
+ "ds003834": {
+  "design": "unsettled",
+  "tasks": {
+   "fam1back": "unsettled",
+   "localizer": "unsettled",
+   "str1back": "unsettled"
+  }
+ },
+ "ds003892": {
+  "design": "block",
+  "tasks": {
+   "MP": "block",
+   "locLR": "block"
+  }
+ },
+ "ds003927": {
+  "design": "unsettled",
+  "tasks": {
+   "recog": "unsettled"
+  }
+ },
+ "ds004102": {
+  "design": "unsettled",
+  "tasks": {
+   "cueexposure": "unsettled"
+  }
+ },
+ "ds004169": {
+  "design": "block",
+  "tasks": {
+   "nback": "block"
+  }
+ },
+ "ds004196": {
+  "design": "unsettled",
+  "tasks": {}
+ },
+ "ds004261": {
+  "design": "event_related",
+  "tasks": {
+   "originalEvent": "event_related"
+  }
+ },
+ "ds004274": {
+  "design": "event_related",
+  "tasks": {
+   "PSAP": "event_related"
+  }
+ },
+ "ds004299": {
+  "design": "block",
+  "tasks": {
+   "extinction": "block",
+   "reacquisition": "block",
+   "training": "block"
+  }
+ },
+ "ds004406": {
+  "design": "unsettled",
+  "tasks": {}
+ },
+ "ds004495": {
+  "design": "unsettled",
+  "tasks": {
+   "ep": "unsettled"
+  }
+ },
+ "ds004590": {
+  "design": "unsettled",
+  "tasks": {
+   "recognition": "unsettled",
+   "retrieval": "unsettled"
+  }
+ },
+ "ds004627": {
+  "design": "block",
+  "tasks": {
+   "mid": "block"
+  }
+ },
+ "ds004636": {
+  "design": "block",
+  "tasks": {
+   "CCTHot": "unsettled",
+   "DPX": "unsettled",
+   "WATT3": "unsettled",
+   "discountFix": "unsettled",
+   "motorSelectiveStop": "event_related",
+   "stopSignal": "event_related",
+   "stroop": "unsettled",
+   "surveyMedley": "block",
+   "twoByTwo": "unsettled"
+  }
+ },
+ "ds004639": {
+  "design": "unsettled",
+  "tasks": {}
+ },
+ "ds004656": {
+  "design": "block",
+  "tasks": {
+   "FoodStimHiLo": "block"
+  }
+ },
+ "ds004670": {
+  "design": "block",
+  "tasks": {
+   "FMD": "block"
+  }
+ },
+ "ds004814": {
+  "design": "unsettled",
+  "tasks": {
+   "auditory": "unsettled"
+  }
+ },
+ "ds004815": {
+  "design": "unsettled",
+  "tasks": {
+   "auditory": "unsettled"
+  }
+ },
+ "ds004884": {
+  "design": "unsettled",
+  "tasks": {}
+ },
+ "ds004956": {
+  "design": "block",
+  "tasks": {
+   "letters": "event_related",
+   "localizer": "block"
+  }
+ },
+ "ds004959": {
+  "design": "block",
+  "tasks": {
+   "Stim30uA10Hz": "block",
+   "Stim80uA10Hz": "block"
+  }
+ },
+ "ds005012": {
+  "design": "unsettled",
+  "tasks": {
+   "mid": "unsettled"
+  }
+ },
+ "ds005016": {
+  "design": "block",
+  "tasks": {
+   "msit": "block",
+   "pain": "block"
+  }
+ },
+ "ds005027": {
+  "design": "unsettled",
+  "tasks": {
+   "reward": "unsettled"
+  }
+ },
+ "ds005047": {
+  "design": "block",
+  "tasks": {
+   "floc": "unsettled",
+   "prf": "block"
+  }
+ },
+ "ds005126": {
+  "design": "unsettled",
+  "tasks": {
+   "color": "unsettled"
+  }
+ },
+ "ds005148": {
+  "design": "unsettled",
+  "tasks": {
+   "Fs": "unsettled"
+  }
+ },
+ "ds005239": {
+  "design": "unsettled",
+  "tasks": {
+   "motor": "unsettled"
+  }
+ },
+ "ds005256": {
+  "design": "event_related",
+  "tasks": {
+   "alignvideo": "event_related",
+   "social": "event_related"
+  }
+ },
+ "ds005295": {
+  "design": "unsettled",
+  "tasks": {}
+ },
+ "ds005366": {
+  "design": "block",
+  "tasks": {
+   "Motor2Class": "block"
+  }
+ },
+ "ds005381": {
+  "design": "block",
+  "tasks": {
+   "DET": "block"
+  }
+ },
+ "ds005481": {
+  "design": "unsettled",
+  "tasks": {}
+ },
+ "ds005581": {
+  "design": "unsettled",
+  "tasks": {
+   "encoding": "unsettled",
+   "similarity": "unsettled"
+  }
+ },
+ "ds005639": {
+  "design": "unsettled",
+  "tasks": {}
+ },
+ "ds005684": {
+  "design": "unsettled",
+  "tasks": {
+   "color": "unsettled"
+  }
+ },
+ "ds005704": {
+  "design": "block",
+  "tasks": {
+   "pathvideo": "unsettled",
+   "roomvideo": "block"
+  }
+ },
+ "ds005874": {
+  "design": "block",
+  "tasks": {
+   "food": "block"
+  }
+ },
+ "ds005894": {
+  "design": "unsettled",
+  "tasks": {}
+ },
+ "ds005917": {
+  "design": "event_related",
+  "tasks": {
+   "dotprobe": "event_related",
+   "emoeval": "event_related"
+  }
+ },
+ "ds006148": {
+  "design": "block",
+  "tasks": {
+   "AntNym": "unsettled",
+   "LetCom": "unsettled",
+   "LetSet": "block",
+   "MatRes": "block",
+   "PapFol": "block",
+   "PatCom": "unsettled"
+  }
+ },
+ "ds006240": {
+  "design": "event_related",
+  "tasks": {
+   "LanguageSwitching": "event_related"
+  }
+ },
+ "ds006303": {
+  "design": "event_related",
+  "tasks": {
+   "TAU1": "event_related"
+  }
+ },
+ "ds006319": {
+  "design": "block",
+  "tasks": {
+   "AADDichotic": "block",
+   "vggsoundattention": "block"
+  }
+ },
+ "ds006472": {
+  "design": "unsettled",
+  "tasks": {}
+ },
+ "ds006512": {
+  "design": "unsettled",
+  "tasks": {}
+ },
+ "ds006576": {
+  "design": "block",
+  "tasks": {
+   "localizer": "block"
+  }
+ },
+ "ds006598": {
+  "design": "unsettled",
+  "tasks": {}
+ },
+ "ds006642": {
+  "design": "unsettled",
+  "tasks": {}
+ },
+ "ds006707": {
+  "design": "event_related",
+  "tasks": {
+   "mid": "event_related",
+   "sharedreward": "event_related"
+  }
+ },
+ "ds006779": {
+  "design": "unsettled",
+  "tasks": {}
+ },
+ "ds006833": {
+  "design": "block",
+  "tasks": {
+   "DeepMReyeCalib": "block",
+   "DeepMReyeClosed": "block"
+  }
+ },
+ "ds006883": {
+  "design": "event_related",
+  "tasks": {
+   "pictures": "event_related"
+  }
+ },
+ "ds006893": {
+  "design": "event_related",
+  "tasks": {
+   "food": "event_related"
+  }
+ },
+ "ds007026": {
+  "design": "event_related",
+  "tasks": {
+   "risk": "event_related"
+  }
+ },
+ "ds007034": {
+  "design": "event_related",
+  "tasks": {
+   "WhatOff": "event_related",
+   "WhatOn": "event_related"
+  }
+ },
+ "ds007082": {
+  "design": "unsettled",
+  "tasks": {}
+ },
+ "ds007088": {
+  "design": "unsettled",
+  "tasks": {}
+ },
+ "ds007116": {
+  "design": "block",
+  "tasks": {
+   "nback": "block"
+  }
+ },
+ "ds007272": {
+  "design": "event_related",
+  "tasks": {
+   "coco": "event_related"
+  }
+ },
+ "ds007275": {
+  "design": "event_related",
+  "tasks": {
+   "smst": "event_related"
+  }
+ },
+ "ds007283": {
+  "design": "unsettled",
+  "tasks": {}
+ },
+ "ds007318": {
+  "design": "event_related",
+  "tasks": {
+   "removal": "event_related"
+  }
+ },
+ "ds007329": {
+  "design": "event_related",
+  "tasks": {
+   "localizer": "unsettled",
+   "visualmemory": "event_related"
+  }
+ },
+ "ds007384": {
+  "design": "unsettled",
+  "tasks": {}
+ },
+ "ds007402": {
+  "design": "unsettled",
+  "tasks": {}
+ },
+ "ds007463": {
+  "design": "block",
+  "tasks": {
+   "AC1": "block",
+   "AC2": "block",
+   "GV1": "block",
+   "GV2": "block",
+   "HW1": "block",
+   "HW2": "block",
+   "MOT1": "block",
+   "MOT2": "block",
+   "MOV1": "unsettled",
+   "MOV2": "unsettled"
+  }
+ },
+ "ds007508": {
+  "design": "event_related",
+  "tasks": {
+   "task": "event_related"
+  }
+ },
+ "ds007532": {
+  "design": "unsettled",
+  "tasks": {
+   "visseq": "unsettled"
+  }
+ }
+}
