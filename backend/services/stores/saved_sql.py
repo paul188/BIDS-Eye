@@ -65,6 +65,7 @@ _VERSION_SUFFIXES = (".py", ".yaml", ".yml", ".json")
 _VERSION_FILES = (
     _BACKEND / "services" / "database_stats" / "database_stats.py",
     _BACKEND / "services" / "schema" / "check.py",
+    _BACKEND / "services" / "schema" / "precomputed.py",
     _BACKEND / "services" / "schema" / "fields.py",
     _BACKEND / "services" / "schema" / "tables.py",
     _BACKEND / "services" / "translate" / "concept_keys.py",

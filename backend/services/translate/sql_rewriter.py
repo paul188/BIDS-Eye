@@ -44,7 +44,6 @@ from services.fulltext import ranking, text_search as _text_search  # noqa: E402
 from services.fulltext.ranking import other_words_only_expression as _other_words_only  # noqa: E402
 from services.results import rankers as _rankers  # noqa: E402
 from services.uncertain import tier as _uncertain_tier  # noqa: E402
-from services.database_stats.database_stats import database_stats as _database_stats  # noqa: E402
 from services.schema.fields import CONCEPT_FIELDS, FILE_FIELDS, CatalogueField  # noqa: E402
 from services.schema.tables import (  # noqa: E402
     dataset_facets as _dataset_facets, datasets as _datasets, derivatives as _derivatives, objects as _objects,
@@ -455,19 +454,21 @@ class SqlRewriteService:
         once per result and vocabulary code for its ranking score (40 of 44
         seconds for "resting-state fMRI") and sorted all of it to count
         subjects (2 to 4 seconds on every search).
+
+        Always on: post_crawl.py refreshes the summaries after each crawl,
+        and startup logs an error when they differ from the files
+        (services/schema/precomputed.py).
         """
-        facets = _database_stats.precomputed.facets
-        counts = _database_stats.precomputed.subject_counts
-        if parse_one is None or exp is None or not (facets or counts) or _objects.name not in sql:
+        if parse_one is None or exp is None or _objects.name not in sql:
             return sql
         try:
             parsed = parse_one(sql, read="postgres")
             changed = False
             for select in list(parsed.find_all(exp.Select)):
-                if counts and self._stored_subject_count(select):
+                if self._stored_subject_count(select):
                     changed = True
             for select in list(parsed.find_all(exp.Select)):
-                if facets and self._facet_table(select):
+                if self._facet_table(select):
                     changed = True
             return parsed.sql(dialect="postgres") if changed else sql
         except SqlglotError as exc:  # the unchanged query is always correct

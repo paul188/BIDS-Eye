@@ -1,7 +1,6 @@
 """Executed SQL reads the precomputed per-dataset tables instead of the file table (sql_rewriter._use_precomputed)."""
 import pytest
 
-from services.database_stats.database_stats import PrecomputedTables, database_stats
 from services.translate.sql_rewriter import SqlRewriteService
 
 BASE = ("SELECT d.id, d.name, COUNT(DISTINCT o.subject) AS subject_count FROM bids_datasets AS d "
@@ -11,15 +10,12 @@ FMRI = "EXISTS(SELECT 1 FROM bids_objects AS o2 WHERE o2.dataset_id = d.id AND (
 
 @pytest.fixture
 def svc():
-    database_stats.precomputed = PrecomputedTables(facets=True, subject_counts=True)
-    yield SqlRewriteService.__new__(SqlRewriteService)
-    database_stats.precomputed = PrecomputedTables(facets=False, subject_counts=False)
+    return SqlRewriteService.__new__(SqlRewriteService)
 
 
-def test_nothing_changes_without_the_precomputed_tables():
-    database_stats.precomputed = PrecomputedTables(facets=False, subject_counts=False)
-    sql = BASE + "WHERE " + FMRI + " GROUP BY d.id"
-    assert SqlRewriteService.__new__(SqlRewriteService)._use_precomputed(sql) == sql
+def test_nothing_changes_without_the_file_table(svc):
+    sql = "SELECT d.id, d.name FROM bids_datasets AS d WHERE d.n_subjects >= 20"
+    assert svc._use_precomputed(sql) == sql
 
 
 def test_filter_and_subject_count_leave_the_file_table(svc):
