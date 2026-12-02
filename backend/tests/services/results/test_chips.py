@@ -311,7 +311,7 @@ class _SnippetSession:
 
 
 def _dataset(n: int):
-    from routers.schemas import DatasetSchema
+    from services.results.display.dataset_cards import DatasetSchema
     return DatasetSchema(id=UUID(int=n), name=f"ds{n}", dataset_type="raw",
                          source_type="openneuro")
 
@@ -393,7 +393,7 @@ def test_topic_chip_text_words_stay_a_list():
     # "datasets of twin studies" (2026-11-18) answered 500: the topic branch
     # reused the name `searched` for its detail string, so text_words became a
     # string and the response schema rejected it after the search had run.
-    from routers.schemas import QueryFilterSchema
+    from services.results.display.chips import QueryFilterSchema
 
     near = "(monozygotic <1> twins | twins <1> monozygotic) | (genetic <1> studies | studies <1> genetic)"
     condition = (f"(d.search_tsv @@ TO_TSQUERY('bidseye_english', 'twin & studies') "
@@ -464,7 +464,7 @@ def test_a_code_without_an_entry_is_shown_as_written():
 
 
 def test_a_chip_kind_names_its_field_unless_the_chip_does():
-    from routers.schemas import ChipKind, QueryFilterSchema
+    from services.results.display.chips import ChipKind, QueryFilterSchema
 
     assert QueryFilterSchema(id="w0", kind=ChipKind.DIAGNOSIS, label="ADHD").field == "Diagnosis"
     assert QueryFilterSchema(id="w0", kind=ChipKind.COLUMN, field="Size", label="≥ 1 GB").field == "Size"

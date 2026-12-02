@@ -17,7 +17,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from routers.schemas import DatasetSchema
+from services.results.display.dataset_cards import DatasetSchema
 from services.results.display import highlights
 from services.fulltext.vectors import EXACT_TS_CONFIG, TS_CONFIG
 from services.schema.tables import datasets as _datasets

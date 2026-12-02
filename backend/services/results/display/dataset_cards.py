@@ -12,14 +12,14 @@ from __future__ import annotations
 
 import logging
 from enum import Enum
-from typing import Optional, Sequence
+from typing import Dict, List, Optional, Sequence
 from uuid import UUID
 
+from pydantic import BaseModel, ConfigDict
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from routers.schemas import DatasetSchema, LinkedPaperSchema, ParticipantSummarySchema
 from services.indexing import dataset_description
 from services.schema.tables import datasets as _datasets, papers as _papers, participants as _participants
 from sqlglot import exp
@@ -28,6 +28,64 @@ from services.sources import papers
 from services.sources.query import sql as _sql
 
 log = logging.getLogger(__name__)
+
+
+class ParticipantSummarySchema(BaseModel):
+    """Counts over all of a dataset's participants."""
+    total: int
+    diagnoses: Dict[str, int] = {}   # raw diagnosis value → participants
+    female: int = 0
+    male: int = 0
+    age_min: Optional[float] = None
+    age_max: Optional[float] = None
+
+
+class LinkedPaperSchema(BaseModel):
+    """The dataset's primary paper, shown when it was checked to report the
+    dataset or a larger sample that includes it (services/indexing/dataset_description.py)."""
+    title: str
+    year: Optional[int] = None
+    url: Optional[str] = None
+    relation: str               # reports | larger_sample
+    relation_label: str         # "reports this dataset", …
+
+
+class DatasetSchema(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    name: str
+    accession_id: Optional[str] = None
+    bids_version: Optional[str] = None
+    dataset_type: str
+    source_type: str
+    remote_url: Optional[str] = None
+    validation_status: Optional[str] = None
+    authors: Optional[List[str]] = None
+    institutions: Optional[List[str]] = None
+    description_text: Optional[str] = None
+    # Set when the dataset is gone from, or flagged deprecated on, its source
+    # repository; None for datasets that are fine. Shown as a tag in the UI.
+    deprecated_reason: Optional[str] = None
+    # Uncertain tier (services/uncertain/tier.py): 0 or None = every filter
+    # confirmed, 1 = probably relevant, 2 = possibly relevant; with the reason
+    # (e.g. "ages not recorded"). Set only when UNCERTAIN_TIER is on.
+    uncertain_level: Optional[int] = None
+    uncertain_reasons: Optional[str] = None
+    # Computed fields (not direct ORM columns)
+    subject_count: Optional[int] = None
+    participant_summary: Optional[ParticipantSummarySchema] = None
+    # A passage of the README: the part that matches the search when it has
+    # text terms, else the start. Matched words sit between "⟦" and "⟧".
+    snippet: Optional[str] = None
+    # Generated 2-3 sentences, only where the README is thin; shown labelled
+    # as generated (services/indexing/dataset_description.py).
+    generated_summary: Optional[str] = None
+    linked_paper: Optional[LinkedPaperSchema] = None
+    # Why the dataset matched: for each filter that can match in several
+    # ways, the ways that hold ("Age: 12 of 40 participants aged 4–23
+    # months"). services/results/display/match_reasons.py.
+    match_reasons: List[str] = []
 
 # Names OpenNeuro shows when the uploader set none (the crawler's
 # remote.openneuro_metadata.clean_dataset_name skips the same ones).

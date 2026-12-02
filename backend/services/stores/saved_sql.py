@@ -37,7 +37,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from config.settings import settings_obj
-from routers.schemas import ScoredFilter
+from services.translate.result import ScoredFilter
 from services.fulltext.ranking import RankQuery, rank_from_json
 from services.search import search_runner
 from services.stores.open_searches import OpenSearch
@@ -59,8 +59,8 @@ _VERSION_DIRS = (_BACKEND / "llm", _BACKEND / "llm" / "preprocess", _BACKEND / "
 _VERSION_SUFFIXES = (".py", ".yaml", ".yml", ".json")
 # The backend modules the translation imports (text_to_sql.py and everything
 # it reaches; test_saved_sql.py checks this list against the
-# imports), and the few-shot examples. database/tables/ and routers/schemas.py are left out:
-# they define the shape of rows and responses, not the translation; so is
+# imports), and the few-shot examples. database/tables/ and translate/result.py are left out:
+# they define the shape of rows and results, not the translation; so is
 # exceptions/domain.py (query_guard's SearchBusyError), which only sets HTTP answers.
 _VERSION_FILES = (
     _BACKEND / "services" / "database_stats" / "database_stats.py",
@@ -185,7 +185,7 @@ class SavedSql(BaseModel):
     filter_sql: Optional[str] = None
     relaxed_sql: Optional[str] = None
     relaxed: bool = False
-    # Who wrote the SQL (schemas.TextToSQLResult.sql_path).
+    # Who wrote the SQL (translate/result.py TextToSQLResult.sql_path).
     sql_path: Optional[str] = None
 
     @field_validator("rank_query", mode="before")

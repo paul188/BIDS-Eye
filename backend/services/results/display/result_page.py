@@ -7,7 +7,26 @@ from __future__ import annotations
 
 from typing import List, Optional, Sequence
 
-from routers.schemas import DatasetSchema, QueryFilterSchema, QueryResponse, TextToSQLResult
+from pydantic import BaseModel
+
+from services.results.display.dataset_cards import DatasetSchema
+from services.results.display.chips import QueryFilterSchema
+from services.translate.result import TextToSQLResult
+
+
+class QueryResponse(BaseModel):
+    message: str
+    translation: Optional[TextToSQLResult] = None  # exposed for debugging
+    # How the question was understood: one chip per condition. Empty when the
+    # query has no readable conditions (sample fallback, self-corrected SQL).
+    filters: List[QueryFilterSchema] = []
+    datasets: List[DatasetSchema]
+    # Pagination metadata (shared by POST /query and GET /query/{query_id}).
+    query_id: Optional[str] = None
+    total: int = 0
+    page: int = 1
+    page_size: int = 20
+    has_more: bool = False
 
 
 def found_message(total: int) -> str:

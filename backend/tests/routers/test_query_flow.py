@@ -7,7 +7,8 @@ from sqlalchemy.exc import ProgrammingError
 from fastapi import Response
 
 import routers.search as query_router
-from routers.schemas import DatasetSchema, TextToSQLResult
+from services.results.display.dataset_cards import DatasetSchema
+from services.translate.result import TextToSQLResult
 from services.results.display import dataset_cards
 from services.search import search, search_runner
 from services.stores.open_searches import open_search_store

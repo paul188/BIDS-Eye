@@ -13,7 +13,7 @@ import asyncio
 import uuid
 
 from criteria import age_condition, species_condition
-from routers.schemas import DatasetSchema, ParticipantSummarySchema
+from services.results.display.dataset_cards import DatasetSchema, ParticipantSummarySchema
 from services.fulltext import text_search
 from services.results.display import highlights, match_reasons, readme_snippets
 
