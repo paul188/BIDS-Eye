@@ -278,3 +278,25 @@ def test_augmented_question_has_a_line_per_required_group() -> None:
     assert "IN ('schizophrenia', 'schizophrenia_with_avh'))" in text
     assert "IN ('healthy_control', 'healthy_volunteer'))" in text
     assert "'schizophrenia_with_avh', 'healthy_control'" not in text
+
+
+def test_an_unknown_scan_term_with_other_words_still_compiles() -> None:
+    # "datasets with MRIQC derivatives" with scan_term_alternatives: the hint
+    # is "(text_match(...) OR text_match(...))", one search for one term. It
+    # was declined as "without a text search per term" and the SQL model
+    # wrote it (gold qx06: recall 100% -> 6%, live runs of 2026-12-01).
+    plan = _plan(scan_requirements=[ScanRequirement(scan_terms=["MRIQC derivatives"])])
+    augmented = _augmented(
+        "[VOCABULARY MISS — these terms are not in the known concept vocabulary: scan: 'MRIQC derivatives'. "
+        "Do NOT filter bids_participants.diagnosis or bids_objects.task/datatype/suffix for these terms — "
+        "those columns store canonical codes, not free text. For free-text search use: "
+        "(text_match('mriqc derivatives', 'loose') OR text_match('mriqc outputs | mriqc reports', 'also'))]")
+    sql = pqc.compile_plan(plan, [], augmented).sql
+    assert sql is not None and "bids_derivatives" in sql and "'mriqc'" in sql
+    # A plain term with other words keeps both searches together.
+    plan = _plan(scan_requirements=[ScanRequirement(scan_terms=["vestibular"])])
+    augmented = augmented.replace("MRIQC derivatives", "vestibular").replace(
+        "text_match('mriqc derivatives', 'loose') OR text_match('mriqc outputs | mriqc reports', 'also')",
+        "text_match('vestibular', 'loose') OR text_match('caloric', 'also')")
+    sql = pqc.compile_plan(plan, [], augmented).sql
+    assert "(text_match('vestibular', 'loose') OR text_match('caloric', 'also'))" in sql

@@ -395,8 +395,9 @@ def _filter_conditions(augmented_question: Optional[str], plan: Any,
         terms = [(field, term) for field, listed in _VOCAB_FIELD_RE.findall(block.group("fields"))
                  for term in re.findall(r"'((?:[^']|'')*)'", listed)]
         hint = _VOCAB_HINT_RE.search(block.group(0))
-        calls = _TEXT_MATCH_RE.findall(hint.group("hint")) if hint else []
-        if len(calls) != len(terms):
+        # One search per term, ANDed; a term with other words is "(text_match(...) OR ...)".
+        calls = _top_level_and(hint.group("hint")) if hint else []
+        if len(calls) != len(terms) or not all(_TEXT_MATCH_RE.search(call) for call in calls):
             return None, [], "vocabulary miss without a text search per term"
         for (field, term), call in zip(terms, calls):
             if field == "diagnosis":
@@ -409,6 +410,21 @@ def _filter_conditions(augmented_question: Optional[str], plan: Any,
             else:
                 where.append(call)
     return where, having, ""
+
+
+def _top_level_and(text: str) -> List[str]:
+    """The parts of *text* joined by AND outside parentheses and quotes."""
+    parts, depth, quoted, start = [], 0, False, 0
+    for index, char in enumerate(text):
+        if char == "'":
+            quoted = not quoted
+        elif not quoted and char in "()":
+            depth += 1 if char == "(" else -1
+        elif not quoted and depth == 0 and text.startswith(" AND ", index):
+            parts.append(text[start:index].strip())
+            start = index + len(" AND ")
+    parts.append(text[start:].strip())
+    return [part for part in parts if part]
 
 
 def _has_unwritten_exclusion(scans: Iterable[Any], augmented_question: Optional[str]) -> bool:
