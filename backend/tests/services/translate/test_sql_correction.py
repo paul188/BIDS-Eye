@@ -102,3 +102,45 @@ def test_the_correction_call_returns_a_runnable_tiered_query(tiered_sql, monkeyp
     assert prompts and tiered_sql in prompts[0]
     assert "'anatomical_mri'" in corrected
     assert _outer_columns(corrected) == _outer_columns(tiered_sql)
+
+
+# ── The {{COLS}} placeholder in a repair ─────────────────────────────────────
+# The schema text tells the model to begin with SELECT {{COLS}}, and its
+# repairs often do. sqlglot reads "{{COLS}}" as a struct literal: wherever the
+# failed query's column list was not put back, PostgreSQL got
+# SELECT STRUCT(STRUCT(COLS)) and the search fell back to the sample (qf40).
+
+UNION_SQL = (
+    "SELECT d.id FROM bids_datasets d WHERE d.license ~* 'cc0' "
+    "UNION SELECT d.id FROM bids_datasets d WHERE d.license ~* 'pddl'"
+)
+
+
+def _runs_cleanly(sql: str) -> None:
+    assert "{{" not in sql and "STRUCT" not in sql.upper() and "COLS" not in sql
+
+
+def test_a_repair_with_the_placeholder_keeps_the_failed_columns(monkeypatch):
+    monkeypatch.setattr(settings_obj, "UNCERTAIN_TIER", False)
+    sql = rewrite_generated_sql(MODEL_SQL, QUESTION).sql
+    repaired = finish_corrected_sql(_repair(MODEL_SQL), sql)
+    _runs_cleanly(repaired)
+    assert "'anatomical_mri'" in repaired
+    assert _outer_columns(repaired) == _outer_columns(sql)
+
+
+def test_a_placeholder_repair_of_a_union_gets_the_dataset_columns():
+    """No plain SELECT to take the columns from: the placeholder gets the dataset columns."""
+    answer = ("SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o "
+              "ON o.dataset_id = d.id WHERE d.license ~* 'cc0|pddl' GROUP BY d.id")
+    repaired = finish_corrected_sql(answer, UNION_SQL)
+    _runs_cleanly(repaired)
+    assert _outer_columns(repaired)[0] == "d.id"
+
+
+def test_a_placeholder_repair_of_an_unparsable_query_gets_the_dataset_columns():
+    failed = "SELECT d.id FROM bids_datasets d WHERE (d.license ~* 'cc0'"
+    answer = "SELECT {{COLS}} FROM bids_datasets d WHERE (d.license ~* 'cc0') GROUP BY d.id"
+    repaired = finish_corrected_sql(answer, failed)
+    _runs_cleanly(repaired)
+    assert repaired.startswith("SELECT d.id, d.name")

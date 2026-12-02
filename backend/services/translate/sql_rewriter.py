@@ -352,8 +352,16 @@ class SqlRewriteService:
         repair like any generated query (services/query_guard.py).
 
         Returns *failed_sql* itself when the model changed only the formatting.
+
+        The model often answers with the {{COLS}} placeholder its schema text
+        asks for. It is filled with the dataset columns first: sqlglot reads
+        "{{COLS}}" as a struct literal, so where the column list of
+        *failed_sql* could not be put back (no plain SELECT, or no parse), the
+        database got STRUCT(STRUCT(COLS)) and failed (gold request qf40).
         """
         sql = self.extract_sql(raw)
+        if _PLACEHOLDER in sql:
+            sql = sql.replace(_PLACEHOLDER, self.projection)
         if sql == _FALLBACK_SQL or parse_one is None or exp is None:
             return sql
         try:
