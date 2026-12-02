@@ -19,11 +19,13 @@ from services.switches import Switch
 
 
 class MissingSchemaError(Exception):
-    """The database lacks a table or column that tables.py declares, or has it
-    with another type.
+    """The database lacks a table or column that a migration creates, or has
+    it with another type: `alembic upgrade head` has not run.
 
-    Raised at startup and not caught: the backend does not start until the
-    migration ran.
+    Raised by check_schema at startup and not caught there: the backend does
+    not start until the migration ran. Also raised by the indexing runs
+    (services/indexing/readme_profile_runner.py, text_embeddings.py) for the
+    tables they write; their backfill scripts catch it and exit 2.
     """
 
 

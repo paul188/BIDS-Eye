@@ -46,6 +46,7 @@ for _path in (_REPO / "backend", _REPO / "backend" / "llm", _REPO / "backend" / 
 from sqlalchemy.ext.asyncio import create_async_engine  # noqa: E402
 
 from services.indexing import readme_profile_runner as runner  # noqa: E402
+from services.schema.check import MissingSchemaError  # noqa: E402
 
 log = logging.getLogger("extract_readme_profiles")
 
@@ -99,7 +100,7 @@ async def main() -> int:
             model=args.model, thinking=args.thinking, workers=args.workers,
             force=args.force, dry_run=args.dry_run, limit=args.limit,
             codes=not args.no_codes, out=out)
-    except runner.SchemaMissingError as exc:
+    except MissingSchemaError as exc:
         log.error("%s", exc)
         return 2
     except runner.ResolverUnavailableError as exc:
