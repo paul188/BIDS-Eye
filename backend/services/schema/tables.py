@@ -121,6 +121,7 @@ _BASELINE = "0001"
 _SNAPSHOT = "0003"
 # 0009_text_embeddings.py: bids_text_embeddings.
 _TEXT_EMBEDDINGS = "0009"
+_ROR_NAMES = "0010"
 
 
 def _created_by(migration: str, flag: str | None = None) -> dict[str, str]:
@@ -476,6 +477,34 @@ text_embeddings = Table(
 )
 
 
+# ── Tables the crawler keeps for itself ───────────────────────────────────────
+
+# A local copy of the Research Organization Registry: one row per name of
+# each active organisation (display name, labels in other languages,
+# aliases, acronyms), with its place. The crawler matches the site names of
+# bids_dataset_sites against it to fill bids_site_places
+# (remote/site_places.py); remote/ror_registry.py loads a ROR release.
+ror_names = Table(
+    "bids_ror_names", metadata,
+    # institution_index.normalize() of the name: what a site name is compared by.
+    Column("key", Text),
+    Column("ror_id", Text),
+    # 'name' (display name, label or alias) or 'acronym'.
+    Column("kind", Text),
+    # The rest as in bids_site_places.
+    Column("institution", Text),
+    Column("city", Text),
+    Column("region", Text),
+    Column("country", Text),
+    Column("country_code", Text),
+    Column("lat", Double),
+    Column("lng", Double),
+    # The ROR release, e.g. 'v2.16-2026-11-19'.
+    Column("release", Text),
+    info=_created_by(_ROR_NAMES),
+)
+
+
 # The tables the search reads that a migration creates or extends.
 _SEARCHED_TABLES = (datasets, dataset_facets, word_forms, papers, dataset_papers, derivatives,
                     dataset_sites, site_places)
@@ -483,8 +512,11 @@ _SEARCHED_TABLES = (datasets, dataset_facets, word_forms, papers, dataset_papers
 # Written by services/indexing/ and not read by the search.
 INDEXING_TABLES = (dataset_facts, text_embeddings)
 
+# Written and read by the crawler only.
+CRAWLER_TABLES = (ror_names,)
+
 # What check_schema checks: in each table, the columns a migration creates.
-MIGRATED_TABLES = (*_SEARCHED_TABLES, *INDEXING_TABLES)
+MIGRATED_TABLES = (*_SEARCHED_TABLES, *INDEXING_TABLES, *CRAWLER_TABLES)
 
 # Every table the search reads, declared here or taken from BIDS-SQL.
 CATALOGUE_TABLES = (objects, participants, *_SEARCHED_TABLES)

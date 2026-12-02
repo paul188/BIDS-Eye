@@ -39,6 +39,8 @@ def test_tokens_fold_spelling_variants() -> None:
     assert tokens("Technische Universität") == tokens("Technische_Universitaet")
     assert tokens("Queen's University") == tokens("Queens_University") == tokens("Queen s University")
     assert tokens("Max-Planck-Institut") == ("max", "planck", "institut")
+    assert tokens("Mc Gill University") == tokens("Mc_Gill_University") == tokens("McGill University")
+    assert tokens("University of Tuebingen") == tokens("University of Tübingen")
 
 
 def test_acronym_matches_whole_tokens_only(index: InstitutionIndex) -> None:

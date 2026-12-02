@@ -1,0 +1,80 @@
+# Site names of bids_dataset_sites that the Research Organization Registry
+# (ROR) does not list under that name: scanner-site codes from DICOM headers
+# (InstitutionName) and spellings ROR has no alias for. The crawler matches
+# every other name against ROR's own names (remote/site_places.py).
+#
+# A key is any one spelling; it is compared after institution_index.normalize,
+# so 'NIH_FMRIF' also covers 'NIH FMRIF' and 'nih-fmrif'. Each entry names
+# the ROR organisation and why: the datasets' other sites, authors or README.
+# Codes that stand for several places ('BIC', 'Hospital', 'Institute of
+# Psychology', 'University_of_Maryland') are left out on purpose: a wrong
+# place is worse than none. Checked 2026-11-30 against ROR v2.16.
+
+NIH_FMRIF: {ror: https://ror.org/04xeg9z08, why: "Functional MRI Facility of the NIMH, Bethesda; 27 datasets, other sites NIH"}
+NIH 7T Research: {ror: https://ror.org/01cwqze88, why: "NIH 7T scanner, Bethesda; other sites Bethesda"}
+NIH: {ror: https://ror.org/01cwqze88, why: "National Institutes of Health, Bethesda"}
+National Institutes of Health: {ror: https://ror.org/01cwqze88, why: "ROR lists this name twice; the scanner sites are Bethesda"}
+NIMH: {ror: https://ror.org/04xeg9z08, why: "National Institute of Mental Health (US), Bethesda"}
+National Institute of Mental Health: {ror: https://ror.org/04xeg9z08, why: "ROR also has a Czech institute of this name; the scanner sites are Bethesda"}
+SC3T: {ror: https://ror.org/00b30xv10, why: "Stellar-Chance 3T scanner, University of Pennsylvania; other sites Philadelphia, authors at Penn (Aguirre)"}
+NYU - CBI: {ror: https://ror.org/0190ak572, why: "NYU Center for Brain Imaging, New York"}
+NYU Center for Brain Imaging: {ror: https://ror.org/0190ak572, why: "New York University, New York"}
+NeuroSpin: {ror: https://ror.org/01fv25t22, why: "NeuroSpin is part of CEA Paris-Saclay, Saclay"}
+Robarts-CFMM: {ror: https://ror.org/01psf3m26, why: "Centre for Functional and Metabolic Mapping, Robarts Research Institute, London (Ontario)"}
+Robarts: {ror: https://ror.org/01psf3m26, why: "Robarts Research Institute, London (Ontario)"}
+MIT: {ror: https://ror.org/042nb2s44, why: "Massachusetts Institute of Technology; other sites Cambridge MA"}
+SKKU: {ror: https://ror.org/04q78tk20, why: "Sungkyunkwan University (ROR acronym); other sites Suwon"}
+KFU: {ror: https://ror.org/01faaaf77, why: "Karl-Franzens-Universität Graz; other sites and authors Graz"}
+Lewis_Building: {ror: https://ror.org/0293rh119, why: "Lewis Center for Neuroimaging, University of Oregon; other sites Eugene"}
+CIMCYC: {ror: https://ror.org/051r21g65, why: "Mind, Brain and Behavior Research Center, Granada (ROR acronym)"}
+MBBI: {ror: https://ror.org/00hj8s172, why: "Zuckerman Mind Brain Behavior Institute, Columbia University; other sites New York"}
+Mind_Brain_Behaviour_Institute: {ror: https://ror.org/00hj8s172, why: "Zuckerman Mind Brain Behavior Institute, Columbia University"}
+NCKU: {ror: https://ror.org/01b8kcc49, why: "National Cheng Kung University (ROR acronym); other sites Tainan"}
+ULB_ERASME: {ror: https://ror.org/05j1gs298, why: "Erasme Hospital of the Université libre de Bruxelles, Brussels"}
+FIL: {ror: https://ror.org/02704qw51, why: "Functional Imaging Laboratory = Wellcome Centre for Human Neuroimaging, London"}
+Functional Imaging Laboratory: {ror: https://ror.org/02704qw51, why: "Wellcome Centre for Human Neuroimaging, London"}
+IUGM: {ror: https://ror.org/031z68d90, why: "Institut universitaire de gériatrie de Montréal; the acronym is shared in ROR"}
+Peking_Univeristy: {ror: https://ror.org/02v51f717, why: "Peking University, misspelled in the scanner header"}
+MPI CBS: {ror: https://ror.org/0387jng26, why: "Max Planck Institute for Human Cognitive and Brain Sciences, Leipzig"}
+MPI_Leipzig: {ror: https://ror.org/0387jng26, why: "Max Planck Institute for Human Cognitive and Brain Sciences, Leipzig"}
+BCBL: {ror: https://ror.org/01a28zg77, why: "Basque Center on Cognition, Brain and Language (ROR acronym), San Sebastián"}
+Weizmann: {ror: https://ror.org/0316ej306, why: "Weizmann Institute of Science, Rehovot"}
+CBIC: {ror: https://ror.org/02r109517, why: "Citigroup Biomedical Imaging Center, Weill Cornell Medicine; other sites New York"}
+ICNAS: {ror: https://ror.org/04z8k9a98, why: "Institute of Nuclear Sciences Applied to Health, University of Coimbra"}
+Northwestern_University: {ror: https://ror.org/000e0be47, why: "ROR lists the name twice; the scanner sites are Evanston/Chicago"}
+NU Tarpon: {ror: https://ror.org/000e0be47, why: "Scanner name at Northwestern University's imaging center"}
+NU Tuna: {ror: https://ror.org/000e0be47, why: "Scanner name at Northwestern University's imaging center"}
+Novosib Neurosurgery Center: {ror: https://ror.org/04tmsfn31, why: "Federal Neurosurgical Center Novosibirsk"}
+SIBR: {ror: https://ror.org/05x2bcf33, why: "Scientific Imaging and Brain Research Center, Carnegie Mellon University, Pittsburgh"}
+St_Lucia_Campus: {ror: https://ror.org/00rqy9422, why: "St Lucia campus of the University of Queensland, Brisbane"}
+UCSB Psychology and Brain Imaging: {ror: https://ror.org/02t274463, why: "University of California, Santa Barbara"}
+169 Newton Road: {ror: https://ror.org/036jqmy94, why: "Street address of the University of Iowa's Pappajohn building, Iowa City"}
+CBS_Neuroimaging: {ror: https://ror.org/03vek6s52, why: "Center for Brain Science neuroimaging, Harvard University, Cambridge MA"}
+USC Neuroimaging: {ror: https://ror.org/03taz7m60, why: "University of Southern California, Los Angeles"}
+Freie_Universitaet: {ror: https://ror.org/046ak2485, why: "Freie Universität Berlin"}
+Brown: {ror: https://ror.org/05gq02987, why: "Brown University, Providence; authors there (Frank)"}
+EVKB_Mara_1: {ror: https://ror.org/01amarv06, why: "Evangelisches Klinikum Bethel (Mara hospital), v. Bodelschwingh Foundation Bethel, Bielefeld"}
+CMRR_7T_PS: {ror: https://ror.org/017zqws13, why: "Center for Magnetic Resonance Research, University of Minnesota"}
+CMRR_3T-A: {ror: https://ror.org/017zqws13, why: "Center for Magnetic Resonance Research, University of Minnesota"}
+CMRR_3T-B: {ror: https://ror.org/017zqws13, why: "Center for Magnetic Resonance Research, University of Minnesota"}
+Monash_Biomedical_Imaging: {ror: https://ror.org/02bfwt286, why: "Monash Biomedical Imaging, Monash University, Melbourne"}
+MGH Terra pTx Bay2: {ror: https://ror.org/002pd6e78, why: "7T Terra scanner at Massachusetts General Hospital (Martinos Center), Boston"}
+Korea University: {ror: https://ror.org/047dqcg40, why: "ROR lists several; the scanner sites are Seoul"}
+HIRF: {ror: https://ror.org/02dvm4c02, why: "Herston Imaging Research Facility (ROR acronym), Brisbane"}
+Hertie-Institut: {ror: https://ror.org/04zzwzx41, why: "Hertie Institute for Clinical Brain Research, Tübingen"}
+Hih: {ror: https://ror.org/04zzwzx41, why: "Hertie-Institut für klinische Hirnforschung, Tübingen; same datasets as Hertie-Institut"}
+Tierspital_Zuerich: {ror: https://ror.org/02crff812, why: "Animal hospital of the University of Zurich (Vetsuisse faculty)"}
+I.N._Psiquiatria: {ror: https://ror.org/05qjm2261, why: "Instituto Nacional de Psiquiatría Ramón de la Fuente Muñiz, Mexico City"}
+# Added 2026-12-02 (ROR v2.16): names whose old online match the word check
+# (site_places.shares_a_word) cannot confirm, or got wrong.
+NIH Clinical Center: {ror: https://ror.org/04vfsmv21, why: "National Institutes of Health Clinical Center, Bethesda"}
+Penn State SLEIC: {ror: https://ror.org/04p491231, why: "Social, Life, and Engineering Sciences Imaging Center, Pennsylvania State University"}
+Deutsches Primatenzentrum GmbH: {ror: https://ror.org/02f99v835, why: "German Primate Center, Göttingen (German name)"}
+University School for Advanced Studies IUSS: {ror: https://ror.org/0290wsh42, why: "IUSS Pavia; ROR names it in Italian"}
+Royal Holloway University: {ror: https://ror.org/04g2vpn86, why: "Royal Holloway University of London, Egham; online ROR gave Royal Ottawa"}
+Royal Brisbane Hospital: {ror: https://ror.org/05p52kj31, why: "Royal Brisbane and Women's Hospital; online ROR gave Royal Ottawa"}
+Western_CFMM: {ror: https://ror.org/02grkyz14, why: "Centre for Functional and Metabolic Mapping, Western University, London (Ontario)"}
+MD Anderson Cancer Research Center: {ror: https://ror.org/04twxam07, why: "The University of Texas MD Anderson Cancer Center, Houston"}
+Nortwestern_University: {ror: https://ror.org/000e0be47, why: "Typo of Northwestern University, Evanston; ROR also has one in the Philippines"}
+"CAMRI, Nortwestern University": {ror: https://ror.org/000e0be47, why: "Center for Advanced MRI, Northwestern University, Chicago"}
+Mass General Hospital - Martinos Center Bay 1: {ror: https://ror.org/002pd6e78, why: "Athinoula A. Martinos Center, Massachusetts General Hospital, Charlestown"}

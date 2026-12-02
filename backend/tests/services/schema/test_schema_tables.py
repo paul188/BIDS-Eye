@@ -19,7 +19,7 @@ from services.schema.tables import About, TextKind
 
 def test_every_declared_table_says_what_it_is_about() -> None:
     declared = {value for value in vars(tables).values() if isinstance(value, Table)}
-    assert declared == set(tables.CATALOGUE_TABLES) | set(tables.INDEXING_TABLES)
+    assert declared == set(tables.CATALOGUE_TABLES) | set(tables.INDEXING_TABLES) | set(tables.CRAWLER_TABLES)
     assert set(tables.TABLE_ABOUT) == {table.name for table in tables.CATALOGUE_TABLES}
 
 
