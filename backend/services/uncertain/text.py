@@ -2,17 +2,22 @@
 services/uncertain/text.py
 ------------------------------
 Weaker forms of a text search, the 'probable' state of a text condition:
-some of its words (relax_tsquery, relax_near), the words apart. The result
+some of its words (relax_tsquery, relax_near), the words apart, and for a
+paired term without senses its words apart or some of them (shorten_near). The result
 is evidence.probable.ProbableWeakerSearchEvidence, which writes the SQL and the card text.
 """
 
 from __future__ import annotations
 
-from typing import List, Optional, Sequence
+from typing import List, Optional, Sequence, Tuple
 
+from senses import senses_of
 from text_terms import MODIFIER_WORDS, NEVER_ALONE_WORDS
 
-from services.evidence.probable import TextSearch, WeakenedSearch, ProbableWeakerSearchEvidence, Weakening
+from services.evidence.base import UncertainEvidence
+from services.evidence.probable import (
+    ProbableWeakerSearchEvidence, ProbableWordsApartEvidence, TextSearch, WeakenedSearch, Weakening,
+)
 from services.fulltext.text_search import Clause
 from services.fulltext.tsquery import (
     is_near, near_parts, query_words, split_top_level, without_labels,
@@ -114,6 +119,36 @@ def relax_near(query: str) -> Optional[str]:
     return " | ".join(dict.fromkeys(alternatives))
 
 
+def has_senses(query: str) -> bool:
+    """True when a word of *query* has several meanings (backend/vocabulary/senses.yaml):
+    its qualifier must stay ("social conflict"), so no word may be dropped."""
+    return any(senses_of(word) for word in query_words(query))
+
+
+def shorten_near(query: str, guard: Optional[str] = None) -> Optional[str]:
+    """A 'near' search with words dropped, anywhere in the text: "brain tumor" → "tumor".
+
+    For the words of one term that a question paired (backend/llm/preprocess/word_pairs.py),
+    the same shortening as for words searched apart (relax_tsquery): the rarer
+    half, and a content word only when few datasets have what is left. A
+    pituitary adenoma dataset says "tumor" but never "brain". None when no
+    word may be dropped, or when the query has no word distances.
+    """
+    if not is_near(query) or has_senses(query):
+        return None
+    alternatives, changed = [], False
+    for alternative in split_top_level(query, "|"):
+        if is_near(alternative):
+            words = " & ".join(near_parts(alternative))
+            shorter = relax_tsquery(words, guard)
+            if shorter is not None and set(query_words(shorter)) < set(query_words(words)):
+                alternative, changed = f"({shorter})" if "&" in shorter else shorter, True
+            else:
+                alternative = f"({words})"
+        alternatives.append(alternative)
+    return " | ".join(dict.fromkeys(alternatives)) if changed else None
+
+
 def relax_tsquery(query: str, guard: Optional[str] = None) -> Optional[str]:
     """The weaker form of a tsquery: its rarer half, anywhere in the text.
 
@@ -190,9 +225,34 @@ def relax_text_condition(clause: Clause, alias: str) -> Optional[ProbableWeakerS
             else:
                 # No word dropped: only the scope was widened, to the whole README.
                 weakening, words = Weakening.README_ONLY, query_words(relaxed)
-        # The word forms that were asked for stay with the words that are left.
-        kept_guard = guard if relaxed == query else guard_for(relaxed, guard)
-        weakened.append(WeakenedSearch(
-            TextSearch(relaxed, kept_guard), search.column,
-            search.guard.column if kept_guard and search.guard else None, weakening, tuple(words)))
+        forms: List[Tuple[str, Weakening, Sequence[str]]] = [(relaxed, weakening, words)]
+        # The words of a paired term may also come with a word missing, like
+        # any other search; not those of a topic, whose qualifier must stay.
+        shorter = shorten_near(query, guard) if weakening == Weakening.WORDS_APART and not excluded_words else None
+        if shorter is not None:
+            missing = sorted(set(query_words(query)) - set(query_words(shorter)))
+            forms.append((shorter, Weakening.WORDS_MISSING, missing))
+        for relaxed, weakening, words in forms:
+            # The word forms that were asked for stay with the words that are left.
+            kept_guard = guard if relaxed == query else guard_for(relaxed, guard)
+            weakened.append(WeakenedSearch(
+                TextSearch(relaxed, kept_guard), search.column,
+                search.guard.column if kept_guard and search.guard else None, weakening, tuple(words)))
     return ProbableWeakerSearchEvidence(tuple(weakened), alias=alias) if weakened else None
+
+
+def text_evidence(clause: Clause, alias: str) -> Tuple[UncertainEvidence, ...]:
+    """The weaker text evidence of *clause* as pieces, in the order they count:
+    every word but apart (ProbableWordsApartEvidence, which uses up no
+    unconfirmed condition), then the other weaker forms."""
+    relaxed = relax_text_condition(clause, alias)
+    if relaxed is None:
+        return ()
+    apart = tuple(s for s in relaxed.searches if s.weakening == Weakening.WORDS_APART)
+    if not apart:
+        return (relaxed,)
+    rest = tuple(s for s in relaxed.searches if s.weakening != Weakening.WORDS_APART)
+    pieces: List[UncertainEvidence] = [ProbableWordsApartEvidence(apart, alias=alias)]
+    if rest:
+        pieces.append(ProbableWeakerSearchEvidence(rest, alias=alias))
+    return tuple(pieces)

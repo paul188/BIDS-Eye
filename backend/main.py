@@ -9,6 +9,7 @@ Startup (lifespan):
   - Stops when a migration is missing; reads what the catalogue database
     holds into memory (services/database_stats/database_stats.py).
   - Gives the translation worker thread its database access (database/worker.py).
+  - Loads the part-of-speech tagger for word pairs (llm/preprocess/word_pairs.py).
   - Starts the OpenNeuro crawler in this process when
     RUN_CRAWLER_IN_PROCESS=true (services/in_process_crawler.py); in Docker
     it runs as a separate service.
@@ -53,6 +54,7 @@ from services import in_process_crawler
 from services.database_stats.database_stats import database_stats
 from services.schema.revision import check_revision
 from services.translate import optional_columns
+from preprocess import word_pairs
 
 log = logging.getLogger(__name__)
 # Text or JSON lines (LOG_FORMAT), each with its request's ID (request_log.py).
@@ -84,6 +86,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     # (services/fulltext/word_form_counts.py); its queries run here, on this
     # event loop, with the pooled engine.
     worker_db.install(worker_db.PooledWorkerDb(engine, asyncio.get_running_loop()))
+
+    # spaCy takes about 1.5 s to load; here, not in the first search.
+    await asyncio.to_thread(word_pairs.load_tagger)
 
     # The crawler in this process, when RUN_CRAWLER_IN_PROCESS=true
     # (services/in_process_crawler.py).

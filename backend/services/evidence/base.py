@@ -10,7 +10,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import Enum, IntEnum
-from typing import Optional
+from typing import ClassVar, Optional
 
 
 # ── Where evidence is found ───────────────────────────────────────────────────
@@ -129,6 +129,11 @@ class PieceOfEvidence(ABC):
 class UncertainEvidence(PieceOfEvidence):
     """Probable, possible or contradicted evidence: one card text for every
     dataset at its level (ClauseEvidence.reason_sql)."""
+
+    # A condition met only this way is one of the conditions a dataset may
+    # leave unconfirmed (services/uncertain/tier.py, MAX_UNSURE). False for
+    # evidence close to the condition as asked (probable.ProbableWordsApartEvidence).
+    counts_as_unsure: ClassVar[bool] = True
 
     @abstractmethod
     def reason(self) -> str:

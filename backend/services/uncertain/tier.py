@@ -38,7 +38,9 @@ participant rows show fewer.
 
 A dataset is kept when
   - no condition is contradicted,
-  - at most MAX_UNSURE conditions are not confirmed, and
+  - at most MAX_UNSURE conditions are not confirmed (a text search whose
+    words all occur, only not close together, does not count:
+    evidence.probable.ProbableWordsApartEvidence), and
   - at least one uncertain-able condition is confirmed or probable: a dataset
     that only matches the modality while everything else is unknown is not
     evidence of anything.
