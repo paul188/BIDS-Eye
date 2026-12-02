@@ -173,6 +173,8 @@ class OwnConnectionWorkerDb(WorkerDb):
             raise _error(exc, timeout) from exc
 
 
+# Until main.py installs a PooledWorkerDb at startup (and in scripts and
+# tests, which never do): a connection of its own per call.
 _current: WorkerDb = OwnConnectionWorkerDb()
 
 
