@@ -83,6 +83,7 @@ class Settings(BaseSettings):
     UNCERTAIN_HOIST_TERMS: OnOff = False
     RERANK_ENABLED: OnOff = False
     INTERPRETATION_CACHE: OnOff = False
+    SQL_EXAMPLES: OnOff = False
 
     # Conditions per dataset that may be unconfirmed (services/uncertain/tier.py).
     UNCERTAIN_MAX_UNSURE: int = 1
