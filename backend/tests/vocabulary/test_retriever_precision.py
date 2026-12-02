@@ -317,6 +317,14 @@ def test_apt_is_the_scan_type(term: str) -> None:
         assert _resolve_yaml_term("task", term) == []
 
 
+def test_epi_is_the_bold_run_as_well_as_the_field_map() -> None:
+    # "each with an EPI and a T1w, EPI TR above 1.5 s" (gold request qp05)
+    # asked only for EPI field maps, through the BIDS suffix "epi" (2026-12-02).
+    assert set(_resolve_yaml_term("suffix", "EPI")) == {"fmri_bold", "epi_field_map"}
+    assert _resolve_yaml_term("suffix", "EPI runs") == ["fmri_bold"]
+    assert _resolve_yaml_term("suffix", "EPI field map") == ["epi_field_map"]
+
+
 @pytest.mark.parametrize("term", ["EUPD", "emotionally unstable personality disorder"])
 def test_eupd_is_borderline_personality_disorder(term: str) -> None:
     # ds000214 "EUPD Cyberball" was missing from a borderline personality search.
