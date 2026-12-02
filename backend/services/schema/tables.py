@@ -177,7 +177,10 @@ datasets = extend(
     # search_tsv_papers unstemmed.
     _migration_column("search_tsv_exact_papers", TSVECTOR, _BASELINE, EXACT_FLAG, TextKind.TEXT_AND_PAPERS),
 
-    # Distinct subjects in bids_objects, refreshed after each crawl (dataset_facets.py).
+    # Distinct subjects in bids_objects: a per-dataset summary of bids_objects,
+    # filled by post_crawl.py (remote/dataset_facets.py). The search reads it
+    # instead of the files, to answer "How many subjects does this dataset
+    # have?" quickly. Startup checks it (database_stats.check_summaries).
     _migration_column("n_subjects", Integer, _BASELINE),
 
     # From the OpenNeuro API; "uploader" fields are free text, often empty.
@@ -288,9 +291,12 @@ def referred_column(column: Column[Any]) -> Column[Any] | None:
     return cast("Column[Any] | None", column.info.get(REFERS_TO))
 
 
-# One row per dataset and (datatype, suffix, task) it has files for: a small
-# summary of bids_objects that the executed SQL reads instead
-# (sql_rewriter._use_precomputed). Refreshed after each crawl.
+# One row per dataset and (datatype, suffix, task) it has files for: a
+# per-dataset summary of bids_objects, filled by post_crawl.py
+# (remote/dataset_facets.py). The search reads it instead of the files, to
+# answer "Which datasets have BOLD fMRI files?" quickly
+# (sql_rewriter._use_precomputed). Startup checks it matches the files
+# (database_stats.check_summaries).
 dataset_facets = Table(
     "bids_dataset_facets", metadata,
     _dataset_id(),
