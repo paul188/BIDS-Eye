@@ -1,0 +1,342 @@
+# The hand-written part of the few-shot ladder (example_ladder.py, README.md).
+#
+# One entry per demand request that reaches the SQL model (the compiler
+# declines its plan). question is the request word for word
+# (../demand_first_run.yaml).
+#
+# reference_sql  the SQL a careful person writes for the request. Level
+#                reference runs it as is (its score is the ceiling); level
+#                exact shows it as the first example, under the request itself.
+#                Where the gold is a rule on recorded facts
+#                (../gold/pipeline/spec.py), the SQL follows that rule.
+# same_shape     requests with the same SQL shape and other values: what a
+#                very good pool would hold.
+# partial        requests that share only part of the shape.
+#
+# The SQL is written like few_shot_examples.json: SELECT {{COLS}}, the
+# projection join, conditions on d, EXISTS subqueries per table, GROUP BY d.id.
+
+requests:
+
+  - id: qf05_task_fmri_fast_tr
+    question: task fMRI data with a fast TR, ideally lower than 1.0 s
+    # Gold rule: a BOLD run of a task other than rest with 0.1 <= TR < 1.0 s
+    # (below 0.1 s is the excitation TR of 3D or line-scan data).
+    reference_sql: >-
+      SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+      WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.suffix = 'fmri_bold'
+      AND o2.filename !~* 'task-[a-z0-9]*rest'
+      AND (o2.other_entities->>'RepetitionTime')::float >= 0.1 AND (o2.other_entities->>'RepetitionTime')::float < 1.0)
+      GROUP BY d.id
+    same_shape:
+      - question: task fMRI runs with a slow TR of more than 2.5 seconds
+        sql: >-
+          SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+          WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.suffix = 'fmri_bold'
+          AND o2.filename !~* 'task-[a-z0-9]*rest'
+          AND (o2.other_entities->>'RepetitionTime')::float > 2.5)
+          GROUP BY d.id
+    partial:
+      - question: task-based fMRI datasets, not resting state
+        sql: >-
+          SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+          WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.suffix = 'fmri_bold'
+          AND o2.filename !~* 'task-[a-z0-9]*rest')
+          GROUP BY d.id
+
+  - id: qf07_decoding_block_design_sessions
+    question: fMRI datasets with a non-trivial decoding task in a block design, at least 4 subjects and several sessions per subject, no resting state
+    # Gold (judged): at least 4 subjects with task BOLD in 2 or more sessions,
+    # and a block design with decodable conditions. The design is text only.
+    reference_sql: >-
+      SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+      WHERE (SELECT COUNT(*) FROM (SELECT o2.subject FROM bids_objects o2 WHERE o2.dataset_id = d.id
+      AND o2.suffix = 'fmri_bold' AND o2.filename !~* 'task-[a-z0-9]*rest' AND o2.subject IS NOT NULL
+      GROUP BY o2.subject HAVING COUNT(DISTINCT o2.session) >= 2) per_sub) >= 4
+      AND text_match('decoding | block design | blocked design | mvpa | multivariate pattern | category | categories')
+      GROUP BY d.id
+    same_shape:
+      - question: EEG datasets with an oddball task, at least 10 subjects and two or more sessions per subject
+        sql: >-
+          SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+          WHERE (SELECT COUNT(*) FROM (SELECT o2.subject FROM bids_objects o2 WHERE o2.dataset_id = d.id
+          AND o2.suffix = 'eeg' AND o2.subject IS NOT NULL
+          GROUP BY o2.subject HAVING COUNT(DISTINCT o2.session) >= 2) per_sub) >= 10
+          AND text_match('oddball')
+          GROUP BY d.id
+    partial:
+      - question: fMRI datasets with several sessions per subject
+        sql: >-
+          SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+          WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.suffix = 'fmri_bold'
+          AND o2.subject IS NOT NULL GROUP BY o2.subject HAVING COUNT(DISTINCT o2.session) >= 2)
+          GROUP BY d.id
+
+  - id: qf21_low_field_paired_3t
+    question: low-field MRI (below 1T) paired with scans of the same people at 3T or higher
+    # Gold (judged): MRI below 1 T and at 3 T or above of the same participants.
+    reference_sql: >-
+      SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+      WHERE EXISTS (SELECT 1 FROM bids_objects o_low WHERE o_low.dataset_id = d.id AND o_low.subject IS NOT NULL
+      AND (o_low.other_entities->>'MagneticFieldStrength')::float < 1.0
+      AND EXISTS (SELECT 1 FROM bids_objects o_high WHERE o_high.dataset_id = d.id AND o_high.subject = o_low.subject
+      AND (o_high.other_entities->>'MagneticFieldStrength')::float >= 3.0))
+      GROUP BY d.id
+    same_shape:
+      - question: MRI at 1.5 tesla and at 7 tesla of the same participants
+        sql: >-
+          SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+          WHERE EXISTS (SELECT 1 FROM bids_objects o_a WHERE o_a.dataset_id = d.id AND o_a.subject IS NOT NULL
+          AND (o_a.other_entities->>'MagneticFieldStrength')::float BETWEEN 1.4 AND 1.6
+          AND EXISTS (SELECT 1 FROM bids_objects o_b WHERE o_b.dataset_id = d.id AND o_b.subject = o_a.subject
+          AND (o_b.other_entities->>'MagneticFieldStrength')::float >= 6.9))
+          GROUP BY d.id
+    partial:
+      - question: MRI datasets acquired at 7 tesla
+        sql: >-
+          SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+          WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id
+          AND (o2.other_entities->>'MagneticFieldStrength')::float >= 6.9)
+          GROUP BY d.id
+
+  - id: qf27_7t_rest_fmri_mprage
+    question: 7-tesla resting state fMRI of human subjects with anatomical images acquired using MP-RAGE, not MP2-RAGE
+    # Gold (judged): resting BOLD at 7 T and a T1w acquired with MPRAGE, not
+    # MP2RAGE. The sequence is in the acq- label or the sidecar, if anywhere.
+    reference_sql: >-
+      SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+      WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.suffix = 'fmri_bold'
+      AND o2.filename ~* 'task-[a-z0-9]*rest' AND (o2.other_entities->>'MagneticFieldStrength')::float >= 6.5)
+      AND EXISTS (SELECT 1 FROM bids_objects o3 WHERE o3.dataset_id = d.id AND o3.suffix = 't1_weighted_mri'
+      AND (o3.filename ~* 'mp-?rage' OR o3.other_entities->>'PulseSequenceDetails' ~* 'mp-?rage|tfl3d'
+      OR o3.other_entities->>'SequenceName' ~* 'tfl3d')
+      AND o3.filename !~* 'mp2-?rage' AND COALESCE(o3.other_entities->>'PulseSequenceDetails', '') !~* 'mp2-?rage')
+      GROUP BY d.id
+    same_shape:
+      - question: 3-tesla task fMRI with anatomical images acquired using MP2RAGE, not MPRAGE
+        sql: >-
+          SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+          WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.suffix = 'fmri_bold'
+          AND o2.filename !~* 'task-[a-z0-9]*rest' AND (o2.other_entities->>'MagneticFieldStrength')::float BETWEEN 2.8 AND 3.2)
+          AND EXISTS (SELECT 1 FROM bids_objects o3 WHERE o3.dataset_id = d.id
+          AND (o3.filename ~* 'mp2-?rage' OR o3.other_entities->>'PulseSequenceDetails' ~* 'mp2-?rage'))
+          GROUP BY d.id
+    partial:
+      - question: resting-state fMRI acquired at 7 tesla
+        sql: >-
+          SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+          WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.suffix = 'fmri_bold'
+          AND o2.filename ~* 'task-[a-z0-9]*rest' AND (o2.other_entities->>'MagneticFieldStrength')::float >= 6.5)
+          GROUP BY d.id
+
+  - id: qf32_connectomes_consciousness
+    question: functional connectivity networks (adjacency matrices or .graphml) related to consciousness research such as disorders of consciousness, sleep or mindfulness meditation
+    # Gold (judged): shared connectivity matrices from a study of a state of
+    # consciousness (DoC, sleep, anaesthesia, psychedelics, meditation).
+    # Nothing in the tables says "connectivity matrix": text only.
+    reference_sql: >-
+      SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+      WHERE text_match('disorders of consciousness | consciousness | sleep | anesthesia | anaesthesia | sedation | propofol | psychedelic | meditation')
+      AND text_match('connectivity | connectome | adjacency | graphml')
+      GROUP BY d.id
+    same_shape:
+      - question: structural connectivity matrices from studies of ageing or dementia
+        sql: >-
+          SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+          WHERE text_match('ageing | aging | dementia | alzheimer')
+          AND text_match('connectivity | connectome | adjacency | tractography')
+          GROUP BY d.id
+    partial:
+      - question: EEG recorded during sleep
+        sql: >-
+          SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+          WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.suffix = 'eeg')
+          AND text_match('sleep')
+          GROUP BY d.id
+
+  - id: qf34_mri_redistributable
+    question: MRI images that are legally open source so that I can redistribute them without copyright restrictions
+    # Gold rule: MRI under a public-domain dedication (CC0, PDDL; spec.py
+    # OPEN_LICENCE). The licence field is free text ("CCO", "PD", long PDDL texts).
+    reference_sql: >-
+      SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+      WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id
+      AND o2.datatype IN ('anatomical_mri', 'functional_mri', 'diffusion_mri', 'field_maps', 'perfusion_asl'))
+      AND (d.license ~* '^\s*(cc0|cco|pddl|ppdl|pd\M|public domain)' OR d.license ~* 'public domain dedication')
+      GROUP BY d.id
+    same_shape:
+      - question: EEG recordings in the public domain that anyone may share
+        sql: >-
+          SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+          WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.datatype = 'electroencephalography')
+          AND (d.license ~* '^\s*(cc0|cco|pddl|ppdl|pd\M|public domain)' OR d.license ~* 'public domain dedication')
+          GROUP BY d.id
+    partial:
+      - question: datasets under a Creative Commons attribution licence
+        sql: >-
+          SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+          WHERE d.license ~* 'cc[- ]?by|creative commons attribution'
+          GROUP BY d.id
+
+  - id: qf40_mri_ct_paired
+    question: paired MRI and CT images of the same subjects with a clear licence
+    # Gold (judged): CT and MRI of the same subjects are both shared.
+    reference_sql: >-
+      SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+      WHERE EXISTS (SELECT 1 FROM bids_objects o_ct WHERE o_ct.dataset_id = d.id AND o_ct.subject IS NOT NULL
+      AND o_ct.suffix = 'ct_scan'
+      AND EXISTS (SELECT 1 FROM bids_objects o_mr WHERE o_mr.dataset_id = d.id AND o_mr.subject = o_ct.subject
+      AND o_mr.datatype IN ('anatomical_mri', 'functional_mri', 'diffusion_mri')))
+      AND COALESCE(TRIM(d.license), '') <> ''
+      GROUP BY d.id
+    same_shape:
+      - question: PET and MRI of the same participants
+        sql: >-
+          SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+          WHERE EXISTS (SELECT 1 FROM bids_objects o_pet WHERE o_pet.dataset_id = d.id AND o_pet.subject IS NOT NULL
+          AND o_pet.datatype = 'positron_emission_tomography'
+          AND EXISTS (SELECT 1 FROM bids_objects o_mr WHERE o_mr.dataset_id = d.id AND o_mr.subject = o_pet.subject
+          AND o_mr.datatype IN ('anatomical_mri', 'functional_mri', 'diffusion_mri')))
+          GROUP BY d.id
+    partial:
+      - question: datasets with CT scans
+        sql: >-
+          SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+          WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.suffix = 'ct_scan')
+          GROUP BY d.id
+
+  - id: qx09_female_only
+    question: datasets with only female participants
+    # Gold rule (with judged additions): every participant recorded as female.
+    # An unrecorded sex is the empty string.
+    reference_sql: >-
+      SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+      WHERE EXISTS (SELECT 1 FROM bids_participants p2 WHERE p2.dataset_id = d.id AND p2.sex = 'female')
+      AND NOT EXISTS (SELECT 1 FROM bids_participants p3 WHERE p3.dataset_id = d.id
+      AND (p3.sex IS NULL OR p3.sex <> 'female'))
+      GROUP BY d.id
+    same_shape:
+      - question: datasets in which every participant is male
+        sql: >-
+          SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+          WHERE EXISTS (SELECT 1 FROM bids_participants p2 WHERE p2.dataset_id = d.id AND p2.sex = 'male')
+          AND NOT EXISTS (SELECT 1 FROM bids_participants p3 WHERE p3.dataset_id = d.id
+          AND (p3.sex IS NULL OR p3.sex <> 'male'))
+          GROUP BY d.id
+    partial:
+      - question: datasets that include female participants
+        sql: >-
+          SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+          WHERE EXISTS (SELECT 1 FROM bids_participants p2 WHERE p2.dataset_id = d.id AND p2.sex = 'female')
+          GROUP BY d.id
+
+  - id: qx11_bids_filename
+    question: datasets containing files that end in _desc-preproc_bold.nii.gz
+    # Gold rule: a file name ending in _desc-preproc_bold.nii.gz.
+    reference_sql: >-
+      SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+      WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id
+      AND o2.filename LIKE '%\_desc-preproc\_bold.nii.gz')
+      GROUP BY d.id
+    same_shape:
+      - question: datasets containing files that end in _space-MNI152NLin2009cAsym_T1w.nii.gz
+        sql: >-
+          SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+          WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id
+          AND o2.filename LIKE '%\_space-MNI152NLin2009cAsym\_T1w.nii.gz')
+          GROUP BY d.id
+    partial:
+      - question: datasets with BOLD files
+        sql: >-
+          SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+          WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.suffix = 'fmri_bold')
+          GROUP BY d.id
+
+  - id: qp01_t1w_and_bold_per_subject
+    question: datasets where every subject has at least one T1w and one BOLD run
+    # Gold rule: every subject has a T1w image and a BOLD run.
+    reference_sql: >-
+      SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+      WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.subject IS NOT NULL)
+      AND NOT EXISTS (SELECT 1 FROM bids_objects o_sub WHERE o_sub.dataset_id = d.id AND o_sub.subject IS NOT NULL
+      AND (NOT EXISTS (SELECT 1 FROM bids_objects o_t1 WHERE o_t1.dataset_id = d.id AND o_t1.subject = o_sub.subject
+      AND o_t1.suffix = 't1_weighted_mri')
+      OR NOT EXISTS (SELECT 1 FROM bids_objects o_bold WHERE o_bold.dataset_id = d.id AND o_bold.subject = o_sub.subject
+      AND o_bold.suffix = 'fmri_bold')))
+      GROUP BY d.id
+    same_shape:
+      - question: datasets where every subject has at least one T1w and one diffusion scan
+        sql: >-
+          SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+          WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.subject IS NOT NULL)
+          AND NOT EXISTS (SELECT 1 FROM bids_objects o_sub WHERE o_sub.dataset_id = d.id AND o_sub.subject IS NOT NULL
+          AND (NOT EXISTS (SELECT 1 FROM bids_objects o_t1 WHERE o_t1.dataset_id = d.id AND o_t1.subject = o_sub.subject
+          AND o_t1.suffix = 't1_weighted_mri')
+          OR NOT EXISTS (SELECT 1 FROM bids_objects o_dwi WHERE o_dwi.dataset_id = d.id AND o_dwi.subject = o_sub.subject
+          AND o_dwi.datatype = 'diffusion_mri')))
+          GROUP BY d.id
+    partial:
+      - question: datasets with both T1w images and BOLD runs
+        sql: >-
+          SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+          WHERE EXISTS (SELECT 1 FROM bids_objects o_t1 WHERE o_t1.dataset_id = d.id AND o_t1.suffix = 't1_weighted_mri')
+          AND EXISTS (SELECT 1 FROM bids_objects o_bold WHERE o_bold.dataset_id = d.id AND o_bold.suffix = 'fmri_bold')
+          GROUP BY d.id
+
+  - id: qp05_rest_epi_t1w_same_session_tr
+    question: resting state collections with more than 12 subjects, each with an EPI and a T1w in the same session, EPI TR above 1.5 s and voxels smaller than 4.1 mm
+    # Gold rule: resting BOLD with a TR above 1.5 s, and more than 12 subjects
+    # with a BOLD run and a T1w in the same session (voxel size is not recorded).
+    reference_sql: >-
+      SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+      WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.suffix = 'fmri_bold'
+      AND o2.filename ~* 'task-[a-z0-9]*rest' AND (o2.other_entities->>'RepetitionTime')::float > 1.5)
+      AND (SELECT COUNT(DISTINCT o_t1.subject) FROM bids_objects o_t1 WHERE o_t1.dataset_id = d.id
+      AND o_t1.subject IS NOT NULL AND o_t1.suffix = 't1_weighted_mri'
+      AND EXISTS (SELECT 1 FROM bids_objects o_bold WHERE o_bold.dataset_id = d.id AND o_bold.subject = o_t1.subject
+      AND COALESCE(o_bold.session, '') = COALESCE(o_t1.session, '') AND o_bold.suffix = 'fmri_bold')) > 12
+      GROUP BY d.id
+    same_shape:
+      - question: task fMRI with more than 20 subjects, each with a BOLD run and a T2w in the same session, TR below 2 s
+        sql: >-
+          SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+          WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.suffix = 'fmri_bold'
+          AND o2.filename !~* 'task-[a-z0-9]*rest' AND (o2.other_entities->>'RepetitionTime')::float < 2.0)
+          AND (SELECT COUNT(DISTINCT o_t2.subject) FROM bids_objects o_t2 WHERE o_t2.dataset_id = d.id
+          AND o_t2.subject IS NOT NULL AND o_t2.suffix = 't2_weighted_mri'
+          AND EXISTS (SELECT 1 FROM bids_objects o_bold WHERE o_bold.dataset_id = d.id AND o_bold.subject = o_t2.subject
+          AND COALESCE(o_bold.session, '') = COALESCE(o_t2.session, '') AND o_bold.suffix = 'fmri_bold')) > 20
+          GROUP BY d.id
+    partial:
+      - question: resting-state fMRI with a TR above 1.5 seconds
+        sql: >-
+          SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+          WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.suffix = 'fmri_bold'
+          AND o2.filename ~* 'task-[a-z0-9]*rest' AND (o2.other_entities->>'RepetitionTime')::float > 1.5)
+          GROUP BY d.id
+
+  - id: qp14_eeg_200hz_redistributable
+    question: EEG datasets sampled at 200 Hz or higher under a licence that allows redistributing converted copies
+    # Gold rule: EEG sampled at 200 Hz or more under CC0, PDDL, CC-BY or CC-BY-SA.
+    reference_sql: >-
+      SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+      WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.suffix = 'eeg'
+      AND (o2.other_entities->>'SamplingFrequency')::float >= 200)
+      AND (d.license ~* '^\s*(cc0|cco|pddl|ppdl|pd\M|public domain)' OR d.license ~* 'public domain dedication'
+      OR d.license ~* 'cc[- ]?by|creative commons attribution')
+      GROUP BY d.id
+    same_shape:
+      - question: MEG datasets sampled at 1000 Hz or more under a public-domain licence
+        sql: >-
+          SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+          WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.datatype = 'magnetoencephalography'
+          AND (o2.other_entities->>'SamplingFrequency')::float >= 1000)
+          AND (d.license ~* '^\s*(cc0|cco|pddl|ppdl|pd\M|public domain)' OR d.license ~* 'public domain dedication')
+          GROUP BY d.id
+    partial:
+      - question: EEG recordings sampled at 500 Hz or more
+        sql: >-
+          SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
+          WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.suffix = 'eeg'
+          AND (o2.other_entities->>'SamplingFrequency')::float >= 500)
+          GROUP BY d.id
