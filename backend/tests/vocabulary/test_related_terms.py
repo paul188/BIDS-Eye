@@ -126,6 +126,12 @@ def test_every_field_with_links_has_relatives(field: str, code: str, relative: s
     assert relative in found and code not in found and len(found) <= MAX_RELATIVES
 
 
+def test_no_relatives_from_a_grandparent() -> None:
+    # type_1_diabetes is alone in diabetes_spectrum; physical_health above it
+    # holds overweight and fibromyalgia, which are no relatives.
+    assert relatives("diagnosis", "type_1_diabetes") == []
+
+
 def test_fields_without_links_and_unknown_codes() -> None:
     assert relatives("sex", "female") == []
     assert relatives("diagnosis", "no_such_code") == []

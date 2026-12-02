@@ -367,30 +367,29 @@ def _codes_under(category: str, key: str) -> List[str]:
 def relatives(category: str, code: str, limit: int = MAX_RELATIVES) -> List[str]:
     """The codes that share the nearest parent of *code* in *category*, itself excluded.
 
-    The nearest parent is the one with the fewest codes below it that holds
-    some other code: Alzheimer's disease has "degenerative dementia" (4 codes)
-    and "neurodegenerative" (11); its relatives are the dementias. A parent
-    with only the code itself is passed for its own parents. [] when the
-    nearest parent holds more than *limit* codes, or the field has no links.
+    The nearest parent is the direct parent with the fewest codes below it
+    that holds some other code: Alzheimer's disease has "degenerative
+    dementia" (4 codes) and "neurodegenerative" (11); its relatives are the
+    dementias. Grandparents are never used: type 1 diabetes is alone in its
+    group, and the group above ("physical health") would have made
+    overweight and fibromyalgia its relatives. [] when no direct parent holds
+    another code, when the nearest one holds more than *limit* codes, or when
+    the field has no links.
     """
     key_of, parents, _ = _tree(category)
     key = key_of.get(code)
     if key is None:
         return []
-    level = list(parents.get(key, []))
-    seen = set(level) | {key}
-    while level:
-        groups = [(p, [c for c in _codes_under(category, p) if c != code]) for p in level]
-        groups = [(p, codes) for p, codes in groups if codes]
-        if groups:
-            smallest = min(len(codes) for _, codes in groups)
-            if smallest > limit:
-                return []
-            out: List[str] = []
-            for _, codes in groups:
-                if len(codes) == smallest:
-                    out.extend(c for c in codes if c not in out)
-            return out
-        level = [g for p in level for g in parents.get(p, []) if g not in seen]
-        seen.update(level)
-    return []
+    groups = [(p, [c for c in _codes_under(category, p) if c != code])
+              for p in parents.get(key, [])]
+    groups = [(p, codes) for p, codes in groups if codes]
+    if not groups:
+        return []
+    smallest = min(len(codes) for _, codes in groups)
+    if smallest > limit:
+        return []
+    out: List[str] = []
+    for _, codes in groups:
+        if len(codes) == smallest:
+            out.extend(c for c in codes if c not in out)
+    return out
