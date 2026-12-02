@@ -26,7 +26,7 @@ NOT_CHECKED = {
     "qf29": "The 30 trials and the randomisation named in the request are not checked.",
     "qf34": "Datasets without a recorded licence are unsure.",
     "qf39": "A healthy adult sample of 10 or more without recorded sex counts as including men.",
-    "qf41": "An electrodes file whose origin is not stated counts as partial (template or measured unknown).",
+    "qf41": "Electrodes files are compared across up to 4 subjects (pipeline/tools/electrode_origin.py): equal coordinates are a template. Measured positions found that way are not yet relevant (separate review); files that cannot be compared stay partial.",
     "qf44": "The threshold of 50 subjects is ours; the request names none.",
     "qp02": "Where no ages are recorded and the text never mentions children, adults are presumed (source 'presumed' in judgments.jsonl). 'Healthy' rests on diagnoses, uploader labels or the absence of any clinical term.",
     "qp03": "Datasets without recorded ages whose text mentions children are unsure.",
@@ -34,7 +34,7 @@ NOT_CHECKED = {
     "qp05": "Voxel size and number of volumes are not recorded and are not checked.",
     "qp10": "Whether the publication reports group-level activation is not checked.",
     "qp12": "Not scored: 'normative database' implies a size and curation the request does not define.",
-    "qp13": "The partially relevant class (any event-related EEG experiment) is listed only for the datasets that were judged.",
+    "qp13": "The partially relevant class is listed only for the datasets that were judged.",
     "qp14": "Datasets without a recorded licence are unsure.",
     "qx08": "Electrode type comes from the channel types of three subjects per dataset where the README is silent.",
     "qx09": "Sex not recorded counts as not relevant; numeric sex codes are not trusted without text.",
@@ -145,7 +145,7 @@ def main():
     keep = ["lib.py", "spec.py", "build_pools.py", "cards.py", "population.py", "assemble.py", "export_gold.py",
             "fetch_on.py", "fetch_trees.py", "walk_preproc.py", "channel_types.py", "onsearch.py",
             "JUDGE_INSTRUCTIONS.md", "POPULATION_INSTRUCTIONS.md", "corrections.jsonl", "population_rules.json", "channel_types.json",
-            "desc_preproc_bold.json"]
+            "desc_preproc_bold.json", "electrode_origin.json", "qf07_event_design.json"]
     keep += [os.path.basename(p) for p in glob.glob(f"{G}/f*.sql")]
     for name in keep:
         if os.path.exists(f"{G}/{name}"):
