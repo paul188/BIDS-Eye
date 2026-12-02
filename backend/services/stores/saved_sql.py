@@ -109,7 +109,7 @@ _VERSION_FILES = (
     _BACKEND / "config" / "settings.py",
 )
 _VERSION_SETTINGS = ("UNCERTAIN_TIER", "UNCERTAIN_POSSIBLE", "UNCERTAIN_MAX_UNSURE",
-                     "TEXT_SEARCH_PAPERS", "TEXT_SEARCH_EXACT")
+                     "TEXT_SEARCH_PAPERS", "TEXT_SEARCH_EXACT", "SQL_EXAMPLES")
 _version: Optional[str] = None
 
 

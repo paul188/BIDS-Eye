@@ -9,8 +9,11 @@ import pytest
 
 pytest.importorskip("sqlglot")
 
-from services.evidence.base import PieceOfEvidence, Source, SourceGroup, Strength, UncertainEvidence  # noqa: E402
+from services.evidence.base import PieceOfEvidence, Source, SourceGroup, Strength  # noqa: E402
 from services.evidence.confirmed import ConfirmedEvidence  # noqa: E402
+from services.evidence.contradicted import ContradictedEvidence  # noqa: E402
+from services.evidence.possible import PossibleNotRecordedEvidence  # noqa: E402
+from services.evidence.probable import ProbableEvidence  # noqa: E402
 from services.uncertain import classify  # noqa: E402  (loads every kind of evidence)
 
 GROUPS = {
@@ -39,11 +42,24 @@ def test_every_source_is_listed_once() -> None:
     assert set(GROUPS) == set(SourceGroup)
 
 
-def test_every_kind_has_a_family() -> None:
-    """reason() is declared by the two families, not by PieceOfEvidence:
-    a kind outside both would have no card text to implement."""
-    families = (ConfirmedEvidence, UncertainEvidence)
-    assert {kind for kind in _kinds() if not issubclass(kind, families)} == set()
+FAMILIES = {
+    ConfirmedEvidence: Strength.CONFIRMED,
+    ProbableEvidence: Strength.PROBABLE,
+    PossibleNotRecordedEvidence: Strength.POSSIBLE,
+    ContradictedEvidence: Strength.CONTRADICTED,
+}
+
+
+def test_every_kind_has_one_family_and_its_strength() -> None:
+    """Each strength has one base class, which declares the card text
+    (reason()) of its kinds. A kind outside them, or with another strength
+    than its base, would be read wrongly by ClauseEvidence."""
+    for kind in _kinds():
+        if kind in FAMILIES:
+            continue
+        families = [family for family in FAMILIES if issubclass(kind, family)]
+        assert len(families) == 1, kind
+        assert _default(kind, "strength") == FAMILIES[families[0]], kind
 
 
 @pytest.mark.parametrize("group, source", [(g, s) for g, sources in GROUPS.items() for s in sorted(sources)])

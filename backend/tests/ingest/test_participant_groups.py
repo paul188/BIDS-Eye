@@ -36,7 +36,7 @@ def _rows(column, values):
     ("PD", "parkinsons_disease"),
     ("CTL", "healthy_control"),
     ("Mild AD", "alzheimers_disease"),
-    ("First Episode Psychosis", "schizophrenia"),
+    ("First Episode Psychosis", "first_episode_psychosis"),
     ("participants with ADHD", "adhd"),
     ("Healthy control participants", "healthy_control"),
 ])

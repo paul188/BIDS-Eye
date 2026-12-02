@@ -70,3 +70,29 @@ def entity_condition(term: str, objects_table: str = "bids_objects") -> Optional
         return None
     label = match.group("label").lower()
     return rows.exists(objects_table, "o2", "d", f"LOWER(o2.other_entities->>'{name}') = '{label}'")
+
+
+# File types a term can end in to name files ("_desc-preproc_bold.nii.gz").
+_EXTENSIONS = (".nii.gz", ".nii", ".tsv.gz", ".tsv", ".json", ".edf", ".bdf", ".set", ".fdt",
+               ".fif", ".vhdr", ".vmrk", ".eeg", ".gii", ".bval", ".bvec", ".snirf", ".mat")
+_FILE_NAME_RE = re.compile(r"[A-Za-z0-9_.-]+")
+
+
+def file_ending_condition(term: str, objects_table: str = "bids_objects") -> Optional[str]:
+    """An EXISTS on the files whose name ends in *term*, or None.
+
+    "datasets containing files that end in _desc-preproc_bold.nii.gz" was
+    searched as the text 'desc-preproc-bold-nii-gz' and found none of the 3
+    datasets that have such files (gold request qx11, 2026-12-02); their paths
+    end in it. A bare extension (".nii.gz") is a file format, not a name, and
+    is left to the extension column. Compared without case.
+    """
+    ending = term.strip()
+    lower = ending.lower()
+    if not _FILE_NAME_RE.fullmatch(ending):
+        return None
+    extension = next((e for e in _EXTENSIONS if lower.endswith(e)), None)
+    if extension is None or len(lower) == len(extension):
+        return None
+    return rows.exists(objects_table, "o2", "d",
+                       f"LOWER(RIGHT(o2.path, {len(lower)})) = '{lower}'")

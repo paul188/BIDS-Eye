@@ -29,6 +29,10 @@ class Switch(str, Enum):
     RERANK_ENABLED = "RERANK_ENABLED"
     # Answer a repeated question with its stored translation (stores/saved_sql.py).
     INTERPRETATION_CACHE = "INTERPRETATION_CACHE"
+    # Show the SQL model example queries (translate/prompt/examples.py). Off: with
+    # gemini-2.5-flash they did not help and poor picks broke queries
+    # (benchmarks/demand/sql_examples, 2026-12-02); kept for other models.
+    SQL_EXAMPLES = "SQL_EXAMPLES"
 
     def __str__(self) -> str:
         # The value, on every Python version (format() of a str enum changed in 3.11).

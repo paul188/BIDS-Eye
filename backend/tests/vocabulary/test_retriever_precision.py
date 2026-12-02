@@ -82,7 +82,6 @@ def test_possessive_variant_is_tried_for_exact_match() -> None:
         ("Rett syndrome", "rett_syndrome"),
         ("conduct disorder", "conduct_disorder"),   # used to give unipolar_depression ("disorder")
         ("cerebral palsy", "cerebral_palsy"),       # used to give ALS ("als" inside "palsy")
-        ("phobia", "phobic_disorders"),             # used to give panic_disorder ("agoraphobia")
     ],
 )
 def test_no_curated_code_of_another_disease(term: str, official: str) -> None:
@@ -91,6 +90,12 @@ def test_no_curated_code_of_another_disease(term: str, official: str) -> None:
     # official concept (backend/vocabulary/reference_vocabulary.py, MeSH), whose code no
     # participant row carries; the diagnosis line then searches its terms.
     assert _resolve_yaml_term("diagnosis", term) == [official]
+
+
+def test_phobia_is_its_own_concept() -> None:
+    # Used to give panic_disorder ("agoraphobia"), then the MeSH concept;
+    # curated since 2026-12-02 (catalogue texts mention phobias).
+    assert _resolve_yaml_term("diagnosis", "phobia") == ["specific_phobia"]
 
 
 def test_abbreviation_label_must_match_a_whole_word() -> None:
@@ -315,6 +320,14 @@ def test_apt_is_the_scan_type(term: str) -> None:
     assert _resolve_yaml_term("suffix", term) == ["apt"]
     if retriever.is_shorthand(term):
         assert _resolve_yaml_term("task", term) == []
+
+
+def test_epi_is_the_bold_run_as_well_as_the_field_map() -> None:
+    # "each with an EPI and a T1w, EPI TR above 1.5 s" (gold request qp05)
+    # asked only for EPI field maps, through the BIDS suffix "epi" (2026-12-02).
+    assert set(_resolve_yaml_term("suffix", "EPI")) == {"fmri_bold", "epi_field_map"}
+    assert _resolve_yaml_term("suffix", "EPI runs") == ["fmri_bold"]
+    assert _resolve_yaml_term("suffix", "EPI field map") == ["epi_field_map"]
 
 
 @pytest.mark.parametrize("term", ["EUPD", "emotionally unstable personality disorder"])

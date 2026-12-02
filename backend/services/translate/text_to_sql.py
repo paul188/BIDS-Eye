@@ -42,6 +42,7 @@ from services.translate.prompt import examples as _examples  # noqa: E402
 from services.translate.prompt import instructions as _instructions  # noqa: E402
 from services.translate.prompt import schema_ddl as _schema_ddl  # noqa: E402
 from services.schema.tables import datasets as _datasets  # noqa: E402
+from services.switches import Switch  # noqa: E402
 from services.translate.participant_query_compiler import (  # noqa: E402
     compile_plan as _compile_plan,
 )
@@ -151,9 +152,11 @@ def _run_local(question: str) -> TextToSQLResult:
         # One line per search: which plans the compiler declines, and why,
         # shows what to support next.
         log.info("SQL path: model (compiler declined: %s)", compiled.reason)
-        families = _example_families.plan_families(plan)
-        examples = _examples.pick_examples(_examples.FEW_SHOT_POOL, families, n=5, seed=question,
-                                           resolved_codes=resolved_codes)
+        examples: List[dict] = []
+        if Switch.SQL_EXAMPLES.is_on():
+            families = _example_families.plan_families(plan)
+            examples = _examples.pick_examples(_examples.FEW_SHOT_POOL, families, n=5, seed=question,
+                                               resolved_codes=resolved_codes)
         if examples:
             log.info("Injecting %d few-shot examples for families %s (resolved codes: %s)",
                      len(examples), families,

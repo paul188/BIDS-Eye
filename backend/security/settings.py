@@ -2,9 +2,9 @@
 security/settings.py
 --------------------
 The sign-in settings, checked: what config.settings.Settings.sign_in()
-returns. security/middleware.py checks them once at startup and keeps them in
-app.state.auth_settings. A missing or contradictory value stops the app from
-starting.
+returns. security/middleware.py checks them once at startup, so a missing or
+contradictory value stops the app from starting; routers/auth.py asks again at
+each sign-in.
 """
 from __future__ import annotations
 

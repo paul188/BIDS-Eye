@@ -171,3 +171,11 @@ def test_the_schema_shows_the_species_conditions_the_planner_line_carries() -> N
 
 def test_the_schema_without_the_species_column_has_no_species_condition() -> None:
     assert "d.species" not in schema_ddl.build_schema_ddl(())
+
+
+def test_same_session_is_compared_null_safe() -> None:
+    # The model wrote x.session = s.session, which drops every dataset without
+    # sessions (session NULL): gold request qp05 lost most of its answers (2026-12-02).
+    ddl = schema_ddl.build_schema_ddl(())
+    assert "IS NOT DISTINCT FROM s.session" in ddl
+    assert re.search(r"session\s+TEXT,?\s+-- NULL in datasets without sessions", ddl)
