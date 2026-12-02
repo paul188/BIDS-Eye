@@ -380,8 +380,15 @@ def relatives(category: str, code: str, limit: int = MAX_RELATIVES) -> List[str]
     key = key_of.get(code)
     if key is None:
         return []
-    groups = [(p, [c for c in _codes_under(category, p) if c != code])
-              for p in parents.get(key, [])]
+    found = _tree_relatives(category, code, key, parents.get(key, []), limit)
+    if not found and category == "task":
+        found = _construct_relatives(code, limit)
+    return found
+
+
+def _tree_relatives(category: str, code: str, key: str, direct: List[str], limit: int) -> List[str]:
+    """relatives() from the KINDOF links of value_mappings.yaml."""
+    groups = [(p, [c for c in _codes_under(category, p) if c != code]) for p in direct]
     groups = [(p, codes) for p, codes in groups if codes]
     if not groups:
         return []
@@ -392,4 +399,42 @@ def relatives(category: str, code: str, limit: int = MAX_RELATIVES) -> List[str]
     for _, codes in groups:
         if len(codes) == smallest:
             out.extend(c for c in codes if c not in out)
+    return out
+
+
+@lru_cache(maxsize=1)
+def _constructs_of_tasks() -> Dict[str, List[str]]:
+    """task code → the Cognitive Atlas constructs it measures (measures_db reversed)."""
+    try:
+        from yaml_to_llamaindex import measures_db
+    except ImportError:
+        return {}
+    out: Dict[str, List[str]] = {}
+    for construct, tasks in measures_db.items():
+        for task in tasks:
+            out.setdefault(task, []).append(construct)
+    return out
+
+
+def _construct_relatives(code: str, limit: int) -> List[str]:
+    """The other tasks that measure the most specific construct *code* measures.
+
+    The task tree is shallow: most tasks sit in groups of 100 and more
+    ("sensory and perception"). The Cognitive Atlas says what a task measures:
+    the n-back measures working-memory updating, and so do five other tasks.
+    The construct with the fewest other tasks wins; ties are joined.
+    """
+    from yaml_to_llamaindex import measures_db
+    groups = [[t for t in measures_db.get(c, []) if t != code]
+              for c in _constructs_of_tasks().get(code, [])]
+    groups = [g for g in groups if g]
+    if not groups:
+        return []
+    smallest = min(len(g) for g in groups)
+    if smallest > limit:
+        return []
+    out: List[str] = []
+    for g in groups:
+        if len(g) == smallest:
+            out.extend(t for t in g if t not in out)
     return out

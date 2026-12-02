@@ -144,3 +144,11 @@ def test_psychosis_group() -> None:
     assert {"schizoaffective_disorder", "first_episode_psychosis",
             "clinical_high_risk_psychosis"} <= set(found)
     assert "eating_disorder" not in found and "depression" not in found
+
+
+def test_task_relatives_from_the_construct_it_measures() -> None:
+    # The task tree is flat (n-back sits among 31 working-memory tasks and
+    # more); the Cognitive Atlas construct is narrower.
+    found = relatives("task", "n_back_working_memory")
+    assert found and "n_back_working_memory" not in found and len(found) <= MAX_RELATIVES
+    assert relatives("task", "go_no_go_a")
