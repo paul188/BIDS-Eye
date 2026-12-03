@@ -127,7 +127,13 @@ If you prefer Docker, use the repository's compose setup instead of running the 
 
 Users sign in with GitHub. The backend refuses to start until `.env` (see [`.env.example`](./.env.example)) has
 `SESSION_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and one of `GITHUB_ORG=<org>` (members only) or
-`ALLOW_ANY_GITHUB_USER=true` (every GitHub account).
+`ALLOW_ANY_GITHUB_USER=true` (every GitHub account). The sign-in asks GitHub for the `read:org` scope only with
+`GITHUB_ORG`; otherwise it asks for no scope (public profile only).
+
+With `GUEST_SEARCH=true`, searching and paging also work without signing in, and the site opens on the search page.
+Guests get the signed-in limits counted per network address, plus a daily cap for all guests together
+(`GUEST_DAILY_SEARCH_LIMIT_ALL`, 300; [`backend/security/rate_limits.py`](./backend/security/rate_limits.py)).
+Search history stays sign-in only.
 
 The session is a signed cookie; the server keeps no list of sessions. What follows from that:
 

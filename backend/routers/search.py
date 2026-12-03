@@ -6,7 +6,8 @@ the first page of matching datasets and a ``query_id``; GET /query/{query_id}
 fetches further pages of that query. The search itself is services/search/search.py,
 the further pages services/search/pagination.py;
 this module does the HTTP side: authentication, rate limits, and saving the
-answer for a user who turned their history on
+answer for a user who turned their history on. Both routes are open to guests
+when GUEST_SEARCH is on (security/middleware.py, GUEST_API_PATHS)
 (services/stores/search_history.py). A busy or expired search raises a
 DomainError (exceptions/domain.py), which main.py answers; nothing here
 catches it.
@@ -43,7 +44,7 @@ async def query_datasets(
 
     The search itself does not know who asked. Only here, and only for a user
     who turned their history on, is the answer saved under their account;
-    ``history_id`` then names the saved entry.
+    ``history_id`` then names the saved entry. A guest has none.
     """
     answer = await search.ask(session, body.question)
     history_id = await search_history.record(session, github_id, body.question, answer)
