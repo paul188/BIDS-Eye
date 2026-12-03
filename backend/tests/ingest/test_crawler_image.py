@@ -29,6 +29,7 @@ import post_crawl
 assert post_crawl._descriptions_available(), "dataset descriptions would be skipped"
 assert post_crawl._backend_services_available(), "word forms would be skipped"
 assert post_crawl._sidecar_values_available(), "sidecar values would be skipped"
+assert post_crawl._subject_recordings_available(), "subject recordings would be skipped"
 assert post_crawl._profiles_available(), "README profiles would be skipped"
 from remote import participant_codes, participant_groups
 participant_codes._vocabulary_file()
