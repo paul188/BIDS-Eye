@@ -1,6 +1,7 @@
 # Plan: what each participant was recorded with, and for how long
 
-Status on 2026-12-02: step 1 in progress (branch sidecar-recording-keys).
+Status on 2026-12-03: step 1 live (#144, #149); step 2 started (table and
+its filling on branch recording-duration).
 
 ## Goal
 
@@ -193,11 +194,17 @@ unchanged. On a local copy of 80% of production's files: 120k rows, 17 MB,
 
 ### 2. Per-participant table and recording criteria (main work)
 
-- [ ] Alembic migration: `bids_subject_recordings` + indexes.
-- [ ] `dataset_facets.py`: fill it (one recording counted once, lengths from
-      RecordingDuration / AcquisitionDuration), include it in `check()` and
-      the startup check.
-- [ ] Check the `participant_id` ↔ `subject` join on production.
+- [x] Alembic migration: `bids_subject_recordings` + indexes (0011, branch
+      `recording-duration`).
+- [x] Fill it after each crawl (`services/schema/subject_recordings.py`,
+      post_crawl step `recordings`, next to `sidecar_values`): one recording
+      counted once, length from RecordingDuration only. Not yet: the
+      `settings` column, AcquisitionDuration (for fMRI it is the length of
+      one volume in sparse designs, not of the run), `check()` and the
+      startup check.
+- [x] Check the `participant_id` ↔ `subject` join on production
+      (2026-12-03): 67,263 of 84,143 (dataset, subject) pairs have a
+      participant row; 2,147 participant_ids lack the `sub-` prefix.
 - [ ] `plan.py`: `RecordingCriterion`; group criteria accept it; convert old
       `same_subject` requirements.
 - [ ] Compiler: build the per-participant EXISTS; remove the "per-subject scan
