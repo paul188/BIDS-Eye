@@ -192,9 +192,10 @@ def test_sign_in_asks_and_keeps_only_the_login(client: TestClient, github_calls:
     # address is asked for, and the session holds the login, GitHub's number
     # for the account and the sign-in time only.
     # Nothing is written to the database (auth.py has no database code at all).
+    # Open to every account: no scope at all, so GitHub asks for nothing
+    # beyond public information.
     resp = client.get("/api/auth/github", follow_redirects=False)
-    scope = parse_qs(urlsplit(resp.headers["location"]).query)["scope"][0]
-    assert scope == "read:org"
+    assert "scope" not in parse_qs(urlsplit(resp.headers["location"]).query)
 
     _callback(client, parse_qs(urlsplit(resp.headers["location"]).query)["state"][0])
     # The last call has GitHub delete the access token again.
@@ -572,3 +573,9 @@ def test_client_secret_stays_out_of_error_and_repr(monkeypatch: pytest.MonkeyPat
     _set_github_env(monkeypatch)
     assert CLIENT_SECRET not in repr(Settings())
     assert CLIENT_SECRET not in repr(Settings().sign_in())
+
+
+def test_only_an_organization_check_asks_for_read_org(monkeypatch: pytest.MonkeyPatch) -> None:
+    client = _browser(_build_app(monkeypatch, org=ORG))
+    resp = client.get("/api/auth/github", follow_redirects=False)
+    assert parse_qs(urlsplit(resp.headers["location"]).query)["scope"] == ["read:org"]

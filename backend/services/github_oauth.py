@@ -20,7 +20,9 @@ from security.settings import AuthSettings
 
 logger = logging.getLogger(__name__)
 
-GITHUB_SCOPE = "read:org"
+# Asked for only with GITHUB_ORG, for the membership check. Without it the
+# sign-in asks for no scope: GitHub then shows only "public information".
+ORG_SCOPE = "read:org"
 _GITHUB_TIMEOUT_SECONDS = 15
 
 
@@ -74,13 +76,12 @@ class GitHubAccount:
 
 def authorize_url(settings: AuthSettings, redirect_uri: str, state: str) -> str:
     """Where the browser goes to sign in at GitHub."""
+    scope = f"&scope={quote(ORG_SCOPE)}" if settings.GITHUB_ORG else ""
     return (
         "https://github.com/login/oauth/authorize"
         f"?client_id={quote(settings.GITHUB_CLIENT_ID, safe='')}"
         f"&redirect_uri={quote(redirect_uri, safe='')}"
-        # read:org only for the GITHUB_ORG membership check; the login name
-        # itself needs no scope.
-        f"&scope={quote(GITHUB_SCOPE)}"
+        f"{scope}"
         f"&state={state}"
     )
 
@@ -186,8 +187,8 @@ async def _revoke_token(
 ) -> None:
     """Have GitHub delete the access token: the sign-in is done with it.
 
-    Otherwise it would stay valid at GitHub with read:org although nothing
-    here keeps it. A failure is logged and does not undo the sign-in.
+    Otherwise it would stay valid at GitHub (with read:org under GITHUB_ORG)
+    although nothing here keeps it. A failure is logged and does not undo the sign-in.
     """
     try:
         revoked = await github.request(
