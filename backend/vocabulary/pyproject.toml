@@ -29,6 +29,7 @@ py-modules = [
     "group_labels",
     "institution_index",
     "join_registry",
+    "other_words",
     "participant_codes",
     "place_index",
     "reference_vocabulary",
