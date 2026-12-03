@@ -99,6 +99,10 @@ group_fuzzy_db: Dict[str, Dict[str, List[str]]] = {}
 text_words_db: Dict[str, Dict[str, List[str]]] = {}
 text_evidence_db: Dict[str, Any] = {}
 
+# Other words for a search word, as written (read through
+# backend/vocabulary/other_words.py): {word: [other word, ...]}
+other_words_db: Dict[str, Any] = {}
+
 # What each task measures, reversed: a cognitive construct → the task codes
 # whose value_mappings.yaml entry lists it under `measures` (see
 # tools/apply_task_measures.py). Only tasks with a standard_code count: a
@@ -426,6 +430,8 @@ def build_knowledge_base(yaml_path: str, ca_constructs_path: Optional[str] = Non
 
     text_evidence_db.clear()
     text_evidence_db.update(schema.get("text_evidence") or {})
+    other_words_db.clear()
+    other_words_db.update(schema.get("other_words") or {})
     measures_db.clear()
     measures_db.update(build_measures_db(schema.get("task") or {}))
 
