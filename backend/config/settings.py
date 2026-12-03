@@ -57,12 +57,18 @@ class Settings(BaseSettings):
     ALLOW_ANY_GITHUB_USER: bool = False
     # The one other origin that may call the API; unset or * means none.
     FRONTEND_URL: str = ""
+    # Search without signing in, under the guests' rate limits
+    # (security/middleware.py, GUEST_API_PATHS).
+    GUEST_SEARCH: OnOff = False
 
     # ── Rate limits (security/rate_limits.py) ─────────────────────────────────
     # Searches per user per UTC day.
     DAILY_MESSAGE_LIMIT: int = 20
     # Comma-separated GitHub logins exempt from the daily cap.
     ADMIN_GITHUB_LOGINS: str = ""
+    # Searches per UTC day for all guests together (each guest also has
+    # DAILY_MESSAGE_LIMIT, counted by address).
+    GUEST_DAILY_SEARCH_LIMIT_ALL: int = 300
 
     # ── Logging (request_log.py) ──────────────────────────────────────────────
     LOG_FORMAT: Literal["text", "json"] = "text"

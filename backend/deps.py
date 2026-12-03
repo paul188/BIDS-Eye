@@ -11,6 +11,7 @@ from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from db.db import async_session_maker
+from security.middleware import open_to_guests
 from security.sessions import NotSignedInError, session_user
 
 
@@ -39,8 +40,9 @@ def user_id(user: dict) -> int | None:
     return uid if isinstance(uid, int) and not isinstance(uid, bool) else None
 
 
-def require_auth(request: Request) -> dict:
-    """The signed-in user, or 401.
+def require_auth(request: Request) -> dict | None:
+    """The signed-in user, or 401; None for a guest, only on a path open to
+    guests (GUEST_SEARCH, security/middleware.py open_to_guests).
 
     RequireLoginMiddleware already turns away every /api request without a
     session and leaves the user in request.state; this hands it to the route.
@@ -48,23 +50,24 @@ def require_auth(request: Request) -> dict:
     is ever mounted outside the middleware's reach.
     """
     user = getattr(request.state, "user", None) or session_user(request.session)
-    if user is None:
+    if user is None and not open_to_guests(request.url.path):
         raise NotSignedInError()
     return user
 
 
 # What a route writes to get the signed-in user: ``user: CurrentUserDep``.
+# Never None outside GUEST_API_PATHS; those routes take GithubIdDep instead.
 CurrentUserDep = Annotated[dict, Depends(require_auth)]
 
 
-async def github_id(user: CurrentUserDep) -> int | None:
+async def github_id(user: Annotated[dict | None, Depends(require_auth)]) -> int | None:
     """The signed-in user's GitHub account number (user_id); None for a
-    session from before sign-in kept it.
+    guest, or a session from before sign-in kept it.
 
     async only so FastAPI runs it on the event loop: a plain def would go
     through the threadpool, a hop per request that can reorder concurrent
     requests (tests/routers/test_domain_errors.py shares one search between two)."""
-    return user_id(user)
+    return None if user is None else user_id(user)
 
 
 # What a route writes to get the account number: ``github_id: GithubIdDep``.
