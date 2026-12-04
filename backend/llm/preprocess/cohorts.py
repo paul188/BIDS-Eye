@@ -9,20 +9,21 @@ from __future__ import annotations
 
 from typing import Optional, Sequence, Tuple
 
-from cohort_count import Cohort
+from cohort_count import Cohort, LowerBound, UpperBound
 from participant_codes import sex_code
 from services.sources.comparisons import Above, AtLeast, AtMost, Below
 
 from .plan import ParticipantGroup
 
 
-def age_bounds(group: ParticipantGroup) -> Tuple[Optional[object], Optional[object]]:
+def age_bounds(group: ParticipantGroup) -> Tuple[Optional[LowerBound], Optional[UpperBound]]:
     """(lower, upper) age bound of the group as comparisons; None for no bound."""
-    low = high = None
+    low: Optional[LowerBound] = None
+    high: Optional[UpperBound] = None
     if group.age_min is not None:
-        low = (Above if group.age_min_exclusive else AtLeast)(group.age_min)
+        low = Above(group.age_min) if group.age_min_exclusive else AtLeast(group.age_min)
     if group.age_max is not None:
-        high = (Below if group.age_max_exclusive else AtMost)(group.age_max)
+        high = Below(group.age_max) if group.age_max_exclusive else AtMost(group.age_max)
     return low, high
 
 

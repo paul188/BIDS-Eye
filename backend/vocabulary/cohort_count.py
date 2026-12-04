@@ -133,8 +133,8 @@ def parse(spec: str, minimum: int, *, codes_only: bool = False) -> Optional[Coho
     *codes_only*: the older patients_with('<codes>'), a list of diagnosis codes.
     """
     if codes_only:
-        codes = valid_codes(spec.split(","))
-        return Cohort(minimum, tuple(codes)) if codes else None
+        listed = valid_codes(spec.split(","))
+        return Cohort(minimum, tuple(listed)) if listed else None
     codes: List[str] = []
     low: Optional[LowerBound] = None
     high: Optional[UpperBound] = None
@@ -253,9 +253,6 @@ def expand(sql: str, alias: str = "d") -> str:
     return PLACEHOLDER_RE.sub(replace, sql)
 
 
-_BOUND_OF_NODE = {exp.GT: Above, exp.GTE: AtLeast, exp.LT: Below, exp.LTE: AtMost}
-
-
 def find(node: Any) -> Optional[Cohort]:
     """The count confirmed_sql() wrote, read from the syntax tree *node*, else None.
 
@@ -294,11 +291,15 @@ def find(node: Any) -> Optional[Cohort]:
     for compared in where.find_all(exp.GT, exp.GTE, exp.LT, exp.LTE, exp.EQ):
         value = compared.expression
         if own(compared.this, "age") and isinstance(value, exp.Literal) and not value.is_string:
-            bound = _BOUND_OF_NODE[type(compared)](float(value.this))
-            if isinstance(bound, (Above, AtLeast)):
-                low = bound
-            else:
-                high = bound
+            number = float(value.this)
+            if isinstance(compared, exp.GT):
+                low = Above(number)
+            elif isinstance(compared, exp.GTE):
+                low = AtLeast(number)
+            elif isinstance(compared, exp.LT):
+                high = Below(number)
+            elif isinstance(compared, exp.LTE):
+                high = AtMost(number)
         elif own(compared.this, "sex") and isinstance(compared, exp.EQ) and isinstance(value, exp.Literal):
             sex = value.name
     cohort = Cohort(int(minimum.this), tuple(codes), low, high, sex)
