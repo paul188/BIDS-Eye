@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use BIDS-Eye or results found with it, please cite it as below."
+title: "BIDS-Eye: natural-language search over OpenNeuro datasets"
+type: software
+authors:
+  - family-names: Johannssen
+    given-names: Paul
+abstract: >-
+  BIDS-Eye is a search engine for public neuroimaging and
+  electrophysiology datasets. It crawls OpenNeuro, indexes each
+  dataset's BIDS metadata (file lists, JSON sidecars, participants.tsv
+  and README), and turns plain-English requests into transparent SQL
+  queries over that index.
+keywords:
+  - BIDS
+  - OpenNeuro
+  - neuroimaging
+  - dataset discovery
+  - search engine
+  - metadata
+url: "https://bidseye.xyz"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-04"
