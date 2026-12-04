@@ -45,3 +45,11 @@ def test_group_written_so_is_no_diagnosis():
 def test_a_diagnosis_column_is_lower_cased_as_on_import():
     written, _ = plan_row(EMPTY, {"Diagnosis": "PD"})
     assert written == {DIAGNOSIS: "pd"}
+
+
+def test_a_value_longer_than_its_column_stays_in_extra():
+    long_gender = "A gender that is neither exclusively male or exclusively female"
+    extra = {"Gender": long_gender, "Age": "20"}
+    written, left = plan_row({}, extra)
+    assert written == {ParticipantColumn.AGE: 20.0}
+    assert left == {"Gender": long_gender}

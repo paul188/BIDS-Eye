@@ -11,7 +11,7 @@ import now matches them whatever their case (BIDS-SQL participant_columns.py);
 this writes the rows it imported before, with the same rule.
 
 Only empty columns are filled; the key that filled one leaves `extra`, as the
-import does. Sex and handedness arrive as typed ("F", "Female"): run
+import does. A value longer than its column stays in `extra`, as on import. Sex and handedness arrive as typed ("F", "Female"): run
 remote/participant_codes.py on the same datasets afterwards (--apply does).
 
     python -m remote.participant_extra_columns                  # dry run, all datasets
@@ -52,6 +52,12 @@ WHERE id = :id
 """
 
 
+def _max_length(column: ParticipantColumn) -> Optional[int]:
+    """The length bids_participants declares for a text column (None: no limit)."""
+    from db.models import BIDSParticipant
+    return getattr(BIDSParticipant.__table__.c[column.value].type, "length", None)
+
+
 def plan_row(stored: Dict[ParticipantColumn, object], extra: Dict[str, object]
              ) -> Tuple[Dict[ParticipantColumn, object], Dict[str, object]]:
     """(the values to write into empty columns, the extra that is left).
@@ -72,6 +78,10 @@ def plan_row(stored: Dict[ParticipantColumn, object], extra: Dict[str, object]
             written[column] = text.lower()
         else:
             written[column] = text
+        value = written.get(column)
+        limit = _max_length(column)
+        if isinstance(value, str) and limit and len(value) > limit:
+            del written[column]
     if not written:
         return {}, extra
 
