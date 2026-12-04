@@ -3,6 +3,8 @@ post_crawl.py
 -------------
 Steps that run after a crawl cycle, for the datasets the cycle indexed:
 
+  -. file_codes  data types, suffixes, tasks and diagnoses as the
+                vocabulary's standard codes (remote/file_codes.py). No network.
   -. summaries  per-dataset summaries of the file table that the search
                 reads (remote/dataset_facets.refresh). No network.
   -. sidecar_values  the sidecar values of the files, for the keys the
@@ -101,7 +103,7 @@ _ROOTS = (_HERE.parents[2], _HERE.parents[1])
 
 
 # The steps in the order they run, by the names --only takes.
-STEPS = ("summaries", "sidecar_values", "recordings", "groups", "codes", "links", "papers", "affiliations", "places",
+STEPS = ("file_codes", "summaries", "sidecar_values", "recordings", "groups", "codes", "links", "papers", "affiliations", "places",
          "profiles", "descriptions", "word_forms", "vacuum")
 
 
@@ -253,8 +255,8 @@ async def run_post_crawl(accessions: Sequence[str],
 
     A crawl cycle passes three lists (crawler_service.py):
       files       the datasets whose files were indexed: the steps that read
-                  the file table or the dataset's S3 files (summaries, groups,
-                  codes, links, vacuum)
+                  the file table or the dataset's S3 files (file_codes,
+                  summaries, groups, codes, links, vacuum)
       papers      every dataset: the paper step itself skips those checked
                   within PAPER_RECHECK_DAYS
       accessions  the datasets indexed or whose README or uploader fields
@@ -275,6 +277,20 @@ async def run_post_crawl(accessions: Sequence[str],
         if only is not None:
             return step in only
         return switch is None or _flag(switch)
+
+    # Data types, suffixes, tasks and diagnoses as typed ('func', 'bold',
+    # 'hc') become the vocabulary's standard codes (remote/file_codes.py).
+    # First, because the summaries and the steps after them read these
+    # columns. Always on in a crawl.
+    if files and wanted("file_codes"):
+        try:
+            from remote import file_codes
+
+            async with engine.begin() as conn:
+                stats = await file_codes.run(conn, files, apply=True)
+            log.info("[post-crawl] File codes: %s", stats)
+        except Exception as exc:
+            log.error("[post-crawl] File codes failed: %s", exc, exc_info=True)
 
     # The search reads per-dataset summaries of bids_objects, not the file
     # table: a dataset whose files changed is found by its new data types
