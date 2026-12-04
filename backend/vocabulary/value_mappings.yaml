@@ -594,6 +594,9 @@ diagnosis:
     description: Participants with any clinical diagnosis, psychiatric, neurological,
       neurodevelopmental or physical, as opposed to healthy controls. "Patients"
       without a named condition means any of them.
+    not_covered:
+    - asd_sibling_cohort
+    - overweight
     synonyms:
     - term: patients
       type: 1

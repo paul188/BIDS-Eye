@@ -75,7 +75,7 @@ def _extract_synonyms(raw: Any) -> List[Tuple[str, int]]:
 _CONCEPT_META = frozenset({
     "label", "standard_code", "is_group", "broader", "part_of", "description",
     "definition_text", "ca_id", "synonyms", "codes", "extra_codes",
-    "dataset_codes", "count", "text_words", "measures",
+    "dataset_codes", "count", "text_words", "measures", "not_covered",
 })
 
 
@@ -305,7 +305,10 @@ def _parse_flat(
             for kind_key in _kind_keys(key):
                 for part_key in parts.get(kind_key, []):
                     codes.extend(_all_codes(part_key))
-        return list(dict.fromkeys(codes))
+        # not_covered: descendants the group's name does not mean ("patients"
+        # are not ASD siblings).
+        left_out = set(concepts.get(key, {}).get("not_covered") or [])
+        return [code for code in dict.fromkeys(codes) if code not in left_out]
 
     for key, value in concepts.items():
         # Only register group entries for concepts that ARE parents (have
