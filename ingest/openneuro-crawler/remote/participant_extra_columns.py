@@ -10,7 +10,8 @@ columns were empty: on the live database the ages of 108 datasets. The
 import now matches them whatever their case (BIDS-SQL participant_columns.py);
 this writes the rows it imported before, with the same rule.
 
-Only empty columns are filled; the key that filled one leaves `extra`, as the
+Ages are converted to years by the unit participants.json gives
+("Units": "months"), as on import. Only empty columns are filled; the key that filled one leaves `extra`, as the
 import does. A value longer than its column stays in `extra`, as on import. Sex and handedness arrive as typed ("F", "Female"): run
 remote/participant_codes.py on the same datasets afterwards (--apply does).
 
@@ -27,7 +28,9 @@ import sys
 from collections import Counter
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from participant_columns import ParticipantColumn, age_value, column_of, split_row
+from participant_columns import ParticipantColumn, age_unit, age_value, column_of, split_row
+
+from remote.participant_groups import fetch_sidecar
 
 log = logging.getLogger(__name__)
 
@@ -58,12 +61,14 @@ def _max_length(column: ParticipantColumn) -> Optional[int]:
     return getattr(BIDSParticipant.__table__.c[column.value].type, "length", None)
 
 
-def plan_row(stored: Dict[ParticipantColumn, object], extra: Dict[str, object]
+def plan_row(stored: Dict[ParticipantColumn, object], extra: Dict[str, object],
+             years_per_unit: Optional[float] = 1.0
              ) -> Tuple[Dict[ParticipantColumn, object], Dict[str, object]]:
     """(the values to write into empty columns, the extra that is left).
 
     *stored* holds the row's current column values. A key leaves extra only
-    when its column was empty and the key gave it a value.
+    when its column was empty and the key gave it a value. *years_per_unit*:
+    age_unit() of the dataset's participants.json ("Units": "months").
     """
     values, _ = split_row(extra)
     written: Dict[ParticipantColumn, object] = {}
@@ -71,7 +76,7 @@ def plan_row(stored: Dict[ParticipantColumn, object], extra: Dict[str, object]
         if stored.get(column) is not None or text is None:
             continue
         if column is ParticipantColumn.AGE:
-            age = age_value(text)
+            age = age_value(text, years_per_unit)
             if age is not None:
                 written[column] = age
         elif column is ParticipantColumn.DIAGNOSIS:
@@ -92,7 +97,7 @@ def plan_row(stored: Dict[ParticipantColumn, object], extra: Dict[str, object]
         cell = str(value).strip()
         expected = written[column]
         if column is ParticipantColumn.AGE:
-            return age_value(cell) == expected
+            return age_value(cell, years_per_unit) == expected
         if column is ParticipantColumn.DIAGNOSIS:
             return cell.lower() == expected
         return cell == expected
@@ -113,11 +118,15 @@ async def run(conn, accessions: Optional[Sequence[str]] = None, apply: bool = Fa
     rows = (await conn.execute(text(sql), params)).all()
     report: Dict[str, Counter] = {}
     updates: List[dict] = []
+    units: Dict[str, Optional[float]] = {}
     for row_id, accession, age, sex, handedness, diagnosis, extra_text in rows:
         extra = json.loads(extra_text)
+        if accession not in units:
+            sidecar = fetch_sidecar(accession)
+            units[accession] = age_unit(sidecar if isinstance(sidecar, dict) else {})
         stored = {ParticipantColumn.AGE: age, ParticipantColumn.SEX: sex,
                   ParticipantColumn.HANDEDNESS: handedness, ParticipantColumn.DIAGNOSIS: diagnosis}
-        written, left = plan_row(stored, extra)
+        written, left = plan_row(stored, extra, units[accession])
         if not written:
             continue
         report.setdefault(accession, Counter()).update(column.value for column in written)

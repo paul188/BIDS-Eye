@@ -53,3 +53,16 @@ def test_a_value_longer_than_its_column_stays_in_extra():
     written, left = plan_row({}, extra)
     assert written == {ParticipantColumn.AGE: 20.0}
     assert left == {"Gender": long_gender}
+
+
+def test_ages_in_months_become_years():
+    # ds005343: "Age": {"Units": "months"}, infants of 5 to 10 months.
+    written, left = plan_row({}, {"Age": "9.0", "Gender": "F"}, 1 / 12)
+    assert written[ParticipantColumn.AGE] == 0.75
+    assert left == {}
+
+
+def test_an_unknown_age_unit_leaves_the_age_in_extra():
+    written, left = plan_row({}, {"Age": "3"}, None)
+    assert written == {}
+    assert left == {"Age": "3"}
