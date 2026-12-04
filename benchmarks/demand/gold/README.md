@@ -4,7 +4,11 @@ Question and answer pairs for the 70 requests in `../requests.yaml` (44 forum
 posts, 12 requests for a search feature, 14 selection rules from papers). For
 each request: what makes a dataset a correct answer, and which datasets of the
 catalogue are correct answers. Built from the production database, our crawl
-files and openneuro.org. Snapshot of both: 2026-11-14.
+files and openneuro.org. Snapshot of both: 2026-11-14. The participant facts
+(`participants` in f4, all of f5) were refreshed on 2026-12-04 for the same
+catalogue, after the import read "Age", "Gender" and "Handedness" written in
+capitals (108 datasets had no ages before); 18 labels of qx03, qp02, qp03 and
+qp04 changed.
 
 ## Files
 
