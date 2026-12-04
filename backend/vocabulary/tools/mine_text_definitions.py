@@ -206,11 +206,13 @@ class Vocabulary:
 def load_vocabulary() -> Vocabulary:
     import other_words
     import shorthands
-    from yaml_to_llamaindex import leaf_codes_db
+    from yaml_to_llamaindex import group_db, leaf_codes_db
 
     def codes(term: str) -> Set[Tuple[str, str]]:
+        """Codes the term names exactly: a leaf's, or every code of a group ("DBS", "MRI")."""
         key = _normal(term).lower()
-        return {(category, code) for category, table in leaf_codes_db.items() for code in table.get(key, [])}
+        return {(category, code) for tables in (leaf_codes_db, group_db)
+                for category, table in tables.items() for code in table.get(key, [])}
 
     return Vocabulary(codes=codes, written_out=shorthands.written_out, other_words=other_words.listed)
 
@@ -269,13 +271,17 @@ def parse_counts(output: str) -> Dict[str, Tuple[str, int]]:
 _LEXEME_RE = re.compile(r"'[^']*'")
 
 
-def count_flags(pair: dict, counts: Dict[str, Tuple[str, int]]) -> List[str]:
+def count_flags(pair: dict, counts: Dict[str, Tuple[str, int]],
+                written_counts: Optional[Dict[str, int]] = None) -> List[str]:
     """What the search makes of each word.
 
     <side>_too_common    more datasets than the live search allows for an other word
     <side>_loses_words   the search form keeps fewer words than were written:
                          "3.0 T" is searched as '3.0' and finds millimetres and years
     <side>_found_nowhere no dataset's indexed text has it (it may be in paper text only)
+    <side>_no_search_form the search drops it as a stop word
+    <side>_search_wider  its search form matches far more datasets than write the word
+                         as it is (*written_counts*, case kept): "HADS" → 'had'
     same_search_form     both words are searched the same way: nothing to add
     """
     flags = []
@@ -289,16 +295,68 @@ def count_flags(pair: dict, counts: Dict[str, Tuple[str, int]]) -> List[str]:
         written = [w for w in re.split(r"[\s-]+", pair[side]) if any(c.isalnum() for c in w)]
         if form and len(written) <= 3 and len(_LEXEME_RE.findall(form)) < len(written):
             flags.append(f"{side}_loses_words")
+        if n >= 0 and not form:
+            flags.append(f"{side}_no_search_form")  # a stop word ("ME", "AN")
+        as_written = (written_counts or {}).get(pair[side])
+        if as_written is not None and n > max(3 * as_written, as_written + 10):
+            # The search form is another, common word: "HADS" is searched as 'had'.
+            flags.append(f"{side}_search_wider")
     if pair.get("short_search_form") and pair.get("short_search_form") == pair.get("long_search_form"):
         flags.append("same_search_form")
     return flags
 
 
+def written_counts(texts: Path, words: Iterable[str], fields: Sequence[str]) -> Dict[str, int]:
+    """Datasets whose text has each word exactly as written (case kept, whole word)."""
+    patterns = {w: re.compile(r"(?<![\w-])" + re.escape(w) + r"(?![\w-])") for w in set(words)}
+    found: Dict[str, int] = defaultdict(int)
+    for record in records(texts):
+        text = " ".join(_normal(str(record.get(name) or "")) for name in fields)
+        for word, pattern in patterns.items():
+            if pattern.search(text):
+                found[word] += 1
+    return {word: found.get(word, 0) for word in patterns}
+
+
+def cross_pair_flags(pairs: List[dict]) -> None:
+    """Flags that need more than one pair, added to each pair's count_flags.
+
+    shares_search_form   another pair's short form is searched (or listed) the
+                         same way: "TACs" and "tACS", "gLMS" and "GLMs"
+    short_two_meanings   the same short form stands for long forms with no word
+                         in common: "AD" for Alzheimer's disease and axial diffusivity
+    """
+    by_key: Dict[str, List[dict]] = defaultdict(list)
+    for pair in pairs:
+        by_key[pair["short"].lower()].append(pair)
+        form = pair.get("short_search_form")
+        if form and form.strip("'").lower() != pair["short"].lower():
+            by_key[form].append(pair)
+    for group in by_key.values():
+        shorts = {p["short"] for p in group}
+        longs = [frozenset(_content_words(p["long"])) for p in group]
+        for i, pair in enumerate(group):
+            flags = pair.setdefault("count_flags", [])
+            if len(shorts) > 1 and "shares_search_form" not in flags:
+                flags.append("shares_search_form")
+            if (len(shorts) == 1 and any(not (longs[i] & other) for other in longs)
+                    and "short_two_meanings" not in flags):
+                flags.append("short_two_meanings")
+
+
+def _content_words(text: str) -> List[str]:
+    return [w for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in _ARTICLES and len(w) > 2]
+
+
 def blocked(pair: dict, added: str) -> bool:
     """Whether adding the *added* side ("short" or "long") as an other word waits for review."""
     flags = pair.get("count_flags") or []
-    return ("same_search_form" in flags or f"{added}_too_common" in flags
-            or f"{added}_loses_words" in flags)
+    if "same_search_form" in flags or "shares_search_form" in flags:
+        return True
+    if added == "short" and "short_two_meanings" in flags:
+        return True  # a long form must not find every "AD"
+    return any(f"{added}_{kind}" in flags
+               for kind in ("too_common", "loses_words", "no_search_form", "search_wider"))
 
 
 # ── models ─────────────────────────────────────────────────────────────────────
@@ -452,28 +510,63 @@ def ask(pairs: List[dict], step: str, system: str, spec: str, out: Path,
 
 # ── draft ──────────────────────────────────────────────────────────────────────
 
+BOTH, SHORT_TO_LONG = "both", "short_to_long"
+
+
 def decide(pair: dict, verdicts: Sequence[Optional[dict]]) -> str:
-    """accept, reject or disagree, from the judges' answers to one pair."""
+    """accept (both directions), short_to_long, reject, disagree or unjudged, from the judges.
+
+    An ambiguous short form ("ACC": anterior cingulate cortex, accuracy,
+    accelerometer) may be written out, but a long form must not find every
+    dataset that writes it: short_to_long.
+    """
     answered = [v for v in verdicts if v is not None]
     if len(answered) < len(verdicts):
         return "unjudged"
     relations = {v.get("relation") for v in answered}
-    ambiguous = any(bool(v.get("ambiguous")) for v in answered)
-    if relations == {"same"} and not ambiguous:
-        return "accept"
+    if relations == {"same"}:
+        return SHORT_TO_LONG if any(bool(v.get("ambiguous")) for v in answered) else "accept"
     if "same" not in relations:
         return "reject"
     return "disagree"
 
 
-def draft(pairs: List[dict], decisions: Dict[str, str]) -> Dict[str, Dict[str, List[str]]]:
-    """Accepted pairs by the listing they would go to."""
+def directions(decision: str, review: Optional[dict] = None) -> Optional[str]:
+    """The directions a pair may be listed in (BOTH or SHORT_TO_LONG), or None.
+
+    *review* is the blind reviewer's verdict (keep, long_only, drop, variant):
+    it can only narrow what the judges decided, never widen it.
+    """
+    allowed = {"accept": BOTH, SHORT_TO_LONG: SHORT_TO_LONG}.get(decision)
+    if allowed is None or review is None:
+        return allowed
+    verdict = review.get("verdict")
+    if verdict == "keep":
+        return allowed
+    if verdict == "long_only" and review.get("safe_direction", SHORT_TO_LONG) == SHORT_TO_LONG:
+        return SHORT_TO_LONG
+    return None
+
+
+def draft(pairs: List[dict], decisions: Dict[str, str],
+          reviews: Optional[Dict[str, dict]] = None) -> Dict[str, Dict[str, List[str]]]:
+    """Accepted pairs by the listing they would go to.
+
+    short_to_long: a shorthand lists its long form, or a code gets the short
+    form as a synonym (a request that types it finds the code). long_to_short:
+    the long form lists the short form as an other word. Each direction is
+    also held back by the count flags of the word it adds (blocked).
+    """
     sections: Dict[str, Dict[str, List[str]]] = defaultdict(lambda: defaultdict(list))
     for pair in pairs:
-        if decisions.get(pair["id"]) != "accept":
+        allowed = directions(decisions.get(pair["id"], ""),
+                             None if reviews is None else reviews.get(pair["id"], {"verdict": "unreviewed"}))
+        if allowed is None:
             continue
         short, long, status = pair["short"], pair["long"], pair["status"]
-        # Each direction is held back by the flags of the word it adds.
+        if status == "conflict":
+            continue  # the two words name different codes: a person decides
+        long_to_short = allowed == BOTH
         if status == "code_lacks_short":
             if not blocked(pair, "short"):
                 sections["synonyms to add to a code (type 2, abbreviation)"][" ".join(pair["codes"])].append(short)
@@ -483,9 +576,9 @@ def draft(pairs: List[dict], decisions: Dict[str, str]) -> Dict[str, Dict[str, L
         elif pair["kind"] == "short_form":
             if not blocked(pair, "long"):
                 sections["shorthands.yaml"][short].append(long)
-            if not blocked(pair, "short"):
+            if long_to_short and not blocked(pair, "short"):
                 sections["other_words"][long.lower()].append(short)
-        else:
+        elif long_to_short:
             if not blocked(pair, "short"):
                 sections["other_words"][long.lower()].append(short)
             if not blocked(pair, "long"):
@@ -518,6 +611,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p = steps.add_parser("count")
     p.add_argument("out", type=Path)
     p.add_argument("--psql", required=True, help="shell command that runs SQL from stdin, read-only")
+    p.add_argument("--texts", type=Path, help="the TEXTS.jsonl of extract: also count words as written")
+    p.add_argument("--fields", default=",".join(TEXT_FIELDS[:3]),
+                   help="fields the search indexes (paper text is searched separately)")
     p = steps.add_parser("triage")
     p.add_argument("out", type=Path)
     p.add_argument("--model", default="claude:haiku")
@@ -529,6 +625,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p.add_argument("out", type=Path)
     p.add_argument("--triage-model", default="claude:haiku")
     p.add_argument("--judges", default="claude:sonnet,claude:opus")
+    p.add_argument("--review", type=Path,
+                   help="a blind reviewer's verdicts (jsonl: id, verdict keep|long_only|drop|variant)")
     args = parser.parse_args(argv)
     out: Path = args.out
     out.mkdir(parents=True, exist_ok=True)
@@ -550,8 +648,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         sql = count_sql([p["short"] for p in pairs] + [p["long"] for p in pairs])
         done = subprocess.run(args.psql, shell=True, input=sql, capture_output=True, text=True, check=True)
         counts = parse_counts(done.stdout)
+        as_written = (written_counts(args.texts, [p["short"] for p in pairs] + [p["long"] for p in pairs],
+                                     [f.strip() for f in args.fields.split(",") if f.strip()])
+                      if args.texts else None)
         for pair in pairs:
-            pair["count_flags"] = count_flags(pair, counts)
+            pair["count_flags"] = count_flags(pair, counts, as_written)
+        cross_pair_flags(pairs)
         _write_jsonl(out / "open.jsonl", pairs)
         print(f"{len(counts)} words counted; {sum(bool(p['count_flags']) for p in pairs)} pairs flagged")
     elif args.step == "triage":
@@ -570,14 +672,17 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             return 0
         verdicts = [read_answers(answers_path(out, "judge", spec)) for spec in judges]
         decisions = {p["id"]: decide(p, [v.get(p["id"]) for v in verdicts]) for p in kept}
-        sections = draft(kept, decisions)
+        reviews = read_answers(args.review) if args.review else None
+        sections = draft(kept, decisions, reviews)
         import yaml
         (out / "draft.yaml").write_text(
             "# DRAFT from mine_text_definitions.py: not reviewed, not live.\n"
             + yaml.safe_dump(sections, allow_unicode=True, sort_keys=True, width=110), encoding="utf-8")
         _write_jsonl(out / "disagreements.jsonl",
-                     ({**p, "verdicts": [v.get(p["id"]) for v in verdicts]}
-                      for p in kept if decisions[p["id"]] == "disagree"))
+                     ({**p, "verdicts": [v.get(p["id"]) for v in verdicts],
+                       "review": (reviews or {}).get(p["id"])}
+                      for p in kept if decisions[p["id"]] in ("disagree", "reject")
+                      and (reviews or {}).get(p["id"], {}).get("verdict") in ("keep", "long_only", None)))
         tally: Dict[str, int] = defaultdict(int)
         for decision in decisions.values():
             tally[decision] += 1

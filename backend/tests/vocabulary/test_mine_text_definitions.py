@@ -125,7 +125,8 @@ def test_each_batch_is_asked_once_and_answers_are_kept(tmp_path) -> None:
 
 @pytest.mark.parametrize("verdicts, decision", [
     ([{"relation": "same"}, {"relation": "same"}], "accept"),
-    ([{"relation": "same", "ambiguous": True}, {"relation": "same"}], "disagree"),
+    # "ACC" is written out, but "anterior cingulate cortex" must not find every "ACC".
+    ([{"relation": "same", "ambiguous": True}, {"relation": "same"}], "short_to_long"),
     ([{"relation": "same"}, {"relation": "related"}], "disagree"),
     ([{"relation": "wrong"}, {"relation": "related"}], "reject"),
     ([{"relation": "same"}, None], "unjudged"),
@@ -154,3 +155,76 @@ def test_a_long_name_does_not_lose_words_by_its_stop_words() -> None:
     counts = mine.parse_counts("NIH\t'nih'\t48\nNational Institutes of Health\t"
                                "'nation' <-> 'institut' <2> 'health'\t28\n")
     assert mine.count_flags(pair, counts) == []
+
+
+def test_a_short_form_searched_as_another_word_is_flagged(tmp_path) -> None:
+    # "HADS" is searched as 'had': 225 datasets, against 3 that write "HADS".
+    pair = {"short": "HADS", "long": "Hospital Anxiety and Depression Scale"}
+    counts = mine.parse_counts("HADS\t'had'\t225\nHospital Anxiety and Depression Scale\t"
+                               "'hospit' <-> 'anxieti' <2> 'depress' <-> 'scale'\t3\n")
+    flags = mine.count_flags(pair, counts, {"HADS": 3, "Hospital Anxiety and Depression Scale": 3})
+    assert flags == ["short_too_common", "short_search_wider"]
+    assert mine.blocked({**pair, "count_flags": flags}, "short")
+    assert not mine.blocked({**pair, "count_flags": flags}, "long")  # "HADS" may still be written out
+
+
+def test_a_stop_word_short_form_has_no_search_form() -> None:
+    pair = {"short": "ME", "long": "multi-echo"}
+    flags = mine.count_flags(pair, mine.parse_counts("ME\t\t0\nmulti-echo\t'multi-echo' <-> 'multi' <-> 'echo'\t47\n"))
+    assert "short_no_search_form" in flags
+
+
+def test_written_counts_keep_case_and_whole_words(tmp_path) -> None:
+    texts = tmp_path / "texts.jsonl"
+    texts.write_text("\n".join(json.dumps(r) for r in [
+        {"acc": "ds1", "readme": "We had the HADS."},
+        {"acc": "ds2", "readme": "Participants had breakfast; hadsome typo."},
+    ]), encoding="utf-8")
+    assert mine.written_counts(texts, ["HADS", "had"], ["readme"]) == {"HADS": 1, "had": 2}
+
+
+def test_pairs_that_share_a_search_form_are_held_back() -> None:
+    pairs = [{"short": "TACs", "long": "time-activity curves", "short_search_form": "'tac'"},
+             {"short": "tACS", "long": "transcranial alternating current stimulation", "short_search_form": "'tac'"},
+             {"short": "FOV", "long": "field of view", "short_search_form": "'fov'"}]
+    mine.cross_pair_flags(pairs)
+    assert [p["count_flags"] for p in pairs] == [["shares_search_form"], ["shares_search_form"], []]
+    assert mine.blocked(pairs[0], "long") and mine.blocked(pairs[0], "short")
+
+
+def test_a_short_form_with_two_meanings_is_only_written_out() -> None:
+    pairs = [{"short": "AD", "long": "Alzheimer's disease", "short_search_form": "'ad'"},
+             {"short": "AD", "long": "axial diffusivity", "short_search_form": "'ad'"},
+             {"short": "BOLD", "long": "blood oxygen level dependent", "short_search_form": "'bold'"},
+             {"short": "BOLD", "long": "blood-oxygen-level-dependent", "short_search_form": "'bold'"}]
+    mine.cross_pair_flags(pairs)
+    assert [p["count_flags"] for p in pairs] == [["short_two_meanings"], ["short_two_meanings"], [], []]
+    assert mine.blocked(pairs[0], "short") and not mine.blocked(pairs[0], "long")
+
+
+@pytest.mark.parametrize("decision, review, allowed", [
+    ("accept", None, "both"),
+    ("accept", {"verdict": "keep"}, "both"),
+    ("accept", {"verdict": "long_only", "safe_direction": "short_to_long"}, "short_to_long"),
+    ("accept", {"verdict": "long_only", "safe_direction": "long_to_short"}, None),
+    ("accept", {"verdict": "drop"}, None),
+    ("accept", {"verdict": "variant"}, None),
+    ("short_to_long", {"verdict": "keep"}, "short_to_long"),  # the review never widens
+    ("disagree", {"verdict": "keep"}, None),
+])
+def test_the_reviewer_can_only_narrow_the_judges(decision, review, allowed) -> None:
+    assert mine.directions(decision, review) == allowed
+
+
+def test_draft_lists_a_short_to_long_pair_as_shorthand_only() -> None:
+    pairs = [{"id": "1", "short": "ACC", "long": "anterior cingulate cortex", "kind": "short_form",
+              "status": "new", "codes": []}]
+    sections = mine.draft(pairs, {"1": "short_to_long"}, {"1": {"verdict": "keep"}})
+    assert sections == {"shorthands.yaml": {"ACC": ["anterior cingulate cortex"]}}
+    assert mine.draft(pairs, {"1": "accept"}, {}) == {}  # a pair the reviewer did not see stays out
+
+
+def test_a_pair_whose_words_name_different_codes_waits_for_a_person() -> None:
+    pairs = [{"id": "1", "short": "ECoG", "long": "Electro-CorticoGraphy", "kind": "short_form",
+              "status": "conflict", "codes": ["datatype:intracranial_eeg", "suffix:x"]}]
+    assert mine.draft(pairs, {"1": "accept"}, {"1": {"verdict": "keep"}}) == {}
