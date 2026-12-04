@@ -69061,6 +69061,7 @@ sex:
     - nb
     - '3'
     - '6'
+    - a gender that is neither exclusively male or exclusively female
   unknown_missing_sex:
     label: unknown or missing
     standard_code: unknown_missing_sex
