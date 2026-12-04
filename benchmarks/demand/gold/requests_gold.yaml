@@ -1436,11 +1436,12 @@ requests:
   relevant_if: At least one male participant aged 40 has fieldmap files.
   method: rule on recorded facts (files, sidecars, participants.tsv, licence)
   counts:
-    relevant: 17
+    relevant: 20
     partially_relevant: 0
     unsure: 0
     relevant_not_in_catalogue: 0
   relevant:
+  - ds002168
   - ds003037
   - ds003192
   - ds003346
@@ -1450,12 +1451,14 @@ requests:
   - ds004746
   - ds004958
   - ds005073
+  - ds005088
   - ds005123
   - ds005134
   - ds005237
   - ds005364
   - ds005405
   - ds006211
+  - ds006391
   - ds006503
   - ds006926
 - id: qx04_non_siemens
@@ -1708,9 +1711,9 @@ requests:
   not_checked: Where no ages are recorded and the text never mentions children, adults are presumed (source 'presumed'
     in judgments.jsonl). 'Healthy' rests on diagnoses, uploader labels or the absence of any clinical term.
   counts:
-    relevant: 735
+    relevant: 737
     partially_relevant: 0
-    unsure: 81
+    unsure: 79
     relevant_not_in_catalogue: 0
 - id: qp03_t1w_healthy_children_2_12
   ref: Fisch 2026 (OpenNeuro-Kids)
@@ -1723,9 +1726,9 @@ requests:
     a judge)
   not_checked: Datasets without recorded ages whose text mentions children are unsure.
   counts:
-    relevant: 26
+    relevant: 27
     partially_relevant: 0
-    unsure: 78
+    unsure: 76
     relevant_not_in_catalogue: 0
   relevant:
   - ds000120
@@ -1750,6 +1753,7 @@ requests:
   - ds005112
   - ds005234
   - ds005504
+  - ds005896
   - ds006010
   - ds006169
   - ds006267
@@ -1767,9 +1771,9 @@ requests:
   method: rule on recorded facts (files, sidecars, participants.tsv, licence)
   not_checked: Prospective motion correction is known only from sequence names and README text.
   counts:
-    relevant: 228
+    relevant: 233
     partially_relevant: 10
-    unsure: 60
+    unsure: 66
     relevant_not_in_catalogue: 0
 - id: qp05_rest_epi_t1w_same_session_tr
   ref: Taylor 2023 (FMRI QC)
