@@ -22,7 +22,7 @@ from text_terms import (
 )
 from institution_index import text_alternatives as _institution_text_alternatives
 import place_index as _place_index
-from cohort_count import placeholder as _patients_placeholder
+from cohort_count import placeholder as _participants_placeholder
 import text_formula as _text_formula
 from sql_text import contains_pattern as _contains_pattern, sql_string as _sql_string
 from bids_entities import entity_condition as _entity_condition, \
@@ -33,6 +33,7 @@ from criteria import normalise_age_groups as _normalise_age_groups, age_conditio
     age_group_label as _age_group_label
 
 from . import catalogue as _catalogue
+from .cohorts import counted_cohort, counts_person_criteria, sex_of
 from .plan import AugmentedQueryPlan, ParticipantAttribute, QueryPlan, RAGField, ResolvedTerms, ResolvedTopic, ScoredFilter
 from .rag import _HEALTHY_WORDS, _build_scored_filters, _is_healthy_term, _participant_conditions
 
@@ -719,8 +720,9 @@ def _build_augmented_question(
     participant_lines = _participant_conditions(plan)
     design_cond = _study_structure_condition(plan, available_columns)
     species_cond = _species_condition(plan.species, "species" in available_columns)
-    if not plan.species and any(line.lstrip().startswith("participant sex")
-                                for line in participant_lines):
+    counted_sex = any(sex_of(g) for g in plan.groups if counts_person_criteria(g))
+    if not plan.species and (counted_sex or any(line.lstrip().startswith("participant sex")
+                                                for line in participant_lines)):
         # Participants of a sex are people unless the plan names a species:
         # "only female participants" returned female mice, rats, sheep and
         # macaques (gold request qx09: 5 of 41 results).
@@ -738,6 +740,7 @@ def _build_augmented_question(
     # keeps a question like "eye tracking datasets" from returning everything.
     if (not resolved and not plan.description_search and not name_pattern
             and not size_conds and not publish_cond and not participant_lines
+            and not any(counts_person_criteria(g) for g in plan.groups)
             and not design_cond and not species_cond and not age_cond
             and not plan.institution_terms
             and not plan.excluded_institution_terms
@@ -1128,10 +1131,11 @@ def _build_augmented_question(
         context_lines.append(f"  age group {_age_group_label(age_codes)} "
                              f"(complete, no other age condition): {age_cond}")
 
-    # "At least N patients with X": count the participants who have the
-    # diagnosis (backend/vocabulary/cohort_count.py), one line per group. The backend expands
-    # the placeholder; a dataset that does not record who has the diagnosis
-    # goes to the uncertain tier instead of counting all its subjects.
+    # "At least N participants who are X": count the participants who meet
+    # every criterion of the group at once (backend/vocabulary/cohort_count.py,
+    # cohorts.py), one line per group. The backend expands the placeholder; a
+    # dataset that does not record enough to count them goes to the uncertain
+    # tier instead of counting all its subjects.
     diagnosis_codes = {
         _term_key(term): codes
         for r in resolved if r.field == RAGField.DIAGNOSIS
@@ -1139,17 +1143,16 @@ def _build_augmented_question(
     }
     counted_groups = set()
     for index, group in enumerate(plan.groups):
-        if group.min_subjects is None:
-            continue
         codes = [code for term in group.diagnosis_terms
                  if not _is_healthy_term(term)
                  for code in diagnosis_codes.get(_term_key(term), [])]
-        count = _patients_placeholder(codes, group.min_subjects)
+        cohort = counted_cohort(group, codes)
+        count = _participants_placeholder(cohort) if cohort else None
         if count:
             counted_groups.add(index)
             context_lines.append(
-                f"  patients (at least {group.min_subjects} participants with this diagnosis; "
-                f"complete, add no other count of participants or subjects): {count}"
+                f"  participants (at least {group.min_subjects} participants who meet all criteria of "
+                f"the group; complete, add no other count of participants or subjects): {count}"
             )
 
     # A minimum without a diagnosis is the size of the dataset: a HAVING hint

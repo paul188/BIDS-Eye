@@ -16,6 +16,7 @@ for _p in ("backend/llm", "backend/vocabulary"):
         sys.path.insert(0, str(_ROOT / _p))
 
 import cohort_count  # noqa: E402
+from services.sources.comparisons import Above, AtLeast, AtMost, Below  # noqa: E402
 import group_labels  # noqa: E402
 import sqlglot  # noqa: E402
 from preprocess import (  # noqa: E402
@@ -49,26 +50,35 @@ def _where(condition: str):
 
 # ── the count itself ────────────────────────────────────────────────────────────
 
+PD_COHORT = cohort_count.Cohort(40, ("parkinsons_disease", "de_novo_parkinsons"))
+NEW_PLACEHOLDER = "participants_with('diagnosis parkinsons_disease,de_novo_parkinsons') >= 40"
+
+
 def test_the_placeholder_and_its_expansion():
-    text = cohort_count.placeholder(["parkinsons_disease", "de_novo_parkinsons"], 40)
-    assert text == "patients_with('parkinsons_disease, de_novo_parkinsons') >= 40"
+    text = cohort_count.placeholder(PD_COHORT)
+    assert text == NEW_PLACEHOLDER
     sql = cohort_count.expand(f"SELECT 1 FROM bids_datasets d WHERE {text}")
-    assert "patients_with" not in sql
+    assert "participants_with" not in sql
     assert "cohort_n.diagnosis IN ('parkinsons_disease', 'de_novo_parkinsons')" in sql
     assert sql.rstrip().endswith(">= 40")
-    assert cohort_count.find(_where(sql.split("WHERE ", 1)[1])) == (
-        ["parkinsons_disease", "de_novo_parkinsons"], 40)
+    assert cohort_count.find(_where(sql.split("WHERE ", 1)[1])) == PD_COHORT
+
+
+def test_the_older_placeholder_of_stored_translations_is_still_read():
+    sql = cohort_count.expand("SELECT 1 FROM bids_datasets d WHERE "
+                              "patients_with('parkinsons_disease, de_novo_parkinsons') >= 40")
+    assert cohort_count.find(_where(sql.split("WHERE ", 1)[1])) == PD_COHORT
 
 
 def test_the_count_is_found_after_the_sql_was_printed_again():
-    printed = _where(cohort_count.confirmed_sql(["adhd"], 12)).sql(dialect="postgres")
-    assert cohort_count.find(_where(f"({printed})")) == (["adhd"], 12)
+    printed = _where(cohort_count.confirmed_sql(cohort_count.Cohort(12, ("adhd",)))).sql(dialect="postgres")
+    assert cohort_count.find(_where(f"({printed})")) == cohort_count.Cohort(12, ("adhd",))
 
 
 def test_the_models_own_count_is_not_taken_for_the_expanded_one():
     # Same shape, but it counts coded rows only: under its own alias it stays
     # an ordinary condition, as before.
-    own = cohort_count.confirmed_sql(["adhd"], 12).replace(cohort_count.ALIAS, "p")
+    own = cohort_count.confirmed_sql(cohort_count.Cohort(12, ("adhd",))).replace(cohort_count.ALIAS, "p")
     assert cohort_count.find(_where(own)) is None
     assert cohort_count.find(_where("d.n_subjects >= 12")) is None
 
@@ -81,7 +91,7 @@ def test_more_than_is_one_more():
 def test_group_columns_count_under_the_names_of_the_vocabulary():
     labels = group_labels.labels_for(["parkinsons_disease"])
     assert {"pd", "parkinson", "parkinson's disease"} <= set(labels)
-    sql = cohort_count.confirmed_sql(["parkinsons_disease"], 40)
+    sql = cohort_count.confirmed_sql(cohort_count.Cohort(40, ("parkinsons_disease",)))
     assert "LOWER(cohort_g.key) IN ('group'" in sql and "'pd'" in sql
     # Rows without extra columns hold JSON null, which has no keys to read.
     assert "JSON_TYPEOF(cohort_n.extra) = 'object'" in sql
@@ -91,29 +101,69 @@ def test_a_stored_subject_count_replaces_the_file_table():
     from sqlglot import exp
     from services.sources import dataset_columns
     stored = dataset_columns.value("n_subjects", exp.Literal.number(0))
-    sql = cohort_count.unknown_sql(["parkinsons_disease"], 40, subject_count=stored)
-    assert "bids_objects" not in sql and "GREATEST(COALESCE(d.n_subjects, 0)," in sql
+    sql = cohort_count.possible_sql(cohort_count.Cohort(40, ("parkinsons_disease",)), subject_count=stored)
+    assert "bids_objects" not in sql and "COALESCE(d.n_subjects, 0)" in sql
 
 
-def test_unknown_means_rows_say_nothing_and_the_dataset_is_large_enough():
-    sql = cohort_count.unknown_sql(["parkinsons_disease"], 40)
-    assert sql.startswith("(NOT (EXISTS(") and sql.rstrip().endswith(">= 40)")
-    # A control label is recognised, so a dataset of controls only is known.
+def test_possible_counts_rows_that_say_nothing_and_subjects_without_a_row():
+    sql = cohort_count.possible_sql(cohort_count.Cohort(40, ("parkinsons_disease",)))
+    assert sql.rstrip().endswith(">= 40)")
+    # A control label is recognised, so a control is no open row.
     assert "'control'" in sql and "'ctl'" in sql and "'pd'" in sql
+    assert "cohort_k.diagnosis IS NULL" in sql
     assert "COUNT(DISTINCT cohort_s.subject)" in sql
 
 
-@pytest.mark.parametrize("codes, n", [([], 40), (["bad code!"], 40), (["adhd"], 0)])
-def test_no_placeholder_without_a_usable_code_or_number(codes, n):
-    assert cohort_count.placeholder(codes, n) is None
+@pytest.mark.parametrize("cohort", [
+    cohort_count.Cohort(40), cohort_count.Cohort(40, ("bad code!",)), cohort_count.Cohort(0, ("adhd",)),
+    cohort_count.Cohort(40, sex="not a code!")])
+def test_no_placeholder_without_a_usable_criterion_or_number(cohort):
+    assert cohort_count.placeholder(cohort) is None
+
+
+# ── age and sex in the count ────────────────────────────────────────────────────
+
+OVER_50 = cohort_count.Cohort(40, low=Above(50))
+
+
+def test_an_age_is_counted_on_the_same_participants():
+    text = cohort_count.placeholder(OVER_50)
+    assert text == "participants_with('age above 50') >= 40"
+    sql = cohort_count.expand(text)
+    assert "cohort_n.age > 50" in sql and "cohort_n.diagnosis" not in sql
+    assert cohort_count.find(_where(sql)) == OVER_50
+
+
+@pytest.mark.parametrize("cohort", [
+    cohort_count.Cohort(40, ("parkinsons_disease",), Above(50), None, "female"),
+    cohort_count.Cohort(5, (), AtLeast(18), Below(30)),
+    cohort_count.Cohort(20, (), None, AtMost(12.5), "male"),
+])
+def test_placeholder_expansion_and_find_agree(cohort):
+    text = cohort_count.placeholder(cohort)
+    assert cohort_count.parse(re.search(r"'(.*)'", text).group(1), cohort.minimum) == cohort
+    assert cohort_count.find(_where(cohort_count.expand(text))) == cohort
+
+
+@pytest.mark.parametrize("spec", ["age over 50", "age above", "sex", "diagnosis", "colour red", ""])
+def test_a_placeholder_the_model_garbled_is_left_alone(spec):
+    assert cohort_count.parse(spec, 40) is None
+    assert cohort_count.expand(f"participants_with('{spec}') >= 40") == f"participants_with('{spec}') >= 40"
+
+
+def test_possible_needs_ages_unrecorded_or_in_range():
+    sql = cohort_count.possible_sql(OVER_50)
+    assert "cohort_k.age IS NULL OR cohort_k.age > 50" in sql
+    # Without any age per participant, the dataset's own range may still rule it out.
+    assert "d.age_max > 50" in sql
 
 
 # ── the filter line ─────────────────────────────────────────────────────────────
 
 def test_the_filter_line_counts_patients_and_not_all_subjects():
     augmented = _build_augmented_question(_plan(), [PD])
-    line = next(ln for ln in augmented.splitlines() if ln.startswith("  patients ("))
-    assert line.endswith("patients_with('parkinsons_disease, de_novo_parkinsons') >= 40")
+    line = next(ln for ln in augmented.splitlines() if ln.startswith("  participants ("))
+    assert line.endswith(NEW_PLACEHOLDER)
     assert "add no other count" in line
     assert "COUNT(DISTINCT o.subject)" not in augmented
 
@@ -124,7 +174,7 @@ def test_a_minimum_without_a_diagnosis_is_still_the_size_of_the_dataset():
                      description_search="memory")
     augmented = _build_augmented_question(plan, [])
     assert "HAVING COUNT(DISTINCT o.subject) >= 50" in augmented
-    assert "patients_with" not in augmented
+    assert "participants_with" not in augmented
 
 
 def test_healthy_controls_are_not_counted_as_a_diagnosis():
@@ -133,7 +183,7 @@ def test_healthy_controls_are_not_counted_as_a_diagnosis():
         groups=[ParticipantGroup(group_name="hc", diagnosis_terms=["healthy controls"], min_subjects=20)])
     resolved = [ResolvedTerms(field=RAGField.DIAGNOSIS, term_to_codes={"healthy controls": ["healthy_control"]})]
     augmented = _build_augmented_question(plan, resolved)
-    assert "patients_with" not in augmented
+    assert "participants_with" not in augmented
     assert "HAVING COUNT(DISTINCT o.subject) >= 20" in augmented
 
 
@@ -145,7 +195,7 @@ MODEL_SQL = (
     "SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id "
     "WHERE (EXISTS (SELECT 1 FROM bids_participants p WHERE p.dataset_id = d.id "
     "AND p.diagnosis IN ('parkinsons_disease', 'de_novo_parkinsons')) OR text_match('parkinson', 'short')) "
-    "AND patients_with('parkinsons_disease, de_novo_parkinsons') >= 40 "
+    f"AND {NEW_PLACEHOLDER} "
     "GROUP BY d.id"
 )
 
@@ -158,7 +208,7 @@ def _final_sql(monkeypatch, tier: bool) -> str:
 
 def test_without_the_tier_only_counted_patients_pass(monkeypatch):
     sql = _final_sql(monkeypatch, tier=False)
-    assert "patients_with" not in sql
+    assert "participants_with" not in sql
     assert re.search(r"cohort_n\.diagnosis IN \('parkinsons_disease', 'de_novo_parkinsons'\).*>= 40", sql)
     assert "HAVING" not in sql.upper()
     assert uncertain_tier.LEVEL_COLUMN not in sql
@@ -175,20 +225,20 @@ def test_with_the_tier_an_unrecorded_count_is_uncertain_and_a_smaller_one_is_out
 
 
 def test_the_tier_recognises_the_count_after_the_sql_was_printed_again():
-    soft = tier_classify.classify(Clause.read(_where(cohort_count.confirmed_sql(["parkinsons_disease"], 40))), "d")
+    soft = tier_classify.classify(Clause.read(_where(cohort_count.confirmed_sql(cohort_count.Cohort(40, ("parkinsons_disease",))))), "d")
     assert soft is not None and soft.kind == "patient_count"
     assert soft.known is None and "cohort_k" in soft.probable
 
 
 def test_the_count_has_one_weaker_piece_so_its_score_needs_no_source_group():
-    soft = tier_classify._patient_count(_where(cohort_count.confirmed_sql(["parkinsons_disease"], 40)), "d")
+    soft = tier_classify._patient_count(_where(cohort_count.confirmed_sql(cohort_count.Cohort(40, ("parkinsons_disease",)))), "d")
     (piece,) = soft.weaker
     assert soft.score_sql("u0", []) == (
         f"CASE WHEN u0 = 0 THEN 1 WHEN u0 = 1 THEN {piece.score():g} ELSE 0 END")
 
 
 def test_the_tier_reads_the_stored_subject_count():
-    soft = tier_classify._patient_count(_where(cohort_count.confirmed_sql(["parkinsons_disease"], 40)), "d")
+    soft = tier_classify._patient_count(_where(cohort_count.confirmed_sql(cohort_count.Cohort(40, ("parkinsons_disease",)))), "d")
     assert "d.n_subjects" in soft.probable and "bids_objects" not in soft.probable
 
 
@@ -250,8 +300,8 @@ def test_the_models_own_count_is_replaced(monkeypatch, having):
 def test_the_count_is_added_when_the_model_wrote_none(monkeypatch):
     monkeypatch.setattr(settings_obj, "UNCERTAIN_TIER", False)
     augmented = _build_augmented_question(_plan(), [PD])
-    plain = MODEL_SQL.replace(" AND patients_with('parkinsons_disease, de_novo_parkinsons') >= 40", "")
-    assert "patients_with" not in plain
+    plain = MODEL_SQL.replace(f" AND {NEW_PLACEHOLDER}", "")
+    assert "participants_with" not in plain
     sql = rewrite_generated_sql(plain, augmented).sql
     assert sql.count("cohort_n.diagnosis IN") == 1
 

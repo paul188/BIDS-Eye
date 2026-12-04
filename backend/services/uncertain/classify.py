@@ -102,7 +102,7 @@ def soft_kind(clause: Clause, alias: str) -> Optional[str]:
          ("not GE"): a text naming the value is no evidence for it.
       3. Reads a HARD_FIELDS column: hard.
       4. Reads a joined table's row outside a subquery: hard.
-      5. "At least N participants with a diagnosis": "patient_count".
+      5. "At least N participants who are X" (cohort_count.py): "patient_count".
       6. Reads columns of one field in fields/: that field's kind ("age",
          "diagnosis", "sex"). Of two fields in one condition: hard.
       7. Holds a text search: "text".
@@ -240,36 +240,36 @@ def classify(clause: Clause, alias: str, papers: bool = False) -> Optional[Claus
 
 
 @dataclass(frozen=True)
-class ProbablePatientsNotCountedEvidence(ProbableEvidence):
-    """Probable, for "at least *minimum* participants with one of *codes*":
-    the dataset does not record who has the diagnosis, and it has enough
-    participants to hold them."""
-    codes: Tuple[str, ...]
-    minimum: int
+class ProbableParticipantsNotCountedEvidence(ProbableEvidence):
+    """Probable, for "at least N participants who are X" (*cohort*): the
+    participant rows that meet the criteria, those that do not record one,
+    and the subjects without a row could still make N."""
+    cohort: cohort_count.Cohort
     alias: str = dataclasses.field(kw_only=True)   # the dataset row of the query
     source: Source = dataclasses.field(default=Source.NOT_RECORDED, kw_only=True)
 
     def sql(self) -> Optional[str]:
         from services.schema.tables import datasets
         stored = dataset_columns.value(datasets.c.n_subjects.name, exp.Literal.number(0), alias=self.alias)
-        return cohort_count.unknown_sql(list(self.codes), self.minimum, self.alias, subject_count=stored)
+        return cohort_count.possible_sql(self.cohort, self.alias, subject_count=stored)
 
     def reason(self) -> str:
-        return "how many participants have the diagnosis is not recorded"
+        cohort = self.cohort
+        asked = [name for name, on in (("the diagnosis", cohort.codes), ("the age asked", cohort.low or cohort.high),
+                                       ("the sex asked", cohort.sex)) if on]
+        return f"how many participants have {' and '.join(asked)} is not recorded"
 
 
 def _patient_count(node, alias: str,
                    confirming: Tuple[ConfirmedEvidence, ...] = ()) -> Optional[ClauseEvidence]:
-    """"At least N participants with the diagnosis" (backend/vocabulary/cohort_count.py).
+    """"At least N participants who are X" (backend/vocabulary/cohort_count.py).
 
-    Confirmed when that many are coded or labelled with it. Uncertain when the
-    dataset does not record who has the diagnosis and is large enough to hold
-    them. Excluded when its participant rows show fewer.
+    Confirmed when that many participant rows meet every criterion. Uncertain
+    when the rows leave too much unrecorded to rule it out. Excluded otherwise.
     """
-    found = cohort_count.find(node)
-    if found is None:
+    cohort = cohort_count.find(node)
+    if cohort is None:
         return None
-    codes, minimum = found
     return ClauseEvidence(kind="patient_count", sql=node.sql(dialect="postgres"), confirming=confirming, evidence=(
-        ProbablePatientsNotCountedEvidence(tuple(codes), minimum, alias=alias),
+        ProbableParticipantsNotCountedEvidence(cohort, alias=alias),
     ))

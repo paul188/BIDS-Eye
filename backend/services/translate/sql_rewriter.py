@@ -178,9 +178,10 @@ _PARTICIPANTS_COUNT_SUBQUERY_RE = re.compile(
 )
 
 
-# The filter line of "at least N patients with X" (backend/llm/preprocess/).
+# The filter line of "at least N participants who are X" (backend/llm/preprocess/).
 _PATIENTS_LINE_RE = re.compile(
-    r"^  patients \([^)\n]*\): (patients_with\('[a-z0-9_, ]+'\) >= \d+)\s*$", re.MULTILINE)
+    r"^  participants \([^)\n]*\): ((?:participants|patients)_with\('[a-z0-9_,.; ]+'\) >= \d+)\s*$",
+    re.MULTILINE)
 
 _SQL_END_MARKER_RE = re.compile(r"\[/SQL\]|\[SQL\]|```", re.IGNORECASE)
 
@@ -314,8 +315,8 @@ class SqlRewriteService:
         sql = self._inject_topics(sql, augmented_question)
         sql = self._restore_description_alternatives(sql, augmented_question)
         sql = self._restore_description_formula(sql, augmented_question)
-        # "At least N patients with X": patients_with(...) >= N becomes a count of
-        # the participants known to have the diagnosis (backend/vocabulary/cohort_count.py).
+        # "At least N participants who are X": participants_with(...) >= N becomes a
+        # count of the participants known to meet the criteria (backend/vocabulary/cohort_count.py).
         sql = self._inject_patient_counts(sql, augmented_question)
         sql = _cohort_count.expand(sql)
         tiered = _uncertain_tier.enabled()
@@ -1313,13 +1314,13 @@ class SqlRewriteService:
         return sql
 
     def _inject_patient_counts(self, sql: str, augmented_question: str) -> str:
-        """Put the patient count of the filter lines into the query, whatever the model wrote.
+        """Put the participant count of the filter lines into the query, whatever the model wrote.
 
-        The filter line `patients (…): patients_with('<codes>') >= N` is the
-        whole condition. The model usually writes its own count instead
-        (a subquery counting bids_participants rows with the diagnosis), which
-        only sees coded rows: its comparison is removed, the placeholder is
-        ANDed in. A changed prompt would shift the SQL of unrelated questions;
+        The filter line `participants (…): participants_with('<spec>') >= N` is
+        the whole condition. The model usually writes its own count instead
+        (a subquery counting bids_participants rows with the diagnosis or
+        age), which only sees coded rows: its comparison is removed, the
+        placeholder is ANDed in. A changed prompt would shift the SQL of unrelated questions;
         this does not.
         """
         wanted = list(dict.fromkeys(
@@ -1353,7 +1354,7 @@ class SqlRewriteService:
 
     @staticmethod
     def _is_diagnosis_count(node: Any) -> bool:
-        """A comparison of a count of bids_participants rows that have a diagnosis."""
+        """A comparison of a count of bids_participants rows with a diagnosis, an age or a sex."""
         while isinstance(node, exp.Paren):
             node = node.this
         if not isinstance(node, (exp.GTE, exp.GT, exp.EQ, exp.LTE, exp.LT)):
@@ -1368,7 +1369,7 @@ class SqlRewriteService:
                 continue
             tables = {t.name.lower() for t in inner.find_all(exp.Table)}
             columns = {c.name.lower() for c in inner.find_all(exp.Column)}
-            if tables == {_participants.name} and "diagnosis" in columns:
+            if tables == {_participants.name} and columns & {"diagnosis", "age", "sex"}:
                 return True
         return False
 

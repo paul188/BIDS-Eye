@@ -379,14 +379,26 @@ def test_count_of_patients_with_a_diagnosis_says_patients():
     # not of the 88 participants.
     import cohort_count
 
-    count = cohort_count.confirmed_sql(["frontotemporal_dementia"], 25)
+    count = cohort_count.confirmed_sql(cohort_count.Cohort(25, ("frontotemporal_dementia",)))
     chips = _by_id(_HEAD + f"WHERE {count} GROUP BY d.id")
     chip = chips["w0"]
     assert (chip.kind, chip.field, chip.label) == ("count", "Patients", "≥ 25 with Frontotemporal dementia")
-    count = cohort_count.confirmed_sql(["parkinsons_disease", "de_novo_parkinsons"], 40)
+    count = cohort_count.confirmed_sql(cohort_count.Cohort(40, ("parkinsons_disease", "de_novo_parkinsons")))
     chip = _by_id(_HEAD + f"WHERE {count} GROUP BY d.id")["w0"]
     assert (chip.label, chip.shown) == ("≥ 40 with Parkinson's disease", 1)
     assert chip.values == ["Parkinson's disease", "De novo Parkinson's disease"]
+
+
+def test_count_with_an_age_and_a_sex_names_them():
+    import cohort_count
+    from services.sources.comparisons import Above, AtLeast
+
+    count = cohort_count.confirmed_sql(cohort_count.Cohort(40, low=Above(50)))
+    chip = _by_id(_HEAD + f"WHERE {count} GROUP BY d.id")["w0"]
+    assert (chip.kind, chip.field, chip.label) == ("count", "Participants", "≥ 40 aged over 50")
+    count = cohort_count.confirmed_sql(cohort_count.Cohort(40, ("parkinsons_disease",), AtLeast(50), None, "female"))
+    chip = _by_id(_HEAD + f"WHERE {count} GROUP BY d.id")["w0"]
+    assert chip.label == "≥ 40 with Parkinson's disease · aged 50+ · female"
 
 
 def test_topic_chip_text_words_stay_a_list():

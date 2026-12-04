@@ -104,11 +104,28 @@ _SYSTEM_PROMPT = textwrap.dedent("""\
       "only female participants"  → [{quantifier: "all", criteria: [{attribute: "sex", terms: ["female"]}]}]
       "with female participants"  → [{quantifier: "some", criteria: [{attribute: "sex", terms: ["female"]}]}]
       "at least 50 subjects"      → [{quantifier: "some", min_subjects: 50, criteria: []}]
+    A minimum counts the participants that meet ALL criteria of the group:
+      "at least 40 participants over 50"
+          → [{quantifier: "some", min_subjects: 40, criteria: [
+               {attribute: "age", min: 50, min_exclusive: true}]}]
+    Age bounds: "over 50", "older than 50", "above 50" → min: 50, min_exclusive:
+    true; "50 or older", "at least 50", "50+" → min: 50. "under 18", "younger
+    than 18" → max: 18, max_exclusive: true; "up to 12", "12 or younger" → max: 12.
+    An age range that describes the participants ("participants aged 20-30",
+    "participants between the ages of 20 and 30") is the whole sample:
+    quantifier "all". Only "some", "including" or a minimum make it "some".
     Diagnosis terms are resolved by the RAG layer (e.g. "depression" →
-    canonical code). IMPORTANT: generic words such as "patients",
-    "participants", "subjects", "people", "individuals", "volunteers",
-    "adults", "children", "healthy" are no diagnosis. Only actual medical or
-    psychiatric condition labels are.
+    canonical code). IMPORTANT: generic words such as "participants",
+    "subjects", "people", "individuals", "volunteers", "adults", "children",
+    "healthy" are no diagnosis. Only actual medical or psychiatric condition
+    labels are. "patients" (or "clinical population") with NO condition named
+    means participants with any diagnosis: diagnosis terms ["patients"].
+      "at least 40 patients over 50"
+          → [{quantifier: "some", min_subjects: 40, criteria: [
+               {attribute: "diagnosis", terms: ["patients"]},
+               {attribute: "age", min: 50, min_exclusive: true}]}]
+    With a condition named, the condition is the term, not "patients":
+    "Parkinson's patients" → terms ["Parkinson's disease"].
     A named comparison group is not a generic word: "healthy controls",
     "controls", "typically developing children", "unaffected siblings" name a
     cohort the dataset must contain. Give it its own group with that phrase as

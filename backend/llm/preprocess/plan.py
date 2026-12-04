@@ -96,6 +96,10 @@ class ParticipantCriterion(BaseModel):
     )
     min: Optional[float] = Field(default=None, description="age only: lowest age in years")
     max: Optional[float] = Field(default=None, description="age only: highest age in years")
+    min_exclusive: bool = Field(
+        default=False, description="age only: min itself is too young ('over 50', 'older than 50')")
+    max_exclusive: bool = Field(
+        default=False, description="age only: max itself is too old ('under 18', 'younger than 18')")
 
 
 # The keys a ParticipantGroup had before it held criteria. Recorded plans
@@ -192,6 +196,18 @@ class ParticipantGroup(BaseModel):
     def age_max(self) -> Optional[float]:
         highs = [c.max for c in self.criteria if c.attribute == ParticipantAttribute.AGE and c.max is not None]
         return min(highs) if highs else None
+
+    @property
+    def age_min_exclusive(self) -> bool:
+        """age_min itself is outside the group ("over 50")."""
+        return any(c.min_exclusive for c in self.criteria
+                   if c.attribute == ParticipantAttribute.AGE and c.min == self.age_min)
+
+    @property
+    def age_max_exclusive(self) -> bool:
+        """age_max itself is outside the group ("under 18")."""
+        return any(c.max_exclusive for c in self.criteria
+                   if c.attribute == ParticipantAttribute.AGE and c.max == self.age_max)
 
     def add_terms(self, attribute: ParticipantAttribute, terms: List[str]) -> None:
         """Add words to the group's criterion for *attribute* (a new one if there is none)."""
