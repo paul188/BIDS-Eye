@@ -91,12 +91,17 @@ class _Connection:
             ("uuid-1", "ds000001", "U", 2), ("uuid-1", "ds000001", "23.5", 1),
             ("uuid-2", "ds000002", "1", 20), ("uuid-2", "ds000002", "2", 22)]
 
+    # Values BIDSParticipant kept in extra, by participants.tsv column.
+    IN_EXTRA: dict = {}
+
     def __init__(self):
         self.writes = []
         self.selects = []
 
     async def execute(self, statement, params=None):
         sql = str(statement)
+        if sql.lstrip().startswith("SELECT d.id") and "p.extra ->>" in sql:
+            return _Result(self.IN_EXTRA.get(params["key"], []))
         if sql.lstrip().startswith("SELECT d.id"):
             self.selects.append((sql, params))
             return _Result(self.ROWS)
@@ -184,6 +189,8 @@ def test_both_columns_are_rewritten_with_their_own_raw_key() -> None:
     class _Both(_Connection):
         async def execute(self, statement, params=None):
             sql = str(statement)
+            if sql.lstrip().startswith("SELECT d.id") and "p.extra ->>" in sql:
+                return _Result()
             if sql.lstrip().startswith("SELECT d.id"):
                 self.selects.append((sql, params))
                 if "p.handedness" in sql:
