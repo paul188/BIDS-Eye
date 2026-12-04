@@ -451,7 +451,8 @@ dataset_facts = Table(
     "bids_dataset_facts", metadata,
     Column("id", BigInteger, primary_key=True),
     _dataset_id(),
-    # 'condition' or 'paradigm'.
+    # 'condition', 'paradigm', 'stimulus' or 'design' (readme_profile.FactKind; 0012
+    # added the last two).
     Column("kind", Text),
     # The fact as the README names it.
     Column("term", Text),

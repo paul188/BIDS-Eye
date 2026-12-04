@@ -70701,3 +70701,224 @@ text_evidence:
     toshiba: [toshiba, canon medical]
     hitachi: [hitachi]
     united imaging: [united imaging, uih]
+
+# What a study showed or played to participants, as a dataset's README states
+# it (services/indexing/readme_profile.py records these from the README; the
+# description is what the reading model is told the code means).
+stimulus:
+  natural_photographs:
+    label: natural photographs
+    standard_code: natural_photographs
+    description: Photographs or naturalistic images of objects, scenes, food, animals, tools, places or faces
+    broader: []
+    synonyms:
+    - term: natural images
+      type: 1
+    - term: naturalistic images
+      type: 1
+    - term: photographs
+      type: 1
+    - term: photos
+      type: 1
+    - term: pictures of objects
+      type: 4
+    - term: object images
+      type: 4
+    - term: scene images
+      type: 4
+    - term: images of scenes
+      type: 4
+    - term: food images
+      type: 4
+    - term: IAPS images
+      type: 4
+  faces:
+    label: faces
+    standard_code: faces
+    description: Pictures or videos of human faces, including emotional facial expressions (photographs of faces are also natural_photographs)
+    broader: []
+    synonyms:
+    - term: face images
+      type: 1
+    - term: face stimuli
+      type: 1
+    - term: facial expressions
+      type: 4
+    - term: emotional faces
+      type: 4
+    - term: pictures of faces
+      type: 1
+  film:
+    label: film
+    standard_code: film
+    description: Natural video watched by participants, such as movie clips, feature films or recorded videos of people speaking
+    broader: []
+    synonyms:
+    - term: movie
+      type: 1
+    - term: movies
+      type: 1
+    - term: movie clips
+      type: 1
+    - term: film clips
+      type: 1
+    - term: video clips
+      type: 1
+    - term: naturalistic videos
+      type: 1
+    - term: movie watching
+      type: 1
+  spoken_words:
+    label: spoken words
+    standard_code: spoken_words
+    description: Single spoken words or syllables heard by participants
+    broader: []
+    synonyms:
+    - term: auditory words
+      type: 1
+    - term: heard words
+      type: 1
+    - term: spoken word stimuli
+      type: 1
+    - term: auditory word recognition
+      type: 6
+  written_words:
+    label: written words
+    standard_code: written_words
+    description: Single written words, letter strings or pseudowords read by participants
+    broader: []
+    synonyms:
+    - term: visual words
+      type: 1
+    - term: printed words
+      type: 1
+    - term: word reading
+      type: 6
+    - term: pseudowords
+      type: 4
+    - term: letter strings
+      type: 4
+  sentences_or_stories:
+    label: sentences or stories
+    standard_code: sentences_or_stories
+    description: Sentences, narratives, stories or speech passages, heard or read
+    broader: []
+    synonyms:
+    - term: sentences
+      type: 1
+    - term: stories
+      type: 1
+    - term: narratives
+      type: 1
+    - term: audiobook
+      type: 4
+    - term: naturalistic speech
+      type: 4
+    - term: story listening
+      type: 6
+  music:
+    label: music
+    standard_code: music
+    description: Music, melodies or musical excerpts
+    broader: []
+    synonyms:
+    - term: musical excerpts
+      type: 1
+    - term: melodies
+      type: 4
+    - term: songs
+      type: 4
+    - term: music listening
+      type: 6
+  simple_visual:
+    label: simple visual stimuli
+    standard_code: simple_visual
+    short_label: simple visual
+    description: The task's main stimulus is a simple visual pattern such as gratings, checkerboards, dots, bars or flashes; not fixation crosses, arrows, false fonts, scrambled control images or screen savers
+    broader: []
+    synonyms:
+    - term: checkerboard
+      type: 4
+    - term: gratings
+      type: 4
+    - term: flashing checkerboard
+      type: 4
+    - term: moving dots
+      type: 4
+    - term: random dot kinematogram
+      type: 4
+  sounds_tones:
+    label: sounds and tones
+    standard_code: sounds_tones
+    description: Pure tones, clicks, noise bursts, environmental sounds or other non-speech sounds
+    broader: []
+    synonyms:
+    - term: tones
+      type: 1
+    - term: pure tones
+      type: 4
+    - term: auditory tones
+      type: 1
+    - term: clicks
+      type: 4
+    - term: environmental sounds
+      type: 4
+    - term: noise bursts
+      type: 4
+
+# How a study's task runs were designed, as a dataset's README states it
+# (services/indexing/readme_profile.py; description as for stimulus).
+design:
+  block:
+    label: block design
+    standard_code: block
+    description: Conditions presented in blocks of trials or epochs
+    broader: []
+    synonyms:
+    - term: blocked design
+      type: 1
+    - term: block-design
+      type: 1
+    - term: boxcar design
+      type: 1
+  event_related:
+    label: event-related design
+    standard_code: event_related
+    description: Single trials presented separately, often with jittered intervals
+    broader: []
+    synonyms:
+    - term: event related design
+      type: 1
+    - term: event-related
+      type: 1
+    - term: slow event-related
+      type: 4
+    - term: rapid event-related
+      type: 4
+  rest_before_and_after_task:
+    label: rest before and after a task
+    standard_code: rest_before_and_after_task
+    short_label: rest–task–rest
+    description: A separate resting-state run or recording of a minute or more both before and after a task in the same session; not rest blocks or fixation periods inside a task run
+    broader: []
+    synonyms:
+    - term: rest task rest
+      type: 1
+    - term: pre and post task rest
+      type: 1
+    - term: pre-task and post-task resting state
+      type: 1
+  naturalistic:
+    label: naturalistic design
+    standard_code: naturalistic
+    description: Continuous viewing or listening of natural material, such as a whole film or story, without separate trials
+    broader: []
+    synonyms:
+    - term: naturalistic paradigm
+      type: 1
+    - term: naturalistic viewing
+      type: 4
+    - term: continuous listening
+      type: 4
+    - term: naturalistic stimulation
+      type: 1
