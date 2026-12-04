@@ -374,7 +374,7 @@ def _ancestor_codes(key: str, concepts: Dict[str, dict]) -> List[str]:
 _CATEGORIES = [
     "diagnosis", "task", "suffix", "handedness", "sex",
     "datatype", "sidecar_fields", "participant_extra_fields",
-    "cognitive_construct",
+    "cognitive_construct", "stimulus", "design",
 ]
 # Sections that only name stored codes (code_name_db); not searched.
 _NAMED_ONLY = ["source_type"]
