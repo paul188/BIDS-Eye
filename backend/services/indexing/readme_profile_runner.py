@@ -164,22 +164,34 @@ async def _write(conn: Any, dataset_id: Any, profile: rp.Profile, source: rp.Pro
 
 async def _load(engine: Any, accessions: Optional[Sequence[str]]) -> List[Any]:
     """The datasets' rows (all, or those of *accessions*); raises
-    SchemaMissingError when the tables are not migrated."""
+    SchemaMissingError when the database is behind the newest migration and
+    MissingSchemaError (services/schema/check.py) when a table or column is
+    missing."""
     from sqlalchemy import text
 
     accessions = [a for a in (accessions or []) if a]
     where, params = "", {}
     if accessions:
         where, params = "WHERE accession_id = ANY(:acc)", {"acc": list(accessions)}
-    from services.schema.revision import SchemaRevisionError, check_revision
+    await _check_revision(engine)
+    async with engine.connect() as conn:
+        await check_schema(conn, (tables.datasets, tables.dataset_facts))
+        return list((await conn.execute(text(_SELECT_SQL.format(where=where)), params)).mappings().all())
 
+
+async def _check_revision(engine: Any) -> None:
+    """SchemaMissingError when the database is behind the newest migration
+    (the new fact kinds are only a CHECK constraint, which check_schema does
+    not see). Skipped in the crawler image, which has no Alembic: the backend
+    refuses to start on an old database, so the crawler meets a migrated one."""
+    try:
+        from services.schema.revision import SchemaRevisionError, check_revision
+    except ModuleNotFoundError:
+        return
     try:
         await check_revision(engine)
     except SchemaRevisionError as exc:
         raise SchemaMissingError(str(exc)) from exc
-    async with engine.connect() as conn:
-        await check_schema(conn, (tables.datasets, tables.dataset_facts))
-        return list((await conn.execute(text(_SELECT_SQL.format(where=where)), params)).mappings().all())
 
 
 def _row_key(row: Any) -> str:
