@@ -21,12 +21,14 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Sequence, Tuple
 
+import cohort_count
 from code_names import code_name  # RAG/ is on the path wherever the backend runs
 from sqlglot import exp
 
 from services import asked
 from services.schema import tables as _tables
 from services.schema.value_types import AGE
+from services.sources.comparisons import Above, Below
 from services.sql_tree import Bounds, OrderKey
 
 # How many values a label names before "+N".
@@ -227,14 +229,28 @@ class Counted(Value):
 
 
 @dataclass(frozen=True)
-class Patients(Value):
-    """Participants with a diagnosis: "≥ 25 with Frontotemporal dementia"."""
-    minimum: int
-    diagnoses: Sequence[str]   # codes
+class Cohort(Value):
+    """Participants who meet criteria: "≥ 25 with Frontotemporal dementia",
+    "≥ 40 aged over 50", "≥ 40 with Parkinson's disease · aged 50+ · female"."""
+    cohort: cohort_count.Cohort
 
     def format(self) -> Label:
-        return Codes("diagnosis", self.diagnoses, shown=1, capitals=True).format().after(
-            f"≥ {self.minimum} with ")
+        cohort = self.cohort
+        label = (Codes("diagnosis", cohort.codes, shown=1, capitals=True).format().after("with ")
+                 if cohort.codes else Label(""))
+        low, high = cohort.low, cohort.high
+        if low is not None or high is not None:
+            bounds = Bounds(low=low.value if low else None, high=high.value if high else None,
+                            low_inclusive=not isinstance(low, Above), high_inclusive=not isinstance(high, Below))
+            label = _joined(label, f"aged {Age(bounds).format().text}")
+        if cohort.sex:
+            label = _joined(label, code_name("sex", cohort.sex))
+        return label.after(f"≥ {cohort.minimum} ")
+
+
+def _joined(label: Label, text: str) -> Label:
+    """*label* with *text* after it, " · " between them."""
+    return Label(f"{label.text} · {text}" if label.text else text, label.values, label.shown)
 
 
 # ── Other ─────────────────────────────────────────────────────────────────────

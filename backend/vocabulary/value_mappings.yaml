@@ -586,8 +586,36 @@ diagnosis:
     codes:
     - young
     - younger
-  psychiatric_disorder:
+  patient:
+    label: patient (any diagnosis)
+    short_label: patients
+    is_group: true
     broader: []
+    description: Participants with any clinical diagnosis, psychiatric, neurological,
+      neurodevelopmental or physical, as opposed to healthy controls. "Patients"
+      without a named condition means any of them.
+    synonyms:
+    - term: patients
+      type: 1
+    - term: patient
+      type: 1
+    - term: clinical population
+      type: 1
+    - term: clinical populations
+      type: 1
+    - term: clinical sample
+      type: 1
+    - term: clinical group
+      type: 1
+    - term: patient group
+      type: 1
+    - term: patient population
+      type: 1
+    - term: diagnosed participants
+      type: 1
+  psychiatric_disorder:
+    broader:
+    - patient
     synonyms:
     - term: psychiatric
       type: 1
@@ -1345,7 +1373,8 @@ diagnosis:
       type: 4
   neurodevelopmental:
     is_group: true
-    broader: []
+    broader:
+    - patient
     synonyms:
     - term: neurodevelopmental disorders
       type: 1
@@ -1820,7 +1849,8 @@ diagnosis:
     - asd sibling
   neurological:
     is_group: true
-    broader: []
+    broader:
+    - patient
     synonyms:
     - term: neurological disorders
       type: 1
@@ -5112,7 +5142,8 @@ diagnosis:
     - wt
   physical_health:
     is_group: true
-    broader: []
+    broader:
+    - patient
     synonyms:
     - term: physical conditions
       type: 1
