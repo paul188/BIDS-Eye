@@ -63,3 +63,36 @@ def test_plan_without_describing_words_is_unchanged() -> None:
     before = plan.model_dump()
     drop_describing_words(plan)
     assert plan.model_dump() == before
+
+
+# ── A plan that limits only the species (llm/preprocess/pipeline.py) ─────────
+
+def test_species_only_plan_is_asked_again(monkeypatch) -> None:
+    # "Datasets about the spinal cord in humans": the planner
+    # kept species human and dropped the spine (2026-12-05, every try).
+    from preprocess import pipeline
+    notes = []
+
+    def planner(query, stem_counts=None, same_meaning=None, note=""):
+        notes.append(note)
+        if not note:
+            return _plan(species=["human"])
+        return _plan(species=["human"], description_search="spine")
+
+    monkeypatch.setattr(pipeline, "create_query_plan", planner)
+    plan = pipeline._plan("Datasets about the spinal cord in humans", {}, [])
+    assert plan.description_search == "spine"
+    assert notes[0] == "" and "species" in notes[1]
+
+
+def test_plan_with_a_subject_is_asked_once(monkeypatch) -> None:
+    from preprocess import pipeline
+    calls = []
+
+    def planner(query, stem_counts=None, same_meaning=None, note=""):
+        calls.append(note)
+        return _plan(species=["human"], scan_requirements=[{"scan_terms": ["fMRI"]}])
+
+    monkeypatch.setattr(pipeline, "create_query_plan", planner)
+    pipeline._plan("human fMRI", {}, [])
+    assert calls == [""]

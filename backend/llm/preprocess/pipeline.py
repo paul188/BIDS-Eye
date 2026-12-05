@@ -125,6 +125,47 @@ def _names_that_are_conditions(plan: QueryPlan, question: str, retriever: Any) -
     plan.natural_language_summary = f"{summary} ({readings}.)".strip()
 
 
+# Fields that limit or shape the search no further than the species does.
+_NOT_A_SEARCH = frozenset({"natural_language_summary", "species", "request_wishes", "group_operator"})
+
+_ONLY_SPECIES_NOTE = """\
+## Second try
+A first plan for this query set only `species` and nothing else. The species
+only limits the search: what the query asks about goes into its own field as
+well (topics, scan_terms, description_search, a diagnosis). Keep species
+alone only if the query asks for nothing but a species."""
+
+
+def _searches_only_species(plan: QueryPlan) -> bool:
+    """True when *plan* limits the species and nothing else.
+
+    The planner dropped the subject of "everything with a relation to spine
+    in humans" and kept species human: 1,815 results (live, 2026-12-03).
+    """
+    if not plan.species:
+        return False
+    empty = QueryPlan(natural_language_summary="").model_dump()
+    return all(value == empty.get(name) for name, value in plan.model_dump().items()
+               if name not in _NOT_A_SEARCH)
+
+
+def _plan(query: str, stem_counts: Dict[str, Any],
+          same_meaning: List[Tuple[str, List[str]]]) -> QueryPlan:
+    """The planner's plan for *query*, asked a second time when it limits only the species."""
+    forms: Dict[str, Any] = {"stem_counts": stem_counts, "same_meaning": same_meaning} if stem_counts else {}
+    plan = create_query_plan(query, **forms)
+    if not _searches_only_species(plan):
+        return plan
+    again: List[Tuple[str, List[str]]] = []
+    if stem_counts:
+        forms["same_meaning"] = again
+    second = create_query_plan(query, note=_ONLY_SPECIES_NOTE, **forms)
+    log.info("Plan limited only the species; second try %s",
+             "kept it" if _searches_only_species(second) else "names a subject")
+    same_meaning[:] = again
+    return second
+
+
 def run_pipeline(
     query: str,
     retriever: Any = None,
@@ -143,13 +184,9 @@ def run_pipeline(
     # Words whose stem also matches unrelated words ("ageing" and "age"): the
     # model sees the catalogue's forms and picks the ones meant (backend/vocabulary/stem_collisions.py).
     stem_counts = count_stem_forms(query)
-    if stem_counts:
-        same_meaning: List[Tuple[str, List[str]]] = []
-        plan = create_query_plan(query, stem_counts=stem_counts, same_meaning=same_meaning)
-        decided = _decide_allowed_forms(stem_counts, same_meaning)
-    else:
-        plan = create_query_plan(query)
-        decided = {}
+    same_meaning: List[Tuple[str, List[str]]] = []
+    plan = _plan(query, stem_counts, same_meaning)
+    decided = _decide_allowed_forms(stem_counts, same_meaning) if stem_counts else {}
     # "Alzheimer's or related diseases": the relation words are no search
     # words; the named terms are widened to their relatives after the lookup.
     widen = rewrite_relation_words(plan)
