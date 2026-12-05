@@ -23,7 +23,7 @@ from typing import Optional, Sequence, Tuple
 from sqlglot import exp
 
 from services.schema.fields import FILE_FIELDS
-from services.schema.tables import dataset_facets, objects
+from services.schema.tables import dataset_facets, objects, sidecar_values
 from services.sources import query, rows
 from services.sources.comparisons import RECORDED, compare
 from services.sources.expressions import json_text, literal
@@ -158,3 +158,22 @@ def summary(ids: str, tasks: int) -> str:
     WHERE o.dataset_id = ANY({ids})
     GROUP BY o.dataset_id
 """
+
+
+def file_kinds(ids: str) -> str:
+    """SQL text: per dataset of *ids*, the suffix codes of its files (bids_dataset_facets)."""
+    return (
+        f"SELECT f.dataset_id, array_agg(DISTINCT f.suffix) AS suffixes FROM {dataset_facets.name} f "
+        f"WHERE f.dataset_id = ANY({ids}) AND f.suffix IS NOT NULL AND f.suffix <> '' "
+        "GROUP BY f.dataset_id"
+    )
+
+
+def recorded_settings(ids: str, keys: str, values: int) -> str:
+    """SQL text: per dataset of *ids* and sidecar key of *keys*, up to *values*
+    of its recorded values (bids_sidecar_values)."""
+    return (
+        f"SELECT s.dataset_id, s.key, (array_agg(DISTINCT s.value ORDER BY s.value))[1:{values}] AS vals "
+        f"FROM {sidecar_values.name} s WHERE s.dataset_id = ANY({ids}) AND s.key = ANY({keys}) "
+        "GROUP BY s.dataset_id, s.key"
+    )

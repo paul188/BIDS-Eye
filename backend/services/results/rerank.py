@@ -7,10 +7,15 @@ The SQL search finds candidates; this step reads them. For a new question the
 top RERANK_CANDIDATES datasets (in the order the SQL ranking gives) are shown
 to an LLM together with the question, each as its profile
 (services/indexing/readme_profile.py), or name, study fields and README opening when no
-profile exists yet, plus its modalities, tasks and size, and what the search
-itself knows of it (Evidence): what it checked, what it could not confirm, the
-README passage with the search words and the participant counts. The model
-scores each one:
+profile exists yet, plus its modalities, tasks and size. Facts beyond that
+are added only where they can decide something (Context), to keep the prompt
+short (~3,000 input tokens per call of 20):
+    every candidate     the file settings the question asks about ("Manufacturer")
+    uncertain-tier rows what the search could not confirm, the participants.tsv
+                        columns, the kinds of files and its own paper's title;
+                        the abstract too when the dataset's own text is thin
+The question comes with the conditions the search applied, as the filter chips
+name them. The model scores each one:
     3  matches every requirement of the question
     2  matches the main requirement; a secondary one is not stated
     1  related, but misses a requirement
@@ -63,7 +68,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from config.settings import settings_obj
 from services.database_stats.database_stats import database_stats
 from services.schema.tables import datasets as _datasets
-from services.sources import dataset_text, file_metadata
+from services.sources import dataset_text, file_metadata, papers, participants
 from services.sources.dataset_text import Part
 from services.switches import Switch
 from services.translate import optional_columns
@@ -109,10 +114,11 @@ task, a population). Modalities, tasks and sizes listed for a dataset are
 facts from its files; the description is what the uploader wrote, summarised.
 A condition that a dataset only excluded, measured with a questionnaire, or
 mentions as background does not make it a dataset about that condition.
-"Search checked" lists what the search confirmed in the dataset's records:
-take it as true. "Search could not confirm" names what the search was unsure
-of: decide it from the description, the README passage and the participants,
-and score 0 when they show the dataset does not meet it.
+"Recorded" lists settings from the dataset's file metadata.
+"Search could not confirm" names the requirement the search was unsure of:
+decide it from all of the dataset's lines (participants.tsv columns are what
+was measured per participant, file kinds the files it ships, the paper its own
+publication), and score 0 when they show the dataset does not meet it.
 
 Answer with JSON: {{"judgments": [{{"n": 1, "score": 3}}, ...]}}, one entry per dataset.
 
@@ -122,12 +128,22 @@ Datasets
 
 
 @dataclass
-class Evidence:
-    """What the search knows of a candidate, from its result card (services/results/display/)."""
-    unsure: Optional[str] = None        # uncertain_reasons, for a row of the uncertain tier
-    checked: List[str] = field(default_factory=list)   # match_reasons
-    passage: Optional[str] = None       # README passage with the search words
-    participants: Optional[str] = None  # participants_line()
+class Context:
+    """What the search applied and knows, beyond the question (search_runner.rerank_once)."""
+    requirements: List[str] = field(default_factory=list)   # the conditions, as the chips name them
+    sidecar_keys: List[str] = field(default_factory=list)   # file settings the conditions compare
+    unsure: Dict[str, str] = field(default_factory=dict)    # dataset id → what the search could not confirm
+
+
+@dataclass
+class Facts:
+    """The facts of one candidate beyond its card, chosen by Context."""
+    settings: Dict[str, List[str]] = field(default_factory=dict)   # sidecar key → recorded values
+    unsure: Optional[str] = None
+    columns: List[str] = field(default_factory=list)      # participants.tsv, column_stems()
+    file_kinds: List[str] = field(default_factory=list)
+    paper_title: Optional[str] = None
+    paper_abstract: Optional[str] = None
 
 
 @dataclass
@@ -182,26 +198,29 @@ def _clip(value: Any, limit: int) -> str:
     return text_value if len(text_value) <= limit else text_value[: limit - 1] + "…"
 
 
-def participants_line(summary: Any) -> Optional[str]:
-    """A ParticipantSummarySchema in one line: count, groups, sex, ages."""
-    if summary is None or not summary.total:
-        return None
-    parts = [f"{summary.total} in participants.tsv"]
-    if summary.diagnoses:
-        groups = sorted(summary.diagnoses.items(), key=lambda kv: -kv[1])[:6]
-        parts.append("groups " + ", ".join(f"{label} {n}" for label, n in groups))
-    if summary.female or summary.male:
-        parts.append(f"{summary.female} female, {summary.male} male")
-    if summary.age_min is not None and summary.age_max is not None:
-        parts.append(f"ages {summary.age_min:g}–{summary.age_max:g}")
-    return "; ".join(parts)
+COLUMN_STEMS = 15        # participants.tsv columns shown per dataset
+FILE_KINDS = 20          # suffix codes shown per dataset
+SETTING_VALUES = 5       # recorded values shown per sidecar key
+ABSTRACT_CHARS = 300
+THIN_TEXT_CHARS = 250    # a profile shorter than this is thin: the abstract is shown
+_STEM_RE = re.compile(r"[-_ .]")
 
 
-_MARKS = str.maketrans("", "", "⟦⟧")   # readme_snippets.SNIPPET_START / SNIPPET_STOP
+def column_stems(names: Sequence[str], limit: int = COLUMN_STEMS) -> List[str]:
+    """participants.tsv column names, one per stem: "BDI-pre", "BDI-post" → "BDI";
+    names the importer added (leading "_") left out."""
+    stems: Dict[str, str] = {}
+    for name in sorted(names, key=str.lower):
+        if not name or name.startswith("_"):
+            continue
+        stem = _STEM_RE.split(name, 1)[0] or name
+        stems.setdefault(stem.lower(), stem)
+    out = list(stems.values())
+    return out[:limit] + (["…"] if len(out) > limit else [])
 
 
 def describe(row: Dict[str, Any], files: Optional[Dict[str, Any]],
-             evidence: Optional[Evidence] = None) -> str:
+             facts: Optional[Facts] = None) -> str:
     """One candidate as the model sees it."""
     lines = [f"Name: {_clip(row.get('name'), 160)}"]
     profile = row.get(PROFILE_COLUMN)
@@ -223,16 +242,48 @@ def describe(row: Dict[str, Any], files: Optional[Dict[str, Any]],
             lines.append(f"Subjects: {files['subjects']}")
     if row.get("age_min") is not None and row.get("age_max") is not None:
         lines.append(f"Ages: {row['age_min']:g}–{row['age_max']:g}")
-    if evidence:
-        if evidence.participants:
-            lines.append(f"Participants: {_clip(evidence.participants, 300)}")
-        if evidence.checked:
-            lines.append(f"Search checked: {_clip('; '.join(evidence.checked), 400)}")
-        if evidence.unsure:
-            lines.append(f"Search could not confirm: {_clip(evidence.unsure, 300)}")
-        if evidence.passage:
-            lines.append(f"README passage: {_clip(evidence.passage.translate(_MARKS), 500)}")
+    if facts:
+        if facts.settings:
+            lines.append("Recorded: " + _clip("; ".join(
+                f"{key} {', '.join(values)}" for key, values in facts.settings.items()), 300))
+        if facts.unsure:
+            lines.append(f"Search could not confirm: {_clip(facts.unsure, 200)}")
+        if facts.columns:
+            lines.append("participants.tsv columns: " + _clip(", ".join(facts.columns), 200))
+        if facts.file_kinds:
+            lines.append("File kinds: " + _clip(", ".join(facts.file_kinds), 250))
+        if facts.paper_title:
+            paper = _clip(facts.paper_title, 200)
+            if facts.paper_abstract:
+                paper += " — " + _clip(facts.paper_abstract, ABSTRACT_CHARS)
+            lines.append(f"Own paper: {paper}")
     return "\n".join(lines)
+
+
+async def load_facts(session: Any, ids: List[str], rows: Dict[str, Dict[str, Any]],
+                     context: Context) -> Dict[str, Facts]:
+    """Facts by dataset id, as *context* asks for them (see the module text)."""
+    facts = {cid: Facts(unsure=context.unsure.get(cid)) for cid in ids}
+    uuids = [UUID(cid) for cid in ids]
+    if context.sidecar_keys:
+        found = await session.execute(text(file_metadata.recorded_settings(":ids", ":keys", SETTING_VALUES)),
+                                      {"ids": uuids, "keys": list(context.sidecar_keys)})
+        for r in found.mappings().all():
+            facts[str(r["dataset_id"])].settings[r["key"]] = list(r["vals"] or [])
+    unsure = [UUID(cid) for cid in ids if cid in context.unsure]
+    if unsure:
+        for r in (await session.execute(text(participants.column_names(":ids")), {"ids": unsure})).mappings().all():
+            facts[str(r["dataset_id"])].columns = column_stems(r["columns"] or [])
+        for r in (await session.execute(text(file_metadata.file_kinds(":ids")), {"ids": unsure})).mappings().all():
+            kinds = sorted(r["suffixes"] or [])
+            facts[str(r["dataset_id"])].file_kinds = kinds[:FILE_KINDS] + (["…"] if len(kinds) > FILE_KINDS else [])
+        for r in (await session.execute(text(papers.primary_paper_text(":ids", ABSTRACT_CHARS + 50)),
+                                        {"ids": unsure})).mappings().all():
+            cid = str(r["dataset_id"])
+            facts[cid].paper_title = r["title"]
+            if len(rows.get(cid, {}).get(PROFILE_COLUMN) or "") < THIN_TEXT_CHARS:
+                facts[cid].paper_abstract = r["abstract"]
+    return facts
 
 
 def build_prompt(question: str, interpretation: Optional[str], descriptions: Sequence[str]) -> str:
@@ -298,12 +349,12 @@ async def rerank_candidates(
     candidate_ids: Sequence[Any],
     question: str,
     interpretation: Optional[str] = None,
-    evidence: Optional[Dict[str, Evidence]] = None,
+    context: Optional[Context] = None,
 ) -> Optional[RerankResult]:
     """Judge *candidate_ids* (already in SQL order); None when the step could not run.
 
-    *evidence*: by dataset id, what the search knows of each candidate."""
-    evidence = evidence or {}
+    *context*: what the search applied and knows (Context)."""
+    context = context or Context()
     cfg = settings()
     ids = [str(cid) for cid in candidate_ids][: cfg["candidates"]]
     if len(ids) < 2:
@@ -315,13 +366,17 @@ async def rerank_candidates(
         async with session.begin_nested():
             rows = (await session.execute(text(_details_sql()), {"ids": uuids})).mappings().all()
             files = (await session.execute(_FILES_SQL, {"ids": uuids})).mappings().all()
+            by_id = {str(r["id"]): dict(r) for r in rows}
+            ids = [cid for cid in ids if cid in by_id]
+            facts = await load_facts(session, ids, by_id, context)
     except SQLAlchemyError as exc:
         log.warning("Re-ranking skipped: could not load candidates (%s)", exc)
         return None
-    by_id = {str(r["id"]): dict(r) for r in rows}
     files_by_id = {str(f["dataset_id"]): dict(f) for f in files}
-    ids = [cid for cid in ids if cid in by_id]
-    descriptions = [describe(by_id[cid], files_by_id.get(cid), evidence.get(cid)) for cid in ids]
+    descriptions = [describe(by_id[cid], files_by_id.get(cid), facts.get(cid)) for cid in ids]
+    if context.requirements:
+        applied = "Conditions the search applied:\n" + "\n".join(f"- {r}" for r in context.requirements)
+        interpretation = f"{interpretation.strip()}\n{applied}" if interpretation else applied
 
     batches = [list(range(i, min(i + cfg["batch"], len(ids)))) for i in range(0, len(ids), cfg["batch"])]
 
@@ -351,8 +406,7 @@ async def rerank_candidates(
         scores.update(result)
     if not scores:
         return None
-    unsure = [cid for cid in ids if cid in evidence and evidence[cid].unsure]
-    ranked = order_from_scores(ids, scores, unsure)
+    ranked = order_from_scores(ids, scores, [cid for cid in ids if cid in context.unsure])
     log.info("Re-ranked %d of %d candidates: %s", len(scores), len(ids),
              dict(sorted(_count(scores.values()).items(), reverse=True)))
     return ranked

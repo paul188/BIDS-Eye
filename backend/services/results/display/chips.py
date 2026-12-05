@@ -363,6 +363,19 @@ def where_conditions(
     return alias, found
 
 
+def asked_sidecar_keys(sql: Optional[str]) -> List[str]:
+    """The sidecar keys the conditions of *sql* compare ("Manufacturer", "RepetitionTime")."""
+    tree = sql_tree.parse_select(sql or "")
+    if tree is None:
+        return []
+    keys: List[str] = []
+    for clause in read_clauses(tree):
+        for key in sql_tree.json_keys(clause.node):
+            if key not in keys:
+                keys.append(key)
+    return keys
+
+
 def describe(sql: Optional[str]) -> List[Chip]:
     """One chip per top-level condition; [] when the SQL cannot be read, and
     for the fallback sample, which sorts and limits but asks for nothing."""

@@ -24,13 +24,13 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from routers.schemas import DatasetSchema
-from services.results.display import dataset_cards, highlights, match_reasons, readme_snippets
+from routers.schemas import ChipKind, DatasetSchema
+from services.results.display import chips, dataset_cards, highlights, match_reasons, readme_snippets
 from services import query_guard
 from services.switches import Switch
 from services.stores.open_searches import OpenSearch, open_search_store
 from services.results.rerank import (
-    Evidence, participants_line, rerank_candidates, settings as rerank_settings, should_rerank,
+    Context, rerank_candidates, settings as rerank_settings, should_rerank,
 )
 from services.translate.sql_rewriter import FALLBACK_SQL as _FALLBACK_SQL, build_count_sql, build_page_sql
 from llm_client import profile_available
@@ -160,24 +160,17 @@ async def build_cards(session: AsyncSession, rows: Sequence, cached: OpenSearch)
     return datasets
 
 
-async def _candidate_evidence(session: AsyncSession, rows: Sequence,
-                              cached: OpenSearch) -> dict[str, Evidence]:
-    """What the result cards of the candidates say, for the re-ranker; empty on a failed read."""
-    try:
-        async with session.begin_nested():
-            cards = await build_cards(session, rows, cached)
-    except SQLAlchemyError as exc:
-        log.warning("Re-ranking without evidence: cards not read (%s)", exc)
-        return {}
-    return {
-        str(card.id): Evidence(
-            unsure=card.uncertain_reasons if card.uncertain_level else None,
-            checked=list(card.match_reasons),
-            passage=card.snippet if card.snippet and readme_snippets.SNIPPET_START in card.snippet else None,
-            participants=participants_line(card.participant_summary),
-        )
-        for card in cards
-    }
+def rerank_context(rows: Sequence, cached: OpenSearch) -> Context:
+    """What the re-ranker gets beyond the question: the conditions in words
+    (the chips), the file settings they compare and the uncertain rows' reasons."""
+    sql = cached.explainable_sql
+    requirements = [
+        f"{chip.field}: {'not ' if chip.negated else ''}{chip.label}"
+        for chip in chips.for_sql(sql) if chip.kind is not ChipKind.SORT
+    ]
+    unsure = {str(row["id"]): row.get("uncertain_reasons") or "part of the search"
+              for row in rows if row.get("uncertain_level")}
+    return Context(requirements=requirements, sidecar_keys=chips.asked_sidecar_keys(sql), unsure=unsure)
 
 
 async def rerank_once(
@@ -205,8 +198,8 @@ async def rerank_once(
         open_search_store.update(query_id, cached)
         return total
     candidate_ids = [row["id"] for row in rows]
-    evidence = await _candidate_evidence(session, rows, cached)
-    result = await rerank_candidates(session, candidate_ids, question, cached.explanation, evidence)
+    result = await rerank_candidates(session, candidate_ids, question, cached.explanation,
+                                     rerank_context(rows, cached))
     if result is not None:
         cached.rerank_ordered = result.ordered_ids
         cached.rerank_demoted = result.demoted_ids
