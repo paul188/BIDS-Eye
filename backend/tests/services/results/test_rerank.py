@@ -319,3 +319,15 @@ def test_context_names_the_conditions_settings_and_unsure_rows() -> None:
     assert context.sidecar_keys == ["Manufacturer"]
     assert context.unsure == {IDS[1]: "scanner not recorded"}
     assert len(context.requirements) == 1 and "GE" in context.requirements[0]
+
+
+def test_the_judge_sees_the_values_a_chip_label_leaves_out():
+    from types import SimpleNamespace
+    from services.search.search_runner import _rest_of
+
+    shortened = SimpleNamespace(values=["Epilepsy", "Focal epilepsy", "Absence epilepsy"], shown=1)
+    assert _rest_of(shortened) == " or Focal epilepsy, Absence epilepsy"
+    many = SimpleNamespace(values=[f"v{i}" for i in range(10)], shown=1)
+    assert _rest_of(many) == " or v1, v2, v3, v4, v5, v6 …"
+    group = SimpleNamespace(values=["a", "b"], shown=0)   # "Any diagnosis": named on the chip
+    assert _rest_of(group) == _rest_of(SimpleNamespace(values=["a"], shown=1)) == ""

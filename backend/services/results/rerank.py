@@ -203,6 +203,7 @@ FILE_KINDS = 20          # suffix codes shown per dataset
 SETTING_VALUES = 5       # recorded values shown per sidecar key
 ABSTRACT_CHARS = 300
 THIN_TEXT_CHARS = 250    # a profile shorter than this is thin: the abstract is shown
+CHIP_VALUES = 6          # values a condition's label leaves out, listed for the judge
 _STEM_RE = re.compile(r"[-_ .]")
 
 

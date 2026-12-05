@@ -30,7 +30,7 @@ from services import query_guard
 from services.switches import Switch
 from services.stores.open_searches import OpenSearch, open_search_store
 from services.results.rerank import (
-    Context, rerank_candidates, settings as rerank_settings, should_rerank,
+    CHIP_VALUES, Context, rerank_candidates, settings as rerank_settings, should_rerank,
 )
 from services.translate.sql_rewriter import FALLBACK_SQL as _FALLBACK_SQL, build_count_sql, build_page_sql
 from llm_client import profile_available
@@ -160,12 +160,23 @@ async def build_cards(session: AsyncSession, rows: Sequence, cached: OpenSearch)
     return datasets
 
 
+def _rest_of(chip) -> str:
+    """The values a chip's label leaves out ("+3"), which the judge would not
+    see; a group named on the chip ("any diagnosis") is not listed again."""
+    values, shown = chip.values or [], chip.shown or 0
+    rest = values[shown:] if shown else []
+    if not rest:
+        return ""
+    more = " …" if len(rest) > CHIP_VALUES else ""
+    return f" or {', '.join(rest[:CHIP_VALUES])}{more}"
+
+
 def rerank_context(rows: Sequence, cached: OpenSearch) -> Context:
     """What the re-ranker gets beyond the question: the conditions in words
     (the chips), the file settings they compare and the uncertain rows' reasons."""
     sql = cached.explainable_sql
     requirements = [
-        f"{chip.field}: {'not ' if chip.negated else ''}{chip.label}"
+        f"{chip.field}: {'not ' if chip.negated else ''}{chip.label}{_rest_of(chip)}"
         for chip in chips.for_sql(sql) if chip.kind is not ChipKind.SORT
     ]
     unsure = {str(row["id"]): row.get("uncertain_reasons") or "part of the search"

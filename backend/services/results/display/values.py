@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Sequence, Tuple
 
 import cohort_count
-from code_names import code_name  # RAG/ is on the path wherever the backend runs
+from code_names import code_name, group_name  # RAG/ is on the path wherever the backend runs
 from sqlglot import exp
 
 from services import asked
@@ -118,7 +118,15 @@ class Codes(Value):
         return [capitalised(n) for n in names] if self.capitals else names
 
     def format(self) -> Label:
-        return Listed(self.names(), shown=self.shown).format()
+        # The codes of one group under the group's name: "patients" read
+        # "First-episode psychosis +116", its first code (2026-12-05).
+        names = self.names()
+        group = group_name(self.section, self.codes) if len(set(self.codes)) > 1 else None
+        if group and self.capitals:
+            group = capitalised(group)
+        if group and group != names[0]:
+            return Label(group, tuple(dict.fromkeys(names)), 0)
+        return Listed(names, shown=self.shown).format()
 
 
 @dataclass(frozen=True)
