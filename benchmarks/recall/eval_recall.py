@@ -219,7 +219,9 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str,
                 explanation=translation.explanation,
                 self_corrected=translation.self_corrected,
             )
-            for name in ("rank_query", "rank_tsquery", "relaxed_sql"):  # newer versions carry more ranking input
+            # Newer versions carry more: ranking input, and the query the chips,
+            # match reasons and re-ranker read (filter_sql), as the live search sets it.
+            for name in ("rank_query", "rank_tsquery", "relaxed_sql", "filter_sql"):
                 if hasattr(translation, name) and hasattr(cached, name):
                     setattr(cached, name, getattr(translation, name))
             query_id = open_search_store.put(cached)
