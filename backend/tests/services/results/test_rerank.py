@@ -279,6 +279,7 @@ def test_rerank_once_hides_rejected_uncertain_rows_only_when_switched_on(monkeyp
     from services.stores.open_searches import OpenSearch
 
     monkeypatch.setattr(settings_obj, "RERANK_HIDE_UNSURE", hide)
+    monkeypatch.setattr(settings_obj, "RERANK_CONFIRMED", True)
     monkeypatch.setattr(search_runner, "should_rerank", lambda *a: True)
 
     async def judged(session, ids, question, interpretation, context):
@@ -331,3 +332,35 @@ def test_the_judge_sees_the_values_a_chip_label_leaves_out():
     assert _rest_of(many) == " or v1, v2, v3, v4, v5, v6 …"
     group = SimpleNamespace(values=["a", "b"], shown=0)   # "Any diagnosis": named on the chip
     assert _rest_of(group) == _rest_of(SimpleNamespace(values=["a"], shown=1)) == ""
+
+
+@pytest.mark.parametrize("unsure", [[], [IDS[1], IDS[3]]])
+def test_rerank_once_judges_only_uncertain_rows_by_default(monkeypatch, unsure) -> None:
+    from services.search import search_runner
+    from services.stores.open_searches import OpenSearch
+
+    monkeypatch.setattr(settings_obj, "RERANK_HIDE_UNSURE", True)
+    monkeypatch.setattr(settings_obj, "RERANK_CONFIRMED", False)
+    monkeypatch.setattr(search_runner, "should_rerank", lambda *a: True)
+    asked = []
+
+    async def judged(session, ids, question, interpretation, context):
+        asked.append([str(i) for i in ids])
+        return rerank.order_from_scores(asked[-1], {IDS[1]: 0, IDS[3]: 2}, list(context.unsure))
+
+    monkeypatch.setattr(search_runner, "rerank_candidates", judged)
+    monkeypatch.setattr(search_runner.open_search_store, "update", lambda *a: None)
+    cached = OpenSearch(base_sql=SqlRewriteService().rewrite_generated_sql(BASE, "q").sql,
+                        params={}, scored_filters=[], apply_relevance=True, total=6)
+
+    class _Candidates(_Session):
+        async def execute(self, statement, params=None):
+            return _Result([{"id": UUID(i), "uncertain_level": 1 if i in unsure else 0,
+                             "uncertain_reasons": "unsure" if i in unsure else None} for i in IDS])
+
+    total = asyncio.run(search_runner.rerank_once(_Candidates(), "qid", cached, "q", 6))
+    if not unsure:   # nothing to judge: no call
+        assert asked == [] and total == 6 and cached.rerank_ordered == []
+    else:
+        assert asked == [unsure] and total == 5
+        assert cached.rerank_hidden == [IDS[1]] and cached.rerank_ordered == [IDS[3]]

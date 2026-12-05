@@ -208,6 +208,14 @@ async def rerank_once(
         log.warning("Re-ranking skipped: candidates not read (%s)", exc)
         open_search_store.update(query_id, cached)
         return total
+    if not Switch.RERANK_CONFIRMED.is_on():
+        # Only the uncertain tier's rows: confirmed rows are never hidden, and
+        # judging them too cost five times the tokens for ~3 points of P@10
+        # (gold replay, 2026-12-05).
+        rows = [row for row in rows if row.get("uncertain_level")]
+        if not rows:
+            open_search_store.update(query_id, cached)
+            return total
     candidate_ids = [row["id"] for row in rows]
     result = await rerank_candidates(session, candidate_ids, question, cached.explanation,
                                      rerank_context(rows, cached))

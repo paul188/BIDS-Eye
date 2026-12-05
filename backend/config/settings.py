@@ -89,6 +89,7 @@ class Settings(BaseSettings):
     UNCERTAIN_HOIST_TERMS: OnOff = False
     RERANK_ENABLED: OnOff = False
     RERANK_HIDE_UNSURE: OnOff = False
+    RERANK_CONFIRMED: OnOff = False
     INTERPRETATION_CACHE: OnOff = False
     SQL_EXAMPLES: OnOff = False
 

@@ -44,6 +44,8 @@ default), which needs an explicit decision.
 Config (env):
   RERANK_ENABLED          "true" turns it on (default off)
   RERANK_HIDE_UNSURE      "true" leaves out uncertain-tier results judged 0 (default off)
+  RERANK_CONFIRMED        "true" judges confirmed results too, to reorder them (default
+                          off: only the uncertain tier's, about a fifth of the tokens)
   RERANK_MODEL            models, comma-separated, in order (default: profile
                           rerank in backend/llm/llm_config.yaml)
   RERANK_THINKING         thinking level (default: that profile's, low)
@@ -358,7 +360,7 @@ async def rerank_candidates(
     context = context or Context()
     cfg = settings()
     ids = [str(cid) for cid in candidate_ids][: cfg["candidates"]]
-    if len(ids) < 2:
+    if not ids:   # one is enough: a judged 0 can hide it (RERANK_HIDE_UNSURE)
         return None
     uuids = [UUID(cid) for cid in ids]
     # In a savepoint: a failed read must not abort the search's transaction
