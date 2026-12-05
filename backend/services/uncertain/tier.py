@@ -250,6 +250,10 @@ def apply(sql: str, papers: Optional[bool] = None, hoist_terms: Optional[bool] =
             flag_columns.append(f"ev.{column}")
         if query.recorded_column(i):
             flag_columns.append(f"ev.{known}")
+        if condition.diagnosis_alone_open:
+            column = query.diagnosis_alone_column(i)
+            evidence_columns.append(f"({condition.diagnosis_alone_open}) AS {column}")
+            flag_columns.append(f"ev.{column}")
         state = condition.state_sql(f"ev.{confirmed}", weak, f"ev.{known}")
         state_cases.append(f"{state} AS {query.state_column(i)}")
 

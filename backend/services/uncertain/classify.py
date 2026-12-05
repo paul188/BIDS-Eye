@@ -272,4 +272,4 @@ def _patient_count(node, alias: str,
         return None
     return ClauseEvidence(kind="patient_count", sql=node.sql(dialect="postgres"), confirming=confirming, evidence=(
         ProbableParticipantsNotCountedEvidence(cohort, alias=alias),
-    ))
+    ), diagnosis_alone_open=cohort_count.diagnosis_alone_open_sql(cohort, alias) if cohort.codes else None)

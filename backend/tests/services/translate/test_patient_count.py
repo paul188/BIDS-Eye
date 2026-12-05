@@ -230,7 +230,9 @@ def test_an_unsure_count_and_an_unsure_diagnosis_count_once(monkeypatch):
     sql = _final_sql(monkeypatch, tier=True)
     kept = sql[sql.rindex("WHERE GREATEST"):]
     diagnosis, count = re.findall(r"(evidence\.u\d) > 0 THEN 1 ELSE 0 END\)", kept)[:2]
-    assert f"- (CASE WHEN {count} > 0 AND ({diagnosis} > 0) THEN 1 ELSE 0 END)" in kept
+    assert re.search(rf"- \(CASE WHEN {count} > 0 AND \({diagnosis} > 0\) AND evidence\.diagnosis_alone_\d THEN 1", kept)
+    # Only rows that record no diagnosis and fit the rest make the count open.
+    assert "cohort_o.diagnosis IS NULL" in sql
 
 
 def test_the_tier_recognises_the_count_after_the_sql_was_printed_again():
