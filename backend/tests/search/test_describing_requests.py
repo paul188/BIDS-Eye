@@ -67,32 +67,43 @@ def test_plan_without_describing_words_is_unchanged() -> None:
 
 # ── A plan that limits only the species (llm/preprocess/pipeline.py) ─────────
 
-def test_species_only_plan_is_asked_again(monkeypatch) -> None:
-    # "Datasets about the spinal cord in humans": the planner
-    # kept species human and dropped the spine (2026-12-05, every try).
+def test_species_only_plan_is_planned_without_describing_words(monkeypatch) -> None:
+    # The planner kept species human and dropped the spine on every try (2026-12-05).
     from preprocess import pipeline
-    notes = []
+    asked = []
 
-    def planner(query, stem_counts=None, same_meaning=None, note=""):
-        notes.append(note)
-        if not note:
+    def planner(query, stem_counts=None, same_meaning=None):
+        asked.append(query)
+        if "humans" in query:
             return _plan(species=["human"])
-        return _plan(species=["human"], description_search="spine")
+        return _plan(description_search="spine")
 
     monkeypatch.setattr(pipeline, "create_query_plan", planner)
-    plan = pipeline._plan("Datasets about the spinal cord in humans", {}, [])
+    plan = pipeline._plan("Datasets about the spinal cord in alive humans", {}, [])
+    assert asked == ["Datasets about the spinal cord in alive humans",
+                     "Datasets about the spinal cord"]
     assert plan.description_search == "spine"
-    assert notes[0] == "" and "species" in notes[1]
+    assert plan.species == ["human"]
 
 
 def test_plan_with_a_subject_is_asked_once(monkeypatch) -> None:
     from preprocess import pipeline
-    calls = []
+    asked = []
 
-    def planner(query, stem_counts=None, same_meaning=None, note=""):
-        calls.append(note)
+    def planner(query, stem_counts=None, same_meaning=None):
+        asked.append(query)
         return _plan(species=["human"], scan_requirements=[{"scan_terms": ["fMRI"]}])
 
     monkeypatch.setattr(pipeline, "create_query_plan", planner)
     pipeline._plan("human fMRI", {}, [])
-    assert calls == [""]
+    assert asked == ["human fMRI"]
+
+
+def test_species_alone_stays_when_nothing_else_is_named(monkeypatch) -> None:
+    from preprocess import pipeline
+
+    def planner(query, stem_counts=None, same_meaning=None):
+        return _plan(species=["human"]) if "human" in query else _plan()
+
+    monkeypatch.setattr(pipeline, "create_query_plan", planner)
+    assert pipeline._plan("human datasets", {}, []).species == ["human"]

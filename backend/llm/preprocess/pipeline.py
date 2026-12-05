@@ -17,6 +17,7 @@ from .topics import _count_topic_matches, _detach_topic_terms, _keep_ambiguity_t
 from .augment import augment_with_rag
 from .related import rewrite_relation_words, widen_related
 from .describing import drop_describing_words
+from describing_words import strip_describing
 
 log = logging.getLogger("preprocess")
 
@@ -128,20 +129,9 @@ def _names_that_are_conditions(plan: QueryPlan, question: str, retriever: Any) -
 # Fields that limit or shape the search no further than the species does.
 _NOT_A_SEARCH = frozenset({"natural_language_summary", "species", "request_wishes", "group_operator"})
 
-_ONLY_SPECIES_NOTE = """\
-## Second try
-A first plan for this query set only `species` and nothing else. The species
-only limits the search: what the query asks about goes into its own field as
-well (topics, scan_terms, description_search, a diagnosis). Keep species
-alone only if the query asks for nothing but a species."""
-
 
 def _searches_only_species(plan: QueryPlan) -> bool:
-    """True when *plan* limits the species and nothing else.
-
-    The planner dropped the subject of "everything with a relation to spine
-    in humans" and kept species human: 1,815 results (live, 2026-12-03).
-    """
+    """True when *plan* limits the species and nothing else."""
     if not plan.species:
         return False
     empty = QueryPlan(natural_language_summary="").model_dump()
@@ -151,17 +141,29 @@ def _searches_only_species(plan: QueryPlan) -> bool:
 
 def _plan(query: str, stem_counts: Dict[str, Any],
           same_meaning: List[Tuple[str, List[str]]]) -> QueryPlan:
-    """The planner's plan for *query*, asked a second time when it limits only the species."""
+    """The planner's plan for *query*; without its describing words when the plan limits only the species.
+
+    For "datasets about the spinal cord in humans" the planner kept
+    species human and dropped the spine, on every try and with a note
+    saying so (1,815 results, 2026-12-05). Without "in humans" it plans the
+    spine; the species of the first plan is kept.
+    """
     forms: Dict[str, Any] = {"stem_counts": stem_counts, "same_meaning": same_meaning} if stem_counts else {}
     plan = create_query_plan(query, **forms)
-    if not _searches_only_species(plan):
+    shorter = strip_describing(query).text
+    if not _searches_only_species(plan) or not shorter or shorter == query:
         return plan
     again: List[Tuple[str, List[str]]] = []
     if stem_counts:
         forms["same_meaning"] = again
-    second = create_query_plan(query, note=_ONLY_SPECIES_NOTE, **forms)
-    log.info("Plan limited only the species; second try %s",
-             "kept it" if _searches_only_species(second) else "names a subject")
+    second = create_query_plan(shorter, **forms)
+    if _searches_only_species(second) or second.model_dump() == QueryPlan(
+            natural_language_summary=second.natural_language_summary).model_dump():
+        log.info("Plan limited only the species; %r names nothing more", shorter)
+        return plan
+    log.info("Plan limited only the species; planned %r instead", shorter)
+    second.species = list(dict.fromkeys(second.species + plan.species))
+    second.natural_language_summary = plan.natural_language_summary
     same_meaning[:] = again
     return second
 
