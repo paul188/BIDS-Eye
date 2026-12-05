@@ -49,6 +49,8 @@ class OpenSearch:
     rerank_done: bool = False
     rerank_ordered: List[str] = field(default_factory=list)
     rerank_demoted: List[str] = field(default_factory=list)
+    # Uncertain-tier rows judged 0, left out of every page (RERANK_HIDE_UNSURE).
+    rerank_hidden: List[str] = field(default_factory=list)
     self_corrected: bool = False
     total: Optional[int] = None
     # The query before the uncertain tier (services/results/display/chips.py reads its
@@ -90,6 +92,7 @@ class SavedQuery(BaseModel):
     relaxed: bool = False
     rerank_ordered: List[str] = []
     rerank_demoted: List[str] = []
+    rerank_hidden: List[str] = []
     ranking_skipped: bool = False
 
     @field_validator("rank_query", mode="before")
@@ -110,7 +113,7 @@ class SavedQuery(BaseModel):
             self_corrected=cached.self_corrected, total=cached.total,
             filter_sql=cached.filter_sql, relaxed=cached.relaxed,
             rerank_ordered=cached.rerank_ordered, rerank_demoted=cached.rerank_demoted,
-            ranking_skipped=cached.ranking_skipped,
+            rerank_hidden=cached.rerank_hidden, ranking_skipped=cached.ranking_skipped,
         )
 
     def to_cached(self) -> OpenSearch:
@@ -121,7 +124,7 @@ class SavedQuery(BaseModel):
             apply_relevance=self.apply_relevance, rank_query=self.rank_query,
             explanation=self.explanation, rerank_done=True,
             rerank_ordered=self.rerank_ordered, rerank_demoted=self.rerank_demoted,
-            self_corrected=self.self_corrected, total=self.total,
+            rerank_hidden=self.rerank_hidden, self_corrected=self.self_corrected, total=self.total,
             filter_sql=self.filter_sql, relaxed=self.relaxed,
             ranking_skipped=self.ranking_skipped,
         )

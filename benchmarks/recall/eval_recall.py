@@ -243,6 +243,8 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str,
                 if "rerank_ordered" in page_params:
                     kwargs["rerank_ordered"] = cached.rerank_ordered
                     kwargs["rerank_demoted"] = cached.rerank_demoted
+                if "rerank_hidden" in page_params:
+                    kwargs["rerank_hidden"] = cached.rerank_hidden
                 page_sql, extra = build_page_sql(**kwargs)
                 # The count set the search's per-transaction limits
                 # (services/query_guard.py). This fetches the whole ranked list,
@@ -254,6 +256,8 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str,
             record.update(
                 total=total,
                 returned=[r["accession_id"] or str(r["id"]) for r in rows],
+                # The uncertain tier of each returned dataset (services/uncertain/tier.py).
+                levels=[r.get("uncertain_level") for r in rows],
                 fallback=cached.base_sql == FALLBACK_SQL,
                 self_corrected=bool(cached.self_corrected),
                 relaxed=bool(getattr(cached, "relaxed", False)),

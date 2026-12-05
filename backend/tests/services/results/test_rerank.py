@@ -190,3 +190,86 @@ def test_candidates_that_cannot_be_read_skip_the_reranking_in_a_savepoint() -> N
     session = _Failing()
     assert asyncio.run(rerank.rerank_candidates(session, IDS, "q")) is None
     assert session.savepoints == ["rolled back"]
+
+
+def test_the_card_carries_what_the_search_knows() -> None:
+    from routers.schemas import ParticipantSummarySchema
+
+    summary = ParticipantSummarySchema(total=60, diagnoses={"PD": 40, "control": 20},
+                                       female=25, male=35, age_min=51, age_max=80)
+    evidence = rerank.Evidence(unsure="patients over 50 not counted", checked=["Modality: T1w"],
+                               passage="We recruited ⟦patients⟧ with ⟦Parkinson's⟧ disease",
+                               participants=rerank.participants_line(summary))
+    card = rerank.describe({"name": "PD cohort", "llm_profile": "MRI of PD."}, None, evidence)
+    assert "Participants: 60 in participants.tsv; groups PD 40, control 20; 25 female, 35 male; ages 51–80" in card
+    assert "Search checked: Modality: T1w" in card
+    assert "Search could not confirm: patients over 50 not counted" in card
+    assert "README passage: We recruited patients with Parkinson's disease" in card
+    assert rerank.participants_line(None) is None
+    assert "Search" not in rerank.describe({"name": "X"}, None)
+
+
+def test_only_uncertain_rows_judged_0_are_rejected() -> None:
+    scores = {IDS[0]: 0, IDS[1]: 0, IDS[2]: 3}
+    result = rerank.order_from_scores(IDS, scores, unsure=[IDS[1], IDS[2]])
+    assert result.demoted_ids == [IDS[0], IDS[1]]
+    assert result.unsure_rejected == [IDS[1]]   # IDS[0] was confirmed by the search
+
+
+def test_evidence_reaches_the_prompt_and_marks_the_unsure(monkeypatch) -> None:
+    seen = []
+
+    def judge(question, interpretation, descriptions, cfg):
+        seen.extend(descriptions)
+        return {n: 0 for n in range(1, len(descriptions) + 1)}
+
+    monkeypatch.setattr(rerank, "_judge_batch", judge)
+    evidence = {IDS[0]: rerank.Evidence(unsure="diagnosis only in the README"),
+                IDS[1]: rerank.Evidence(checked=["Diagnosis: PD"])}
+    result = asyncio.run(rerank.rerank_candidates(_Session(), IDS, "q", evidence=evidence))
+    assert "Search could not confirm: diagnosis only in the README" in seen[0]
+    assert "Search checked: Diagnosis: PD" in seen[1]
+    assert result.unsure_rejected == [IDS[0]]
+
+
+def test_page_sql_leaves_out_hidden_rows() -> None:
+    base = SqlRewriteService().rewrite_generated_sql(BASE, "q").sql
+    sql, params = build_page_sql(base, [], True, 20, 0, rerank_ordered=[IDS[0]], rerank_hidden=[IDS[3]])
+    assert params["_rr_hide"] == [IDS[3]]
+    assert "WHERE NOT page_result.id = ANY(CAST(:_rr_hide AS uuid[]))" in sql
+    assert sql.index(":_rr_hide") < sql.index("ORDER BY")
+    _, params = build_page_sql(base, [], True, 20, 0, rerank_ordered=[IDS[0]])
+    assert "_rr_hide" not in params
+
+
+@pytest.mark.parametrize("hide", [False, True])
+def test_rerank_once_hides_rejected_uncertain_rows_only_when_switched_on(monkeypatch, hide) -> None:
+    from services.search import search_runner
+    from services.stores.open_searches import OpenSearch
+
+    monkeypatch.setattr(settings_obj, "RERANK_HIDE_UNSURE", hide)
+    monkeypatch.setattr(search_runner, "should_rerank", lambda *a: True)
+
+    async def evidence(session, rows, cached):
+        return {IDS[1]: rerank.Evidence(unsure="unsure")}
+
+    async def judged(session, ids, question, interpretation, evidence):
+        return rerank.order_from_scores([str(i) for i in ids], {IDS[0]: 0, IDS[1]: 0, IDS[2]: 2},
+                                        [c for c, e in evidence.items() if e.unsure])
+
+    monkeypatch.setattr(search_runner, "_candidate_evidence", evidence)
+    monkeypatch.setattr(search_runner, "rerank_candidates", judged)
+    monkeypatch.setattr(search_runner.open_search_store, "update", lambda *a: None)
+    cached = OpenSearch(base_sql=SqlRewriteService().rewrite_generated_sql(BASE, "q").sql,
+                        params={}, scored_filters=[], apply_relevance=True, total=6)
+    class _Candidates(_Session):
+        async def execute(self, statement, params=None):
+            return _Result([{"id": UUID(i)} for i in IDS])
+
+    total = asyncio.run(search_runner.rerank_once(_Candidates(), "qid", cached, "q", 6))
+    if hide:
+        assert total == 5 and cached.total == 5
+        assert cached.rerank_hidden == [IDS[1]] and cached.rerank_demoted == [IDS[0]]
+    else:
+        assert total == 6 and cached.rerank_hidden == []
+        assert cached.rerank_demoted == [IDS[0], IDS[1]]

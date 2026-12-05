@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from typing import Sequence
 
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError, SQLAlchemyError
@@ -26,8 +27,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from routers.schemas import DatasetSchema
 from services.results.display import dataset_cards, highlights, match_reasons, readme_snippets
 from services import query_guard
+from services.switches import Switch
 from services.stores.open_searches import OpenSearch, open_search_store
-from services.results.rerank import rerank_candidates, settings as rerank_settings, should_rerank
+from services.results.rerank import (
+    Evidence, participants_line, rerank_candidates, settings as rerank_settings, should_rerank,
+)
 from services.translate.sql_rewriter import FALLBACK_SQL as _FALLBACK_SQL, build_count_sql, build_page_sql
 from llm_client import profile_available
 from services.translate.text_to_sql import _correct_sql
@@ -145,16 +149,49 @@ async def count_with_base_correction(
             return await guarded_count(session, _FALLBACK_SQL, {})
 
 
+async def build_cards(session: AsyncSession, rows: Sequence, cached: OpenSearch) -> list[DatasetSchema]:
+    """Result cards of *rows*: participants, README passage, match reasons."""
+    datasets = await dataset_cards.rows_to_datasets(session, rows)
+    sql = cached.explainable_sql
+    await readme_snippets.attach_snippets(
+        session, datasets, highlights.highlight_terms(sql),
+        highlights.highlight_exact_words(sql), highlights.highlight_field_strengths(sql))
+    await match_reasons.attach_match_reasons(session, datasets, sql)
+    return datasets
+
+
+async def _candidate_evidence(session: AsyncSession, rows: Sequence,
+                              cached: OpenSearch) -> dict[str, Evidence]:
+    """What the result cards of the candidates say, for the re-ranker; empty on a failed read."""
+    try:
+        async with session.begin_nested():
+            cards = await build_cards(session, rows, cached)
+    except SQLAlchemyError as exc:
+        log.warning("Re-ranking without evidence: cards not read (%s)", exc)
+        return {}
+    return {
+        str(card.id): Evidence(
+            unsure=card.uncertain_reasons if card.uncertain_level else None,
+            checked=list(card.match_reasons),
+            passage=card.snippet if card.snippet and readme_snippets.SNIPPET_START in card.snippet else None,
+            participants=participants_line(card.participant_summary),
+        )
+        for card in cards
+    }
+
+
 async def rerank_once(
     session: AsyncSession, query_id: str, cached: OpenSearch, question: str, total: int
-) -> None:
-    """Let an LLM judge the first candidates and store the new order (once per query)."""
+) -> int:
+    """Let an LLM judge the first candidates and store the new order (once per query).
+
+    Returns the total, less the results it hid (RERANK_HIDE_UNSURE)."""
     cached.rerank_done = True
     if not question or not should_rerank(
         cached.apply_relevance, total, cached.base_sql == _FALLBACK_SQL
     ):
         open_search_store.update(query_id, cached)
-        return
+        return total
     candidate_sql, params = build_page_sql(
         cached.base_sql, cached.scored_filters, True,
         rerank_settings()["candidates"], 0, rank_query=cached.rank_query,
@@ -162,17 +199,26 @@ async def rerank_once(
     # In a savepoint: a failed read only skips the re-ranking.
     try:
         async with session.begin_nested():
-            rows = await session.execute(text(candidate_sql), {**cached.params, **params})
-            candidate_ids = [row["id"] for row in rows.mappings().all()]
+            rows = (await session.execute(text(candidate_sql), {**cached.params, **params})).mappings().all()
     except SQLAlchemyError as exc:
         log.warning("Re-ranking skipped: candidates not read (%s)", exc)
         open_search_store.update(query_id, cached)
-        return
-    result = await rerank_candidates(session, candidate_ids, question, cached.explanation)
+        return total
+    candidate_ids = [row["id"] for row in rows]
+    evidence = await _candidate_evidence(session, rows, cached)
+    result = await rerank_candidates(session, candidate_ids, question, cached.explanation, evidence)
     if result is not None:
         cached.rerank_ordered = result.ordered_ids
         cached.rerank_demoted = result.demoted_ids
+        if Switch.RERANK_HIDE_UNSURE.is_on() and result.unsure_rejected:
+            hidden = set(result.unsure_rejected)
+            cached.rerank_hidden = result.unsure_rejected
+            cached.rerank_demoted = [cid for cid in result.demoted_ids if cid not in hidden]
+            total = max(total - len(hidden), 0)
+            if cached.total is not None:
+                cached.total = total
     open_search_store.update(query_id, cached)
+    return total
 
 
 async def run_page(
@@ -213,7 +259,7 @@ async def _run_page_unguarded(
         total = cached.total
 
     if not cached.rerank_done:
-        await rerank_once(session, query_id, cached, question, total)
+        total = await rerank_once(session, query_id, cached, question, total)
 
     offset = (page - 1) * page_size
 
@@ -227,6 +273,7 @@ async def _run_page_unguarded(
             rank_query=cached.rank_query if ranked else None,
             rerank_ordered=cached.rerank_ordered,
             rerank_demoted=cached.rerank_demoted,
+            rerank_hidden=cached.rerank_hidden,
         )
         return page_sql, {**cached.params, **extra_params}
 
@@ -253,11 +300,6 @@ async def _run_page_unguarded(
     if rows is None:
         page_sql, params = page_query(ranked=False)
         rows = (await session.execute(text(page_sql), params)).mappings().all()
-    datasets = await dataset_cards.rows_to_datasets(session, rows)
-    sql = cached.explainable_sql
-    await readme_snippets.attach_snippets(
-        session, datasets, highlights.highlight_terms(sql),
-        highlights.highlight_exact_words(sql), highlights.highlight_field_strengths(sql))
+    datasets = await build_cards(session, rows, cached)
     await dataset_cards.attach_descriptions(session, datasets)
-    await match_reasons.attach_match_reasons(session, datasets, sql)
     return datasets, total

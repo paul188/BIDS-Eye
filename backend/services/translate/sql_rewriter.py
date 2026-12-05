@@ -394,6 +394,7 @@ class SqlRewriteService:
         rerank_ordered: Optional[Sequence[str]] = None,
         rerank_demoted: Optional[Sequence[str]] = None,
         ranker: _rankers.Ranker = _rankers.DEFAULT_RANKER,
+        rerank_hidden: Optional[Sequence[str]] = None,
     ) -> tuple[str, dict[str, Any]]:
         """Wrap a cached base query for one page of results.
 
@@ -406,6 +407,7 @@ class SqlRewriteService:
         *rerank_ordered* / *rerank_demoted* are dataset ids from the LLM
         re-ranker (services/results/rerank.py): the first come first in that order,
         the second last, everything else keeps the relevance order between.
+        *rerank_hidden* are left out (rerank.py, RERANK_HIDE_UNSURE).
         Their parameters are added after the last sqlglot pass, which would
         otherwise re-render them.
         """
@@ -420,6 +422,10 @@ class SqlRewriteService:
         if judged:
             params["_rr_top"] = [str(i) for i in (rerank_ordered or [])]
             params["_rr_low"] = [str(i) for i in (rerank_demoted or [])]
+        hide = ""
+        if rerank_hidden:
+            params["_rr_hide"] = [str(i) for i in rerank_hidden]
+            hide = "WHERE NOT page_result.id = ANY(CAST(:_rr_hide AS uuid[]))\n"
         # Confirmed results first, then the uncertain tier (services/uncertain/tier.py).
         tiered = _uncertain_tier.LEVEL_COLUMN in base_sql
         if not (tiered or judged or ranked) and _has_top_level_order(base_sql):
@@ -444,7 +450,7 @@ class SqlRewriteService:
             )) + "\n"
         sql = (
             f"SELECT * FROM (\n{ordered}\n) AS page_result\n"
-            f"{order_clause}"
+            f"{hide}{order_clause}"
             "LIMIT :_limit OFFSET :_offset"
         )
         return sql, params
@@ -2019,8 +2025,10 @@ def build_page_sql(
     rerank_ordered: Optional[Sequence[str]] = None,
     rerank_demoted: Optional[Sequence[str]] = None,
     ranker: _rankers.Ranker = _rankers.DEFAULT_RANKER,
+    rerank_hidden: Optional[Sequence[str]] = None,
 ) -> tuple[str, dict[str, Any]]:
     return sql_rewrite_service.build_page_sql(
         base_sql, scored_filters, apply_relevance, limit, offset, rank_query=rank_query,
         rerank_ordered=rerank_ordered, rerank_demoted=rerank_demoted, ranker=ranker,
+        rerank_hidden=rerank_hidden,
     )
