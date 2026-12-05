@@ -120,7 +120,9 @@ mentions as background does not make it a dataset about that condition.
 "Search could not confirm" names the requirement the search was unsure of:
 decide it from all of the dataset's lines (participants.tsv columns are what
 was measured per participant, file kinds the files it ships, the paper its own
-publication), and score 0 when they show the dataset does not meet it.
+publication), and score 0 only when a line shows the dataset does not meet it.
+What no line can show (ages, when no age column is listed) is not stated, not
+missed: judge the dataset on the rest.
 
 Answer with JSON: {{"judgments": [{{"n": 1, "score": 3}}, ...]}}, one entry per dataset.
 
