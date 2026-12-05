@@ -224,6 +224,15 @@ def test_with_the_tier_an_unrecorded_count_is_uncertain_and_a_smaller_one_is_out
     assert state, "no confirmed / uncertain / excluded state for the count"
 
 
+def test_an_unsure_count_and_an_unsure_diagnosis_count_once(monkeypatch):
+    # Both are unsure because no participant row records the diagnosis: a
+    # stroke dataset with ages but no diagnosis column stays (site gold, 2026-12-05).
+    sql = _final_sql(monkeypatch, tier=True)
+    kept = sql[sql.rindex("WHERE GREATEST"):]
+    diagnosis, count = re.findall(r"(evidence\.u\d) > 0 THEN 1 ELSE 0 END\)", kept)[:2]
+    assert f"- (CASE WHEN {count} > 0 AND ({diagnosis} > 0) THEN 1 ELSE 0 END)" in kept
+
+
 def test_the_tier_recognises_the_count_after_the_sql_was_printed_again():
     soft = tier_classify.classify(Clause.read(_where(cohort_count.confirmed_sql(cohort_count.Cohort(40, ("parkinsons_disease",))))), "d")
     assert soft is not None and soft.kind == "patient_count"

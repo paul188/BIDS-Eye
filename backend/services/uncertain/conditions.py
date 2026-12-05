@@ -343,9 +343,30 @@ class QueryEvidence:
         states = self._states()
         unsure = " + ".join(f"(CASE WHEN {state} > {int(Strength.CONFIRMED)} THEN 1 ELSE 0 END)"
                             for state in states)
+        if shared := self._shared_unsure(states):
+            unsure = f"{unsure} - {shared}"
         some_evidence = " OR ".join(f"{state} <= {int(Strength.PROBABLE)}" for state in states)
         return (f"{self.strength_sql()} < {int(Strength.CONTRADICTED)} "
                 f"AND ({unsure}) <= {max_unsure} AND ({some_evidence})")
+
+    def _shared_unsure(self, states: List[str]) -> str:
+        """SQL: 1 for each count of participants with a diagnosis that is unsure
+        while the diagnosis condition is unsure too, else "".
+
+        Both are unsure for one reason, the diagnosis is not recorded per
+        participant, and count as one. As two, "a single patient older
+        than 50" lost every stroke, glioma and epilepsy dataset whose rows
+        have ages but no diagnosis (site gold, 2026-12-05: 43 of 91 found).
+        """
+        diagnosis = [state for state, c in zip(states, self.conditions) if c.kind == "diagnosis"]
+        if not diagnosis:
+            return ""
+        any_diagnosis_unsure = " OR ".join(f"{state} > {int(Strength.CONFIRMED)}" for state in diagnosis)
+        cases = [f"(CASE WHEN {state} > {int(Strength.CONFIRMED)} AND ({any_diagnosis_unsure}) THEN 1 ELSE 0 END)"
+                 for state, c in zip(states, self.conditions)
+                 if c.kind == "patient_count" and any(getattr(getattr(e, "cohort", None), "codes", None)
+                                                      for e in c.evidence)]
+        return " - ".join(cases)
 
     def reason_sql(self) -> str:
         """SQL for what the result card says: for each condition that is not
