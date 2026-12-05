@@ -1,0 +1,49 @@
+# Words that describe the participants or the recording, not what the data
+# is about: "spine in humans", "spinal cord MRI in vivo", "alive humans".
+# describing_words.py reads this file.
+#
+# Such a word is never a search word. As a required word "human" dropped every
+# spinal cord dataset whose text does not say "human" (live, 2026-12-03:
+# "spinal cord in humans" found 7 of 31), and "in vivo" kept 1 of 24
+# spinal cord MRI datasets. What the words ask for is either a species, which
+# the species filter answers, or true of every dataset in the catalogue.
+#
+# Lowercase. Several words are one entry when they only mean this together.
+# The longest entry wins, so "in humans" goes as a whole.
+
+# Words that say the participants are human: they go from the text into the
+# species filter (code human, criteria.py).
+human:
+  - human
+  - humans
+  - human participants
+  - human subjects
+  - human volunteers
+  - homo sapiens
+  - in humans
+  - in human
+  - in human participants
+  - in human subjects
+  - in living humans
+  - living humans
+  - alive humans
+
+# Words true of every recording in the catalogue (all of it comes from living
+# participants unless a dataset says ex vivo or post mortem): they go.
+everywhere:
+  - in vivo
+  - in-vivo
+  - invivo
+  - alive
+
+# Words left dangling at the edge of a term once a describing word has gone:
+# "spinal cord in" from "spinal cord in in-vivo humans".
+dangling:
+  - in
+  - of
+  - from
+  - with
+  - and
+  - or
+  - for
+  - on

@@ -13,6 +13,12 @@ the same way:
 
 A question fails with "not recorded" when the current code needs the SQL
 model for a plan that was compiled when it was recorded.
+
+With --rerun-pipeline only the plan model answers from the recording: the
+recorded plan goes through the current preprocessing again (relation words,
+topics, vocabulary lookup, augmentation), so a change there is measured too.
+Compare such a replay with one of the same flag on the old code: the recorded
+plan was already preprocessed once.
 """
 from __future__ import annotations
 
@@ -34,6 +40,8 @@ def main() -> None:
     parser.add_argument("--queries", type=Path, default=HERE / "demand_first_run.yaml")
     parser.add_argument("--prefix", default="qf,qx,qp")
     parser.add_argument("--label", default="")
+    parser.add_argument("--rerun-pipeline", action="store_true",
+                        help="replay only the plan model; run the preprocessing again")
     args = parser.parse_args()
 
     sys.path.insert(0, args.backend_dir)
@@ -63,7 +71,27 @@ def main() -> None:
             raise LookupError("not recorded: this plan was compiled when it was recorded")
         return sql
 
-    preprocess.run_pipeline = replay_pipeline
+    if args.rerun_pipeline:
+        pipeline = sys.modules[preprocess.run_pipeline.__module__]
+        run_pipeline = preprocess.run_pipeline
+
+        def recorded_plan(query, *a, **k):
+            if query not in recording:
+                raise LookupError("not recorded: no plan for this question")
+            return preprocess.QueryPlan.model_validate(recording[query]["plan"])
+
+        def recorded_forms(*a, **k):
+            return dict(recording.get(current.get("question"), {}).get("allowed_forms") or {})
+
+        def rerun_pipeline(query, *a, **k):
+            current["question"] = query
+            return run_pipeline(query, *a, **k)
+
+        pipeline.create_query_plan = recorded_plan
+        pipeline._decide_allowed_forms = recorded_forms
+        preprocess.run_pipeline = rerun_pipeline
+    else:
+        preprocess.run_pipeline = replay_pipeline
     # The names before llm_client's profiles (2026-11-27) carried "gemini".
     setattr(t2s, "_generate_sql" if hasattr(t2s, "_generate_sql") else "_gemini_sql_generation",
             replay_generate)

@@ -16,6 +16,7 @@ from .rag import build_rag_requests
 from .topics import _count_topic_matches, _detach_topic_terms, _keep_ambiguity_topics, check_description_alternatives, check_scan_term_alternatives, resolve_topics
 from .augment import augment_with_rag
 from .related import rewrite_relation_words, widen_related
+from .describing import drop_describing_words
 
 log = logging.getLogger("preprocess")
 
@@ -152,6 +153,8 @@ def run_pipeline(
     # "Alzheimer's or related diseases": the relation words are no search
     # words; the named terms are widened to their relatives after the lookup.
     widen = rewrite_relation_words(plan)
+    # "spine in humans", "MRI in vivo": species or true of every dataset, no search words.
+    drop_describing_words(plan)
     _names_that_are_conditions(plan, query, retriever)
     _keep_ambiguity_topics(plan)
     _detach_topic_terms(plan)
