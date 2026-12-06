@@ -32,12 +32,20 @@ class _Words:
     human: Tuple[Tuple[str, ...], ...]
     everywhere: Tuple[Tuple[str, ...], ...]
     dangling: frozenset
+    healthy: frozenset = frozenset()
+    healthy_kept_in_text: frozenset = frozenset()
+    people: frozenset = frozenset()
+    participant_line_words: frozenset = frozenset()
 
 
 def _phrases(values: Optional[Sequence[str]]) -> Tuple[Tuple[str, ...], ...]:
     # Longest first, so "in humans" wins over "humans".
     out = {tuple(str(v).lower().split()) for v in values or () if str(v).strip()}
     return tuple(sorted(out, key=len, reverse=True))
+
+
+def _words(values: Optional[Sequence[str]]) -> frozenset:
+    return frozenset(str(w).lower() for w in values or ())
 
 
 @lru_cache(maxsize=1)
@@ -52,7 +60,11 @@ def words() -> _Words:
     return _Words(
         human=_phrases(data.get("human")),
         everywhere=_phrases(data.get("everywhere")),
-        dangling=frozenset(str(w).lower() for w in data.get("dangling") or ()),
+        dangling=_words(data.get("dangling")),
+        healthy=_words(data.get("healthy")),
+        healthy_kept_in_text=_words(data.get("healthy_kept_in_text")),
+        people=_words(data.get("people")),
+        participant_line_words=_words(data.get("participant_line_words")),
     )
 
 

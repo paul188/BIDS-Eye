@@ -4,6 +4,7 @@ from __future__ import annotations
 import logging
 import re
 from typing import Dict, List, Optional
+from describing_words import words as _describing_words
 from participant_codes import sex_code
 
 from . import service_layer_imports as _services
@@ -17,24 +18,12 @@ log = logging.getLogger("preprocess")
 # datasets include healthy participants, 175 record it as a diagnosis and
 # about half say it in their text. A condition on it removed a third of the
 # correct answers of the real requests that asked for healthy people.
-_HEALTHY_WORDS = frozenset("""
-    healthy normal control controls neurotypical typical typically developing unaffected
-    nonclinical non-clinical hc td
-""".split())
-
-
-_PERSON_WORDS = frozenset("""
-    patients patient participants participant subjects subject people person persons
-    individuals individual volunteers volunteer adults adult children child humans human
-    men women man woman male female males females group groups cohort sample samples and or
-""".split())
-
-
 def is_healthy_term(term: str) -> bool:
     """True for a participant term that only says "healthy" ("healthy controls", "normal adults")."""
     words = re.findall(r"[a-z-]+", (term or "").lower())
-    return (any(w in _HEALTHY_WORDS for w in words)
-            and all(w in _HEALTHY_WORDS or w in _PERSON_WORDS for w in words))
+    listed = _describing_words()
+    return (any(w in listed.healthy for w in words)
+            and all(w in listed.healthy or w in listed.people for w in words))
 
 
 _ADULT_AGE = 18
