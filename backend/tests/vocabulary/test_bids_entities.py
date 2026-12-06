@@ -61,7 +61,7 @@ def test_entity_scan_terms_get_a_filter_line_and_no_text_search() -> None:
     plan = _plan(natural_language_summary="Resting-state fMRI with dir-AP and dir-PA scans.",
                      scan_requirements=[ScanRequirement(scan_terms=["dir-AP"]),
                                         ScanRequirement(scan_terms=["dir-PA"])])
-    augmented = _build_augmented_question(plan, [], unresolved_terms={"scan": ["dir-AP", "dir-PA"]}).text
+    augmented = _build_augmented_question(plan, {}, unresolved_terms={"scan": ["dir-AP", "dir-PA"]}).text
     assert ('  scan "dir-AP": EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id '
             "AND LOWER(o2.other_entities->>'direction') = 'ap')") in augmented
     assert "'direction') = 'pa')" in augmented
@@ -74,7 +74,7 @@ def test_other_unknown_scan_terms_keep_their_text_search() -> None:
 
     plan = _plan(natural_language_summary="x",
                      scan_requirements=[ScanRequirement(scan_terms=["dir-AP", "eye tracking"])])
-    augmented = _build_augmented_question(plan, [], unresolved_terms={"scan": ["dir-AP", "eye tracking"]}).text
+    augmented = _build_augmented_question(plan, {}, unresolved_terms={"scan": ["dir-AP", "eye tracking"]}).text
     assert "'direction') = 'ap')" in augmented
     assert "VOCABULARY MISS" in augmented and "'eye tracking'" in augmented
     assert "'dir-AP'" not in augmented.split("VOCABULARY MISS")[1]
@@ -110,6 +110,6 @@ def test_a_file_ending_scan_term_gets_a_filter_line_and_no_text_search() -> None
     term = "_desc-preproc_bold.nii.gz"
     plan = _plan(natural_language_summary="Datasets with preprocessed BOLD files.",
                  scan_requirements=[ScanRequirement(scan_terms=[term])])
-    augmented = _build_augmented_question(plan, [], unresolved_terms={"scan": [term]}).text
+    augmented = _build_augmented_question(plan, {}, unresolved_terms={"scan": [term]}).text
     assert f"  scan \"{term}\": {file_ending_condition(term)}" in augmented
     assert "VOCABULARY MISS" not in augmented

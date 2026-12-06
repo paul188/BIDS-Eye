@@ -25,7 +25,7 @@ from typing import Dict, List, Optional, Set, Tuple
 from criteria import without_diagnosis
 from text_terms import MODE_ALL, MODE_SHORT, diagnosis_alternatives, diagnosis_qualifier
 
-from ..plan import ParticipantAttribute, PlanAnswer, RAGField, ResolvedTerms
+from ..plan import ParticipantAttribute, PlanAnswer, CatalogueField, CodesByField
 from ..rag import is_healthy_term
 from ..sql_writer import SqlWriter
 from .base import SearchField, quoted, term_key
@@ -69,7 +69,7 @@ def codes_condition(term_to_codes: Dict[str, List[str]], qualifier: List[str],
     codes = list(dict.fromkeys(c for cs in term_to_codes.values() for c in cs))
     if not codes:
         return None
-    coded = sql.exists([RAGField.DIAGNOSIS], sql.in_list(RAGField.DIAGNOSIS.stored.ref, codes))
+    coded = sql.exists([CatalogueField.DIAGNOSIS], sql.in_list(CatalogueField.DIAGNOSIS.stored.ref, codes))
     # Structured diagnosis rows are sparse: back them up with the user's words
     # and the vocabulary synonyms in name, description and study fields.
     condition = sql.widen(coded, sql.text(diagnosis_alternatives(term_to_codes), MODE_SHORT))
@@ -79,7 +79,7 @@ def codes_condition(term_to_codes: Dict[str, List[str]], qualifier: List[str],
 
 class Diagnoses(SearchField):
     label = "diagnosis"
-    rag_field = RAGField.DIAGNOSIS
+    rag_field = CatalogueField.DIAGNOSIS
 
     def asked(self, plan: PlanAnswer) -> List[str]:
         """None: an asked diagnosis has a line only through its codes."""
@@ -99,43 +99,39 @@ class Diagnoses(SearchField):
     def condition(self, term: str, stored: List[str], sql: SqlWriter) -> Optional[str]:
         return codes_condition({term: stored}, diagnosis_qualifier(term, stored), sql)
 
-    def asked_lines(self, plan: PlanAnswer, resolved: List[ResolvedTerms],
+    def asked_lines(self, plan: PlanAnswer, resolved: CodesByField,
                     unresolved: List[str], sql: SqlWriter) -> List[str]:
         excluded = self.excluded_keys(plan)
         lines: List[str] = []
-        for r in resolved:
-            if r.field != self.rag_field:
-                continue
-            asked = {t: cs for t, cs in r.term_to_codes.items() if term_key(t) not in excluded}
-            for label, term_to_codes in line_groups(plan, asked):
-                # A term whose codes miss one of its disease words ("Lewy body
-                # dementia" → the dementia group) needs those words in the
-                # dataset text; such terms get a condition of their own.
-                qualifiers = {t: diagnosis_qualifier(t, cs) for t, cs in term_to_codes.items() if cs}
-                if any(qualifiers.values()):
-                    condition = sql.any_of(codes_condition({t: term_to_codes[t]}, q, sql)
-                                           for t, q in qualifiers.items())
-                else:
-                    condition = codes_condition(term_to_codes, [], sql)
-                if condition:
-                    lines.append(f'  {label}: {condition}')
+        if self.rag_field not in resolved:
+            return lines
+        asked = {t: cs for t, cs in resolved[self.rag_field].items() if term_key(t) not in excluded}
+        for label, term_to_codes in line_groups(plan, asked):
+            # A term whose codes miss one of its disease words ("Lewy body
+            # dementia" → the dementia group) needs those words in the
+            # dataset text; such terms get a condition of their own.
+            qualifiers = {t: diagnosis_qualifier(t, cs) for t, cs in term_to_codes.items() if cs}
+            if any(qualifiers.values()):
+                condition = sql.any_of(codes_condition({t: term_to_codes[t]}, q, sql)
+                                       for t, q in qualifiers.items())
+            else:
+                condition = codes_condition(term_to_codes, [], sql)
+            if condition:
+                lines.append(f'  {label}: {condition}')
         return lines
 
-    def excluded_lines(self, plan: PlanAnswer, resolved: List[ResolvedTerms],
+    def excluded_lines(self, plan: PlanAnswer, resolved: CodesByField,
                        unresolved: List[str], sql: SqlWriter) -> List[str]:
         excluded = self.excluded_keys(plan)
         if not excluded:
             return []
         conditions: Dict[str, str] = {}
-        for r in resolved:
-            if r.field != self.rag_field:
+        for term, codes in resolved.get(self.rag_field, {}).items():
+            if term_key(term) not in excluded or not codes:
                 continue
-            for term, codes in r.term_to_codes.items():
-                if term_key(term) not in excluded or not codes:
-                    continue
-                stated = self.condition(term, codes, sql)
-                if stated:
-                    conditions.setdefault(term, stated)
+            stated = self.condition(term, codes, sql)
+            if stated:
+                conditions.setdefault(term, stated)
         for term in unresolved:
             text = sql.text([term], MODE_SHORT)
             if term_key(term) in excluded and text:

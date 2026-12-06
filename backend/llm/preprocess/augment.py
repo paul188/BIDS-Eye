@@ -21,13 +21,14 @@ from criteria import species_condition as _species_condition
 from text_evidence import study_designs as _study_designs
 from criteria import normalise_age_groups as _normalise_age_groups, age_condition as _age_condition, \
     age_group_label as _age_group_label
+from .plan import CatalogueField
 
 from . import service_layer_imports as _services
 from .fields import ALL_FIELDS, DIAGNOSES, OWN_LINE_RAG_FIELDS, SCANS, SEARCH_FIELDS
 from .fields.scans import SCAN_FIELD_NAMES as _SCAN_FIELD_NAMES
 from .fields.base import term_key as _term_key
 from .cohorts import counted_cohort, counts_person_criteria, sex_of
-from .plan import AugmentedQueryPlan, CheckedPlan, ParticipantAttribute, PlanAnswer, RAGField, RagResults, ResolvedTerms, ResolvedTopic, ScoredFilter
+from .plan import AugmentedQueryPlan, CheckedPlan, ParticipantAttribute, CodesByField, PlanAnswer, RagResults, ResolvedTopic, ScoredFilter
 from .rag import _HEALTHY_WORDS, _build_scored_filters, is_healthy_term, _participant_conditions
 from .sql_writer import SqlWriter
 
@@ -57,15 +58,7 @@ def augment_with_rag(
                  always-false EXISTS.
     """
     rag = rag or RagResults()
-    resolved: List[ResolvedTerms] = []
-    for field_str, term_map in rag.codes.items():
-        try:
-            field = RAGField(field_str)
-        except ValueError:
-            continue
-        if field == RAGField.SCAN:
-            continue  # SCAN is internal; resolved results use specific field names
-        resolved.append(ResolvedTerms(field=field, term_to_codes=term_map))
+    resolved = rag.codes
 
     topics = list(topics or [])
     # An excluded scan must not move datasets up.
@@ -78,10 +71,10 @@ def augment_with_rag(
     seen = {(f.field, f.code) for f in scored_filters}
     for topic in topics:
         for code in topic.codes:
-            if ("task", code) not in seen:
-                seen.add(("task", code))
+            if (CatalogueField.TASK, code) not in seen:
+                seen.add((CatalogueField.TASK, code))
                 scored_filters.append(
-                    ScoredFilter(field="task", code=code, score=topic.scores.get(code, 1.0)))
+                    ScoredFilter(field=CatalogueField.TASK, code=code, score=topic.scores.get(code, 1.0)))
 
     question = _build_augmented_question(
         plan, resolved, rag.unresolved, rag.db_misses, available_columns, topics)
@@ -411,42 +404,42 @@ def _dataset_lines(conditions: _DatasetConditions) -> List[str]:
     return lines
 
 
-def _asked_diagnosis_lines(plan: PlanAnswer, resolved: List[ResolvedTerms], sql: SqlWriter) -> List[str]:
+def _asked_diagnosis_lines(plan: PlanAnswer, resolved: CodesByField, sql: SqlWriter) -> List[str]:
     """The asked diagnoses; excluded ones have lines of their own (_search_field_lines)."""
-    return [line for r in resolved if r.field == DIAGNOSES.rag_field
-            for line in DIAGNOSES.asked_lines(plan, [r], [], sql)]
+    return DIAGNOSES.asked_lines(plan, resolved, [], sql)
 
 
 _CODE_LABELS = {
-    RAGField.DIAGNOSIS: "diagnosis codes",
-    RAGField.AUTHOR:    "author names (exact DB strings)",
-    RAGField.FUNDING:   "funding sources (exact DB strings)",
+    CatalogueField.DIAGNOSIS: "diagnosis codes",
+    CatalogueField.AUTHOR:    "author names (exact DB strings)",
+    CatalogueField.FUNDING:   "funding sources (exact DB strings)",
 }
 
 
-def _code_lines(resolved: List[ResolvedTerms]) -> List[str]:
+def _code_lines(resolved: CodesByField) -> List[str]:
     """The codes of the fields no search field writes (author, funding)."""
-    return [f"  {_CODE_LABELS.get(r.field, r.field.value)}: {', '.join(r.all_codes)}"
-            for r in resolved
-            if r.field.value not in _SCAN_FIELD_NAMES   # written by SCANS (fields/scans.py)
-            and r.field != DIAGNOSES.rag_field          # _asked_diagnosis_lines
-            and r.field not in OWN_LINE_RAG_FIELDS      # written by its search field (fields/)
-            and r.all_codes]
+    lines = []
+    for field, term_to_codes in resolved.items():
+        all_codes = list(dict.fromkeys(c for codes in term_to_codes.values() for c in codes))
+        if (field.value not in _SCAN_FIELD_NAMES      # written by SCANS (fields/scans.py)
+                and field != DIAGNOSES.rag_field      # _asked_diagnosis_lines
+                and field not in OWN_LINE_RAG_FIELDS  # written by its search field (fields/)
+                and all_codes):
+            lines.append(f"  {_CODE_LABELS.get(field, field.value)}: {', '.join(all_codes)}")
+    return lines
 
 
-def _contradiction_lines(plan: PlanAnswer, resolved: List[ResolvedTerms]) -> List[str]:
+def _contradiction_lines(plan: PlanAnswer, resolved: CodesByField) -> List[str]:
     """A note on asked scan and diagnosis codes that cannot occur together."""
     codes_by_field: Dict[str, List[str]] = {}
     for field_codes in SCANS.asked_codes(plan, resolved).values():
         for field, codes in field_codes.items():
             codes_by_field.setdefault(field.value, []).extend(codes)
     excluded_diagnoses = DIAGNOSES.excluded_keys(plan)
-    for r in resolved:
-        if r.field == RAGField.DIAGNOSIS:
-            asked = [code for term, codes in r.term_to_codes.items()
-                     if _term_key(term) not in excluded_diagnoses for code in codes]
-            if asked:
-                codes_by_field.setdefault(r.field.value, []).extend(asked)
+    asked = [code for term, codes in resolved.get(CatalogueField.DIAGNOSIS, {}).items()
+             if _term_key(term) not in excluded_diagnoses for code in codes]
+    if asked:
+        codes_by_field.setdefault(CatalogueField.DIAGNOSIS.value, []).extend(asked)
     contradictions = _check_contradictions(codes_by_field)
     if not contradictions:
         return []
@@ -467,7 +460,7 @@ def _topic_lines(topics: Sequence[ResolvedTopic]) -> List[str]:
     return lines
 
 
-def _search_field_lines(plan: PlanAnswer, resolved: List[ResolvedTerms],
+def _search_field_lines(plan: PlanAnswer, resolved: CodesByField,
                         unresolved: Dict[str, List[str]],
                         sql: SqlWriter) -> Tuple[List[str], Dict[str, List[str]]]:
     """The lines of institutions, locations (fields/) and excluded diagnoses,
@@ -486,13 +479,13 @@ def _search_field_lines(plan: PlanAnswer, resolved: List[ResolvedTerms],
         if field is not None:
             handled.add(field.value)
         lines.extend(search_field.lines(plan, resolved, missed, sql))
-    unknown_diagnoses = unresolved.get(RAGField.DIAGNOSIS.value, [])
+    unknown_diagnoses = unresolved.get(CatalogueField.DIAGNOSIS.value, [])
     lines.extend(DIAGNOSES.excluded_lines(plan, resolved, unknown_diagnoses, sql))
     left = {field: terms for field, terms in unresolved.items()
-            if field not in handled and field != RAGField.DIAGNOSIS.value}
+            if field not in handled and field != CatalogueField.DIAGNOSIS.value}
     still_unknown = DIAGNOSES.unresolved_left(plan, unknown_diagnoses)
     if still_unknown:
-        left[RAGField.DIAGNOSIS.value] = still_unknown
+        left[CatalogueField.DIAGNOSIS.value] = still_unknown
     return lines, left
 
 
@@ -588,7 +581,7 @@ def _description_lines(plan: PlanAnswer, conditions: _DatasetConditions, sql: Sq
     return lines, unmatched
 
 
-def _count_lines(plan: PlanAnswer, resolved: List[ResolvedTerms]) -> List[str]:
+def _count_lines(plan: PlanAnswer, resolved: CodesByField) -> List[str]:
     """One line per group with a minimum number of participants.
 
     "At least N participants who are X": count the participants who meet
@@ -601,8 +594,7 @@ def _count_lines(plan: PlanAnswer, resolved: List[ResolvedTerms]) -> List[str]:
     """
     diagnosis_codes = {
         _term_key(term): codes
-        for r in resolved if r.field == RAGField.DIAGNOSIS
-        for term, codes in r.term_to_codes.items()
+        for term, codes in resolved.get(CatalogueField.DIAGNOSIS, {}).items()
     }
     lines = []
     uncounted_minimums = []
@@ -654,7 +646,7 @@ def _vocabulary_miss_note(plan: PlanAnswer, unresolved: Dict[str, List[str]], sq
     )
 
 
-def _db_miss_note(db_miss_terms: Dict[str, List[str]]) -> Optional[str]:
+def _db_miss_note(db_miss_terms: Dict[CatalogueField, List[str]]) -> Optional[str]:
     """A note on codes that resolved in the vocabulary but have zero rows in
     the database: an EXISTS filter on them always returns nothing."""
     if not db_miss_terms:
@@ -674,9 +666,9 @@ def _db_miss_note(db_miss_terms: Dict[str, List[str]]) -> Optional[str]:
 
 def _build_augmented_question(
     plan: CheckedPlan,
-    resolved: List[ResolvedTerms],
+    resolved: CodesByField,
     unresolved_terms: Optional[Dict[str, List[str]]] = None,
-    db_miss_terms: Optional[Dict[str, List[str]]] = None,
+    db_miss_terms: Optional[Dict[CatalogueField, List[str]]] = None,
     available_columns: Collection[str] = (),
     topics: Sequence[ResolvedTopic] = (),
 ) -> AugmentedQuestion:

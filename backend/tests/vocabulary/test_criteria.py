@@ -18,7 +18,7 @@ def _augmented(species, available=("species",), description_search=None) -> str:
         species=species,
         description_search=description_search,
     )
-    return _build_augmented_question(plan, [], available_columns=set(available)).text
+    return _build_augmented_question(plan, {}, available_columns=set(available)).text
 
 
 def test_planner_words_become_codes_and_unknown_ones_are_dropped() -> None:
@@ -152,7 +152,8 @@ EPILEPSY_STATED = ("(EXISTS (SELECT 1 FROM bids_participants p2 WHERE p2.dataset
 
 
 def _without(excluded, resolved_terms=None, unresolved=None, groups=()):
-    from preprocess import PlanAnswer, RAGField, ResolvedTerms
+    from preprocess import PlanAnswer
+    from services.schema.fields import CatalogueField
     from preprocess.augment import _build_augmented_question
 
     plan = PlanAnswer(
@@ -162,8 +163,7 @@ def _without(excluded, resolved_terms=None, unresolved=None, groups=()):
                + [participant_group(name="excluded", quantifier="none", diagnosis=[term])
                   for term in excluded or []],
     )
-    resolved = ([ResolvedTerms(field=RAGField.DIAGNOSIS, term_to_codes=resolved_terms)]
-                if resolved_terms else [])
+    resolved = {CatalogueField.DIAGNOSIS: resolved_terms} if resolved_terms else {}
     return plan, resolved, _build_augmented_question(plan, resolved, unresolved_terms=unresolved).text
 
 
@@ -178,10 +178,11 @@ def test_an_unstated_diagnosis_is_absent_without_a_named_default() -> None:
 
 
 def test_an_excluded_diagnosis_is_the_negated_request_for_it() -> None:
-    from preprocess import RAGField, build_rag_requests
+    from preprocess import build_rag_requests
+    from services.schema.fields import CatalogueField
 
     plan, _, augmented = _without(["epilepsy"], {"epilepsy": ["epilepsy"]})
-    assert [r.terms for r in build_rag_requests(plan) if r.field == RAGField.DIAGNOSIS] == [["epilepsy"]]
+    assert [r.terms for r in build_rag_requests(plan) if r.field == CatalogueField.DIAGNOSIS] == [["epilepsy"]]
     line = next(row for row in augmented.splitlines() if row.startswith('  not diagnosis "epilepsy"'))
     # A dataset that records no diagnosis fails every part of the inner
     # condition, so the NOT keeps it.
@@ -234,7 +235,7 @@ def _sex_augmented(species, summary="Datasets with only female participants.") -
         groups=[participant_group(name="all_participants", sex=["female"])],
         species=species,
     )
-    return _build_augmented_question(plan, [], available_columns={"species"}).text
+    return _build_augmented_question(plan, {}, available_columns={"species"}).text
 
 
 def test_a_sex_without_a_species_asks_for_people() -> None:

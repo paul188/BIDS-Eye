@@ -146,14 +146,14 @@ def test_size_limit_becomes_a_filter_only_when_the_column_is_available() -> None
         min_size_gb=0.5,
     )
     # Database without size_bytes: the question passes through unchanged.
-    assert _build_augmented_question(plan, []).text == "Find fMRI datasets."
+    assert _build_augmented_question(plan, {}).text == "Find fMRI datasets."
 
-    augmented = _build_augmented_question(plan, [], available_columns={"size_bytes"}).text
+    augmented = _build_augmented_question(plan, {}, available_columns={"size_bytes"}).text
     assert "dataset size: d.size_bytes <= 5368709120 AND d.size_bytes >= 536870912" in augmented
     assert augmented.endswith("Find fMRI datasets.")
 
     no_limit = PlanAnswer(natural_language_summary="Find fMRI datasets.")
-    assert _build_augmented_question(no_limit, [], available_columns={"size_bytes"}).text == "Find fMRI datasets."
+    assert _build_augmented_question(no_limit, {}, available_columns={"size_bytes"}).text == "Find fMRI datasets."
 
 
 def test_a_question_with_only_unsearchable_words_passes_through() -> None:
@@ -163,13 +163,13 @@ def test_a_question_with_only_unsearchable_words_passes_through() -> None:
     from preprocess.augment import _build_augmented_question
 
     wishes = PlanAnswer(natural_language_summary="S.", request_wishes=["good quality"])
-    assert _build_augmented_question(wishes, []).text == "S."
+    assert _build_augmented_question(wishes, {}).text == "S."
     healthy = PlanAnswer(natural_language_summary="S.",
                          groups=[ParticipantGroup(group_name="controls", diagnosis_terms=["healthy"])])
-    assert _build_augmented_question(healthy, []).text == "S."
+    assert _build_augmented_question(healthy, {}).text == "S."
 
     with_text = PlanAnswer(natural_language_summary="S.", description_search="healthy")
-    assert "not searchable (add NO condition for these): healthy" in _build_augmented_question(with_text, []).text
+    assert "not searchable (add NO condition for these): healthy" in _build_augmented_question(with_text, {}).text
 
 
 def test_the_schema_shows_the_species_conditions_the_planner_line_carries() -> None:

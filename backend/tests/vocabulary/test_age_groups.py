@@ -21,7 +21,7 @@ def _plan(**fields):
 def _augmented(available=("species",), **fields) -> str:
     from preprocess.augment import _build_augmented_question
 
-    return _build_augmented_question(_plan(**fields), [], available_columns=set(available)).text
+    return _build_augmented_question(_plan(**fields), {}, available_columns=set(available)).text
 
 
 def _expanded(condition: str) -> str:
@@ -148,13 +148,14 @@ def test_filter_chips_say_age_and_species() -> None:
 
 
 def test_compiler_takes_the_age_line() -> None:
-    from preprocess import RAGField, ResolvedTerms, PlanAnswer
+    from preprocess import PlanAnswer
+    from services.schema.fields import CatalogueField
     from services.translate import participant_query_compiler as pqc
 
     plan = PlanAnswer(natural_language_summary="x",
                      groups=[participant_group(name="g0", diagnosis=["ADHD"])],
                      age_groups=["children"])
-    resolved = [ResolvedTerms(field=RAGField.DIAGNOSIS, term_to_codes={"ADHD": ["adhd"]})]
+    resolved = {CatalogueField.DIAGNOSIS: {"ADHD": ["adhd"]}}
     line = f"  age group children (complete, no other age condition): {age_condition(['children'])}"
     augmented = ("[Resolved DB filters — copy each filter expression verbatim into the SQL WHERE clause]\n"
                  + line + "\n\nFind datasets.")

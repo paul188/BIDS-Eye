@@ -1,6 +1,7 @@
 """Fixes from the 70-request gold set (benchmarks/demand/results/2026-11-15_failure_causes_5f91230.md)."""
 import preprocess
 from services.uncertain import text as tier_text
+from services.schema.fields import CatalogueField
 
 
 def test_request_words_are_not_searched_as_text():
@@ -109,7 +110,7 @@ def test_healthy_terms_are_not_looked_up_as_a_diagnosis():
     plan = preprocess.PlanAnswer.model_validate({
         "natural_language_summary": "x", "groups": [{"group_name": "a", "criteria": [{"attribute": "diagnosis", "terms": ["healthy controls", "epilepsy"]}]}],
     })
-    diagnosis = [r for r in preprocess.build_rag_requests(plan) if r.field == preprocess.RAGField.DIAGNOSIS]
+    diagnosis = [r for r in preprocess.build_rag_requests(plan) if r.field == CatalogueField.DIAGNOSIS]
     assert [r.terms for r in diagnosis] == [["epilepsy"]]
 
 
@@ -127,7 +128,7 @@ def test_sex_and_age_are_written_by_preprocessing():
         "AND p2.age >= 18) OR d.age_max >= 18 OR (d.age_min IS NULL AND d.age_max IS NULL AND NOT "
         "EXISTS (SELECT 1 FROM bids_participants p2 WHERE p2.dataset_id = d.id AND p2.age IS NOT NULL)))",
     ]
-    question = preprocess.augment._build_augmented_question(plan, []).text
+    question = preprocess.augment._build_augmented_question(plan, {}).text
     assert "text_match" not in question and "participant sex:" in question
     assert "not searchable (add NO condition for these): healthy" in question
     children = preprocess.PlanAnswer.model_validate({
@@ -194,8 +195,8 @@ def test_an_excluded_group_beyond_a_diagnosis_is_described_not_resolved():
             {"attribute": "diagnosis", "terms": ["epilepsy"]}, {"attribute": "age", "min": 60}]}],
     })
     assert plan.plain_excluded_diagnoses == [] and plan.cohorts == []
-    assert not [r for r in preprocess.build_rag_requests(plan) if r.field == preprocess.RAGField.DIAGNOSIS]
+    assert not [r for r in preprocess.build_rag_requests(plan) if r.field == CatalogueField.DIAGNOSIS]
     assert preprocess.rag._participant_conditions(plan) == []
-    question = preprocess.augment._build_augmented_question(plan, []).text
+    question = preprocess.augment._build_augmented_question(plan, {}).text
     assert ("  no participant (write this condition: no row of bids_participants of the dataset "
             "has all of these): diagnosis 'epilepsy'; age >= 60") in question

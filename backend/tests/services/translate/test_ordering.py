@@ -7,12 +7,13 @@ from __future__ import annotations
 
 import pytest
 
-from preprocess import Ordering, PlanAnswer, RAGField, ResolvedTerms, SortKey
+from preprocess import Ordering, PlanAnswer, SortKey
+from services.schema.fields import CatalogueField
 from services.translate import participant_query_compiler as pqc
 from services.translate import sql_rewriter
 from tests.helpers import participant_group
 
-RESOLVED = [ResolvedTerms(field=RAGField.DIAGNOSIS, term_to_codes={"schizophrenia": ["schizophrenia"]})]
+RESOLVED = {CatalogueField.DIAGNOSIS: {"schizophrenia": ["schizophrenia"]}}
 
 
 def _plan(*diagnoses: str, **ordering) -> PlanAnswer:
@@ -39,7 +40,7 @@ def test_ascending_without_a_limit() -> None:
 
 
 def test_an_order_alone_may_list_every_dataset() -> None:
-    sql = pqc.compile_plan(_plan(sort_key="published", limit=5), []).sql
+    sql = pqc.compile_plan(_plan(sort_key="published", limit=5), {}).sql
     assert sql is not None
     assert "WHERE" not in sql
     assert sql.endswith("ORDER BY d.publish_date DESC NULLS LAST, d.id\nLIMIT 5")
@@ -51,7 +52,7 @@ def test_a_limit_without_a_sort_key_keeps_the_relevance_order() -> None:
     sql = pqc.compile_plan(plan, RESOLVED).sql
     assert sql is not None and "ORDER BY" not in sql and "LIMIT" not in sql
     # Nothing else to filter: no search to run.
-    assert pqc.compile_plan(_plan(limit=5), []).reason == "nothing to filter"
+    assert pqc.compile_plan(_plan(limit=5), {}).reason == "nothing to filter"
 
 
 @pytest.mark.parametrize("ordering, expected", [

@@ -12,7 +12,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import ClassVar, Dict, Iterable, List, Optional
 
-from ..plan import PlanAnswer, RAGField, ResolvedTerms
+from ..plan import PlanAnswer, CatalogueField, CodesByField
 from ..sql_writer import SqlWriter
 
 
@@ -38,7 +38,7 @@ class SearchField(ABC):
     label: ClassVar[str]
     # The retriever resolves the terms to stored values; None: the field
     # resolves them itself in condition().
-    rag_field: ClassVar[Optional[RAGField]] = None
+    rag_field: ClassVar[Optional[CatalogueField]] = None
 
     @abstractmethod
     def asked(self, plan: PlanAnswer) -> List[str]:
@@ -62,16 +62,13 @@ class SearchField(ABC):
     def has_terms(self, plan: PlanAnswer) -> bool:
         return bool(present(self.asked(plan)) or present(self.excluded(plan)))
 
-    def stored(self, resolved: List[ResolvedTerms]) -> Dict[str, List[str]]:
+    def stored(self, resolved: CodesByField) -> Dict[str, List[str]]:
         """term → the values the retriever resolved it to."""
-        stored: Dict[str, List[str]] = {}
-        for r in resolved:
-            if self.rag_field is not None and r.field == self.rag_field:
-                for term, values in r.term_to_codes.items():
-                    stored.setdefault(term, []).extend(values)
-        return stored
+        if self.rag_field is None:
+            return {}
+        return {term: list(values) for term, values in resolved.get(self.rag_field, {}).items()}
 
-    def asked_lines(self, plan: PlanAnswer, resolved: List[ResolvedTerms],
+    def asked_lines(self, plan: PlanAnswer, resolved: CodesByField,
                     unresolved: List[str], sql: SqlWriter) -> List[str]:
         """One line per asked term. A term the retriever resolved or missed
         counts as asked even when the plan's own list lacks it."""
@@ -86,7 +83,7 @@ class SearchField(ABC):
                 lines.append(f'  {self.label} "{quoted(term)}": {condition}')
         return lines
 
-    def excluded_lines(self, plan: PlanAnswer, resolved: List[ResolvedTerms],
+    def excluded_lines(self, plan: PlanAnswer, resolved: CodesByField,
                        unresolved: List[str], sql: SqlWriter) -> List[str]:
         """One line per excluded term."""
         stored = self.stored(resolved)
@@ -97,7 +94,7 @@ class SearchField(ABC):
                 lines.append(f'  not {self.label} "{quoted(term)}": {condition}')
         return lines
 
-    def lines(self, plan: PlanAnswer, resolved: List[ResolvedTerms],
+    def lines(self, plan: PlanAnswer, resolved: CodesByField,
               unresolved: List[str], sql: SqlWriter) -> List[str]:
         """The filter lines: excluded terms first, then the asked ones."""
         return (self.excluded_lines(plan, resolved, unresolved, sql)

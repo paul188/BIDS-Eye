@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import logging
 from enum import Enum
-from typing import TYPE_CHECKING, Annotated, Any, Dict, List, Literal, Optional, Union
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Dict, List, Literal, Optional, Union
 from pydantic import BaseModel, Field, WithJsonSchema, field_validator, model_validator
 from cohort_count import Quantifier
 from criteria import SPECIES_CODES as _SPECIES_CODES, normalise_species as _normalise_species
@@ -12,10 +12,10 @@ from criteria import AGE_GROUP_CODES as _AGE_GROUP_CODES, \
 
 from . import service_layer_imports as _services
 
-if TYPE_CHECKING:  # for annotations only
-    from services.schema.fields import Stored
-
-CatalogueField = _services.fields().CatalogueField
+if TYPE_CHECKING:  # mypy reads the class; at run time it comes through service_layer_imports
+    from services.schema.fields import CatalogueField
+else:
+    CatalogueField = _services.fields().CatalogueField
 
 
 log = logging.getLogger("preprocess")
@@ -36,44 +36,16 @@ def _log_unknown_codes(field: str, value: Any, normalise: Any) -> None:
         _log_repair(f"{field} values dropped as unknown", unknown)
 
 
-# A field the RAG layer resolves user terms for. No docstring: the plan's JSON
-# Schema, which the planner model receives, would carry it as a description.
-# Name and values are in that schema too.
-class RAGField(str, Enum):
-    DIAGNOSIS   = CatalogueField.DIAGNOSIS.value
-    TASK        = CatalogueField.TASK.value
-    SUFFIX      = CatalogueField.SUFFIX.value
-    DATATYPE    = CatalogueField.DATATYPE.value
-    AUTHOR      = CatalogueField.AUTHOR.value
-    FUNDING     = CatalogueField.FUNDING.value
-    INSTITUTION = CatalogueField.INSTITUTION.value
-    SCAN        = "scan"  # a lookup across datatype + suffix + task; no column of its own
-
-    @property
-    def stored(self) -> Stored:
-        """The column that stores this field (services/schema/fields.py)."""
-        if self is RAGField.SCAN:
-            raise ValueError("scan is datatype, suffix and task together: it has no column")
-        return CatalogueField(self.value).stored
-
-    @property
-    def fields(self) -> tuple[RAGField, ...]:
-        """The fields this one stands for: the file fields for SCAN, else itself."""
-        if self is RAGField.SCAN:
-            return tuple(RAGField(f.value) for f in _services.fields().FileField)
-        return (self,)
-
-
 class RAGRequest(BaseModel):
     """
     Instruction to the RAG layer to resolve a natural-language term into
     canonical DB codes.
 
     The RAG layer uses threshold-based fuzzy matching — no n_results needed.
-    For SCAN field requests, the retriever searches datatype, suffix, and task
-    simultaneously and returns all matches above the similarity threshold.
+    A scan request (no field) has the retriever search datatype, suffix and
+    task together; it returns all matches above the similarity threshold.
     """
-    field: RAGField
+    field: Optional[CatalogueField] = None  # None: scan terms
     terms: List[str] = Field(
         description="Raw user terms to look up, e.g. ['schizophrenia', 'psychosis']"
     )
@@ -567,35 +539,22 @@ class CheckedPlan(PlanAnswer):
     dropped_alternatives: Dict[str, str] = Field(default_factory=dict)  # word → why not searched
 
 
+# field → term → the codes the term resolved to, e.g.
+# {CatalogueField.DIAGNOSIS: {"schizophrenia": ["schizophrenia_spectrum", "schizophrenia"]}}
+CodesByField = Dict[CatalogueField, Dict[str, List[str]]]
+
+
 class RagResults(BaseModel):
-    """What the vocabulary lookup found for a plan's terms, by field name.
+    """What the vocabulary lookup found for a plan's terms, by field.
 
     Scan terms are listed under the file fields (datatype, suffix, task);
-    a scan term with no code under any of them is unresolved under "scan".
+    a scan term with no code under any of them is unresolved under SCAN.
     """
-    codes: Dict[str, Dict[str, List[str]]] = Field(default_factory=dict)  # field → term → codes
-    scores: Dict[str, Dict[str, float]] = Field(default_factory=dict)     # field → code → best score
-    unresolved: Dict[str, List[str]] = Field(default_factory=dict)        # field → terms without a code
-    db_misses: Dict[str, List[str]] = Field(default_factory=dict)         # field → codes no dataset has
-
-
-class ResolvedTerms(BaseModel):
-    """RAG output for one field: mapping from raw user term to canonical DB codes."""
-    field: RAGField
-    term_to_codes: Dict[str, List[str]] = Field(
-        description="e.g. {'schizophrenia': ['schizophrenia_spectrum', 'schizophrenia']}"
-    )
-
-    @property
-    def all_codes(self) -> List[str]:
-        seen: set[str] = set()
-        result = []
-        for codes in self.term_to_codes.values():
-            for c in codes:
-                if c not in seen:
-                    seen.add(c)
-                    result.append(c)
-        return result
+    SCAN: ClassVar[str] = "scan"
+    codes: CodesByField = Field(default_factory=dict)
+    scores: Dict[CatalogueField, Dict[str, float]] = Field(default_factory=dict)     # code → best score
+    unresolved: Dict[str, List[str]] = Field(default_factory=dict)  # field name or SCAN → terms without a code
+    db_misses: Dict[CatalogueField, List[str]] = Field(default_factory=dict)         # codes no dataset has
 
 
 class ScoredFilter(BaseModel):
@@ -606,7 +565,7 @@ class ScoredFilter(BaseModel):
     relevance_score. Only fields that map to a DB column (diagnosis, task,
     datatype, suffix) are included — see _build_scored_filters().
     """
-    field: str
+    field: CatalogueField
     code: str
     score: float
 
@@ -633,7 +592,7 @@ class AugmentedQueryPlan(BaseModel):
     This is what the SQL generation LLM receives.
     """
     plan: CheckedPlan
-    resolved: List[ResolvedTerms] = Field(default_factory=list)
+    resolved: CodesByField = Field(default_factory=dict)
     scored_filters: List[ScoredFilter] = Field(default_factory=list)
     topics: List[ResolvedTopic] = Field(default_factory=list)
     augmented_question: str = Field(

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 from typing import Optional
 
 from services.schema.tables import OPTIONAL_DATASET_COLUMNS
@@ -30,3 +30,12 @@ def participant_group(name: str = "g", quantifier: str = "some", *, diagnosis: C
         criteria.append(ParticipantCriterion(attribute="age", min=age_min, max=age_max))
     return ParticipantGroup(group_name=name, quantifier=quantifier, criteria=criteria,
                             min_subjects=min_subjects)
+
+
+def codes_by_field(*parts: Mapping[str, Mapping[str, list]]) -> dict:
+    """Several field → term → codes mappings as one; the terms of one field merged."""
+    merged: dict = {}
+    for part in parts:
+        for field, term_to_codes in part.items():
+            merged.setdefault(field, {}).update(term_to_codes)
+    return merged

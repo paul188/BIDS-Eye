@@ -20,7 +20,7 @@ from sql_text import contains_pattern, sql_string
 from text_terms import MODE_ALL, format_task_text_match, format_text_match
 
 from . import service_layer_imports as _services
-from .plan import RAGField
+from .plan import CatalogueField
 
 Condition = Optional[str]
 
@@ -132,8 +132,8 @@ class SqlWriter:
 
     # ── Rows of other tables ─────────────────────────────────────────────────
 
-    def exists(self, fields: Collection[RAGField], where: Condition) -> str:
-        """EXISTS over the rows that store *fields* (RAGField.stored), for the dataset.
+    def exists(self, fields: Collection[CatalogueField], where: Condition) -> str:
+        """EXISTS over the rows that store *fields* (CatalogueField.stored), for the dataset.
 
         All the fields must live in the same table: one EXISTS is one row.
         Columns of the dataset row itself (authors, funding) need no EXISTS.

@@ -13,6 +13,7 @@ import pytest
 import retriever
 from retriever import _resolve_yaml_term
 from text_terms import diagnosis_qualifier, diagnosis_words
+from services.schema.fields import CatalogueField
 from tests.helpers import participant_group
 
 
@@ -80,7 +81,7 @@ def _augmented(term: str, codes: list) -> str:
 
     plan = p.PlanAnswer(natural_language_summary=term,
                        groups=[participant_group(name="g", diagnosis=[term])])
-    resolved = [p.ResolvedTerms(field=p.RAGField.DIAGNOSIS, term_to_codes={term: codes})]
+    resolved = {CatalogueField.DIAGNOSIS: {term: codes}}
     return p.augment._build_augmented_question(plan, resolved).text
 
 

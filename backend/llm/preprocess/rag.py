@@ -9,7 +9,7 @@ from participant_codes import sex_code
 
 from . import service_layer_imports as _services
 from .cohorts import counts_person_criteria
-from .plan import ParticipantAttribute, ParticipantGroup, PlanAnswer, RAGField, RAGRequest, ScoredFilter
+from .plan import ParticipantAttribute, ParticipantGroup, PlanAnswer, CatalogueField, RAGRequest, ScoredFilter
 
 log = logging.getLogger("preprocess")
 
@@ -173,15 +173,15 @@ def build_rag_requests(plan: PlanAnswer) -> List[RAGRequest]:
     Derive the full list of RAGRequests from a PlanAnswer.
 
     Scan terms from all ScanRequirements are collected into a single
-    RAGRequest with field=RAGField.SCAN.  The retriever handles multi-field
+    RAGRequest without a field.  The retriever handles multi-field
     lookup (datatype + suffix + task) for these terms.
 
     Diagnosis, author, funding and institution terms get one RAGRequest
     per field.
     """
-    requests: Dict[RAGField, RAGRequest] = {}
+    requests: Dict[Optional[CatalogueField], RAGRequest] = {}
 
-    def _merge(field: RAGField, terms: List[str]) -> None:
+    def _merge(field: Optional[CatalogueField], terms: List[str]) -> None:
         if not terms:
             return
         if field not in requests:
@@ -195,7 +195,7 @@ def build_rag_requests(plan: PlanAnswer) -> List[RAGRequest]:
     all_scan_terms: List[str] = []
     for sr in plan.scan_requirements:
         all_scan_terms.extend(sr.scan_terms)
-    _merge(RAGField.SCAN, all_scan_terms)
+    _merge(None, all_scan_terms)
 
     # Participant groups — strip generic demographic words before RAG resolution
     # so that "participants" never resolves to unknown_diagnosis
@@ -212,26 +212,26 @@ def build_rag_requests(plan: PlanAnswer) -> List[RAGRequest]:
                 and not is_healthy_term(t)]
 
     for grp in plan.cohorts:
-        _merge(RAGField.DIAGNOSIS, real_diagnoses(grp.terms(ParticipantAttribute.DIAGNOSIS)))
+        _merge(CatalogueField.DIAGNOSIS, real_diagnoses(grp.terms(ParticipantAttribute.DIAGNOSIS)))
     # Excluded diagnoses resolve like asked ones: the exclusion is the
     # negation of the same condition (backend/vocabulary/criteria.py without_diagnosis).
     # A group with quantifier none and more than a diagnosis ("no epilepsy
     # patients over 60") is not resolved: the SQL model writes it from words
     # (augment._excluded_group_lines).
-    _merge(RAGField.DIAGNOSIS, real_diagnoses(plan.plain_excluded_diagnoses))
+    _merge(CatalogueField.DIAGNOSIS, real_diagnoses(plan.plain_excluded_diagnoses))
 
     # Dataset-level text fields
-    _merge(RAGField.AUTHOR,  plan.author_names)
-    _merge(RAGField.FUNDING, plan.funding_terms)
-    _merge(RAGField.INSTITUTION, plan.institution_terms + plan.excluded_institution_terms)
+    _merge(CatalogueField.AUTHOR,  plan.author_names)
+    _merge(CatalogueField.FUNDING, plan.funding_terms)
+    _merge(CatalogueField.INSTITUTION, plan.institution_terms + plan.excluded_institution_terms)
 
     return list(requests.values())
 
 
 
 def _build_scored_filters(
-    rag_results: Dict[str, Dict[str, List[str]]],
-    scores: Dict[str, Dict[str, float]],
+    rag_results: Dict[CatalogueField, Dict[str, List[str]]],
+    scores: Dict[CatalogueField, Dict[str, float]],
 ) -> List[ScoredFilter]:
     """Flatten RAG results + scores into per-(field, code) ScoredFilters.
 
@@ -243,7 +243,7 @@ def _build_scored_filters(
     if not scores:
         return []
     out: List[ScoredFilter] = []
-    seen: set[tuple[str, str]] = set()
+    seen: set[tuple[CatalogueField, str]] = set()
     for field, term_map in rag_results.items():
         # Only concept codes are scored (columns of files and participants);
         # author, funding and institution are names on bids_datasets.

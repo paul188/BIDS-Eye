@@ -23,13 +23,15 @@ from bids_entities import entity_condition, file_ending_condition
 from retriever import is_listed
 from text_terms import MODE_ALSO, MODE_LOOSE, MODE_SHORT
 
-from ..plan import PlanAnswer, RAGField, ResolvedTerms
+from .. import service_layer_imports as _services
+from ..plan import CatalogueField, CodesByField, PlanAnswer, RagResults
 from ..sql_writer import SqlWriter
 from .base import term_key
 
 log = logging.getLogger("preprocess")
 
-FIELD_ORDER = RAGField.SCAN.fields
+# The fields a scan term is looked up in, in the order its conditions are written.
+FIELD_ORDER = tuple(CatalogueField(f.value) for f in _services.fields().FileField)
 SCAN_FIELD_NAMES = frozenset(f.value for f in FIELD_ORDER)
 
 # Words that name a kind of recording, and filler that may accompany them.
@@ -42,7 +44,7 @@ _MODALITY_WORDS = frozenset("""
 
 _SCAN_FILLER_WORDS = frozenset("task based data scan scans images image recordings recording dataset datasets weighted".split())
 
-CodesByTerm = Dict[str, Dict[RAGField, List[str]]]
+CodesByTerm = Dict[str, Dict[CatalogueField, List[str]]]
 
 
 def _names_only_recordings(term: str) -> bool:
@@ -51,7 +53,7 @@ def _names_only_recordings(term: str) -> bool:
     return bool(words) and all(w in _MODALITY_WORDS for w in words)
 
 
-def _excluded_codes(term: str, field_codes: Dict[RAGField, List[str]]) -> Dict[RAGField, List[str]]:
+def _excluded_codes(term: str, field_codes: Dict[CatalogueField, List[str]]) -> Dict[CatalogueField, List[str]]:
     """The codes that state an excluded scan term: its tasks, else its suffixes, else its datatypes.
 
     "MP2RAGE" resolves to its suffix and to the anatomical datatype it belongs
@@ -63,18 +65,18 @@ def _excluded_codes(term: str, field_codes: Dict[RAGField, List[str]]) -> Dict[R
     empty for a suffix or datatype the vocabulary does not list the term under:
     "structural scan" is the anatomical datatype and only similar to T2w.
     """
-    if (field_codes.get(RAGField.SUFFIX) and field_codes.get(RAGField.TASK)
-            and not field_codes.get(RAGField.DATATYPE) and not _names_only_recordings(term)):
+    if (field_codes.get(CatalogueField.SUFFIX) and field_codes.get(CatalogueField.TASK)
+            and not field_codes.get(CatalogueField.DATATYPE) and not _names_only_recordings(term)):
         return {}
-    fields = [RAGField.SUFFIX, RAGField.DATATYPE]
-    fields.insert(len(fields) if _names_only_recordings(term) else 0, RAGField.TASK)
+    fields = [CatalogueField.SUFFIX, CatalogueField.DATATYPE]
+    fields.insert(len(fields) if _names_only_recordings(term) else 0, CatalogueField.TASK)
     for field in fields:
         if field_codes.get(field):
-            return {field: field_codes[field]} if field == RAGField.TASK or _names_codes(term, field) else {}
+            return {field: field_codes[field]} if field == CatalogueField.TASK or _names_codes(term, field) else {}
     return {}
 
 
-def _names_codes(term: str, field: RAGField) -> bool:
+def _names_codes(term: str, field: CatalogueField) -> bool:
     """True when the vocabulary lists the term in *field*, as typed or without filler ("T1w images")."""
     bare = " ".join(w for w in term.split() if w.lower() not in _SCAN_FILLER_WORDS)
     return any(is_listed(field.value, form) for form in (term, bare) if form)
@@ -110,7 +112,6 @@ class ScanLines:
 
 class Scans:
     label = "scan"
-    rag_field = RAGField.SCAN
 
     def excluded_keys(self, plan: PlanAnswer) -> Set[str]:
         """The scan terms the dataset must not have, as term_key. A term another
@@ -120,17 +121,17 @@ class Scans:
                 for t in r.scan_terms if t and t.strip()} - asked
 
     @staticmethod
-    def codes_by_term(resolved: List[ResolvedTerms]) -> CodesByTerm:
+    def codes_by_term(resolved: CodesByField) -> CodesByTerm:
         """term → {datatype/suffix/task: codes}, every resolved scan term."""
         by_term: CodesByTerm = {}
-        for r in resolved:
-            if r.field in FIELD_ORDER:
-                for term, codes in r.term_to_codes.items():
+        for field, term_to_codes in resolved.items():
+            if field in FIELD_ORDER:
+                for term, codes in term_to_codes.items():
                     if codes:
-                        by_term.setdefault(term, {})[r.field] = codes
+                        by_term.setdefault(term, {})[field] = codes
         return by_term
 
-    def asked_codes(self, plan: PlanAnswer, resolved: List[ResolvedTerms]) -> CodesByTerm:
+    def asked_codes(self, plan: PlanAnswer, resolved: CodesByField) -> CodesByTerm:
         """codes_by_term without the excluded terms."""
         excluded = self.excluded_keys(plan)
         return {t: c for t, c in self.codes_by_term(resolved).items() if term_key(t) not in excluded}
@@ -148,7 +149,7 @@ class Scans:
                         for e in plan.scan_term_alternatives if e.alternatives}.get(term_key(term))
         return sql.any_of([text, sql.text(alternatives, MODE_ALSO) if alternatives else None])
 
-    def lines(self, plan: PlanAnswer, resolved: List[ResolvedTerms],
+    def lines(self, plan: PlanAnswer, resolved: CodesByField,
               unresolved: Dict[str, List[str]], sql: SqlWriter,
               skip_fields: Collection[str] = ()) -> ScanLines:
         """The asked and excluded scan lines.
@@ -162,10 +163,10 @@ class Scans:
         # not searched for by the VOCABULARY MISS block.
         excluded_by_term = {t: scan_by_term.pop(t) for t in list(scan_by_term) if term_key(t) in excluded_scans}
         unresolved = {field: list(terms) for field, terms in unresolved.items()}
-        unknown_scans = unresolved.pop(RAGField.SCAN.value, [])
+        unknown_scans = unresolved.pop(RagResults.SCAN, [])
         excluded_unknown = [t for t in unknown_scans if term_key(t) in excluded_scans]
         if len(unknown_scans) > len(excluded_unknown):
-            unresolved[RAGField.SCAN.value] = [t for t in unknown_scans if t not in excluded_unknown]
+            unresolved[RagResults.SCAN] = [t for t in unknown_scans if t not in excluded_unknown]
 
         def with_alternatives(term: str, text: Optional[str]) -> Optional[str]:
             return self.with_alternatives(plan, term, text, sql)
@@ -184,7 +185,7 @@ class Scans:
         # that returns every EEG dataset. One modality next to two or more tasks
         # is the modality the tasks belong to: it leaves the list and is required.
         # (Two modalities, "EEG or MEG", and one of each, "EEG or sleep", stay.)
-        task_terms = {term_key(t) for t, codes in scan_by_term.items() if RAGField.TASK in codes}
+        task_terms = {term_key(t) for t, codes in scan_by_term.items() if CatalogueField.TASK in codes}
         resolved_terms = {term_key(t) for t in scan_by_term}
         for terms in any_of_lists:
             modalities = [t for t in terms
@@ -197,14 +198,14 @@ class Scans:
         # file-name ending ("_desc-preproc_bold.nii.gz") is a property of the files
         # (backend/vocabulary/bids_entities.py), not a word of the README: as text,
         # "dir-AP and dir-PA" found 1 of 58 datasets.
-        unknown_scans = unresolved.get(RAGField.SCAN.value, [])
-        objects_table = RAGField.SUFFIX.stored.table
+        unknown_scans = unresolved.get(RagResults.SCAN, [])
+        objects_table = CatalogueField.SUFFIX.stored.table
         entity_terms = {t: c for t in unknown_scans
                         if (c := entity_condition(t, objects_table) or file_ending_condition(t, objects_table))}
         if entity_terms:
-            unresolved[RAGField.SCAN.value] = [t for t in unknown_scans if t not in entity_terms]
-            if not unresolved[RAGField.SCAN.value]:
-                del unresolved[RAGField.SCAN.value]
+            unresolved[RagResults.SCAN] = [t for t in unknown_scans if t not in entity_terms]
+            if not unresolved[RagResults.SCAN]:
+                del unresolved[RagResults.SCAN]
 
         term_conditions = list(entity_terms.items()) + [
             (term, condition) for term, field_codes in scan_by_term.items()
@@ -241,7 +242,7 @@ class Scans:
         )
 
     @staticmethod
-    def _term_conditions(term: str, field_codes: Dict[RAGField, List[str]],
+    def _term_conditions(term: str, field_codes: Dict[CatalogueField, List[str]],
                          with_alternatives, sql: SqlWriter) -> List[str]:
         """The conditions of one resolved scan term: one, or a recording and a task.
 
@@ -259,7 +260,7 @@ class Scans:
             if field not in field_codes:
                 continue
             cond = sql.is_one_of(field.stored.ref, field_codes[field])
-            if field == RAGField.TASK:
+            if field == CatalogueField.TASK:
                 task_conds.append(cond)
             else:
                 modality_conds.append(cond)
@@ -283,7 +284,7 @@ class Scans:
         # A term made only of modality words ("fMRI", "task fMRI", "EEG data")
         # is the opposite case: it names a data type, and the generic task
         # code it also matches ('bold_acquisition_general') must not replace it.
-        if task_conds and RAGField.DATATYPE in field_codes:
+        if task_conds and CatalogueField.DATATYPE in field_codes:
             if _names_only_recordings(term):
                 task_conds = []
             else:
@@ -300,7 +301,7 @@ class Scans:
         # Task EXISTS: separate from modality so both constraints apply independently.
         # e.g. "resting state fMRI" → fMRI modality EXISTS AND resting_state task EXISTS
         if task_conds:
-            coded = sql.exists([RAGField.TASK], sql.any_of(task_conds))
+            coded = sql.exists([CatalogueField.TASK], sql.any_of(task_conds))
             conditions.append(sql.widen(coded, with_alternatives(term, sql.task_text([term]))))
         return conditions
 
@@ -334,7 +335,7 @@ class Scans:
                 log.info("Excluded scan %r shares codes with a required one: no filter line", term)
                 return None
             coded = sql.exists([field], sql.is_one_of(field.stored.ref, codes))
-            return sql.widen(coded, sql.task_text([term]) if field == RAGField.TASK else None)
+            return sql.widen(coded, sql.task_text([term]) if field == CatalogueField.TASK else None)
 
         keys = self.excluded_keys(plan)
         lines: List[str] = []
@@ -343,7 +344,7 @@ class Scans:
                 continue
             terms = [t for t in dict.fromkeys(requirement.scan_terms) if term_key(t) in keys]
             recordings = [t for t in terms if term_key(t) not in unknown
-                          and RAGField.TASK not in excluded_codes.get(term_key(t), {})]
+                          and CatalogueField.TASK not in excluded_codes.get(term_key(t), {})]
             together = not requirement.any_of and 0 < len(recordings) < len(terms)
             for group in ([terms] if together else [[t] for t in terms]):
                 found = [c for c in map(stated, group) if c]

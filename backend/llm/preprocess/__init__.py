@@ -56,6 +56,7 @@ from __future__ import annotations
 
 # The names other code uses. Tests import private helpers from their module.
 from .plan import (  # noqa: F401
+    CodesByField,
     AugmentedQueryPlan,
     CheckedPlan,
     MetadataFilter,
@@ -64,10 +65,8 @@ from .plan import (  # noqa: F401
     ParticipantCriterion,
     ParticipantGroup,
     PlanAnswer,
-    RAGField,
     RAGRequest,
     RagResults,
-    ResolvedTerms,
     ResolvedTopic,
     ScanRequirement,
     ScoredFilter,

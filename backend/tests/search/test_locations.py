@@ -104,7 +104,7 @@ def test_text_naming_another_place_does_not_count() -> None:
     assert (f"  location \"mexico\": (({sites} OR text_match('mexico', 'short')) "
             f"AND ({sites} OR NOT text_match('new mexico', 'near')))") in augmented
 
-    compiled = pqc.compile_plan(plan, [], augmented)
+    compiled = pqc.compile_plan(plan, {}, augmented)
     assert compiled.sql, compiled.reason
     expanded = text_search.expand_text_search(compiled.sql, papers=True).sql
     place, other = describe(expanded)
@@ -133,7 +133,7 @@ def test_a_stored_place_joins_the_sites_and_an_unknown_one_is_text() -> None:
 def test_a_place_alone_compiles_and_reads_as_a_location_chip() -> None:
     plan = _plan(location_terms=["Bonn"])
     augmented = pp.augment_with_rag(plan).augmented_question
-    compiled = pqc.compile_plan(plan, [], augmented)
+    compiled = pqc.compile_plan(plan, {}, augmented)
     assert compiled.sql and "sp.city = 'Bonn'" in compiled.sql, compiled.reason
 
     expanded = text_search.expand_text_search(compiled.sql, papers=False).sql
