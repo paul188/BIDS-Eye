@@ -1,11 +1,11 @@
-"""augment._exists: one EXISTS per table, from the fields' .stored."""
+"""fields.base.exists: one EXISTS per table, from the fields' .stored."""
 
 from __future__ import annotations
 
 import pytest
 
 from preprocess import RAGField
-from preprocess.augment import _exists
+from preprocess.fields.base import exists as _exists
 
 
 def test_fields_of_one_table_share_one_exists() -> None:

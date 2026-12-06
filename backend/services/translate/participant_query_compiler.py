@@ -457,7 +457,7 @@ def _has_unwritten_exclusion(scans: Iterable[Any], augmented_question: Optional[
     """True when a negated scan requirement has no "not scan" line.
 
     preprocess/ leaves the line out when it cannot state the exclusion
-    (augment._excluded_scan_lines), and drops a term that is also required.
+    (preprocess.fields.scans, Scans.excluded_lines), and drops a term that is also required.
     """
     def key(term: str) -> str:
         return " ".join(str(term).replace('"', "'").lower().split())
