@@ -7,6 +7,7 @@ import preprocess
 from preprocess.fields.diagnoses import line_groups
 from preprocess import Ordering, ParticipantCriterion, ParticipantGroup, CheckedPlan, RAGField, ResolvedTerms, ScanRequirement
 from services.translate import participant_query_compiler as pqc
+from tests.helpers import participant_group
 
 SCZ = ["schizophrenia", "schizophrenia_with_avh"]
 HC = ["healthy_control", "healthy_volunteer"]
@@ -17,7 +18,7 @@ FMRI_LINE = ("EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id "
 def _plan(*groups, operator="AND", **fields) -> CheckedPlan:
     return CheckedPlan(
         natural_language_summary="demo",
-        groups=[ParticipantGroup(group_name=f"g{i}", diagnosis_terms=list(terms))
+        groups=[participant_group(name=f"g{i}", diagnosis=list(terms))
                 for i, terms in enumerate(groups)],
         group_operator=operator,
         **fields,

@@ -9,6 +9,7 @@ from __future__ import annotations
 import pytest
 
 from criteria import AGE_GROUPS, age_condition, normalise_age_groups
+from tests.helpers import participant_group
 
 
 def _plan(**fields):
@@ -147,11 +148,11 @@ def test_filter_chips_say_age_and_species() -> None:
 
 
 def test_compiler_takes_the_age_line() -> None:
-    from preprocess import ParticipantGroup, RAGField, ResolvedTerms, PlanAnswer
+    from preprocess import RAGField, ResolvedTerms, PlanAnswer
     from services.translate import participant_query_compiler as pqc
 
     plan = PlanAnswer(natural_language_summary="x",
-                     groups=[ParticipantGroup(group_name="g0", diagnosis_terms=["ADHD"])],
+                     groups=[participant_group(name="g0", diagnosis=["ADHD"])],
                      age_groups=["children"])
     resolved = [ResolvedTerms(field=RAGField.DIAGNOSIS, term_to_codes={"ADHD": ["adhd"]})]
     line = f"  age group children (complete, no other age condition): {age_condition(['children'])}"

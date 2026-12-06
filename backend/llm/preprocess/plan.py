@@ -115,11 +115,6 @@ class ParticipantCriterion(BaseModel):
         default=False, description="age only: max itself is too old ('under 18', 'younger than 18')")
 
 
-# The keys a ParticipantGroup had before it held criteria. Recorded plans
-# (benchmarks/*/results) and tests still use them; _from_flat_fields reads them.
-_FLAT_GROUP_KEYS = ("diagnosis_terms", "sex", "handedness", "age_min", "age_max")
-
-
 class ParticipantGroup(BaseModel):
     """
     A set of participants the dataset must have, described by what each of
@@ -150,25 +145,6 @@ class ParticipantGroup(BaseModel):
         default=None,
         description="Minimum number of participants of this group the dataset must have"
     )
-
-    @model_validator(mode="before")
-    @classmethod
-    def _from_flat_fields(cls, data: Any) -> Any:
-        # {"diagnosis_terms": [...], "sex": [...], "age_min": 8} → criteria.
-        if not isinstance(data, dict) or not any(k in data for k in _FLAT_GROUP_KEYS):
-            return data
-        data = dict(data)
-        criteria = list(data.get("criteria") or [])
-        for key, attribute in (("diagnosis_terms", "diagnosis"), ("sex", "sex"),
-                               ("handedness", "handedness")):
-            terms = data.pop(key, None) or []
-            if terms:
-                criteria.append({"attribute": attribute, "terms": list(terms)})
-        low, high = data.pop("age_min", None), data.pop("age_max", None)
-        if low is not None or high is not None:
-            criteria.append({"attribute": "age", "min": low, "max": high})
-        data["criteria"] = criteria
-        return data
 
     @model_validator(mode="after")
     def _no_count_of_nobody(self) -> "ParticipantGroup":
@@ -379,32 +355,6 @@ class PlanAnswer(BaseModel):
                     "has every group; OR = any one suffices. Groups with quantifier none "
                     "always hold."
     )
-
-    @model_validator(mode="before")
-    @classmethod
-    def _from_flat_fields(cls, data: Any) -> Any:
-        # Plans written before groups held criteria (recordings, tests):
-        # excluded_diagnosis_terms becomes a group with quantifier none, and
-        # a group's task_terms a scan requirement (a task is done by the
-        # dataset's subjects, it does not tell one group from another).
-        if not isinstance(data, dict):
-            return data
-        excluded = data.get("excluded_diagnosis_terms")
-        tasks = [t for g in data.get("groups") or [] if isinstance(g, dict)
-                 for t in g.get("task_terms") or []]
-        if not excluded and not tasks and "excluded_diagnosis_terms" not in data:
-            return data
-        data = dict(data)
-        groups = [{k: v for k, v in g.items() if k != "task_terms"} if isinstance(g, dict) else g
-                  for g in data.get("groups") or []]
-        for term in data.pop("excluded_diagnosis_terms", None) or []:
-            groups.append({"group_name": "excluded", "quantifier": "none",
-                           "criteria": [{"attribute": "diagnosis", "terms": [term]}]})
-        data["groups"] = groups
-        if tasks:
-            data["scan_requirements"] = list(data.get("scan_requirements") or []) + [
-                {"scan_terms": tasks}]
-        return data
 
     @property
     def cohorts(self) -> List[ParticipantGroup]:

@@ -44,7 +44,7 @@ def plan_families(plan: Any) -> List[str]:
     # Groups with quantifier none are exclusions (absence_query below), not cohorts.
     every_group = _get(plan, "groups", [])
     groups = [g for g in every_group if _get(g, "quantifier", "some") != "none"]
-    excluded = len(groups) < len(every_group) or _get(plan, "excluded_diagnosis_terms", [])
+    excluded = len(groups) < len(every_group)
     diagnosed = [g for g in groups if _get(g, "diagnosis_terms", [])]
     if diagnosed:
         add("concept_query")

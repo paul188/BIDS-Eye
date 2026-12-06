@@ -152,15 +152,7 @@ def _quantifier(group: Any) -> str:
 
 
 def _group_attributes(group: Any) -> set:
-    criteria = _value(group, "criteria", None)
-    if criteria is not None:
-        return {getattr(a, "value", a) for a in (_value(c, "attribute") for c in criteria)}
-    # A plain dict with the flat keys (tests).
-    flat = {"diagnosis": "diagnosis_terms", "sex": "sex", "handedness": "handedness"}
-    found = {a for a, key in flat.items() if not _empty(_value(group, key))}
-    if _value(group, "age_min") is not None or _value(group, "age_max") is not None:
-        found.add("age")
-    return found
+    return {getattr(c.attribute, "value", c.attribute) for c in group.criteria}
 
 
 def _unsupported_group(group: Any) -> Optional[str]:
@@ -264,7 +256,7 @@ def _group_condition(group: Any, resolved: Dict[str, List[str]]) -> Optional[str
 
 
 def _typed_group(group: Any) -> Any:
-    """*group* as a ParticipantGroup: plans in tests are dicts with the flat keys."""
+    """*group* as a ParticipantGroup (a plan may come as a dict)."""
     from preprocess import ParticipantGroup
     if isinstance(group, ParticipantGroup):
         return group
@@ -691,7 +683,7 @@ def compile_plan(plan: Any, resolved_terms: Iterable[Any],
     Everything else is ANDed.
     """
     resolved_terms = list(resolved_terms or [])  # read twice: diagnoses, recordings
-    groups = _value(plan, "groups", []) or []
+    groups = [_typed_group(g) for g in _value(plan, "groups", []) or []]
     operator = _value(plan, "group_operator", "AND")
     if operator not in {"AND", "OR"}:
         return _decline("unknown group operator")
