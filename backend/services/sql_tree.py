@@ -152,6 +152,19 @@ def or_branches(node: Any) -> list:
     return [node]
 
 
+def text_match_calls(node: Any) -> list:
+    """The text_match() placeholders in *node*, in order."""
+    return [call for call in node.find_all(exp.Anonymous, bfs=False) if call.name.lower() == "text_match"]
+
+
+def directly_negated(node: Any) -> bool:
+    """*node* is what a NOT negates: "NOT x" or "NOT (x)"."""
+    parent = node.parent
+    if isinstance(parent, exp.Paren):
+        parent = parent.parent
+    return isinstance(parent, exp.Not)
+
+
 def and_parts(node: Any) -> list:
     """The AND parts of a condition, through parentheses (not through NOT)."""
     while isinstance(node, exp.Paren):

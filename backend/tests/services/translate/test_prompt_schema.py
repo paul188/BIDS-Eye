@@ -13,6 +13,7 @@ from tests.helpers import full_coverage
 from services.translate import text_to_sql
 from services.schema import tables
 from services.translate.prompt import examples, instructions, schema_ddl
+from tests.filter_helpers import sql_of  # noqa: E402
 
 FEW_SHOT_PATH = Path(schema_ddl.__file__).resolve().parent / "few_shot_examples.json"
 
@@ -180,7 +181,7 @@ def test_the_schema_shows_the_species_conditions_the_planner_line_carries() -> N
 
     ddl = schema_ddl.build_schema_ddl({"species"})
     for code in ("mouse", "rat", "primate", ANY_ANIMAL):
-        assert f": {species_condition([code])}\n" in ddl
+        assert f": {sql_of(species_condition([code]))}\n" in ddl
     # The column's own notes write no condition out by hand.
     written = schema_ddl._DATASET_NOTES["species"][:-len(species_prompt_lines())]
     assert not any("d.species" in note for note in written)

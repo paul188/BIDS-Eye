@@ -11,7 +11,7 @@ from __future__ import annotations
 import pytest
 
 from preprocess import ParticipantGroup, PlanAnswer
-from preprocess.augment import _build_augmented_question
+from preprocess.augment import _build_augmented_question, _build_filters
 from services.translate import participant_query_compiler as pqc
 from services.schema.fields import CatalogueField
 
@@ -36,7 +36,8 @@ def _group(minimum=None, diagnosis=(), low=None, high=None, low_out=False, high_
 def _compiled(group, resolved=None):
     plan = PlanAnswer(natural_language_summary="Summary.", groups=[group])
     augmented = _build_augmented_question(plan, resolved or {}, available_columns={"species"}).text
-    compiled = pqc.compile_plan(plan, resolved or {}, augmented)
+    compiled = pqc.compile_plan(
+        plan, resolved or {}, _build_filters(plan, resolved or {}, available_columns={"species"}))
     return augmented, compiled
 
 

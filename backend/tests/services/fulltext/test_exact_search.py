@@ -273,7 +273,7 @@ def test_exact_words_rank_on_the_unstemmed_vector(exact, monkeypatch) -> None:
 def test_the_page_query_orders_by_both_ranks(exact) -> None:
     rewritten = SERVICE.rewrite_generated_sql(
         "SELECT d.id FROM bids_datasets d WHERE text_match('healthy ageing') GROUP BY d.id",
-        "healthy ageing", FORMS)
+        allowed_forms=FORMS)
     assert rewritten.rank_query == RankQuery("healthy & ageing", "(ageing | aging)")
     assert "d.search_tsv_exact @@ to_tsquery('bidseye_simple', '(ageing | aging)')" in rewritten.sql
     page, _ = build_page_sql(rewritten.sql, [], True, 20, 0, rank_query=rewritten.rank_query)
@@ -453,14 +453,12 @@ def test_the_models_choice_is_read_outside_the_plan(monkeypatch) -> None:
     _model(monkeypatch, {**PLAN, "kept_forms": [
         {"word": "ageing", "forms": ["ageing", "aging"]}, "nonsense", {"word": 3}]})
     stems = pp.StemCollisions({"ageing": AGEING})
-    plan = pp.create_query_plan("MRI on ageing", stems)
+    plan, kept_forms = pp.plan_with_kept_forms("MRI on ageing", stems)
     assert plan.description_search == "ageing"
-    assert stems.answers == [("ageing", ["ageing", "aging"])]
+    assert kept_forms == [("ageing", ["ageing", "aging"])]
     # No answer for the word: nothing decided, the plan is still read.
     _model(monkeypatch, PLAN)
-    stems = pp.StemCollisions({"ageing": AGEING})
-    pp.create_query_plan("MRI on ageing", stems)
-    assert stems.answers == []
+    assert pp.plan_with_kept_forms("MRI on ageing", stems)[1] == []
 
 
 def test_structured_output_schema_includes_conditional_kept_forms(monkeypatch) -> None:
@@ -493,7 +491,7 @@ def test_the_pipeline_hands_the_decided_forms_to_the_search(exact, monkeypatch) 
     assert "text_match('ageing')" in augmented.augmented_question
     rewritten = SERVICE.rewrite_generated_sql(
         "SELECT d.id FROM bids_datasets d WHERE text_match('ageing') GROUP BY d.id",
-        augmented.augmented_question, augmented.allowed_forms)
+        augmented.filters, augmented.allowed_forms)
     assert "search_tsv_exact @@ to_tsquery('bidseye_simple', '(ageing | aging)')" in rewritten.sql.replace(
         "TO_TSQUERY", "to_tsquery")
 

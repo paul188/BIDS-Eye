@@ -98,13 +98,14 @@ def test_text_naming_another_place_does_not_count() -> None:
 
     place_index.set_places((), ROWS)
     plan = _plan(location_terms=["mexico"])
-    augmented = pp.augment_with_rag(plan).augmented_question
-    sites = ("EXISTS (SELECT 1 FROM bids_dataset_sites AS s JOIN bids_site_places AS sp "
+    augmented_plan = pp.augment_with_rag(plan)
+    augmented = augmented_plan.augmented_question
+    sites = ("EXISTS (SELECT 1 FROM bids_dataset_sites s JOIN bids_site_places sp "
              "ON sp.name_raw = s.name_raw WHERE s.dataset_id = d.id AND sp.country = 'Mexico')")
     assert (f"  location \"mexico\": (({sites} OR text_match('mexico', 'short')) "
             f"AND ({sites} OR NOT text_match('new mexico', 'near')))") in augmented
 
-    compiled = pqc.compile_plan(plan, {}, augmented)
+    compiled = pqc.compile_plan(plan, {}, augmented_plan.filters)
     assert compiled.sql, compiled.reason
     expanded = text_search.expand_text_search(compiled.sql, papers=True).sql
     place, other = describe(expanded)
@@ -124,7 +125,7 @@ def test_text_naming_another_place_does_not_count() -> None:
 
 def test_a_stored_place_joins_the_sites_and_an_unknown_one_is_text() -> None:
     question = pp.augment_with_rag(_plan(location_terms=["Köln", "Heidelberg"])).augmented_question
-    assert ('  location "Köln": (EXISTS (SELECT 1 FROM bids_dataset_sites AS s JOIN bids_site_places AS sp '
+    assert ('  location "Köln": (EXISTS (SELECT 1 FROM bids_dataset_sites s JOIN bids_site_places sp '
             "ON sp.name_raw = s.name_raw WHERE s.dataset_id = d.id AND sp.city = 'Cologne') "
             "OR text_match('koln | cologne', 'short'))") in question
     assert "  location \"Heidelberg\": text_match('heidelberg')" in question
@@ -132,8 +133,7 @@ def test_a_stored_place_joins_the_sites_and_an_unknown_one_is_text() -> None:
 
 def test_a_place_alone_compiles_and_reads_as_a_location_chip() -> None:
     plan = _plan(location_terms=["Bonn"])
-    augmented = pp.augment_with_rag(plan).augmented_question
-    compiled = pqc.compile_plan(plan, {}, augmented)
+    compiled = pqc.compile_plan(plan, {}, pp.augment_with_rag(plan).filters)
     assert compiled.sql and "sp.city = 'Bonn'" in compiled.sql, compiled.reason
 
     expanded = text_search.expand_text_search(compiled.sql, papers=False).sql
@@ -161,7 +161,7 @@ def test_an_institution_is_also_found_through_its_ror_name() -> None:
     place_index.set_places(PLACES + [("institution", "University of Bonn")])
     question = pp.augment_with_rag(_plan(institution_terms=["University of Bonn"])).augmented_question
     line = next(ln for ln in question.splitlines() if ln.startswith('  institution "University of Bonn"'))
-    assert "sp.institution = ANY(ARRAY['University of Bonn']::text[])" in line
+    assert "sp.institution = ANY(CAST(ARRAY['University of Bonn'] AS TEXT[]))" in line
     sql = ("SELECT d.id FROM bids_datasets AS d WHERE " + line.split(": ", 1)[1] + " GROUP BY d.id")
     expanded = text_search.expand_text_search(sql, papers=False).sql
     chip = describe(expanded)[0]

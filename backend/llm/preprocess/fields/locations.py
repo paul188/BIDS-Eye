@@ -22,28 +22,29 @@ included, where labs often say where they scanned.
 """
 from __future__ import annotations
 
-from typing import List, Optional
+from typing import List
 
 import place_index
 from text_terms import MODE_NEAR, MODE_SHORT
 
+from ..filters import FilterKind
 from ..plan import PlanAnswer
-from ..sql_writer import SqlWriter
+from ..sql_writer import Condition, SqlWriter
 from .base import SearchField
 
 
 class Locations(SearchField):
-    label = "location"
+    kind = FilterKind.LOCATION
 
     def asked(self, plan: PlanAnswer) -> List[str]:
         return [t.strip() for t in plan.location_terms if t]
 
-    def condition(self, term: str, stored: List[str], sql: SqlWriter) -> Optional[str]:
+    def condition(self, term: str, stored: List[str], sql: SqlWriter) -> Condition:
         index = place_index.get_index()
         readings = index.readings(term)
         if not readings:
             return sql.text([term])
-        sites = sql.at_place(sql.any_of(sql.is_one_of(f"sp.{column}", [value]) for column, value in readings))
+        sites = sql.at_place(sql.any_of(sql.is_one_of(sql.place(column), [value]) for column, value in readings))
         text_part = sql.text(list(dict.fromkeys([term] + [value for _, value in readings])), MODE_SHORT)
         if not text_part:
             return sites

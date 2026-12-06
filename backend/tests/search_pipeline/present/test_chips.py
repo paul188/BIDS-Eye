@@ -11,6 +11,7 @@ import pytest
 from search_pipeline.present import highlights
 from search_pipeline.present.chips import describe
 from services.translate.sql_rewriter import FALLBACK_SQL
+from tests.filter_helpers import sql_of  # noqa: E402
 
 _HEAD = (
     "SELECT d.id, d.name, COUNT(DISTINCT o.subject) AS subject_count "
@@ -167,13 +168,13 @@ def test_age_group_chip_marks_its_words():
     # marks the infant words where it has them, and the chip carries them for
     # the page's own marking of descriptions (frontend/src/highlight.ts).
     from criteria import age_condition
-    sql = _expanded(age_condition(["infants"]))
+    sql = _expanded(sql_of(age_condition(["infants"])))
     age = next(chip for chip in describe(sql) if chip.kind == "age")
     assert {"infant", "newborn", "baby"} <= set(age.text_words)
     assert _INFANT_WORDS <= set(highlights.highlight_terms(sql))
-    children = set(highlights.highlight_terms(_expanded(age_condition(["children"]))))
+    children = set(highlights.highlight_terms(_expanded(sql_of(age_condition(["children"])))))
     assert {("children",), ("child",), ("adolescents",), ("pediatric",)} <= children
-    older = set(highlights.highlight_terms(_expanded(age_condition(["older_adults"]))))
+    older = set(highlights.highlight_terms(_expanded(sql_of(age_condition(["older_adults"])))))
     assert {("elderly",), ("older", "adults")} <= older and ("infant",) not in older
 
 
@@ -195,7 +196,7 @@ def test_numeric_age_chip_marks_the_words_of_its_age_group():
 
 def test_every_chip_kind_marks_its_words_but_a_negated_one_does_not():
     from criteria import species_condition
-    species = _expanded(species_condition(["mouse"]))
+    species = _expanded(sql_of(species_condition(["mouse"])))
     assert {("mouse",), ("mice",)} <= set(highlights.highlight_terms(species))
     negated = f"NOT ({TEXT})"
     assert highlights.highlight_terms(_sql(negated)) == []

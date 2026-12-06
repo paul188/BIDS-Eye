@@ -20,6 +20,8 @@ from services.fulltext import ranking, text_search, word_frequencies  # noqa: E4
 from services import sql_tree  # noqa: E402
 from services.fulltext.text_search import Clause  # noqa: E402
 from services.uncertain import text as tier_text  # noqa: E402
+from preprocess import FilterKind  # noqa: E402
+from tests.filter_helpers import line, lines  # noqa: E402
 
 
 def _plan(**fields) -> pp.CheckedPlan:
@@ -142,7 +144,7 @@ def test_the_search_the_chip_and_the_tier_read_the_condition() -> None:
 def test_rewriter_restores_alternatives_the_model_left_out() -> None:
     service = sql_rewriter.sql_rewrite_service
     condition = "(text_match('dead people') OR text_match('post-mortem | ex vivo', 'near'))"
-    question = f"[Resolved DB filters]\n  dataset text: {condition}\n\nsummary"
+    question = lines(line(FilterKind.DATASET_TEXT, condition))
     left_out = ("SELECT d.id FROM bids_datasets AS d WHERE text_match('dead people') "
                 "AND d.license = 'CC0' GROUP BY d.id")
     restored = service._restore_description_alternatives(left_out, question)
@@ -153,7 +155,7 @@ def test_rewriter_restores_alternatives_the_model_left_out() -> None:
     absent = ("SELECT d.id FROM bids_datasets AS d WHERE EXISTS (SELECT 1 FROM bids_derivatives AS dv "
               "WHERE dv.dataset_id = d.id AND dv.pipeline = 'fmriprep') GROUP BY d.id")
     assert service._restore_description_alternatives(absent, question) == absent
-    plain = "[Resolved DB filters]\n  dataset text: text_match('complex')\n\nsummary"
+    plain = lines(line(FilterKind.DATASET_TEXT, "text_match('complex')"))
     assert service._restore_description_alternatives(left_out, plain) == left_out
 
 

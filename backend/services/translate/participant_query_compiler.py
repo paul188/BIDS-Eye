@@ -2,7 +2,7 @@
 
 The language model extracts the intent into a plan (preprocess.CheckedPlan), RAG resolves its
 terms to codes, and preprocess/ writes most conditions as complete SQL
-lines of the augmented question ("scan", "species", "participant age",
+filter lines (preprocess/filters.py: "scan", "species", "participant age",
 "dataset text", ...). Asking a second model to AND those lines together added
 variation without adding information: the same request came back as 0, 23 or
 177 datasets in three runs. This module builds the query itself:
@@ -31,6 +31,7 @@ from dataclasses import dataclass
 from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Tuple
 
 from cohort_count import Quantifier, placeholder as participants_placeholder
+from preprocess.filters import FilterKind, Filters
 from text_terms import MODE_ALL, MODE_SHORT, diagnosis_alternatives, diagnosis_qualifier, format_text_match
 
 from services.schema.tables import datasets as _datasets, objects as _objects
@@ -83,19 +84,19 @@ _UNSUPPORTED_PLAN_FIELDS = (
 # diagnosis (here), sex and age (preprocess/ "participant ..." lines).
 _COMPILED_ATTRIBUTES = frozenset({"diagnosis", "sex", "age"})
 
-_FILTER_HEADER = "[Resolved DB filters"
-# A plain scan line, or a list of alternatives that preprocess/ already
-# joined with OR into one parenthesised condition ("scan any of ...").
-_SCAN_LINE_RE = re.compile(
-    r'^  scan(?: task)? "[^"]*": (?P<condition>.+)$'
-    r'|^  scan any of "[^"]*"(?:, "[^"]*")+ \(alternatives, one is enough\): (?P<any_of>\(.+\))$'
-)
-# The age-group line (backend/vocabulary/criteria.py age_condition), copied as it is.
-_AGE_LINE_RE = re.compile(
-    r"^  age group [a-z ]+ \(complete, no other age condition\): (?P<condition>\(.+\))$")
-# Lines the compiler builds from the typed plan itself: the diagnosis of a
-# group and, with a minimum, the count of its participants.
-_DIAGNOSIS_LINE_RE = re.compile(r"^  (?:diagnosis\b[^:]*|participants \([^)]*\)): ")
+# Filter lines that are complete conditions: ANDed as they are. A list of
+# alternatives ("scan any of") is already one condition joined with OR.
+_COMPLETE_KINDS = frozenset({
+    FilterKind.SCAN, FilterKind.SCAN_ANY_OF, FilterKind.NOT_SCAN,
+    FilterKind.PARTICIPANT_SEX, FilterKind.PARTICIPANT_AGE, FilterKind.PARTICIPANT_SEX_AND_AGE,
+    FilterKind.SPECIES, FilterKind.NOT_DIAGNOSIS, FilterKind.STUDY_DESIGN, FilterKind.AGE_GROUP,
+    FilterKind.TOPIC, FilterKind.LOCATION, FilterKind.DATASET_TEXT, FilterKind.DATASET_NAME,
+    FilterKind.DATASET_SIZE, FilterKind.PUBLISH_DATE,
+})
+# Lines the compiler builds from the typed plan itself (the diagnosis of a
+# group and, with a minimum, the count of its participants), and the words
+# that are not searched.
+_SKIPPED_KINDS = frozenset({FilterKind.DIAGNOSIS, FilterKind.PARTICIPANT_COUNT, FilterKind.NOT_SEARCHABLE})
 
 
 @dataclass(frozen=True)
@@ -107,16 +108,6 @@ class Compiled:
 
 def _decline(reason: str) -> Compiled:
     return Compiled(sql=None, reason=reason)
-
-
-# The label a filter line starts with, before the words of the request.
-_LINE_LABEL_RE = re.compile(r'^  ([a-z][a-z /-]*?) ?[":(]')
-
-
-def _line_kind(line: str) -> str:
-    """The label of a filter line: for a log, which must not hold what people searched for."""
-    match = _LINE_LABEL_RE.match(line)
-    return match.group(1) if match else "unknown"
 
 
 def _value(obj: Any, key: str, default: Any = None) -> Any:
@@ -270,67 +261,14 @@ def _count(group: Any, codes: List[str]) -> Optional[str]:
     if not isinstance(_value(group, "min_subjects"), int):
         return None
     cohort = counted_cohort(_typed_group(group), codes)
-    return participants_placeholder(cohort) if cohort else None
+    count = participants_placeholder(cohort) if cohort else None
+    return query.written(count) if count is not None else None
 
 
 def _counts_person_criteria(group: Any) -> bool:
     from preprocess.cohorts import counts_person_criteria
     return counts_person_criteria(_typed_group(group))
 
-
-def _scan_conditions(augmented_question: Optional[str]) -> Tuple[Optional[List[str]], str]:
-    """The scan conditions of the augmented question, or (None, reason).
-
-    Every line of the resolved-filters block must be a diagnosis line (built
-    here from the typed plan instead) or a scan line. Any other line, and any
-    note outside the block (vocabulary miss, contradiction), is a condition
-    the compiler does not know, so the plan is declined.
-    """
-    if not augmented_question:
-        return [], ""
-    for marker in ("[VOCABULARY MISS", "[Query note", "[DB MISS", "[Topics"):
-        if marker in augmented_question:
-            return None, f"augmented question has {marker.strip('[')}"
-    lines = augmented_question.splitlines()
-    try:
-        start = next(i for i, line in enumerate(lines) if line.startswith(_FILTER_HEADER))
-    except StopIteration:
-        return [], ""
-    conditions: List[str] = []
-    for line in lines[start + 1:]:
-        if not line.strip():
-            break
-        if _DIAGNOSIS_LINE_RE.match(line):
-            continue
-        if _AGE_LINE_RE.match(line):
-            continue
-        match = _SCAN_LINE_RE.match(line)
-        if not match:
-            return None, f"filter line not supported: {line.strip()[:40]}"
-        conditions.append((match.group("condition") or match.group("any_of")).strip())
-    return conditions, ""
-
-
-# Filter lines that are complete conditions: ANDed as they are.
-_COMPLETE_LINE_RE = re.compile(
-    r"^  (?:scan(?: task)? \"[^\"]*\""
-    r"|scan any of \"[^\"]*\"(?:, \"[^\"]*\")+ \(alternatives, one is enough\)"
-    r"|participant sex|participant age|participant sex and age"
-    r"|not scan \"[^\"]*\"(?:, \"[^\"]*\")* \(complete(?:, only together)?\)"
-    r"|species \(complete, no other species condition\)"
-    r"|not diagnosis \"[^\"]*\" \(complete, datasets that record no diagnosis stay\)"
-    r"|study design|age group [a-z ]+ \(complete, no other age condition\)"
-    r"|topic \"[^\"]*\"|location \"[^\"]*\"|dataset text|dataset name|dataset size|publish date"
-    r"): (?P<condition>.+)$")
-_EXCLUDED_SCAN_LINE_RE = re.compile(r'^  not scan (?P<terms>"[^"]*"(?:, "[^"]*")*) \(complete', re.MULTILINE)
-_HAVING_LINE_RE = re.compile(r"^  subject count: HAVING (?P<condition>.+?)(?: \[.*\])?$")
-_IGNORED_LINE_RE = re.compile(r"^  not searchable \(add NO condition for these\): ")
-_VOCAB_HINT_RE = re.compile(r"For free-text search use: (?P<hint>.+?)\]\s*$", re.MULTILINE)
-_VOCAB_BLOCK_RE = re.compile(
-    r"\[VOCABULARY MISS — these terms are not in the known concept vocabulary: (?P<fields>.*?)\. "
-    r"Do NOT filter.*?\]", re.DOTALL)
-_VOCAB_FIELD_RE = re.compile(r"(\w+): ((?:'(?:[^']|'')*'(?:, )?)+)")
-_TEXT_MATCH_RE = re.compile(r"text_match\('(?:[^']|'')*'(?:, '[a-z]+')?\)")
 
 # Named preprocessing outputs (bids_derivatives.pipeline: OpenNeuro
 # Derivatives and the dataset's own derivatives/ folder). A request for
@@ -370,84 +308,57 @@ def derivatives_condition(description: Optional[str]) -> Optional[str]:
     return query.sql(derivatives.any_derivative(pipeline=OneOf(tuple(dict.fromkeys(pipelines)))))
 
 
-def _filter_conditions(augmented_question: Optional[str], plan: Any,
-                       ) -> Tuple[Optional[List[str]], List[str], str]:
-    """(WHERE conditions, HAVING conditions, reason) from the filter block; None when declined."""
-    text = augmented_question or ""
-    for marker in ("[DB MISS",):
-        if marker in text:
-            return None, [], f"augmented question has {marker.strip('[')}"
-    if "[Query note:" in text and "HARD CONTRADICTION" in text:
+def _filter_conditions(filters: Filters, plan: Any) -> Tuple[Optional[List[str]], List[str], str]:
+    """(WHERE conditions, HAVING conditions, reason) from the filter lines; None when declined."""
+    if filters.db_miss:
+        return None, [], "augmented question has DB MISS"
+    contradiction = filters.contradiction
+    if contradiction and contradiction.hard:
         return None, [], "augmented question has a contradiction"
     where: List[str] = []
     having: List[str] = []
-    lines = text.splitlines()
-    start = next((i for i, line in enumerate(lines) if line.startswith(_FILTER_HEADER)), None)
     derivatives = derivatives_condition(_value(plan, "description_search"))
-    if start is not None:
-        for line in lines[start + 1:]:
-            if not line.strip():
-                break
-            if _DIAGNOSIS_LINE_RE.match(line) or _IGNORED_LINE_RE.match(line):
-                continue  # diagnoses: built from the typed plan
-            if line.startswith("[VOCABULARY MISS") or line.startswith("[Query note"):
-                continue  # handled below / a soft warning
-            match = _HAVING_LINE_RE.match(line)
-            if match:
-                having.append(match.group("condition").strip())
-                continue
-            match = _COMPLETE_LINE_RE.match(line)
-            if not match:
-                return None, [], f"filter line not supported: {_line_kind(line)}"
-            condition = match.group("condition").strip()
-            if derivatives and line.startswith("  dataset text: "):
-                condition = derivatives  # the pipeline is a recorded fact, not a README word
-                derivatives = None
-            where.append(condition)
+    for line in filters.lines:
+        if line.kind in _SKIPPED_KINDS:
+            continue
+        if line.kind is FilterKind.SUBJECT_COUNT:
+            having.append(line.sql())
+            continue
+        if line.kind not in _COMPLETE_KINDS:
+            # Named by its kind only: the query log must not hold what people searched for.
+            return None, [], f"filter line not supported: {line.kind.value}"
+        condition = line.sql()
+        if derivatives and line.kind is FilterKind.DATASET_TEXT:
+            condition = derivatives  # the pipeline is a recorded fact, not a README word
+            derivatives = None
+        where.append(condition)
     if derivatives:
         where.append(derivatives)
-    # Words the vocabulary does not know: the text search the block names for
+    # Words the vocabulary does not know: the text search the note names for
     # each. Diagnoses are part of their group's condition (_group_condition).
-    if "[VOCABULARY MISS" in text and not _VOCAB_BLOCK_RE.search(text):
-        return None, [], "vocabulary miss not understood"
-    for block in _VOCAB_BLOCK_RE.finditer(text):
-        terms = [(field, term) for field, listed in _VOCAB_FIELD_RE.findall(block.group("fields"))
-                 for term in re.findall(r"'((?:[^']|'')*)'", listed)]
-        hint = _VOCAB_HINT_RE.search(block.group(0))
-        # One search per term, ANDed; a term with other words is "(text_match(...) OR ...)".
-        calls = top_level_and(hint.group("hint")) if hint else []
-        if len(calls) != len(terms) or not all(_TEXT_MATCH_RE.search(call) for call in calls):
+    miss = filters.vocabulary_miss
+    for missed in miss.missed if miss else []:
+        if missed.search is None:
             return None, [], "vocabulary miss without a text search per term"
-        for (field, term), call in zip(terms, calls):
-            if field == "diagnosis":
-                continue
-            pipeline = derivatives_condition(term)
-            if pipeline:
-                where.append(pipeline)
-            elif re.search(r"[_.]|\b(?:nii|gz|tsv|json|edf|bdf|set)\b", term):
-                return None, [], "vocabulary miss names a file"
-            else:
-                where.append(call)
+        if missed.field == "diagnosis":
+            continue
+        pipeline = derivatives_condition(missed.term)
+        if pipeline:
+            where.append(pipeline)
+        elif re.search(r"[_.]|\b(?:nii|gz|tsv|json|edf|bdf|set)\b", missed.term):
+            return None, [], "vocabulary miss names a file"
+        else:
+            where.append(query.written(missed.search))
     return where, having, ""
 
 
-def top_level_and(text: str) -> List[str]:
-    """The parts of *text* joined by AND outside parentheses and quotes: the
-    search of each term of a VOCABULARY MISS hint."""
-    parts, depth, quoted, start = [], 0, False, 0
-    for index, char in enumerate(text):
-        if char == "'":
-            quoted = not quoted
-        elif not quoted and char in "()":
-            depth += 1 if char == "(" else -1
-        elif not quoted and depth == 0 and text.startswith(" AND ", index):
-            parts.append(text[start:index].strip())
-            start = index + len(" AND ")
-    parts.append(text[start:].strip())
-    return [part for part in parts if part]
+def _reads_scans(condition: exp.Expr) -> bool:
+    """True when *condition* asks for recordings (bids_objects), not for their absence."""
+    return not isinstance(condition, exp.Not) and any(
+        table.name == _objects.name for table in condition.find_all(exp.Table))
 
 
-def _has_unwritten_exclusion(scans: Iterable[Any], augmented_question: Optional[str]) -> bool:
+def _has_unwritten_exclusion(scans: Iterable[Any], filters: Filters) -> bool:
     """True when a negated scan requirement has no "not scan" line.
 
     preprocess/ leaves the line out when it cannot state the exclusion
@@ -456,8 +367,7 @@ def _has_unwritten_exclusion(scans: Iterable[Any], augmented_question: Optional[
     def key(term: str) -> str:
         return " ".join(str(term).replace('"', "'").lower().split())
 
-    written = {key(term) for match in _EXCLUDED_SCAN_LINE_RE.finditer(augmented_question or "")
-               for term in re.findall(r'"([^"]*)"', match.group("terms"))}
+    written = {key(term) for line in filters.of(FilterKind.NOT_SCAN) for term in line.terms}
     scans = list(scans)
     asked = {key(t) for scan in scans if _value(scan, "required", True) is True
              for t in _value(scan, "scan_terms", []) or []}
@@ -676,7 +586,7 @@ def order_clause(ordering: Any) -> str:
 
 
 def compile_plan(plan: Any, resolved_terms: Optional[Mapping[str, Mapping[str, List[str]]]],
-                 augmented_question: Optional[str] = None) -> Compiled:
+                 filters: Optional[Filters] = None) -> Compiled:
     """Compile the plan into SQL, or decline with the reason.
 
     Diagnosis groups are independent requirements; ``group_operator`` sets AND
@@ -684,6 +594,7 @@ def compile_plan(plan: Any, resolved_terms: Optional[Mapping[str, Mapping[str, L
     Everything else is ANDed.
     """
     resolved_terms = resolved_terms or {}
+    filters = filters or Filters()
     groups = [_typed_group(g) for g in _value(plan, "groups", []) or []]
     operator = _value(plan, "group_operator", "AND")
     if operator not in {"AND", "OR"}:
@@ -702,16 +613,16 @@ def compile_plan(plan: Any, resolved_terms: Optional[Mapping[str, Mapping[str, L
         if _value(scan, "same_subject", False):
             # The scan lines do not say which requirement must hold per subject.
             return _decline("scan requirement is per subject")
-    if _has_unwritten_exclusion(scans, augmented_question):
+    if _has_unwritten_exclusion(scans, filters):
         return _decline("negated scan without a filter line")
 
-    where, having, reason = _filter_conditions(augmented_question, plan)
+    where, having, reason = _filter_conditions(filters, plan)
     if where is None:
         return _decline(reason)
-    vocabulary_scans = re.search(r"VOCABULARY MISS[^\]]*?\bscan: ", augmented_question or "")
+    miss = filters.vocabulary_miss
+    vocabulary_scans = miss is not None and any(m.field == "scan" for m in miss.missed)
     required_scans = [s for s in scans if _value(s, "required", True) is True]
-    if required_scans and not vocabulary_scans and not any(
-            f"{_objects.name} o2" in c for c in where if not c.startswith("NOT (")):
+    if required_scans and not vocabulary_scans and not any(map(_reads_scans, filters.conditions())):
         return _decline("scan requirement without a resolved condition")
 
     resolved = _resolved_diagnoses(resolved_terms)
@@ -756,6 +667,6 @@ def compile_plan(plan: Any, resolved_terms: Optional[Mapping[str, Mapping[str, L
 
 
 def compile_participant_groups(plan: Any, resolved_terms: Optional[Mapping[str, Mapping[str, List[str]]]],
-                               augmented_question: Optional[str] = None) -> Optional[str]:
+                               filters: Optional[Filters] = None) -> Optional[str]:
     """compile_plan(...).sql: the SQL, or ``None`` when the plan is declined."""
-    return compile_plan(plan, resolved_terms, augmented_question).sql
+    return compile_plan(plan, resolved_terms, filters).sql
