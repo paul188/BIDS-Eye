@@ -21,7 +21,7 @@ from text_evidence import study_designs as _study_designs
 from criteria import normalise_age_groups as _normalise_age_groups, age_condition as _age_condition, \
     age_group_label as _age_group_label
 
-from . import catalogue as _catalogue
+from . import service_layer_imports as _services
 from .fields import ALL_FIELDS, DIAGNOSES, OWN_LINE_RAG_FIELDS, SCANS, SEARCH_FIELDS
 from .fields.scans import SCAN_FIELD_NAMES as _SCAN_FIELD_NAMES
 from .fields.base import term_key as _term_key
@@ -116,7 +116,7 @@ def _publish_condition(plan: PlanAnswer, sql: SqlWriter) -> Optional[str]:
     without one, or when the database does not fill the column."""
     if not sql.has("publish_date"):
         return None
-    return _catalogue.sources().dataset_columns.published_text(
+    return _services.sources().dataset_columns.published_text(
         within_months=plan.published_within_months, from_year=plan.published_from_year,
         to_year=plan.published_to_year)
 
@@ -188,7 +188,7 @@ def _matches_too_few(text: str) -> bool:
     then kept, as before.
     """
     try:
-        tsquery = _catalogue.tsquery()
+        tsquery = _services.tsquery()
     except ImportError:
         return False
     counts = tsquery.count_matches([text], _MODE_ALL)
@@ -208,7 +208,7 @@ def _formula_matches_too_few(part: "_text_formula.Node") -> bool:
     if len(alternatives) == 1:
         return _matches_too_few(alternatives[0])
     try:
-        tsquery = _catalogue.tsquery()
+        tsquery = _services.tsquery()
     except ImportError:
         return False
     counts = tsquery.count_matches(alternatives, _MODE_ALL)

@@ -14,7 +14,7 @@ import senses as _senses
 import shorthands as _shorthands
 from retriever import is_shorthand as _is_shorthand, shorthand_meanings as _shorthand_meanings
 
-from . import catalogue as _catalogue
+from . import service_layer_imports as _services
 from .settings import settings_obj
 from .plan import CheckedPlan, PlanAnswer, ResolvedTopic, ScanRequirement, TermAlternatives, Topic
 from .sql_writer import SqlWriter
@@ -50,7 +50,7 @@ def _count_topic_matches(alternatives: List[str],
     counted in those forms, as it will be searched.
     """
     try:
-        tsquery = _catalogue.tsquery()  # backend/services; absent outside the API
+        tsquery = _services.tsquery()  # backend/services; absent outside the API
     except ImportError:
         return None
     # None when the catalogue cannot answer (count_matches catches that).
@@ -321,7 +321,7 @@ def _topic_codes(
     # Every code is kept: a cut at 20 dropped the codes after the 20th in file
     # order, not the worst ones.
     if codes:
-        live, _miss = _catalogue.verify_codes("task", list(codes), retriever)
+        live, _miss = _services.verify_codes("task", list(codes), retriever)
         codes = {code: codes[code] for code in live}
     return codes
 
