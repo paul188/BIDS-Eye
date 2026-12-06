@@ -86,7 +86,7 @@ name = "Search stages import only the stages below them"
 type = "layers"
 layers = [
     "routers",
-    "services.search",
+    "search_pipeline.retrieve",
     "services.stores",
     "search_pipeline.present",
     "search_pipeline.rerank",

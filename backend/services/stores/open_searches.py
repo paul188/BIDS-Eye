@@ -36,7 +36,7 @@ from contracts.rank_query import RankQuery, rank_from_json
 _TTL_SECONDS = 30 * 60  # query_ids expire 30 min after creation
 _MAX_ENTRIES = 500      # hard cap; oldest entries evicted first (LRU-ish)
 # Below this many results a free-text-only condition is dropped (relaxed_sql,
-# services/search/search_runner.count_with_base_correction) ...
+# search_pipeline/retrieve/search_runner.count_with_base_correction) ...
 MIN_RESULTS = 3
 # ... and only when what is left without it still narrows the catalogue.
 MAX_RELAXED_RESULTS = 300
@@ -63,7 +63,7 @@ class OpenSearch:
     # query finds nothing. *relaxed* says that it replaced base_sql.
     relaxed_sql: Optional[str] = None
     relaxed: bool = False
-    # True once the relevance-ranked page was too slow (services/search/search_runner.py):
+    # True once the relevance-ranked page was too slow (search_pipeline/retrieve/search_runner.py):
     # every page of this query is then served unranked, in one stable order.
     ranking_skipped: bool = False
     created_at: float = field(default_factory=time.monotonic)

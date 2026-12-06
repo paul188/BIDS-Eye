@@ -1,7 +1,7 @@
 """
-services/search/pagination.py
+search_pipeline/retrieve/pagination.py
 -----------------------------
-Further pages of a search that services/search/search.py has already answered, from
+Further pages of a search that search_pipeline/retrieve/search.py has already answered, from
 its cached query (services/stores/open_searches.py) and without another
 language-model call.
 """
@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from exceptions.domain import DomainError
 from contracts.results import QueryResponse
-from services.search import search_runner
+from search_pipeline.retrieve import search_runner
 from search_pipeline.present import result_page
 from services.stores.open_searches import open_search_store
 

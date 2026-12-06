@@ -1,5 +1,5 @@
 """
-services/search/search.py
+search_pipeline/retrieve/search.py
 -------------------------
 A natural-language search from question to result page.
 
@@ -9,8 +9,8 @@ a stored translation of the question (services/stores/saved_sql.py) or has
 the Text-To-SQL layer write one (services/translate/text_to_sql.py), keeps the
 translated query under an opaque ``query_id``
 (services/stores/open_searches.py), runs the first page
-(services/search/search_runner.py), logs the search, and stores a new translation when
-it is worth storing. Further pages are services/search/pagination.py.
+(search_pipeline/retrieve/search_runner.py), logs the search, and stores a new translation when
+it is worth storing. Further pages are search_pipeline/retrieve/pagination.py.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ from single_flight import SingleFlight
 from services.database_stats.database_stats import database_stats
 from services.stores import query_log, saved_sql
 from search_pipeline.present import chips, result_page
-from services.search import search_runner
+from search_pipeline.retrieve import search_runner
 from services.stores.open_searches import OpenSearch, open_search_store
 from services.translate import optional_columns
 from services.translate.sql_rewriter import FALLBACK_SQL as _FALLBACK_SQL

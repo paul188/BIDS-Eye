@@ -23,7 +23,7 @@ windows, counted per client address, and one more: GUEST_DAILY_SEARCH_LIMIT_ALL
 run up the language-model bill. Signed-in users do not count against it.
 
 Counts live in memory: one uvicorn process serves the API (backend/Dockerfile,
-like the query cache and the in-flight searches in services/search/search.py), so a
+like the query cache and the in-flight searches in search_pipeline/retrieve/search.py), so a
 dict sees every request (tests/test_single_process.py fails if the Dockerfile or
 a Compose file would start more). A restart starts all counts from zero.
 """
