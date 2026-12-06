@@ -46,7 +46,7 @@ dangling:
   - and
   - or
   - for
-  - on
+  - 'on'
 
 # Words that say the participants are healthy. Never searched: most datasets
 # include healthy participants and few record it ("healthy controls",

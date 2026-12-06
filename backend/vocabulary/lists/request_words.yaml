@@ -105,11 +105,11 @@ wish_phrases:
 
 # Words that join others. Never content: an ambiguous word next to one is
 # still dropped ("for training").
-joining: [a, an, and, as, at, by, for, from, in, of, on, or, the, to]
+joining: [a, an, and, as, at, by, for, from, in, of, 'on', or, the, to]
 
 # Words around a search term in "datasets with children", "data from rats".
 around_a_term: [datasets, dataset, data, recordings, recording, studies, study, research,
-  subject, subjects, find, show, me, that, which, with, from, of, in, on, all, any, the, and, or]
+  subject, subjects, find, show, me, that, which, with, from, of, in, 'on', all, any, the, and, or]
 
 # Words around an age group only: "participants aged", "child population".
 around_age_group: [participants, participant, people, population, populations,
