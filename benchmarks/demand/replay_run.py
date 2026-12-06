@@ -80,7 +80,9 @@ def main() -> None:
                 raise LookupError("not recorded: no plan for this question")
             return preprocess.QueryPlan.model_validate(recording[query]["plan"])
 
-        def recorded_forms(*a, **k):
+        def recorded_forms(stems):
+            if not stems.counts:
+                return {}
             return dict(recording.get(current.get("question"), {}).get("allowed_forms") or {})
 
         def rerun_pipeline(query, *a, **k):
@@ -88,7 +90,7 @@ def main() -> None:
             return run_pipeline(query, *a, **k)
 
         pipeline.create_query_plan = recorded_plan
-        pipeline._decide_allowed_forms = recorded_forms
+        pipeline.StemCollisions.decide = recorded_forms
         preprocess.run_pipeline = rerun_pipeline
     else:
         preprocess.run_pipeline = replay_pipeline

@@ -72,14 +72,14 @@ def test_species_only_plan_is_planned_without_describing_words(monkeypatch) -> N
     from preprocess import pipeline
     asked = []
 
-    def planner(query, stem_counts=None, same_meaning=None):
+    def planner(query, stems=None):
         asked.append(query)
         if "humans" in query:
             return _plan(species=["human"])
         return _plan(description_search="spine")
 
     monkeypatch.setattr(pipeline, "create_query_plan", planner)
-    plan = pipeline._plan("Datasets about the spinal cord in alive humans", {}, [])
+    plan = pipeline._plan("Datasets about the spinal cord in alive humans", pipeline.StemCollisions())
     assert asked == ["Datasets about the spinal cord in alive humans",
                      "Datasets about the spinal cord"]
     assert plan.description_search == "spine"
@@ -90,20 +90,20 @@ def test_plan_with_a_subject_is_asked_once(monkeypatch) -> None:
     from preprocess import pipeline
     asked = []
 
-    def planner(query, stem_counts=None, same_meaning=None):
+    def planner(query, stems=None):
         asked.append(query)
         return _plan(species=["human"], scan_requirements=[{"scan_terms": ["fMRI"]}])
 
     monkeypatch.setattr(pipeline, "create_query_plan", planner)
-    pipeline._plan("human fMRI", {}, [])
+    pipeline._plan("human fMRI", pipeline.StemCollisions())
     assert asked == ["human fMRI"]
 
 
 def test_species_alone_stays_when_nothing_else_is_named(monkeypatch) -> None:
     from preprocess import pipeline
 
-    def planner(query, stem_counts=None, same_meaning=None):
+    def planner(query, stems=None):
         return _plan(species=["human"]) if "human" in query else _plan()
 
     monkeypatch.setattr(pipeline, "create_query_plan", planner)
-    assert pipeline._plan("human datasets", {}, []).species == ["human"]
+    assert pipeline._plan("human datasets", pipeline.StemCollisions()).species == ["human"]
