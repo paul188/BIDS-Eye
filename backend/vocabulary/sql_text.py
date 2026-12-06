@@ -29,15 +29,20 @@ def is_one_of(column: str, values: Sequence[str]) -> str:
 
 
 def contains_pattern(value: Optional[str]) -> Optional[str]:
-    """The LIKE / ILIKE pattern literal for "contains *value*", on one line; None for no value.
+    """The LIKE / ILIKE pattern literal for "contains *value*", on one line; None for no value."""
+    pattern = contains_pattern_text(value)
+    return sql_string(pattern) if pattern else None
+
+
+def contains_pattern_text(value: Optional[str]) -> Optional[str]:
+    """The LIKE / ILIKE pattern for "contains *value*", unquoted; None for no value.
 
     A "%" around the value is a wildcard the model wrote itself and is dropped.
     """
     value = " ".join((value or "").replace("\0", " ").split()).strip("% ")
     if not value:
         return None
-    escaped = _LIKE_SPECIAL_RE.sub(lambda m: "\\" + m.group(0), value)
-    return sql_string(f"%{escaped}%")
+    return "%" + _LIKE_SPECIAL_RE.sub(lambda m: "\\" + m.group(0), value) + "%"
 
 
 def pattern_words(pattern: str) -> str:

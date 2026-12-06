@@ -1,6 +1,9 @@
 """Fixes from the 70-request gold set (benchmarks/demand/results/2026-11-15_failure_causes_5f91230.md)."""
 import preprocess
 from services.uncertain import text as tier_text
+from preprocess import FilterKind
+from services.schema.fields import CatalogueField
+from tests.filter_helpers import line, lines
 
 
 def test_request_words_are_not_searched_as_text():
@@ -20,7 +23,7 @@ def test_a_generic_word_is_no_weak_evidence(monkeypatch):
 def test_text_filters_the_sql_model_invented_are_dropped():
     from services.translate.sql_rewriter import SqlRewriteService
     svc = SqlRewriteService.__new__(SqlRewriteService)
-    augmented = "[Resolved DB filters]\n  dataset text: text_match('pediatric')\n"
+    augmented = lines(line(FilterKind.DATASET_TEXT, "text_match('pediatric')"))
     sql = ("SELECT {{COLS}} FROM bids_datasets AS d WHERE d.license = 'CC0' AND text_match('pediatric') "
            "AND text_match('standard manner') AND (d.species ~* 'macaque' OR text_match('macaque | monkey', 'short')) "
            "GROUP BY d.id")
@@ -28,7 +31,12 @@ def test_text_filters_the_sql_model_invented_are_dropped():
     assert "standard manner" not in out
     assert "pediatric" in out and "macaque | monkey" in out and "CC0" in out
     only = "SELECT {{COLS}} FROM bids_datasets AS d WHERE text_match('dyslexia') GROUP BY d.id"
-    assert svc._drop_invented_text_filters(only, "") == only
+    assert svc._drop_invented_text_filters(only, lines()) == only
+
+
+def _rendered(plan) -> list:
+    """The participant lines as the SQL model reads them."""
+    return [line.render() for line in preprocess.rag._participant_conditions(plan)]
 
 
 def test_wish_phrases_are_cut_from_the_text_search():
@@ -107,18 +115,18 @@ def test_healthy_terms_are_not_looked_up_as_a_diagnosis():
     assert not preprocess.is_healthy_term("Alzheimer's disease")
     assert not preprocess.is_healthy_term("patients")
     plan = preprocess.PlanAnswer.model_validate({
-        "natural_language_summary": "x", "groups": [{"group_name": "a", "diagnosis_terms": ["healthy controls", "epilepsy"]}],
+        "natural_language_summary": "x", "groups": [{"group_name": "a", "criteria": [{"attribute": "diagnosis", "terms": ["healthy controls", "epilepsy"]}]}],
     })
-    diagnosis = [r for r in preprocess.build_rag_requests(plan) if r.field == preprocess.RAGField.DIAGNOSIS]
+    diagnosis = [r for r in preprocess.build_rag_requests(plan) if r.field == CatalogueField.DIAGNOSIS]
     assert [r.terms for r in diagnosis] == [["epilepsy"]]
 
 
 def test_sex_and_age_are_written_by_preprocessing():
     plan = preprocess.PlanAnswer.model_validate({
         "natural_language_summary": "healthy adult male EEG during rest", "description_search": "healthy adult controls",
-        "groups": [{"group_name": "a", "sex": ["male"]}],
+        "groups": [{"group_name": "a", "criteria": [{"attribute": "sex", "terms": ["male"]}]}],
     })
-    lines = preprocess.rag._participant_conditions(plan)
+    lines = _rendered(plan)
     assert lines == [
         "  participant sex: EXISTS (SELECT 1 FROM bids_participants p2 WHERE p2.dataset_id = d.id "
         "AND p2.sex = 'male')",
@@ -127,22 +135,23 @@ def test_sex_and_age_are_written_by_preprocessing():
         "AND p2.age >= 18) OR d.age_max >= 18 OR (d.age_min IS NULL AND d.age_max IS NULL AND NOT "
         "EXISTS (SELECT 1 FROM bids_participants p2 WHERE p2.dataset_id = d.id AND p2.age IS NOT NULL)))",
     ]
-    question = preprocess.augment._build_augmented_question(plan, [])
+    question = preprocess.augment._build_augmented_question(plan, {}).text
     assert "text_match" not in question and "participant sex:" in question
     assert "not searchable (add NO condition for these): healthy" in question
     children = preprocess.PlanAnswer.model_validate({
-        "natural_language_summary": "x", "groups": [{"group_name": "a", "sex": ["male"], "age_min": 2, "age_max": 12}, {"group_name": "b", "sex": ["female"]}],
+        "natural_language_summary": "x", "groups": [{"group_name": "a", "criteria": [{"attribute": "sex", "terms": ["male"]}, {"attribute": "age", "min": 2, "max": 12}]},
+                   {"group_name": "b", "criteria": [{"attribute": "sex", "terms": ["female"]}]}],
     })
-    assert preprocess.rag._participant_conditions(children) == [
+    assert _rendered(children) == [
         "  participant age: (EXISTS (SELECT 1 FROM bids_participants p2 WHERE p2.dataset_id = d.id "
         "AND p2.age >= 2 AND p2.age <= 12) OR (d.age_min <= 12 AND d.age_max >= 2))"]
 
 
 def test_a_stated_age_and_sex_describe_one_participant():
     plan = preprocess.PlanAnswer.model_validate({
-        "natural_language_summary": "male, 40 years old", "groups": [{"group_name": "a", "sex": ["male"], "age_min": 40, "age_max": 40}],
+        "natural_language_summary": "male, 40 years old", "groups": [{"group_name": "a", "criteria": [{"attribute": "sex", "terms": ["male"]}, {"attribute": "age", "min": 40, "max": 40}]}],
     })
-    assert preprocess.rag._participant_conditions(plan) == [
+    assert _rendered(plan) == [
         "  participant sex and age: (EXISTS (SELECT 1 FROM bids_participants p2 WHERE p2.dataset_id = d.id "
         "AND p2.sex = 'male' AND p2.age >= 40 AND p2.age <= 40) "
         "OR (NOT EXISTS (SELECT 1 FROM bids_participants p2 WHERE p2.dataset_id = d.id AND p2.age IS NOT NULL) "
@@ -162,14 +171,14 @@ def test_only_one_sex_means_every_participant():
         "groups": [{"group_name": "a", "quantifier": "all",
                     "criteria": [{"attribute": "sex", "terms": ["female"]}]}],
     })
-    (line,) = preprocess.rag._participant_conditions(plan)
+    (line,) = _rendered(plan)
     assert "p2.sex = 'female')" in line and "OR p3.sex <> 'female'))" in line
     assert "NOT EXISTS (SELECT 1 FROM bids_participants p3 WHERE p3.dataset_id = d.id AND (p3.sex IS NULL" in line
     some = preprocess.PlanAnswer.model_validate({
         "natural_language_summary": "Find datasets containing only female participants.",
-        "groups": [{"group_name": "a", "sex": ["female"]}],
+        "groups": [{"group_name": "a", "criteria": [{"attribute": "sex", "terms": ["female"]}]}],
     })
-    (line,) = preprocess.rag._participant_conditions(some)
+    (line,) = _rendered(some)
     assert "p3" not in line
 
 
@@ -178,7 +187,7 @@ def test_every_participant_in_an_age_range():
         "natural_language_summary": "only participants over 60",        "groups": [{"group_name": "a", "quantifier": "all",
                     "criteria": [{"attribute": "age", "min": 60}]}],
     })
-    (line,) = preprocess.rag._participant_conditions(plan)
+    (line,) = _rendered(plan)
     assert line == (
         "  participant age: ((EXISTS (SELECT 1 FROM bids_participants p2 WHERE p2.dataset_id = d.id "
         "AND p2.age IS NOT NULL) AND NOT EXISTS (SELECT 1 FROM bids_participants p3 "
@@ -192,24 +201,9 @@ def test_an_excluded_group_beyond_a_diagnosis_is_described_not_resolved():
         "natural_language_summary": "EEG without epilepsy patients over 60",        "groups": [{"group_name": "x", "quantifier": "none", "criteria": [
             {"attribute": "diagnosis", "terms": ["epilepsy"]}, {"attribute": "age", "min": 60}]}],
     })
-    assert plan.excluded_diagnosis_terms == [] and plan.cohorts == []
-    assert not [r for r in preprocess.build_rag_requests(plan) if r.field == preprocess.RAGField.DIAGNOSIS]
-    assert preprocess.rag._participant_conditions(plan) == []
-    question = preprocess.augment._build_augmented_question(plan, [])
+    assert plan.plain_excluded_diagnoses == [] and plan.cohorts == []
+    assert not [r for r in preprocess.build_rag_requests(plan) if r.field == CatalogueField.DIAGNOSIS]
+    assert _rendered(plan) == []
+    question = preprocess.augment._build_augmented_question(plan, {}).text
     assert ("  no participant (write this condition: no row of bids_participants of the dataset "
             "has all of these): diagnosis 'epilepsy'; age >= 60") in question
-
-
-def test_plans_with_the_flat_group_fields_still_load():
-    plan = preprocess.PlanAnswer.model_validate({
-        "natural_language_summary": "x",        "groups": [{"group_name": "a", "diagnosis_terms": ["ADHD"], "sex": ["female"],
-                    "age_min": 8, "age_max": 12, "task_terms": ["n-back"], "min_subjects": 20}],
-        "excluded_diagnosis_terms": ["epilepsy"],
-    })
-    (group, excluded) = plan.groups
-    assert [c.attribute.value for c in group.criteria] == ["diagnosis", "sex", "age"]
-    assert (group.diagnosis_terms, group.sex, group.age_min, group.age_max, group.min_subjects) == (
-        ["ADHD"], ["female"], 8, 12, 20)
-    assert excluded.quantifier == "none" and plan.excluded_diagnosis_terms == ["epilepsy"]
-    # A task is done by the dataset's subjects: a scan requirement, not a group criterion.
-    assert [r.scan_terms for r in plan.scan_requirements] == [["n-back"]]

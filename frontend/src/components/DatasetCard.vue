@@ -21,7 +21,7 @@ const CONTROL_LABELS = new Set([
 ])
 
 // Names OpenNeuro shows when the uploader set none. The backend already sends
-// the accession id instead (display_name in services/results/dataset_cards.py);
+// the accession id instead (display_name in search_pipeline/present/dataset_cards.py);
 // this covers older backends, so a card never has an empty, unclickable title.
 const PLACEHOLDER_NAMES = new Set(['unnamed dataset', 'untitled', 'untitled dataset', 'n/a'])
 const title = computed(() => {

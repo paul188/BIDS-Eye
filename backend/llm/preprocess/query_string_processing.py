@@ -2,7 +2,8 @@
 
 The question goes to the model as typed (initial_plan.py). Next to it go facts
 the catalogue holds about its words, so the model does not have to guess them.
-Each kind of fact is one class with the same prompt part (PromptFact):
+Each kind of fact is one class with a key in the prompt's input JSON (FIELD),
+an instruction (INSTRUCTION) and its value for one question (prompt_value):
 
   Shorthands      the abbreviations of the question with what the listings
                   say they stand for
@@ -13,7 +14,7 @@ Each kind of fact is one class with the same prompt part (PromptFact):
                   from reviewed pairs; only unreviewed ones are asked. Unlike
                   shorthands this one also reads the model's answer back.
 
-planner_input() puts the facts of one question into one prompt.
+PlannerInput.of() puts the facts of one question into one prompt.
 """
 from __future__ import annotations
 
@@ -22,7 +23,7 @@ import json
 import logging
 import re
 from dataclasses import dataclass, field
-from typing import Any, ClassVar, Dict, List, Protocol, Tuple, Type
+from typing import Any, ClassVar, Dict, List, Tuple, Type
 
 from pydantic import BaseModel, ValidationError, create_model
 
@@ -31,37 +32,29 @@ from . import service_layer_imports as _services
 log = logging.getLogger("preprocess")
 
 
-class PromptFact(Protocol):
-    """One kind of fact about the question's words, as the prompt carries it."""
-    FIELD: ClassVar[str]        # its key in the prompt's input JSON
-    INSTRUCTION: ClassVar[str]  # what the model is to do with it
-
-    def prompt_value(self) -> Any:
-        """The value under FIELD; empty when the question has nothing to say."""
-        ...
-
-
 @dataclass
 class PlannerInput:
     """The extra input of one planning prompt, beside the question itself."""
     fields: Dict[str, Any] = field(default_factory=dict)   # added to the input JSON
     instructions: List[str] = field(default_factory=list)  # appended after it, in order
 
+    @classmethod
+    def of(cls, shorthands: Shorthands, stems: StemCollisions) -> PlannerInput:
+        """The facts of one question for its planning prompt.
 
-def planner_input(shorthands: Shorthands, stems: StemCollisions) -> PlannerInput:
-    """The facts of one question for its planning prompt.
-
-    Without any the result is empty and the prompt is the question alone.
-    The two orders are the ones the prompts were benchmarked with.
-    """
-    extra = PlannerInput()
-    for fact in (stems, shorthands):
-        if fact.prompt_value():
-            extra.fields[fact.FIELD] = fact.prompt_value()
-    for fact in (shorthands, stems):
-        if fact.prompt_value():
-            extra.instructions.append(fact.INSTRUCTION)
-    return extra
+        Without any the result is empty and the prompt is the question alone.
+        The orders are the ones the prompts were benchmarked with: in the JSON
+        the stem collisions come first, among the instructions the shorthands.
+        """
+        extra = cls()
+        if stems.prompt_value():
+            extra.fields[stems.FIELD] = stems.prompt_value()
+        if shorthands.prompt_value():
+            extra.fields[shorthands.FIELD] = shorthands.prompt_value()
+            extra.instructions.append(shorthands.INSTRUCTION)
+        if stems.prompt_value():
+            extra.instructions.append(stems.INSTRUCTION)
+        return extra
 
 
 # ── Shorthands ──────────────────────────────────────────────────────────────
@@ -149,13 +142,13 @@ def with_kept_forms(base: Type[BaseModel]) -> Type[BaseModel]:
 _TEXT_MATCH_WORDS_RE = re.compile(r"text_match\(\s*'([^']*)'", re.IGNORECASE)
 
 
-@dataclass
+@dataclass(frozen=True)
 class StemCollisions:
-    """The question's words whose stem also matches unrelated words, and the
-    model's answer about which forms to keep.
+    """The question's words whose stem also matches unrelated words.
 
-    One object follows a question through the pipeline: look_up() before the
-    planning call, read_answer() on its answer, decide() after it.
+    look_up() before the planning call; read_answer() takes the model's
+    kept forms out of its answer, and decide() turns them into the forms
+    each word must match. The object itself does not change.
     """
     FIELD: ClassVar[str] = "catalogue_stem_collisions"
     # The examples are not benchmark words.
@@ -167,7 +160,6 @@ the same stem ("organ" for "organization", "universe" for "university").
 If every form fits, list them all."""
 
     counts: Dict[str, Any] = field(default_factory=dict)  # word → StemCounts
-    answers: Answers = field(default_factory=list)        # filled by read_answer
 
     @classmethod
     def look_up(cls, query: str) -> StemCollisions:
@@ -213,21 +205,22 @@ If every form fits, list them all."""
         asked, else *base* itself."""
         return with_kept_forms(base) if self.asks_model else base
 
-    def read_answer(self, raw: str) -> str:
-        """Move the raw answer's "kept_forms" key into self.answers; return the rest.
+    def read_answer(self, raw: str) -> Tuple[str, Answers]:
+        """The raw answer without its "kept_forms" key, and the kept forms it held.
 
         Each entry is read as a KeptForms on its own: one the model got wrong is
         dropped, and its word is then searched by stem, without losing the rest
         of the answer or the other words.
         """
+        answers: Answers = []
         if not self.asks_model:
-            return raw
+            return raw, answers
         try:
             data = json.loads(raw)
         except ValueError:
-            return raw   # the caller's own validation reports the broken JSON
+            return raw, answers   # the caller's own validation reports the broken JSON
         if not isinstance(data, dict) or "kept_forms" not in data:
-            return raw
+            return raw, answers
         entries = data.pop("kept_forms")
         if isinstance(entries, list):
             for entry in entries:
@@ -236,11 +229,12 @@ If every form fits, list them all."""
                 except ValidationError:
                     log.info("kept_forms entry dropped: %r", entry)
                     continue
-                self.answers.append((read.word, read.forms))
-        return json.dumps(data)
+                answers.append((read.word, read.forms))
+        return json.dumps(data), answers
 
-    def decide(self) -> Dict[str, List[str]]:
-        """The forms each colliding word must match in ({} for none)."""
+    def decide(self, answers: Answers) -> Dict[str, List[str]]:
+        """The forms each colliding word must match in ({} for none), from the
+        reviewed pairs and the model's *answers* (read_answer)."""
         if not self.counts:
             return {}
         try:
@@ -249,7 +243,7 @@ If every form fits, list them all."""
             log.warning("Allowed forms not decided (%s) — searching by stem", exc)
             return {}
         decided = {word: list(forms)
-                   for word, forms in stem_collisions.decide(self.counts, self.answers).items()}
+                   for word, forms in stem_collisions.decide(self.counts, answers).items()}
         if decided:
             log.info("Allowed forms: %s", decided)
         return decided

@@ -37,6 +37,7 @@ from text_terms import (
 from stem_collisions import StemCounts, forms_for, search_variants
 from text_sources import NAME_WEIGHT, SHORT_WEIGHTS
 
+from contracts.rank_query import LABEL_LETTERS as _LABEL_LETTERS, is_safe_tsquery
 from services.fulltext import vectors, word_frequencies
 
 # word → the forms it must match in, as decided for one question
@@ -48,9 +49,6 @@ AllowedForms = Mapping[str, Sequence[str]]
 # hold the name and the short fields, NAME_WEIGHT ("A") the name alone.
 SCOPE_LABEL = {MODE_ALL: "", MODE_LOOSE: "", MODE_SHORT: f":{SHORT_WEIGHTS}", MODE_NEAR: ""}
 NAME_LABEL = f":{NAME_WEIGHT}"
-# The weight letters a query string written here can carry.
-_LABEL_LETTERS = "".join(sorted(set(SHORT_WEIGHTS + NAME_WEIGHT)))
-_SAFE_TSQUERY_RE = re.compile(rf"^[a-z0-9 &|()<>:{_LABEL_LETTERS}-]+$")
 
 
 def _catalogue_forms(word: str) -> Optional[StemCounts]:
@@ -327,11 +325,6 @@ def keyword_query(question: str) -> Optional[str]:
     queries = list(dict.fromkeys(_word_query(word) for word in words))
     query = any_of(queries[:12]) if queries else ""
     return query if query and is_safe_tsquery(query) else None
-
-
-def is_safe_tsquery(query: Optional[str]) -> bool:
-    """True if *query* was built here and can be inlined into SQL."""
-    return bool(query) and _SAFE_TSQUERY_RE.match(query or "") is not None
 
 
 # ── Reading a query string back ───────────────────────────────────────────────

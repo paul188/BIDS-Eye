@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from typing import Any, Iterable, List
 
+from cohort_count import Quantifier
 from services.translate.participant_query_compiler import derivatives_condition
 
 # A family that several of the others combine into.
@@ -30,7 +31,7 @@ def _get(obj: Any, name: str, default: Any = None) -> Any:
 
 
 def _names_pipeline(terms: Iterable[str]) -> bool:
-    return any(derivatives_condition(term) for term in terms if term)
+    return any(derivatives_condition(term) is not None for term in terms if term)
 
 
 def plan_families(plan: Any) -> List[str]:
@@ -41,20 +42,22 @@ def plan_families(plan: Any) -> List[str]:
         if family not in families:
             families.append(family)
 
+    from preprocess import ParticipantAttribute
+
     # Groups with quantifier none are exclusions (absence_query below), not cohorts.
     every_group = _get(plan, "groups", [])
-    groups = [g for g in every_group if _get(g, "quantifier", "some") != "none"]
-    excluded = len(groups) < len(every_group) or _get(plan, "excluded_diagnosis_terms", [])
-    diagnosed = [g for g in groups if _get(g, "diagnosis_terms", [])]
+    groups = [g for g in every_group if Quantifier(_get(g, "quantifier", Quantifier.SOME)) is not Quantifier.NONE]
+    excluded = len(groups) < len(every_group)
+    diagnosed = [g for g in groups if g.terms(ParticipantAttribute.DIAGNOSIS)]
     if diagnosed:
         add("concept_query")
     if len(diagnosed) >= 2 or (diagnosed and len(groups) > len(diagnosed)):
         add("clinical_design_query")   # patients next to another group, such as controls
-    if any(_get(g, "sex", []) or _get(g, "handedness", []) or _get(g, "min_subjects") is not None
-           for g in groups):
+    if any(g.terms(ParticipantAttribute.SEX) or g.terms(ParticipantAttribute.HANDEDNESS)
+           or g.min_subjects is not None for g in groups):
         add("participant_filter")
     if _get(plan, "age_groups", []) or any(
-            _get(g, "age_min") is not None or _get(g, "age_max") is not None for g in groups):
+            g.age() is not None for g in groups):
         add("age_query")
     if _get(plan, "count_comparison"):
         add("comparison_query")
@@ -85,7 +88,7 @@ def plan_families(plan: Any) -> List[str]:
     if _get(plan, "doi_required") is not None:
         add("doi_query")
     description = _get(plan, "description_search", "")
-    if (description and not derivatives_condition(description)) or _get(plan, "name_search") \
+    if (description and derivatives_condition(description) is None) or _get(plan, "name_search") \
             or _get(plan, "topics", []):
         # A description that only names a pipeline ("fMRIPrep") is the derivatives lookup.
         add("description_search")

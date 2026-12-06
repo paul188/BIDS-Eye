@@ -9,6 +9,10 @@ from __future__ import annotations
 import pytest
 
 from criteria import AGE_GROUPS, age_condition, normalise_age_groups
+from preprocess import FilterKind
+from tests.filter_helpers import line, lines
+from tests.helpers import participant_group
+from tests.filter_helpers import sql_of  # noqa: E402
 
 
 def _plan(**fields):
@@ -20,7 +24,7 @@ def _plan(**fields):
 def _augmented(available=("species",), **fields) -> str:
     from preprocess.augment import _build_augmented_question
 
-    return _build_augmented_question(_plan(**fields), [], available_columns=set(available))
+    return _build_augmented_question(_plan(**fields), {}, available_columns=set(available)).text
 
 
 def _expanded(condition: str) -> str:
@@ -57,7 +61,7 @@ def test_plan_accepts_a_bad_age_group_without_failing() -> None:
 # ── Condition ─────────────────────────────────────────────────────────────────
 
 def test_recorded_ages_decide_and_zero_is_no_age() -> None:
-    cond = age_condition(["children"])
+    cond = sql_of(age_condition(["children"]))
     assert "pa.age > 0 AND pa.age < 18" in cond
     assert "(d.age_min > 0 AND d.age_min < 18) OR (d.age_max > 0 AND d.age_max < 18)" in cond
     # Without any age above 0, the short fields decide.
@@ -67,22 +71,23 @@ def test_recorded_ages_decide_and_zero_is_no_age() -> None:
 
 def test_adolescents_stop_below_18() -> None:
     # With 19, every adult study of 18-year-old students counted (401 datasets).
-    cond = age_condition(["adolescents"])
+    cond = sql_of(age_condition(["adolescents"]))
     assert "pa.age >= 12 AND pa.age < 18" in cond
     assert "d.age_min < 18 AND d.age_max >= 12" in cond
 
 
 def test_animals_are_never_an_age_group() -> None:
-    from criteria import HUMAN_SPECIES
+    from criteria import human_species
 
+    human = sql_of(human_species())
     # Human by label or by the species default (backend/vocabulary/criteria.py).
-    cond = age_condition(["children"])
-    assert cond.endswith(f" AND {HUMAN_SPECIES})")
-    assert age_condition(["children"], has_species_column=False).count("species") == 0
+    cond = sql_of(age_condition(["children"]))
+    assert cond.endswith(f" AND {human})")
+    assert sql_of(age_condition(["children"], has_species_column=False)).count("species") == 0
 
 
 def test_older_adults_have_no_upper_bound() -> None:
-    cond = age_condition(["older_adults"])
+    cond = sql_of(age_condition(["older_adults"]))
     assert "pa.age >= 60)" in cond
     assert "(d.age_max >= 60 OR d.age_min >= 60)" in cond
 
@@ -116,7 +121,7 @@ def test_uncertain_tier_keeps_readme_mentions_as_probable() -> None:
     from services.fulltext.text_search import read_clauses
     from services.uncertain import classify as tier_classify
 
-    sql = _expanded(age_condition(["children"]))
+    sql = _expanded(sql_of(age_condition(["children"])))
     tree = sqlglot.parse_one(sql, read="postgres")
     kinds = []
     for clause in read_clauses(tree):
@@ -134,30 +139,29 @@ def test_uncertain_tier_keeps_readme_mentions_as_probable() -> None:
 def test_filter_chips_say_age_and_species() -> None:
     pytest.importorskip("sqlglot")
     from criteria import species_condition
-    from services.results.display.chips import describe
+    from search_pipeline.present.chips import describe
 
-    chips = [(c.field, c.label) for c in describe(_expanded(age_condition(["children"])))]
+    chips = [(c.field, c.label) for c in describe(_expanded(sql_of(age_condition(["children"]))))]
     assert ("Age", "under 18") in chips and ("Species", "human") in chips
-    chips = [(c.field, c.label) for c in describe(_expanded(age_condition(["older_adults"])))]
+    chips = [(c.field, c.label) for c in describe(_expanded(sql_of(age_condition(["older_adults"]))))]
     assert ("Age", "60+") in chips
-    chips = [(c.field, c.label) for c in describe(_expanded(species_condition(["mouse"])))]
+    chips = [(c.field, c.label) for c in describe(_expanded(sql_of(species_condition(["mouse"]))))]
     assert ("Species", "mouse") in chips
-    chips = [(c.field, c.label) for c in describe(_expanded(species_condition(["any_animal"])))]
+    chips = [(c.field, c.label) for c in describe(_expanded(sql_of(species_condition(["any_animal"]))))]
     assert ("Species", "any animal") in chips
 
 
 def test_compiler_takes_the_age_line() -> None:
-    from preprocess import ParticipantGroup, RAGField, ResolvedTerms, PlanAnswer
+    from preprocess import PlanAnswer
+    from services.schema.fields import CatalogueField
     from services.translate import participant_query_compiler as pqc
 
     plan = PlanAnswer(natural_language_summary="x",
-                     groups=[ParticipantGroup(group_name="g0", diagnosis_terms=["ADHD"])],
+                     groups=[participant_group(name="g0", diagnosis=["ADHD"])],
                      age_groups=["children"])
-    resolved = [ResolvedTerms(field=RAGField.DIAGNOSIS, term_to_codes={"ADHD": ["adhd"]})]
-    line = f"  age group children (complete, no other age condition): {age_condition(['children'])}"
-    augmented = ("[Resolved DB filters — copy each filter expression verbatim into the SQL WHERE clause]\n"
-                 + line + "\n\nFind datasets.")
-    result = pqc.compile_plan(plan, resolved, augmented)
+    resolved = {CatalogueField.DIAGNOSIS: {"ADHD": ["adhd"]}}
+    filters = lines(line(FilterKind.AGE_GROUP, sql_of(age_condition(["children"])), "children"))
+    result = pqc.compile_plan(plan, resolved, filters)
     assert result.sql is not None, result.reason
-    assert age_condition(["children"]) in result.sql
+    assert sql_of(age_condition(["children"])) in result.sql
     assert "p_cohort.diagnosis IN ('adhd')" in result.sql

@@ -12,37 +12,39 @@ from __future__ import annotations
 import pytest
 from bidsschematools import schema
 
-from preprocess import MetadataFilter, PlanAnswer, RAGField, ResolvedTerms, ScanRequirement
+from preprocess import FilterKind, Filters, MetadataFilter, PlanAnswer, ScanRequirement
 from preprocess.prompt import _SYSTEM_PROMPT
-from services.results.display.chips import describe
-from services.results.display.values import Measured
+from search_pipeline.present.chips import describe
+from search_pipeline.present.values import Measured
 from services.schema import sidecar_fields
 from services.schema.value_types import SidecarValue
 from services.sql_tree import Bounds
 from services.translate import participant_query_compiler as pqc
+from tests.filter_helpers import line, lines
 from services.translate.sql_rewriter import sql_rewrite_service
+from services.schema.fields import CatalogueField
 
 EEG_LINE = "EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.datatype = 'electroencephalography')"
 MEG_LINE = "EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.datatype = 'magnetoencephalography')"
 FMRI_LINE = "EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.datatype = 'functional_mri')"
 
 
-def _augmented(*lines: str) -> str:
-    return ("[Resolved DB filters — copy each filter expression verbatim into the SQL WHERE clause]\n"
-            + "\n".join(lines) + "\n\nFind datasets.")
+def _scans(**conditions: str) -> Filters:
+    """Scan lines: term → condition."""
+    return lines(*(line(FilterKind.SCAN, condition, term) for term, condition in conditions.items()))
 
 
-def _compiled(scan: str, datatype: str, line: str, *filters: MetadataFilter) -> str:
+def _compiled(scan: str, datatype: str, condition: str, *filters: MetadataFilter) -> str:
     plan = PlanAnswer(natural_language_summary="demo", metadata_filters=list(filters),
                      scan_requirements=[ScanRequirement(scan_terms=[scan])])
-    resolved = [ResolvedTerms(field=RAGField("datatype"), term_to_codes={scan: [datatype]})]
-    sql = pqc.compile_plan(plan, resolved, _augmented(f'  scan "{scan}": {line}')).sql
+    resolved = {CatalogueField("datatype"): {scan: [datatype]}}
+    sql = pqc.compile_plan(plan, resolved, _scans(**{scan: condition})).sql
     assert sql is not None
     return sql
 
 
 def _without_scan(*filters: MetadataFilter):
-    return pqc.compile_plan(PlanAnswer(natural_language_summary="demo", metadata_filters=list(filters)), []).sql
+    return pqc.compile_plan(PlanAnswer(natural_language_summary="demo", metadata_filters=list(filters)), {}).sql
 
 
 def _filter(key: str, operator: str, value) -> MetadataFilter:
@@ -108,7 +110,7 @@ def test_the_prompt_lists_the_keys_datasets_record() -> None:
 def test_a_64_channel_system_is_one_eeg_file_in_the_range() -> None:
     sql = _compiled("EEG", "electroencephalography", EEG_LINE,
                     _filter("EEGChannelCount", ">=", 62), _filter("EEGChannelCount", "<=", 66))
-    assert sql.count("bids_objects AS sc") == 1
+    assert sql.count("bids_objects sc") == 1
     assert ("CAST(sc.other_entities ->> 'EEGChannelCount' AS DOUBLE PRECISION) >= 62 AND "
             "CAST(sc.other_entities ->> 'EEGChannelCount' AS DOUBLE PRECISION) <= 66") in sql
 

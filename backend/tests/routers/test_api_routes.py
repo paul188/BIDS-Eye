@@ -136,7 +136,7 @@ def test_a_guest_searches_and_is_refused_the_history(app: FastAPI, monkeypatch: 
     from deps import get_db
     from routers.schemas import QueryResponse
     from security import rate_limits
-    from services.search import search
+    from search_pipeline.retrieve import search
     from services.stores import search_history
 
     monkeypatch.setattr(settings_obj, "GUEST_SEARCH", True)

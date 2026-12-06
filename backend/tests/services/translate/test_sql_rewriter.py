@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import pytest
 
-from services.translate.sql_rewriter import FALLBACK_SQL, SqlRewriteService, build_count_sql, build_page_sql
-from services.fulltext.ranking import RankQuery
+from services.translate.sql_rewriter import FALLBACK_SQL, SqlRewriteService, build_count_sql
+from search_pipeline.rank.page_sql import build_page_sql
+from contracts.rank_query import RankQuery
+from tests.filter_helpers import lines, missed
 
 
 SERVICE = SqlRewriteService()
@@ -22,7 +24,7 @@ def test_rewrite_generated_sql_replaces_projection_in_plain_select() -> None:
         "GROUP BY d.id"
     )
 
-    rewritten = SERVICE.rewrite_generated_sql(raw_sql, "Show me datasets")
+    rewritten = SERVICE.rewrite_generated_sql(raw_sql)
 
     assert "{{COLS}}" not in rewritten.sql
     assert "COUNT(DISTINCT o.subject) AS subject_count" in rewritten.sql
@@ -40,7 +42,7 @@ def test_rewrite_generated_sql_handles_cte_and_nested_selects() -> None:
         "GROUP BY inner_query.n"
     )
 
-    rewritten = SERVICE.rewrite_generated_sql(raw_sql, "Show me datasets")
+    rewritten = SERVICE.rewrite_generated_sql(raw_sql)
 
     assert rewritten.sql.startswith("WITH base AS")
     assert "COUNT(DISTINCT o.subject) AS subject_count" in rewritten.sql
@@ -55,12 +57,9 @@ def test_rewrite_generated_sql_strips_bad_outer_filters_and_adds_vocab_miss_clau
         "WHERE o.task = 'complex_motor_task' AND d.dataset_type = 'raw'\n"
         "GROUP BY d.id"
     )
-    augmented_question = (
-        "[VOCABULARY MISS] task term not resolved. For free-text search use: "
-        "text_match('alcohol', 'loose')]"
-    )
+    filters = lines(missed(("task", "alcohol", "text_match('alcohol', 'loose')")))
 
-    rewritten = SERVICE.rewrite_generated_sql(raw_sql, augmented_question)
+    rewritten = SERVICE.rewrite_generated_sql(raw_sql, filters)
 
     assert "o.task = 'complex_motor_task'" not in rewritten.sql
     assert "text_match" not in rewritten.sql.lower()
@@ -73,7 +72,6 @@ def test_rewrite_generated_sql_strips_bad_outer_filters_and_adds_vocab_miss_clau
 def test_build_count_and_page_sql_wrap_base_query() -> None:
     base_sql = SERVICE.rewrite_generated_sql(
         "SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL GROUP BY d.id",
-        "Show me datasets",
     ).sql
 
     assert build_count_sql(base_sql).startswith("SELECT COUNT(*) FROM (")
@@ -123,7 +121,7 @@ def test_number_casts_of_json_values_cannot_crash_the_query() -> None:
         "BETWEEN 6.5 AND 7.5) AND EXISTS (SELECT 1 FROM bids_participants p WHERE "
         "p.dataset_id = d.id AND (p.extra->>'bmi')::numeric > 30) GROUP BY d.id"
     )
-    sql = SERVICE.rewrite_generated_sql(raw_sql, "7 Tesla datasets").sql
+    sql = SERVICE.rewrite_generated_sql(raw_sql).sql
     assert sql.count("CASE WHEN") == 2
     assert "~ '^[[:space:]]*[-+]?" in sql
     assert "THEN CAST((bo.other_entities ->> 'MagneticFieldStrength') AS DOUBLE PRECISION) END" in sql
@@ -142,7 +140,7 @@ def test_already_guarded_and_non_number_casts_are_left_alone() -> None:
         "THEN (bo.other_entities->>'EchoTime')::float > 0.03 ELSE FALSE END "
         "AND (bo.other_entities->>'Manufacturer')::text = 'Siemens') GROUP BY d.id"
     )
-    sql = SERVICE.rewrite_generated_sql(guarded, "q").sql
+    sql = SERVICE.rewrite_generated_sql(guarded).sql
     assert sql.count("CASE WHEN") == 1
 
 
@@ -157,7 +155,6 @@ def test_every_page_ends_its_order_with_the_dataset_id() -> None:
     base_sql = SERVICE.rewrite_generated_sql(
         "SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id "
         "AND o.subject IS NOT NULL WHERE d.license = 'CC0' GROUP BY d.id",
-        "CC0 datasets",
     ).sql
     ranked, _ = build_page_sql(
         base_sql,
@@ -177,7 +174,6 @@ def test_a_requested_order_is_kept_on_the_page() -> None:
     base_sql = SERVICE.rewrite_generated_sql(
         "SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id "
         "AND o.subject IS NOT NULL GROUP BY d.id ORDER BY d.size_bytes DESC LIMIT 10",
-        "the ten largest datasets",
     ).sql
     page_sql, _ = build_page_sql(base_sql, [], False, 20, 0)
     assert "ORDER BY" not in _outer_order(page_sql)
@@ -195,7 +191,7 @@ def test_the_scanner_model_is_read_under_both_sidecar_keys(key: str) -> None:
     ManufacturerModelName: whichever the model writes, both are searched."""
     raw_sql = ("SELECT d.id FROM bids_datasets d WHERE EXISTS (SELECT 1 FROM bids_objects bo "
                f"WHERE bo.dataset_id = d.id AND bo.other_entities->>'{key}' ILIKE '%Prisma%')")
-    sql = SERVICE.rewrite_generated_sql(raw_sql, "Prisma scanner").sql
+    sql = SERVICE.rewrite_generated_sql(raw_sql).sql
     assert f"{_UNIFIED} ILIKE '%Prisma%'" in sql
     assert sql.count("ModelName") == 2
 
@@ -238,14 +234,9 @@ def test_vocab_miss_naming_a_pipeline_is_not_added_next_to_its_derivatives_looku
         "AND dv.pipeline IN ('mriqc'))\n"
         "GROUP BY d.id"
     )
-    augmented_question = (
-        "[VOCABULARY MISS — these terms are not in the known concept vocabulary: "
-        "scan: 'MRIQC derivatives'. Do NOT filter bids_participants.diagnosis or "
-        "bids_objects.task/datatype/suffix for these terms — those columns store canonical "
-        "codes, not free text. For free-text search use: text_match('mriqc derivatives', 'loose')]"
-    )
+    filters = lines(missed(("scan", "MRIQC derivatives", "text_match('mriqc derivatives', 'loose')")))
 
-    rewritten = SERVICE.rewrite_generated_sql(raw_sql, augmented_question)
+    rewritten = SERVICE.rewrite_generated_sql(raw_sql, filters)
 
     assert "dv.pipeline IN ('mriqc')" in rewritten.sql
     assert "to_tsquery" not in rewritten.sql.lower()
@@ -262,9 +253,9 @@ def test_a_vocab_miss_term_with_other_words_is_one_search(copied) -> None:
               "ON o.dataset_id = d.id AND o.subject IS NOT NULL "
               "WHERE EXISTS (SELECT 1 FROM bids_derivatives dv WHERE dv.dataset_id = d.id "
               "AND dv.pipeline IN ('mriqc'))" + copied + " GROUP BY d.id")
-    augmented = ("[VOCABULARY MISS — these terms are not in the known concept vocabulary: "
-                 "scan: 'MRIQC derivatives', 'vestibular'. Do NOT filter. For free-text search use: "
-                 + hint_mriqc + " AND (text_match('vestibular', 'loose') OR text_match('caloric', 'also'))]")
+    augmented = lines(missed(
+        ("scan", "MRIQC derivatives", hint_mriqc),
+        ("scan", "vestibular", "(text_match('vestibular', 'loose') OR text_match('caloric', 'also'))")))
     rewritten = SERVICE.rewrite_generated_sql(lookup, augmented).sql.lower()
     assert "outputs" not in rewritten          # the pipeline is looked up: no text for it
     assert "vestibular" in rewritten           # copied, or added with its other words
@@ -276,12 +267,8 @@ def test_vocab_miss_naming_a_pipeline_is_added_without_a_derivatives_lookup() ->
         "SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o "
         "ON o.dataset_id = d.id AND o.subject IS NOT NULL GROUP BY d.id"
     )
-    augmented_question = (
-        "[VOCABULARY MISS — these terms are not in the known concept vocabulary: "
-        "scan: 'MRIQC derivatives'. Do NOT filter. For free-text search use: "
-        "text_match('mriqc derivatives', 'loose')]"
-    )
+    filters = lines(missed(("scan", "MRIQC derivatives", "text_match('mriqc derivatives', 'loose')")))
 
-    rewritten = SERVICE.rewrite_generated_sql(raw_sql, augmented_question)
+    rewritten = SERVICE.rewrite_generated_sql(raw_sql, filters)
 
     assert "to_tsquery('bidseye_english', 'mriqc" in rewritten.sql.lower()

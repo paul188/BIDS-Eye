@@ -43,7 +43,7 @@ How the pieces add up (the bigger two live in services/uncertain/conditions.py):
 
 Who uses this package:
 
-  - results/display/match_reasons.py, to explain on a card why a result
+  - search_pipeline/present/match_reasons.py, to explain on a card why a result
     matched (one ConfirmedEvidence per OR branch)
   - services/uncertain/, to decide how close a non-matching dataset comes
 """
