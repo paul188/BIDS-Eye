@@ -56,7 +56,7 @@ class OpenSearch:
     rerank: Optional[RerankOrder] = None
     self_corrected: bool = False
     total: Optional[int] = None
-    # The query before the uncertain tier (services/results/display/chips.py reads its
+    # The query before the uncertain tier (search_pipeline/present/chips.py reads its
     # conditions as chips); None when chips cannot be offered.
     filter_sql: Optional[str] = None
     # The query without its free-text-only conditions; used once when the full

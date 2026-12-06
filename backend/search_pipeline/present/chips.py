@@ -1,5 +1,5 @@
 """
-services/results/display/chips.py
+search_pipeline/present/chips.py
 ---------------------------------
 Describe the conditions of a generated query as filter chips, for display
 only: nothing here changes what a search finds.
@@ -36,7 +36,7 @@ from sqlglot import exp
 from contracts.results import ChipKind, QueryFilterSchema as Chip
 from services import asked, sql_tree
 from services.fulltext.text_search import Clause, read_clauses
-from services.results.display.values import (
+from search_pipeline.present.values import (
     Age, Codes, Cohort, Counted, Listed, Measured, Ordering, OtherThan, Phrases, Plain, Size,
     Value, PHRASES_SHOWN, capitalised, words_of,
 )
@@ -344,7 +344,7 @@ def where_conditions(
 ) -> Tuple[Optional[str], List[Tuple[Chip, Clause]]]:
     """The dataset alias and each top-level WHERE condition with its chip.
 
-    For services/results/display/match_reasons.py, which evaluates a condition's
+    For search_pipeline/present/match_reasons.py, which evaluates a condition's
     branches per dataset. HAVING conditions (counts) are left out: the card
     shows the counts themselves. (None, []) when the SQL cannot be read.
     """

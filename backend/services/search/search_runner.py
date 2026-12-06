@@ -9,7 +9,7 @@ repaired once by the model (or replaced by FALLBACK_SQL), and a query that
 finds fewer than MIN_RESULTS datasets is re-run without its free-text-only
 conditions. The first page also asks the re-ranker once. Every page then
 applies ordering and LIMIT/OFFSET (services/results/page_sql.build_page_sql) and
-builds the result cards (services/results/display/: dataset_cards.py, readme_snippets.py).
+builds the result cards (search_pipeline/present/: dataset_cards.py, readme_snippets.py).
 Changes to the query are written back to the query cache, so later pages
 reuse them.
 """
@@ -26,7 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from contracts.rerank import RerankOrder
 from contracts.results import ChipKind, DatasetSchema
-from services.results.display import chips, dataset_cards, highlights, match_reasons, readme_snippets
+from search_pipeline.present import chips, dataset_cards, highlights, match_reasons, readme_snippets
 from services import query_guard
 from services.switches import Switch
 from services.stores.open_searches import MAX_RELAXED_RESULTS, MIN_RESULTS, OpenSearch, open_search_store

@@ -139,7 +139,7 @@ def test_uncertain_tier_keeps_readme_mentions_as_probable() -> None:
 def test_filter_chips_say_age_and_species() -> None:
     pytest.importorskip("sqlglot")
     from criteria import species_condition
-    from services.results.display.chips import describe
+    from search_pipeline.present.chips import describe
 
     chips = [(c.field, c.label) for c in describe(_expanded(sql_of(age_condition(["children"]))))]
     assert ("Age", "under 18") in chips and ("Species", "human") in chips

@@ -1,5 +1,5 @@
 // Which words of a search to bold in a dataset's description, and the
-// pattern that finds them. Mirrors backend/services/results/display/highlights.py
+// pattern that finds them. Mirrors backend/search_pipeline/present/highlights.py
 // (highlight_terms), which does the same for README excerpts.
 import type { QueryFilter } from './api'
 

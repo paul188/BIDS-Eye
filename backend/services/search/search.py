@@ -22,7 +22,7 @@ from contracts.translation import TextToSQLResult
 from single_flight import SingleFlight
 from services.database_stats.database_stats import database_stats
 from services.stores import query_log, saved_sql
-from services.results.display import chips, result_page
+from search_pipeline.present import chips, result_page
 from services.search import search_runner
 from services.stores.open_searches import OpenSearch, open_search_store
 from services.translate import optional_columns

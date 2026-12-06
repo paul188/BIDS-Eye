@@ -14,7 +14,7 @@ checks the order in CI.
 | compile | `AugmentedQueryPlan` | `TextToSQLResult` (`contracts/translation.py`), with its `RankQuery` (`contracts/rank_query.py`) | `services/translate`, `services/uncertain` |
 | retrieve | `TextToSQLResult` | `OpenSearch` (`services/stores/open_searches.py`) | `services/search`, `services/stores`, `services/query_guard.py` |
 | rank, rerank | `OpenSearch` | `RerankOrder` (`contracts/rerank.py`), kept in `OpenSearch.rerank` | `services/results/rankers.py`, `services/results/page_sql.py`, `services/results/rerank.py`, `services/evidence` |
-| present | rows | `QueryResponse`, `DatasetSchema` (`contracts/results.py`) | `services/results/display`, `routers` |
+| present | rows | `QueryResponse`, `DatasetSchema` (`contracts/results.py`) | `search_pipeline/present`, `routers` |
 
 Underneath every stage, imported by any of them: `contracts/`,
 `services/schema`, `services/sources`, `services/fulltext`,
@@ -23,10 +23,15 @@ Underneath every stage, imported by any of them: `contracts/`,
 
 Rules (`backend/pyproject.toml`, `[tool.importlinter]`):
 
-- `services/` never imports `routers/`. A model a service builds goes into `contracts/`.
+- `services/` and `search_pipeline/` never import `routers/`. A model a service builds goes into `contracts/`.
 - `contracts/` imports nothing of `services/`, `routers/` or `preprocess/`.
-- In the order routers → search → stores → results → translate → preprocess →
-  uncertain → evidence → contracts, a package imports only packages after it.
+- In the order routers → search → stores → present → results → translate →
+  preprocess → uncertain → evidence → contracts, a package imports only packages after it.
+
+Stage folders: each stage moves to `backend/search_pipeline/<stage>/`, its
+tests to `backend/tests/search_pipeline/<stage>/`, one stage per PR. Moved:
+present. To move: rerank, rank, retrieve, compile, then understand and resolve
+(`llm/preprocess`, installed on its own).
 
 ## Data (offline, after each crawl)
 

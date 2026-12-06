@@ -14,8 +14,8 @@ from bidsschematools import schema
 
 from preprocess import FilterKind, Filters, MetadataFilter, PlanAnswer, ScanRequirement
 from preprocess.prompt import _SYSTEM_PROMPT
-from services.results.display.chips import describe
-from services.results.display.values import Measured
+from search_pipeline.present.chips import describe
+from search_pipeline.present.values import Measured
 from services.schema import sidecar_fields
 from services.schema.value_types import SidecarValue
 from services.sql_tree import Bounds

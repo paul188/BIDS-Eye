@@ -67,19 +67,19 @@ omit = ["tests/*", ".venv/*", "*/tests/*"]
 # The order of the search stages (STAGES.md), checked by `lint-imports` (CI).
 # A stage imports only the stages below it and contracts/.
 [tool.importlinter]
-root_packages = ["routers", "services", "contracts", "preprocess"]
+root_packages = ["routers", "services", "search_pipeline", "contracts", "preprocess"]
 
 [[tool.importlinter.contracts]]
 name = "Services do not import the HTTP layer"
 type = "forbidden"
-source_modules = ["services"]
+source_modules = ["services", "search_pipeline"]
 forbidden_modules = ["routers"]
 
 [[tool.importlinter.contracts]]
 name = "Contracts import no stage"
 type = "forbidden"
 source_modules = ["contracts"]
-forbidden_modules = ["routers", "preprocess", "services"]
+forbidden_modules = ["routers", "preprocess", "services", "search_pipeline"]
 
 [[tool.importlinter.contracts]]
 name = "Search stages import only the stages below them"
@@ -88,6 +88,7 @@ layers = [
     "routers",
     "services.search",
     "services.stores",
+    "search_pipeline.present",
     "services.results",
     "services.translate",
     "preprocess",

@@ -1,8 +1,8 @@
 """
-services/results/display/highlights.py
+search_pipeline/present/highlights.py
 --------------------------------------
 The words a search marks in a dataset's README, read from its chips
-(services/results/display/chips.py). frontend/src/highlight.ts mirrors them.
+(search_pipeline/present/chips.py). frontend/src/highlight.ts mirrors them.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from services import sql_tree
 from services.fulltext.text_search import Clause, read_clauses
 from contracts.results import ChipKind
 from services import asked
-from services.results.display.chips import describe
+from search_pipeline.present.chips import describe
 from services.schema.value_types import FIELD_STRENGTH
 from services.uncertain.fields.scanner.patterns import field_strength_regex
 

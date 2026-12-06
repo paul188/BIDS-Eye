@@ -1,5 +1,5 @@
 """
-services/results/display/result_page.py
+search_pipeline/present/result_page.py
 ---------------------------------------
 The API's answer for one page of a search.
 """

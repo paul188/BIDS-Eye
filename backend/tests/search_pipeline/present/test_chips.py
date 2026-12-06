@@ -1,4 +1,4 @@
-"""Filter chips and README highlights read from generated SQL (services/results/display/)."""
+"""Filter chips and README highlights read from generated SQL (search_pipeline/present/)."""
 
 from __future__ import annotations
 
@@ -8,8 +8,8 @@ from uuid import UUID
 
 import pytest
 
-from services.results.display import highlights
-from services.results.display.chips import describe
+from search_pipeline.present import highlights
+from search_pipeline.present.chips import describe
 from services.translate.sql_rewriter import FALLBACK_SQL
 from tests.filter_helpers import sql_of  # noqa: E402
 
@@ -253,7 +253,7 @@ def test_phrase_digits_pair_but_never_stand_alone():
 
 
 def test_attach_snippets_marks_field_strengths():
-    from services.results.display import readme_snippets
+    from search_pipeline.present import readme_snippets
 
     # ts_headline marked the Postgres words; the pattern decides: "1.5 mm" is no strength.
     session = _SnippetSession([
@@ -267,7 +267,7 @@ def test_attach_snippets_marks_field_strengths():
 
 
 def test_keep_justified_marks_drops_pair_words_alone():
-    from services.results.display.readme_snippets import keep_justified_marks
+    from search_pipeline.present.readme_snippets import keep_justified_marks
     terms = [("structural", "mri"), ("MRI",), ("MS",)]
     lexemes = {"structural": {"structur"}, "mri": {"mri"}, "ms": {"ms"}}
     headline = ("Brain Imaging Data ⟦Structure⟧ format; ⟦structural⟧ ⟦MRI⟧ "
@@ -284,7 +284,7 @@ def test_keep_justified_marks_drops_pair_words_alone():
 
 
 def test_clean_snippet_strips_markdown():
-    from services.results.display import readme_snippets
+    from search_pipeline.present import readme_snippets
 
     raw = ("# Dataset ⟦Parkinson⟧ study\n![logo](img.png) See [the paper](https://doi.org/x) "
            "and https://openneuro.org.\n| col | col |\n**Bold** text with sub_01 and __init__")
@@ -318,7 +318,7 @@ def _dataset(n: int):
 
 
 def test_attach_snippets_marks_matches_and_falls_back_to_the_start():
-    from services.results.display import readme_snippets
+    from search_pipeline.present import readme_snippets
 
     long_start = "Plain README start. " * 30
     session = _SnippetSession([

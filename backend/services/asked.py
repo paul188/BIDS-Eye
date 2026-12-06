@@ -3,7 +3,7 @@ services/asked.py
 -----------------
 What the conditions of a generated query ask for, read from the SQL that
 runs: the age range, the sex, the counts, the species, the searched
-phrases. Facts only, no wording: the chips (services/results/display/chips.py),
+phrases. Facts only, no wording: the chips (search_pipeline/present/chips.py),
 the highlights and the uncertain tier say them in their own words.
 
 Built on the general readers: services/sql_tree.py (compared values and

@@ -65,7 +65,7 @@ class DatasetSchema(BaseModel):
     linked_paper: Optional[LinkedPaperSchema] = None
     # Why the dataset matched: for each filter that can match in several
     # ways, the ways that hold ("Age: 12 of 40 participants aged 4–23
-    # months"). services/results/display/match_reasons.py.
+    # months"). search_pipeline/present/match_reasons.py.
     match_reasons: List[str] = []
 
 
@@ -105,7 +105,7 @@ _KIND_NAMES = {
 
 
 class QueryFilterSchema(BaseModel):
-    """One condition of the query, shown as a chip (services/results/display/chips.py)."""
+    """One condition of the query, shown as a chip (search_pipeline/present/chips.py)."""
     # Position in the query: "w0" WHERE, "h0" HAVING, "o0" ORDER BY, "w0n" a
     # topic's excluded meanings.
     id: str

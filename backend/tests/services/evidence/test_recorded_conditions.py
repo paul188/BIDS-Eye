@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 from services.evidence.branches import confirming_evidence
-from services.results.display.chips import where_conditions
+from search_pipeline.present.chips import where_conditions
 
 RECORDED = json.loads((Path(__file__).resolve().parents[2] / "data" / "recorded_conditions.json").read_text(encoding="utf-8"))
 

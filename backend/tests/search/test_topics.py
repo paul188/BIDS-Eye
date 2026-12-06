@@ -14,7 +14,7 @@ sqlglot = pytest.importorskip("sqlglot")
 
 import preprocess as pp  # noqa: E402
 import senses  # noqa: E402
-from services.results.display.chips import describe  # noqa: E402
+from search_pipeline.present.chips import describe  # noqa: E402
 from services.fulltext import text_search, tsquery, word_frequencies  # noqa: E402
 from services import sql_tree  # noqa: E402
 from services.fulltext.text_search import Clause  # noqa: E402

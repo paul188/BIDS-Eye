@@ -18,8 +18,8 @@ import preprocess as pp
 import stem_collisions
 from config.settings import settings_obj
 from contracts import rank_query
-from services.results.display import highlights
-from services.results.display.chips import describe
+from search_pipeline.present import highlights
+from search_pipeline.present.chips import describe
 from services.database_stats.database_stats import database_stats
 from tests.helpers import full_coverage
 from services.fulltext import ranking, text_search as ts, tsquery, vectors, word_frequencies
@@ -355,7 +355,7 @@ def test_paper_evidence_needs_the_word_forms_in_the_paper(exact) -> None:
 # ── README excerpts ───────────────────────────────────────────────────────────
 
 def test_marks_of_exact_words_must_be_the_word_as_written() -> None:
-    from services.results.display.readme_snippets import keep_justified_marks
+    from search_pipeline.present.readme_snippets import keep_justified_marks
     headline = "⟦Age⟧ range 60-80; healthy ⟦ageing⟧ and ⟦Aging⟧'s effects, ⟦aged⟧ adults"
     marks = ["age", "age", "age", "age"]
     terms = [("ageing",), ("aging",)]
@@ -385,7 +385,7 @@ class _Session:
 
 
 def test_the_excerpt_is_the_passage_with_the_exact_word(exact) -> None:
-    from services.results.display import readme_snippets
+    from search_pipeline.present import readme_snippets
     from routers.schemas import DatasetSchema
 
     datasets = [DatasetSchema(id=UUID(int=n), name=f"ds{n}", dataset_type="raw",
