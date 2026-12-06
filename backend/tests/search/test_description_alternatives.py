@@ -78,7 +78,7 @@ def test_without_a_description_search_nothing_is_added() -> None:
     plan = _plan(description_alternatives=["post-mortem"])
     checked = pp.check_plan(plan, _counts({}))
     assert checked.description_alternatives == []
-    assert "post-mortem" not in pp.augment_with_rag(checked, {}).augmented_question
+    assert "post-mortem" not in pp.augment_with_rag(checked).augmented_question
 
 
 def test_without_counts_alternatives_are_kept_unchecked() -> None:
@@ -95,7 +95,7 @@ CONDITION = ("(text_match('dead people') OR "
 def test_filter_line_adds_the_alternatives_to_the_users_words() -> None:
     plan = _plan(description_search="dead people",
                  description_alternatives=["post-mortem", "ex vivo", "deceased"])
-    question = pp.augment_with_rag(plan, {}).augmented_question
+    question = pp.augment_with_rag(plan).augmented_question
     assert f"dataset text: {CONDITION}" in question
 
 
@@ -103,10 +103,10 @@ def test_words_no_dataset_says_stay_a_filter_when_they_have_alternatives(monkeyp
     monkeypatch.setattr(pp.augment, "_matches_too_few", lambda text: True)
     plan = _plan(description_search="dead people",
                  description_alternatives=["post-mortem", "ex vivo", "deceased"])
-    assert f"dataset text: {CONDITION}" in pp.augment_with_rag(plan, {}).augmented_question
+    assert f"dataset text: {CONDITION}" in pp.augment_with_rag(plan).augmented_question
     # Without alternatives such words are not searched next to another filter, as before.
-    alone = pp.augment_with_rag(_plan(description_search="dead people", name_search="brain"),
-                                {}).augmented_question
+    alone = pp.augment_with_rag(
+        _plan(description_search="dead people", name_search="brain")).augmented_question
     assert "dataset text:" not in alone and "not searchable" in alone
 
 
@@ -114,7 +114,7 @@ def test_words_no_dataset_says_stay_when_they_are_the_whole_question(monkeypatch
     # "bonn" (2026-11-18) answered with all 1,721 datasets: its only condition
     # was dropped as matching too few, which left no condition at all.
     monkeypatch.setattr(pp.augment, "_matches_too_few", lambda text: True)
-    question = pp.augment_with_rag(_plan(description_search="Bonn"), {}).augmented_question
+    question = pp.augment_with_rag(_plan(description_search="Bonn")).augmented_question
     assert "dataset text: text_match('bonn')" in question and "not searchable" not in question
 
 
@@ -159,7 +159,7 @@ def test_rewriter_restores_alternatives_the_model_left_out() -> None:
 
 def _question(monkeypatch, **fields) -> str:
     monkeypatch.setattr(pp.augment, "_matches_too_few", lambda text: True)
-    return pp.augment_with_rag(_plan(**fields), {}).augmented_question
+    return pp.augment_with_rag(_plan(**fields)).augmented_question
 
 
 def test_words_that_are_the_whole_question_are_searched_even_when_rare(monkeypatch) -> None:

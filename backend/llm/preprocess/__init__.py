@@ -66,6 +66,7 @@ from .plan import (  # noqa: F401
     PlanAnswer,
     RAGField,
     RAGRequest,
+    RagResults,
     ResolvedTerms,
     ResolvedTopic,
     ScanRequirement,

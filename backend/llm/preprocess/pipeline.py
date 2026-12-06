@@ -8,7 +8,7 @@ from typing import Any, Collection, Dict, List, Tuple, TypeVar
 import reference_vocabulary as _reference_vocabulary
 
 from . import service_layer_imports as _services
-from .plan import AugmentedQueryPlan, ParticipantAttribute, ParticipantGroup, PlanAnswer, RAGField, ScanRequirement
+from .plan import AugmentedQueryPlan, ParticipantAttribute, ParticipantGroup, PlanAnswer, RAGField, RagResults, ScanRequirement
 from .initial_plan import create_query_plan
 from .query_string_processing import StemCollisions
 from .rag import build_rag_requests
@@ -173,7 +173,7 @@ def run_pipeline(
 
     if retriever is None:
         return finished(augment_with_rag(
-            checked, {}, available_columns=available_columns, topics=topics))
+            checked, available_columns=available_columns, topics=topics))
 
     rag_requests = build_rag_requests(checked)
     rag_results: Dict[str, Dict[str, List[str]]] = {}
@@ -297,8 +297,7 @@ def run_pipeline(
             if missed:
                 unresolved[req.field.value] = missed
 
-    return finished(augment_with_rag(
-        checked, rag_results, unresolved_terms=unresolved,
-        db_miss_terms=db_miss_terms, scores=rag_scores,
-        available_columns=available_columns, topics=topics,
-    ))
+    rag = RagResults(codes=rag_results, scores=rag_scores, unresolved=unresolved,
+                     db_misses=db_miss_terms)
+    return finished(augment_with_rag(checked, rag, available_columns=available_columns,
+                                     topics=topics))

@@ -27,7 +27,7 @@ from .fields import ALL_FIELDS, DIAGNOSES, OWN_LINE_RAG_FIELDS, SCANS, SEARCH_FI
 from .fields.scans import SCAN_FIELD_NAMES as _SCAN_FIELD_NAMES
 from .fields.base import term_key as _term_key
 from .cohorts import counted_cohort, counts_person_criteria, sex_of
-from .plan import AugmentedQueryPlan, CheckedPlan, ParticipantAttribute, PlanAnswer, RAGField, ResolvedTerms, ResolvedTopic, ScoredFilter
+from .plan import AugmentedQueryPlan, CheckedPlan, ParticipantAttribute, PlanAnswer, RAGField, RagResults, ResolvedTerms, ResolvedTopic, ScoredFilter
 from .rag import _HEALTHY_WORDS, _build_scored_filters, is_healthy_term, _participant_conditions
 from .sql_writer import SqlWriter
 
@@ -38,38 +38,27 @@ _OWN_LINE_FIELD_NAMES = frozenset(f.value for f in OWN_LINE_RAG_FIELDS)
 
 def augment_with_rag(
     plan: CheckedPlan,
-    rag_results: Dict[str, Dict[str, List[str]]],
-    unresolved_terms: Optional[Dict[str, List[str]]] = None,
-    db_miss_terms: Optional[Dict[str, List[str]]] = None,
-    scores: Optional[Dict[str, Dict[str, float]]] = None,
+    rag: Optional[RagResults] = None,
     available_columns: Collection[str] = (),
     topics: Optional[List[ResolvedTopic]] = None,
 ) -> AugmentedQueryPlan:
     """
-    Combine a CheckedPlan with RAG results to produce an AugmentedQueryPlan.
+    Combine a CheckedPlan with RAG results to produce an AugmentedQueryPlan,
+    ready for the SQL generation LLM.
 
-    Parameters
-    ----------
-    plan             : output of check_plan()
-    rag_results      : {field: {term: [canonical_code, ...]}}
-                       e.g. {"diagnosis": {"schizophrenia": ["schizophrenia_spectrum"]},
-                              "datatype":  {"fMRI": ["func"]},
-                              "suffix":    {"fMRI": ["bold"]}}
-    unresolved_terms : {field: [term, ...]} for terms that RAG could not map.
-                       These are surfaced as an anti-ILIKE warning in the augmented
-                       question so the SQL model does not fall back to broken text
-                       searches on canonical-code columns.
-    db_miss_terms    : {field: [code, ...]} for codes that resolved in the YAML
-                       vocabulary but have zero rows in the live database.  These
-                       are emitted as a DB_MISS warning so the SQL model omits
-                       those filters rather than generating always-false EXISTS.
-
-    Returns
-    -------
-    AugmentedQueryPlan  ready to pass to the SQL generation LLM
+    *rag* (RagResults; none without a retriever):
+      codes      e.g. {"diagnosis": {"schizophrenia": ["schizophrenia_spectrum"]},
+                       "datatype": {"fMRI": ["func"]}, "suffix": {"fMRI": ["bold"]}}
+      unresolved terms no code was found for: a warning in the augmented
+                 question, so the SQL model does not fall back to text
+                 searches on canonical-code columns.
+      db_misses  codes the vocabulary has but no dataset: a DB_MISS warning,
+                 so the SQL model omits those filters rather than writing an
+                 always-false EXISTS.
     """
+    rag = rag or RagResults()
     resolved: List[ResolvedTerms] = []
-    for field_str, term_map in rag_results.items():
+    for field_str, term_map in rag.codes.items():
         try:
             field = RAGField(field_str)
         except ValueError:
@@ -84,8 +73,8 @@ def augment_with_rag(
     scored_filters = _build_scored_filters(
         {field: {term: codes for term, codes in term_map.items()
                  if field not in _SCAN_FIELD_NAMES or _term_key(term) not in excluded_scans}
-         for field, term_map in rag_results.items()},
-        scores or {})
+         for field, term_map in rag.codes.items()},
+        rag.scores)
     seen = {(f.field, f.code) for f in scored_filters}
     for topic in topics:
         for code in topic.codes:
@@ -95,7 +84,7 @@ def augment_with_rag(
                     ScoredFilter(field="task", code=code, score=topic.scores.get(code, 1.0)))
 
     question = _build_augmented_question(
-        plan, resolved, unresolved_terms, db_miss_terms, available_columns, topics)
+        plan, resolved, rag.unresolved, rag.db_misses, available_columns, topics)
     return AugmentedQueryPlan(
         plan=plan,
         resolved=resolved,
