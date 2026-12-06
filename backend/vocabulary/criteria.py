@@ -131,11 +131,26 @@ _SYNONYMS = {
     "nonhuman_primate": "primate", "non-human primate": "primate", "nhp": "primate",
     "primates": "primate", "marmoset": "primate", "baboon": "primate", "rhesus": "primate",
     "pigs": "pig", "swine": "pig", "dogs": "dog", "canine": "dog", "cats": "cat",
+    "capuchin": "primate", "capuchins": "primate", "cynomolgus": "primate",
     "bats": "bat", "birds": "bird", "pigeon": "bird", "songbird": "bird",
+    "finch": "bird", "finches": "bird", "zebra finch": "bird", "zebra finches": "bird",
     "animal": ANY_ANIMAL, "animals": ANY_ANIMAL, "non-human": ANY_ANIMAL,
     "nonhuman": ANY_ANIMAL, "any animal": ANY_ANIMAL,
     "humans": HUMAN, "homo sapiens": HUMAN,
 }
+
+
+def species_words() -> frozenset:
+    """Every word or phrase that names a species code, lowercase, "-" as a space.
+
+    Each single word also with a plural "s" ("baboons"). A text made only of
+    these says no more than the species filter does.
+    """
+    words = {HUMAN, ANY_ANIMAL.replace("_", " ")} | set(_ANY_ANIMAL_WORDS)
+    for group in SPECIES_GROUPS.values():
+        words |= {group.code, *group.words}
+    words |= {key.replace("_", " ").replace("-", " ") for key in _SYNONYMS}
+    return frozenset(words | {w + "s" for w in words if " " not in w and not w.endswith("s")})
 
 
 def normalise_species(values: Iterable[str]) -> List[str]:
