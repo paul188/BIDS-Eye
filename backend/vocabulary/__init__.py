@@ -2,7 +2,7 @@
 
     concepts/     the concept vocabulary (value_mappings.yaml, reference and
                   Cognitive Atlas lists) and what is read from it: codes,
-                  display names, shorthands, senses, related terms
+                  display names, shorthands, senses, related terms, file formats
     lookup/       a question's words resolved to stored values: the metadata
                   retriever, institutions, places
     words/        fixed word lists of a request: filler, describing words,

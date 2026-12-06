@@ -69743,6 +69743,652 @@ datatype:
     codes:
     - mrs
     count: 1156
+# The formats a dataset's files are stored in. A request names them by
+# extension (".bvec", "edf"), by format ("EEGLAB", "BrainVision") or by what
+# the files hold ("b-vectors", "gradient table").
+#   extensions  bids_objects.extension values of the format, lower case; the
+#               catalogue compares them without case (".EDF" files exist)
+#   datatypes   the datatype entries whose files use the format (one
+#               format, several modalities: EDF holds EEG and iEEG); left out
+#               for container formats any modality uses (NIfTI, TSV, JSON)
+# Shares measured on production 2026-12-06 (share of the format's files per
+# datatype, datasets with such files) are noted where they decide a link.
+file_format:
+  electrophysiology_formats:
+    label: electrophysiology file formats
+    is_group: true
+    broader: []
+    synonyms:
+    - term: EEG file formats
+      type: 4
+    - term: raw electrophysiology files
+      type: 1
+  european_data_format:
+    label: European Data Format (EDF)
+    short_label: EDF
+    standard_code: european_data_format
+    broader:
+    - electrophysiology_formats
+    # 121 datasets: EEG 56%, iEEG 27%, rest without datatype (ECG, EMG). Not
+    # every .edf is this format: EyeLink eye trackers write their own EDF
+    # (eyetrack/*_eyetrack.edf, ds002312; .EDF next to fMRI in 2 datasets).
+    # The filter should keep the files of `datatypes` only.
+    extensions:
+    - .edf
+    datatypes:
+    - electroencephalography
+    - intracranial_eeg
+    synonyms:
+    - term: EDF
+      type: 2
+    - term: EDF+
+      type: 4
+    - term: .edf
+      type: 1
+    - term: edf files
+      type: 1
+    - term: edf format
+      type: 1
+    - term: european data format files
+      type: 1
+  biosemi_data_format:
+    label: BioSemi Data Format (BDF)
+    short_label: BDF
+    standard_code: biosemi_data_format
+    broader:
+    - electrophysiology_formats
+    # 32 datasets, EEG 100%.
+    extensions:
+    - .bdf
+    datatypes:
+    - electroencephalography
+    synonyms:
+    - term: BDF
+      type: 2
+    - term: .bdf
+      type: 1
+    - term: bdf files
+      type: 1
+    - term: bdf format
+      type: 1
+    - term: BioSemi files
+      type: 1
+    - term: BDF+
+      type: 4
+  eeglab_format:
+    label: EEGLAB format (.set/.fdt)
+    short_label: EEGLAB
+    standard_code: eeglab_format
+    broader:
+    - electrophysiology_formats
+    # 215 datasets, EEG 99%; .fdt holds the data of a .set file.
+    extensions:
+    - .set
+    - .fdt
+    datatypes:
+    - electroencephalography
+    - intracranial_eeg
+    synonyms:
+    - term: EEGLAB
+      type: 1
+    - term: EEGLAB files
+      type: 1
+    - term: .set
+      type: 1
+    - term: .fdt
+      type: 1
+    - term: EEGLAB format
+      type: 1
+    - term: .set files
+      type: 1
+    - term: EEGLAB set files
+      type: 1
+    - term: set and fdt files
+      type: 1
+  brainvision_format:
+    label: BrainVision format (.vhdr/.vmrk/.eeg)
+    short_label: BrainVision
+    standard_code: brainvision_format
+    broader:
+    - electrophysiology_formats
+    # 178 datasets: EEG 94%, iEEG 6%. Filtered on the header and marker
+    # files: the data file's .eeg is also inside every CTF MEG folder (all 9
+    # datasets with .eeg and no .vhdr are CTF MEG, 2026-12-06).
+    extensions:
+    - .vhdr
+    - .vmrk
+    datatypes:
+    - electroencephalography
+    - intracranial_eeg
+    synonyms:
+    - term: BrainVision
+      type: 1
+    - term: Brain Vision
+      type: 1
+    - term: BrainVision Core Data Format
+      type: 1
+    - term: BrainVision files
+      type: 1
+    - term: .vhdr
+      type: 1
+    - term: vhdr files
+      type: 1
+    - term: .vmrk
+      type: 1
+    - term: .eeg
+      type: 1
+    - term: BrainVision format
+      type: 1
+    - term: Brain Products format
+      type: 1
+  multiscale_electrophysiology_format:
+    label: Multiscale Electrophysiology Format (MEF3)
+    short_label: MEF3
+    standard_code: multiscale_electrophysiology_format
+    broader:
+    - electrophysiology_formats
+    # 7 datasets, iEEG 100% (.mefd folders of .tdat/.tidx/.tmet files).
+    extensions:
+    - .tdat
+    - .tidx
+    - .tmet
+    datatypes:
+    - intracranial_eeg
+    synonyms:
+    - term: MEF3
+      type: 2
+    - term: MEF
+      type: 4
+    - term: .mefd
+      type: 1
+    - term: mef3 files
+      type: 1
+    - term: mef3 format
+      type: 1
+    - term: multiscale electrophysiology format
+      type: 1
+  neurodata_without_borders:
+    label: Neurodata Without Borders (NWB)
+    short_label: NWB
+    standard_code: neurodata_without_borders
+    broader:
+    - electrophysiology_formats
+    # 1 dataset (iEEG); BIDS allows NWB for iEEG.
+    extensions:
+    - .nwb
+    datatypes:
+    - intracranial_eeg
+    synonyms:
+    - term: NWB
+      type: 2
+    - term: .nwb
+      type: 1
+    - term: nwb files
+      type: 1
+    - term: nwb format
+      type: 1
+    - term: Neurodata Without Borders format
+      type: 1
+  meg_formats:
+    label: MEG file formats
+    is_group: true
+    broader:
+    - electrophysiology_formats
+    synonyms:
+    - term: raw MEG files
+      type: 1
+  neuromag_fif:
+    label: FIF format (Neuromag/Elekta/MEGIN)
+    short_label: FIF
+    standard_code: neuromag_fif
+    broader:
+    - meg_formats
+    # 50 datasets, MEG 100%.
+    extensions:
+    - .fif
+    datatypes:
+    - magnetoencephalography
+    synonyms:
+    - term: FIF
+      type: 2
+    - term: FIFF
+      type: 2
+    - term: .fif
+      type: 1
+    - term: fif files
+      type: 1
+    - term: fif format
+      type: 1
+    - term: Neuromag files
+      type: 1
+    - term: Elekta Neuromag
+      type: 5
+    - term: MEGIN
+      type: 5
+    - term: Elekta MEG
+      type: 5
+  ctf_meg_format:
+    label: CTF MEG format (.ds)
+    short_label: CTF
+    standard_code: ctf_meg_format
+    broader:
+    - meg_formats
+    # 22 datasets, MEG 100%. A CTF recording is a .ds folder; .meg4 holds the
+    # data (.1_meg4, .2_meg4 its continuation files), .res4 the resources.
+    # The folder's other files (.hc, .infods, .acq, .mrk ...) are left out:
+    # .acq is also a BIOPAC physiology file, .mrk a KIT marker file.
+    extensions:
+    - .meg4
+    - .1_meg4
+    - .2_meg4
+    - .res4
+    datatypes:
+    - magnetoencephalography
+    synonyms:
+    - term: CTF
+      type: 2
+    - term: CTF MEG
+      type: 1
+    - term: .ds
+      type: 1
+    - term: .meg4
+      type: 1
+    - term: .res4
+      type: 1
+    - term: ctf files
+      type: 1
+    - term: ctf format
+      type: 1
+    - term: VSM MedTech
+      type: 0
+  kit_yokogawa_format:
+    label: KIT/Yokogawa MEG format (.con/.sqd)
+    short_label: KIT
+    standard_code: kit_yokogawa_format
+    broader:
+    - meg_formats
+    # 4 datasets with .con (MEG 89%); .sqd is the older KIT extension.
+    extensions:
+    - .con
+    - .sqd
+    datatypes:
+    - magnetoencephalography
+    synonyms:
+    # No bare "KIT": also the Karlsruhe Institute of Technology.
+    - term: KIT MEG
+      type: 1
+    - term: KIT files
+      type: 1
+    - term: KIT format
+      type: 1
+    - term: Yokogawa MEG
+      type: 1
+    - term: Yokogawa
+      type: 5
+    - term: Ricoh
+      type: 5
+    - term: .con
+      type: 1
+    - term: .sqd
+      type: 1
+  snirf_format:
+    label: Shared Near Infrared Spectroscopy Format (SNIRF)
+    short_label: SNIRF
+    standard_code: snirf_format
+    broader: []
+    # 30 datasets, fNIRS 100%.
+    extensions:
+    - .snirf
+    datatypes:
+    - fnirs
+    synonyms:
+    - term: SNIRF
+      type: 2
+    - term: .snirf
+      type: 1
+    - term: snirf files
+      type: 1
+    - term: snirf format
+      type: 1
+    - term: shared near infrared spectroscopy format
+      type: 1
+  diffusion_gradient_files:
+    label: diffusion gradient files (.bvec/.bval)
+    is_group: true
+    broader: []
+    synonyms:
+    - term: gradient table
+      type: 1
+    - term: diffusion gradient table
+      type: 1
+    - term: bvec and bval
+      type: 1
+    - term: bvecs and bvals
+      type: 1
+    - term: FSL gradient files
+      type: 1
+  diffusion_b_vectors:
+    label: diffusion b-vectors (.bvec)
+    short_label: bvec
+    standard_code: diffusion_b_vectors
+    broader:
+    - diffusion_gradient_files
+    # 169 datasets: diffusion MRI 100% of files (5 datasets keep them under a
+    # field map or without datatype). Names of what the files hold
+    # ("64 diffusion directions", "b-value 1000") are acquisition questions,
+    # not this file: they are not listed.
+    extensions:
+    - .bvec
+    datatypes:
+    - diffusion_mri
+    synonyms:
+    - term: bvec
+      type: 1
+    - term: bvecs
+      type: 1
+    - term: .bvec
+      type: 1
+    - term: bvec files
+      type: 1
+    - term: b-vector files
+      type: 1
+    - term: b vector files
+      type: 1
+  diffusion_b_values:
+    label: diffusion b-values (.bval)
+    short_label: bval
+    standard_code: diffusion_b_values
+    broader:
+    - diffusion_gradient_files
+    # 169 datasets, diffusion MRI 100% of files.
+    extensions:
+    - .bval
+    datatypes:
+    - diffusion_mri
+    synonyms:
+    - term: bval
+      type: 1
+    - term: bvals
+      type: 1
+    - term: .bval
+      type: 1
+    - term: bval files
+      type: 1
+    - term: b-value files
+      type: 1
+    - term: b value files
+      type: 1
+  nifti:
+    label: NIfTI images (.nii/.nii.gz)
+    short_label: NIfTI
+    is_group: true
+    broader: []
+    synonyms:
+    - term: NIfTI
+      type: 2
+    - term: nifti files
+      type: 1
+    - term: NIfTI-1
+      type: 1
+    - term: NIfTI-2
+      type: 4
+    - term: nii
+      type: 1
+    - term: nii files
+      type: 1
+    - term: nifti format
+      type: 1
+  nifti_compressed:
+    label: compressed NIfTI (.nii.gz)
+    short_label: .nii.gz
+    standard_code: nifti_compressed
+    broader:
+    - nifti
+    # 1,214 datasets, every MRI datatype.
+    extensions:
+    - .nii.gz
+    synonyms:
+    - term: .nii.gz
+      type: 1
+    - term: nii.gz
+      type: 1
+    - term: gzipped nifti
+      type: 1
+    - term: compressed nifti
+      type: 1
+  nifti_uncompressed:
+    label: uncompressed NIfTI (.nii)
+    short_label: .nii
+    standard_code: nifti_uncompressed
+    broader:
+    - nifti
+    # 188 datasets, every MRI datatype.
+    extensions:
+    - .nii
+    synonyms:
+    - term: .nii
+      type: 1
+    - term: uncompressed nifti
+      type: 1
+    - term: unzipped nifti
+      type: 1
+  gifti:
+    label: GIFTI surface files (.gii)
+    short_label: GIFTI
+    standard_code: gifti
+    broader: []
+    # Surface derivatives: .surf.gii 10, .shape.gii 8, .label.gii 3 datasets,
+    # anatomical MRI almost always.
+    extensions:
+    - .gii
+    - .surf.gii
+    - .shape.gii
+    - .label.gii
+    - .func.gii
+    datatypes:
+    - anatomical_mri
+    synonyms:
+    - term: GIFTI
+      type: 2
+    - term: .gii
+      type: 1
+    - term: gifti files
+      type: 1
+    - term: surface files
+      type: 5
+    - term: cortical surface files
+      type: 5
+  cifti:
+    label: CIFTI grayordinate files
+    short_label: CIFTI
+    standard_code: cifti
+    broader: []
+    # .dtseries.nii 8, .dscalar.nii 9, .dlabel.nii 3, .ptseries/.pscalar/.pconn
+    # 2 datasets each (HCP-style derivatives of fMRI and ASL).
+    extensions:
+    - .dtseries.nii
+    - .dscalar.nii
+    - .dlabel.nii
+    - .ptseries.nii
+    - .pscalar.nii
+    - .pconn.nii
+    - .dconn.nii
+    datatypes:
+    - functional_mri
+    - anatomical_mri
+    - perfusion_asl
+    synonyms:
+    - term: CIFTI
+      type: 2
+    - term: CIFTI-2
+      type: 1
+    - term: cifti files
+      type: 1
+    - term: grayordinates
+      type: 1
+    - term: dtseries
+      type: 4
+    - term: .dtseries.nii
+      type: 4
+    - term: dscalar
+      type: 4
+    - term: .dscalar.nii
+      type: 4
+    - term: dlabel
+      type: 4
+  tabular_text:
+    label: tab-separated tables (.tsv)
+    short_label: TSV
+    standard_code: tabular_text
+    broader: []
+    # 1,734 datasets; nearly every BIDS dataset has some (participants.tsv,
+    # events): as a filter it keeps almost every dataset.
+    extensions:
+    - .tsv
+    synonyms:
+    - term: TSV
+      type: 2
+    - term: .tsv
+      type: 1
+    - term: tsv files
+      type: 1
+    - term: tab-separated values
+      type: 1
+  tabular_text_compressed:
+    label: compressed tab-separated tables (.tsv.gz)
+    short_label: .tsv.gz
+    standard_code: tabular_text_compressed
+    broader: []
+    # 101 datasets: physiological and stimulus recordings next to any
+    # datatype (functional MRI 64%, behavioural 20%, EEG 12% of files).
+    extensions:
+    - .tsv.gz
+    synonyms:
+    - term: .tsv.gz
+      type: 1
+    - term: tsv.gz
+      type: 1
+    - term: gzipped tsv
+      type: 1
+    - term: compressed tsv
+      type: 1
+  json_sidecar:
+    label: JSON files (.json)
+    short_label: JSON
+    standard_code: json_sidecar
+    broader: []
+    # 1,906 datasets: nearly every dataset. "JSON sidecars with SliceTiming"
+    # asks for a sidecar field (sidecar_fields.yaml), not this file: no
+    # "sidecar" names here.
+    extensions:
+    - .json
+    synonyms:
+    - term: JSON
+      type: 2
+    - term: .json
+      type: 1
+    - term: json files
+      type: 1
+  matlab_file:
+    label: MATLAB data files (.mat)
+    short_label: MAT
+    standard_code: matlab_file
+    broader: []
+    # 36 datasets, mixed (none 55%, functional MRI 25%, anatomical 12%).
+    extensions:
+    - .mat
+    synonyms:
+    - term: .mat
+      type: 1
+    - term: mat files
+      type: 1
+    - term: MATLAB files
+      type: 1
+    - term: MATLAB data files
+      type: 1
+  hdf5_file:
+    label: HDF5 files (.h5)
+    short_label: HDF5
+    standard_code: hdf5_file
+    broader: []
+    # 12 datasets (.h5), 3 with .hf5.
+    extensions:
+    - .h5
+    - .hdf5
+    - .hf5
+    synonyms:
+    - term: HDF5
+      type: 2
+    - term: .h5
+      type: 1
+    - term: h5 files
+      type: 1
+    - term: hdf5 files
+      type: 1
+    - term: .hdf5
+      type: 1
+  dicom:
+    label: DICOM images
+    short_label: DICOM
+    standard_code: dicom
+    broader: []
+    # .IMA (Siemens DICOM) in 2 datasets, next to functional MRI; .dcm none
+    # yet. BIDS keeps DICOMs out of the raw data (sourcedata/).
+    extensions:
+    - .dcm
+    - .ima
+    synonyms:
+    - term: DICOM
+      type: 2
+    - term: dicom files
+      type: 1
+    - term: .dcm
+      type: 1
+    - term: .ima
+      type: 1
+    - term: IMA files
+      type: 1
+  video_file:
+    label: video files
+    standard_code: video_file
+    broader: []
+    # .mp4 3, .avi 2 datasets.
+    extensions:
+    - .mp4
+    - .avi
+    - .mov
+    - .mkv
+    # Most are stimulus files (no datatype, 100%). No bare "video" or
+    # "video recordings": "EEG while watching video" asks for a task or
+    # stimulus (task and stimulus sections), not for these files.
+    synonyms:
+    - term: video files
+      type: 1
+    - term: .mp4
+      type: 4
+    - term: mp4 files
+      type: 4
+    - term: .avi
+      type: 4
+  audio_file:
+    label: audio files
+    standard_code: audio_file
+    broader: []
+    # .wav 2 datasets.
+    extensions:
+    - .wav
+    - .mp3
+    - .flac
+    # No bare "audio": "audio narrative" is a stimulus or task.
+    synonyms:
+    - term: audio files
+      type: 1
+    - term: sound files
+      type: 1
+    - term: .wav
+      type: 4
+    - term: wav files
+      type: 4
 sidecar_fields:
   patient_position:
     label: patient position
