@@ -24,7 +24,7 @@ from criteria import normalise_age_groups as _normalise_age_groups, age_conditio
 from . import catalogue as _catalogue
 from .fields import ALL_FIELDS, DIAGNOSES, OWN_LINE_RAG_FIELDS, SCANS, SEARCH_FIELDS
 from .fields.scans import SCAN_FIELD_NAMES as _SCAN_FIELD_NAMES
-from .fields.base import term_key as _term_key
+from .fields.base import quoted as _quoted, term_key as _term_key
 from .cohorts import counted_cohort, counts_person_criteria, sex_of
 from .plan import AugmentedQueryPlan, CheckedPlan, ParticipantAttribute, PlanAnswer, RAGField, ResolvedTerms, ResolvedTopic, ScoredFilter
 from .rag import _HEALTHY_WORDS, _build_scored_filters, is_healthy_term, _participant_conditions
@@ -476,8 +476,7 @@ def _build_augmented_question(
     # Topics: the qualified subject as one condition (see _topic_condition).
     for topic in topics:
         if topic.condition:
-            label = (topic.topic.phrase or topic.topic.typed).replace('"', "").replace("'", "")
-            context_lines.append(f'  topic "{label}": {topic.condition}')
+            context_lines.append(f'  topic "{_quoted(topic.topic.phrase or topic.topic.typed)}": {topic.condition}')
 
     context_lines.extend(non_scan_lines)
 
@@ -581,7 +580,7 @@ def _build_augmented_question(
 
     # Dataset size limit — a plain condition on bids_datasets, no EXISTS needed.
     if size_conds:
-        context_lines.append("  dataset size: " + " AND ".join(size_conds))
+        context_lines.append(f"  dataset size: {sql.conjunction(size_conds)}")
 
     if publish_cond:
         context_lines.append(f"  publish date: {publish_cond}")

@@ -25,7 +25,7 @@ from text_terms import MODE_ALSO, MODE_LOOSE, MODE_SHORT
 
 from ..plan import PlanAnswer, RAGField, ResolvedTerms
 from ..sql_writer import SqlWriter
-from .base import term_key
+from .base import quoted, term_key
 
 log = logging.getLogger("preprocess")
 
@@ -182,7 +182,7 @@ class Scans:
         def add_scan_line(term: str, condition: str) -> None:
             index = any_of_index.get(term_key(term))
             if index is None:
-                lines.append(f'  scan "{term}": {condition}')
+                lines.append(f'  scan "{quoted(term)}": {condition}')
                 return
             held = any_of_conditions.setdefault(index, {})
             key = term_key(term)
@@ -225,11 +225,11 @@ class Scans:
                         break
             listed = [term for term in terms if term_key(term) in held]
             if len(listed) > 1:
-                names = ", ".join(f'"{term}"' for term in listed)
+                names = ", ".join(f'"{quoted(term)}"' for term in listed)
                 joined = sql.any_of(held[term_key(term)] for term in listed)
                 lines.append(f"  scan any of {names} (alternatives, one is enough): {joined}")
             elif listed:
-                lines.append(f'  scan "{listed[0]}": {held[term_key(listed[0])]}')
+                lines.append(f'  scan "{quoted(listed[0])}": {held[term_key(listed[0])]}')
         unresolved = {field: terms for field, terms in unresolved.items() if terms}
         return ScanLines(
             asked=lines,
@@ -346,7 +346,7 @@ class Scans:
                 found = [c for c in map(stated, group) if c]
                 if len(found) < len(group):
                     continue
-                names = ", ".join('"' + t.replace('"', "'") + '"' for t in group)
+                names = ", ".join(f'"{quoted(t)}"' for t in group)
                 label = "complete, only together" if len(group) > 1 else "complete"
                 lines.append(f"  not scan {names} ({label}): {sql.not_all_of(found)}")
         return list(dict.fromkeys(lines))

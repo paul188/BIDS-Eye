@@ -87,3 +87,26 @@ def test_columns_the_database_fills() -> None:
 def test_contains_is_none_without_a_value() -> None:
     assert sql.contains("d.name", "  ") is None
     assert sql.contains("d.name", "ds_00") == r"d.name ILIKE '%ds\_00%'"
+
+
+def test_ages_are_written_without_needless_decimals() -> None:
+    assert sql.compare("p2.age", ">=", 18.0) == "p2.age >= 18"
+    assert sql.compare("p2.age", "<", 0.5) == "p2.age < 0.5"
+
+
+def test_bare_joins_and_groups() -> None:
+    assert sql.conjunction(["a", None, "b"]) == "a AND b"
+    assert sql.disjunction(["a"]) == "a"
+    assert sql.group("a") == "(a)"
+    assert sql.conjunction([]) is None
+
+
+def test_null_and_inequality() -> None:
+    assert sql.is_null("p3.sex") == "p3.sex IS NULL"
+    assert sql.is_not_null("p2.age") == "p2.age IS NOT NULL"
+    assert sql.not_equal("p3.sex", "F") == "p3.sex <> 'F'"
+
+
+def test_participant_rows() -> None:
+    assert sql.any_participant("p2.age IS NOT NULL", "p2") == (
+        "EXISTS (SELECT 1 FROM bids_participants p2 WHERE p2.dataset_id = d.id AND p2.age IS NOT NULL)")

@@ -70,10 +70,23 @@ class SqlWriter:
         return f"{column} && {self.text_array(values)}"
 
     @staticmethod
-    def compare(column: str, operator: str, number: int) -> str:
+    def compare(column: str, operator: str, number: float) -> str:
+        """column <= 40; a whole number without decimals (40, not 40.0), others as given (0.5)."""
         if operator not in ("<", "<=", "=", ">=", ">"):
             raise ValueError(f"not a comparison: {operator!r}")
-        return f"{column} {operator} {int(number)}"
+        written = str(int(number)) if float(number).is_integer() else str(number)
+        return f"{column} {operator} {written}"
+
+    def not_equal(self, column: str, value: str) -> str:
+        return f"{column} <> {self.literal(value)}"
+
+    @staticmethod
+    def is_null(column: str) -> str:
+        return f"{column} IS NULL"
+
+    @staticmethod
+    def is_not_null(column: str) -> str:
+        return f"{column} IS NOT NULL"
 
     def matches(self, expression: str, pattern: str) -> str:
         """Case-insensitive regular expression match."""
@@ -106,6 +119,23 @@ class SqlWriter:
     def widen(cls, condition: str, *more: Condition) -> str:
         """*condition*, or any of *more* that are given: a coded filter with its text fallback."""
         return cls.any_of([condition, *more]) or condition
+
+    @staticmethod
+    def conjunction(parts: Iterable[Condition]) -> Condition:
+        """a AND b without parentheses: a WHERE clause, or a line of its own."""
+        kept = [p for p in parts if p]
+        return " AND ".join(kept) if kept else None
+
+    @staticmethod
+    def disjunction(parts: Iterable[Condition]) -> Condition:
+        """a OR b without parentheses, for inside group()."""
+        kept = [p for p in parts if p]
+        return " OR ".join(kept) if kept else None
+
+    @staticmethod
+    def group(condition: str) -> str:
+        """*condition* in parentheses, also when it is one term."""
+        return f"({condition})"
 
     @staticmethod
     def all_of(parts: Iterable[Condition]) -> Condition:
@@ -151,6 +181,12 @@ class SqlWriter:
     def any_file(self, where: str, row: str) -> str:
         """EXISTS over the dataset's files (bids_objects as *row*) for which *where* holds."""
         return _catalogue.sources().file_metadata.any_file_text(self.dataset, where, row)
+
+    def any_participant(self, where: Condition, row: str) -> str:
+        """EXISTS over the dataset's participants (bids_participants as *row*) for which *where* holds."""
+        if not where:
+            raise ValueError("EXISTS without a condition")
+        return _catalogue.sources().participants.any_row_text(self.dataset, where, row)
 
     def at_place(self, where: Condition) -> str:
         """EXISTS over the dataset's sites; *where* reads the place row as sp."""
