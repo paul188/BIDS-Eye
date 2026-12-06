@@ -20,7 +20,7 @@ The decision is applied in four places:
                             usable columns (available_columns in
                             backend/llm/preprocess/augment.py)
   the reranker              a dataset is described with the usable columns
-                            only (services/results/rerank.py)
+                            only (search_pipeline/rerank/rerank.py)
 """
 
 from __future__ import annotations

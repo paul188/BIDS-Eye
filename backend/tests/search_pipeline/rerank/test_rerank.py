@@ -12,7 +12,7 @@ import pytest
 from llm_client import LLMAllFailedError
 from config.settings import settings_obj
 from contracts.rerank import RerankOrder
-from services.results import rerank
+from search_pipeline.rerank import rerank
 from services.database_stats.database_stats import database_stats
 from tests.helpers import full_coverage
 from services.translate.sql_rewriter import SqlRewriteService
