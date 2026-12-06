@@ -63,7 +63,9 @@ def _scan_lines(augmented: str) -> dict:
 
 
 def _sql(plan: CheckedPlan, unresolved=()) -> pqc.Compiled:
-    return pqc.compile_plan(plan, _resolved(plan), _augmented(plan, unresolved))
+    filters = pp.augment._build_filters(
+        plan, _resolved(plan), unresolved_terms={"scan": list(unresolved)} if unresolved else None)
+    return pqc.compile_plan(plan, _resolved(plan), filters)
 
 
 # ── 1. A negated scan ────────────────────────────────────────────────────────

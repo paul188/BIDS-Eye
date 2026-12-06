@@ -9,24 +9,25 @@ from pathlib import Path
 import pytest
 
 from bids_entities import entity_condition, file_ending_condition
+from tests.filter_helpers import sql_of  # noqa: E402
 
 MIGRATION = Path(__file__).resolve().parents[2] / "migrations" / "versions" / "0004_entity_indexes.py"
 
 
 def test_an_entity_term_is_a_condition_on_the_files() -> None:
-    assert entity_condition("dir-AP") == (
+    assert sql_of(entity_condition("dir-AP")) == (
         "EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id "
-        "AND LOWER(o2.other_entities->>'direction') = 'ap')")
-    assert "'acquisition') = 'highres'" in entity_condition("acq-highres")
-    assert "'echo') = '2'" in entity_condition("_echo-2")
-    assert "'hemisphere') = 'l'" in entity_condition("hemi-L")
+        "AND LOWER(o2.other_entities ->> 'direction') = 'ap')")
+    assert "'acquisition') = 'highres'" in sql_of(entity_condition("acq-highres"))
+    assert "'echo') = '2'" in sql_of(entity_condition("_echo-2"))
+    assert "'hemisphere') = 'l'" in sql_of(entity_condition("hemi-L"))
 
 
 @pytest.mark.parametrize("term", [
     "echo-planar", "part-time", "mt-something", "CE-MRI", "resting-state", "T1-weighted",
     "dir-AP scans", "sub-01", "task-rest", "dir-", "dir-A_P"])
 def test_a_word_with_a_hyphen_is_not_an_entity(term: str) -> None:
-    assert entity_condition(term) is None
+    assert sql_of(entity_condition(term)) is None
 
 
 def _migration():
@@ -40,8 +41,8 @@ def _migration():
 def test_the_condition_is_the_indexed_expression(entity: str) -> None:
     # PostgreSQL uses an expression index only for the expression it was built on.
     key = {"direction": "dir", "acquisition": "acq"}[entity]
-    condition = entity_condition(f"{key}-x")
-    written = re.search(r"LOWER\(o2\.other_entities->>'(\w+)'\)", condition)
+    condition = sql_of(entity_condition(f"{key}-x"))
+    written = re.search(r"LOWER\(o2\.other_entities ->> '(\w+)'\)", condition)
     assert written and written.group(1) == entity
     source = MIGRATION.read_text()
     assert "(LOWER(other_entities ->> '{entity}'), dataset_id)" in source
@@ -63,7 +64,7 @@ def test_entity_scan_terms_get_a_filter_line_and_no_text_search() -> None:
                                         ScanRequirement(scan_terms=["dir-PA"])])
     augmented = _build_augmented_question(plan, {}, unresolved_terms={"scan": ["dir-AP", "dir-PA"]}).text
     assert ('  scan "dir-AP": EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id '
-            "AND LOWER(o2.other_entities->>'direction') = 'ap')") in augmented
+            "AND LOWER(o2.other_entities ->> 'direction') = 'ap')") in augmented
     assert "'direction') = 'pa')" in augmented
     assert "VOCABULARY MISS" not in augmented and "text_match('dir" not in augmented
 
@@ -84,22 +85,22 @@ def test_other_unknown_scan_terms_keep_their_text_search() -> None:
 
 def test_a_file_name_ending_is_a_condition_on_the_paths() -> None:
     # Gold request qx11: as text it found none of the 3 datasets with such files.
-    assert file_ending_condition("_desc-preproc_bold.nii.gz") == (
+    assert sql_of(file_ending_condition("_desc-preproc_bold.nii.gz")) == (
         "EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id "
         "AND LOWER(RIGHT(o2.path, 25)) = '_desc-preproc_bold.nii.gz')")
-    assert "= '_events.tsv'" in file_ending_condition("_events.TSV")
+    assert "= '_events.tsv'" in sql_of(file_ending_condition("_events.TSV"))
 
 
 @pytest.mark.parametrize("term", [".nii.gz", "nii.gz files", "bold", "_desc-preproc_bold",
                                   "it's_bold.nii.gz", "50%_bold.nii.gz"])
 def test_other_terms_are_not_file_endings(term: str) -> None:
-    assert file_ending_condition(term) is None
+    assert sql_of(file_ending_condition(term)) is None
 
 
 def test_a_file_ending_passes_the_query_guard() -> None:
     from services.query_guard import check_static
     sql = ("SELECT d.id FROM bids_datasets d WHERE "
-           + file_ending_condition("_desc-preproc_bold.nii.gz") + " GROUP BY d.id")
+           + sql_of(file_ending_condition("_desc-preproc_bold.nii.gz")) + " GROUP BY d.id")
     assert check_static(sql) is None
 
 
@@ -111,5 +112,5 @@ def test_a_file_ending_scan_term_gets_a_filter_line_and_no_text_search() -> None
     plan = _plan(natural_language_summary="Datasets with preprocessed BOLD files.",
                  scan_requirements=[ScanRequirement(scan_terms=[term])])
     augmented = _build_augmented_question(plan, {}, unresolved_terms={"scan": [term]}).text
-    assert f"  scan \"{term}\": {file_ending_condition(term)}" in augmented
+    assert f"  scan \"{term}\": {sql_of(file_ending_condition(term))}" in augmented
     assert "VOCABULARY MISS" not in augmented

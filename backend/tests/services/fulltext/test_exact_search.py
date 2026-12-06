@@ -271,7 +271,7 @@ def test_exact_words_rank_on_the_unstemmed_vector(exact, monkeypatch) -> None:
 def test_the_page_query_orders_by_both_ranks(exact) -> None:
     rewritten = SERVICE.rewrite_generated_sql(
         "SELECT d.id FROM bids_datasets d WHERE text_match('healthy ageing') GROUP BY d.id",
-        "healthy ageing", FORMS)
+        allowed_forms=FORMS)
     assert rewritten.rank_query == RankQuery("healthy & ageing", "(ageing | aging)")
     assert "d.search_tsv_exact @@ to_tsquery('bidseye_simple', '(ageing | aging)')" in rewritten.sql
     page, _ = build_page_sql(rewritten.sql, [], True, 20, 0, rank_query=rewritten.rank_query)
@@ -489,7 +489,7 @@ def test_the_pipeline_hands_the_decided_forms_to_the_search(exact, monkeypatch) 
     assert "text_match('ageing')" in augmented.augmented_question
     rewritten = SERVICE.rewrite_generated_sql(
         "SELECT d.id FROM bids_datasets d WHERE text_match('ageing') GROUP BY d.id",
-        augmented.augmented_question, augmented.allowed_forms)
+        augmented.filters, augmented.allowed_forms)
     assert "search_tsv_exact @@ to_tsquery('bidseye_simple', '(ageing | aging)')" in rewritten.sql.replace(
         "TO_TSQUERY", "to_tsquery")
 

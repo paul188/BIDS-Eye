@@ -6,9 +6,11 @@ import re
 from typing import Dict, List, Optional
 from cohort_count import Quantifier
 from participant_codes import sex_code
+from sqlglot import exp
 
 from . import service_layer_imports as _services
 from .cohorts import counts_person_criteria
+from .filters import FilterKind, FilterLine
 from .plan import ParticipantAttribute, ParticipantGroup, PlanAnswer, CatalogueField, RAGRequest, ScoredFilter
 
 log = logging.getLogger("preprocess")
@@ -41,8 +43,8 @@ def is_healthy_term(term: str) -> bool:
 _ADULT_AGE = 18
 
 
-def _participant_conditions(plan: PlanAnswer) -> List[str]:
-    """Fixed SQL for the sex and age the plan asks for.
+def _participant_conditions(plan: PlanAnswer) -> List[FilterLine]:
+    """Fixed conditions for the sex and age the plan asks for.
 
     Written here, not by the SQL model: the model wrote the same request as
     three different conditions in three runs (sex, age and diagnosis on one
@@ -57,20 +59,22 @@ def _participant_conditions(plan: PlanAnswer) -> List[str]:
     ages per participant. As two separate conditions the request returned 65
     datasets instead of 18.
     """
-    def number(x: float) -> str:
-        return str(int(x)) if float(x).is_integer() else str(x)
-
     def sex_values(group: ParticipantGroup) -> Optional[str]:
         # The code the column holds for the words the plan gives ("women",
         # "F"): the vocabulary, backend/vocabulary/participant_codes.py.
         wanted = {code for v in group.terms(ParticipantAttribute.SEX) if (code := sex_code(v))}
-        return f"'{next(iter(wanted))}'" if len(wanted) == 1 else None
+        return next(iter(wanted)) if len(wanted) == 1 else None
 
-    rows = _services.sources().participants
+    grammar = _services.sources().grammar
+    has_participant = _services.sources().participants.has_row
+    age, sex = exp.column("age", table="p2"), exp.column("sex", table="p2")
+    age_min, age_max = exp.column("age_min", table="d"), exp.column("age_max", table="d")
 
-    def p2(where: str) -> str:
-        """Some participant row (p2) of the dataset for which *where* holds."""
-        return rows.any_row_text("d", where, "p2")
+    def p2(*where: exp.Expr) -> exp.Exists:
+        """Some participant row (p2) of the dataset for which all of *where* hold."""
+        return has_participant(exp.and_(*where), row="p2", alias="d")
+
+    some_age = grammar.is_not_null(age)
     # A group with a minimum counts its age and sex in its own condition
     # ("at least 40 participants over 50": cohorts.py, augment.py).
     cohorts = [g for g in plan.cohorts if not counts_person_criteria(g)]
@@ -82,90 +86,95 @@ def _participant_conditions(plan: PlanAnswer) -> List[str]:
     def high_op(groups: List[ParticipantGroup], high: float) -> str:
         return "<" if any((a := g.age()) and a.max == high and a.max_exclusive for g in groups) else "<="
     all_sexes = {s for s in (sex_values(g) for g in cohorts) if s}
-    lines: List[str] = []
+    lines: List[FilterLine] = []
 
     # One person with a stated sex and age.
     for group in cohorts:
-        age = group.age()
-        low, high = (age.min, age.max) if age else (None, None)
+        stated_range = group.age()
+        low, high = (stated_range.min, stated_range.max) if stated_range else (None, None)
         values = sex_values(group)
         stated = (low is not None or high is not None) and not (low == _ADULT_AGE and high is None)
         if values and stated and len(all_sexes) == 1:
-            per_person = " AND ".join(
-                ([f"p2.age {low_op([group], low)} {number(low)}"] if low is not None else [])
-                + ([f"p2.age {high_op([group], high)} {number(high)}"] if high is not None else []))
-            dataset_level = " AND ".join(
-                ([f"d.age_max {low_op([group], low)} {number(low)}"] if low is not None else [])
-                + ([f"d.age_min {high_op([group], high)} {number(high)}"] if high is not None else []))
-            return [
-                f"  participant sex and age: ({p2(f'p2.sex = {values} AND {per_person}')} "
-                f"OR (NOT {p2('p2.age IS NOT NULL')} "
-                f"AND {p2(f'p2.sex = {values}')} AND {dataset_level}))"
-            ]
+            per_person = ([grammar.compare(age, low_op([group], low), low)] if low is not None else []) + (
+                [grammar.compare(age, high_op([group], high), high)] if high is not None else [])
+            dataset_level = ([grammar.compare(age_max, low_op([group], low), low)] if low is not None else []) + (
+                [grammar.compare(age_min, high_op([group], high), high)] if high is not None else [])
+            return [FilterLine(kind=FilterKind.PARTICIPANT_SEX_AND_AGE, condition=grammar.any_of([
+                p2(grammar.compare(sex, "=", values), *per_person),
+                grammar.all_of([grammar.negate(p2(some_age)), p2(grammar.compare(sex, "=", values)), *dataset_level]),
+            ]))]
 
     if len(all_sexes) == 1:
         values = next(iter(all_sexes))
-        condition = p2(f"p2.sex = {values}")
+        condition: exp.Expr = p2(grammar.compare(sex, "=", values))
         if any(g.quantifier is Quantifier.ALL and sex_values(g) == values for g in cohorts):
             # "Only female participants": every participant row says so. A sex
             # recorded for part of the participants is no evidence.
-            condition += f" AND NOT {rows.any_row_text('d', f'(p3.sex IS NULL OR p3.sex <> {values})', 'p3')}"
-        lines.append(f"  participant sex: {condition}")
+            other_sex = exp.column("sex", table="p3")
+            differs = grammar.any_of([grammar.is_null(other_sex), grammar.compare(other_sex, "<>", values)])
+            condition = exp.and_(condition, grammar.negate(has_participant(differs, row="p3", alias="d")))
+        lines.append(FilterLine(kind=FilterKind.PARTICIPANT_SEX, condition=condition))
     every = [g for g in cohorts if g.quantifier is Quantifier.ALL and g.age() is not None]
     if every:
         # "All participants over 60": no recorded age outside the range, and
         # some recorded age inside it (a dataset without ages is no evidence).
-        lines.append("  participant age: " + _every_age_condition(every))
+        lines.append(FilterLine(kind=FilterKind.PARTICIPANT_AGE, condition=_every_age_condition(every)))
         return lines
-    ages = [a for g in cohorts if (a := g.age())]
+    ages = [a for group in cohorts if (a := group.age())]
     lows = [a.min for a in ages if a.min is not None]
     highs = [a.max for a in ages if a.max is not None]
     low = min(lows) if lows else None
     high = max(highs) if highs else None
     said = " ".join([plan.description_search or ""]
-                    + [t for g in cohorts for t in g.terms(ParticipantAttribute.DIAGNOSIS)]).lower()
+                    + [t for group in cohorts for t in group.terms(ParticipantAttribute.DIAGNOSIS)]).lower()
     adults = (low is None and high is None and re.search(r"\badults?\b", said)) or (
         low == _ADULT_AGE and high is None)
+    stated_age: Optional[exp.Expr] = None
     if adults:
-        lines.append(
-            f"  participant age: ({p2(f'p2.age >= {_ADULT_AGE}')} OR d.age_max >= {_ADULT_AGE} "
-            f"OR (d.age_min IS NULL AND d.age_max IS NULL AND NOT {p2('p2.age IS NOT NULL')}))")
+        stated_age = grammar.any_of([
+            p2(grammar.compare(age, ">=", _ADULT_AGE)), grammar.compare(age_max, ">=", _ADULT_AGE),
+            grammar.all_of([grammar.is_null(age_min), grammar.is_null(age_max), grammar.negate(p2(some_age))])])
     elif low is not None and high is not None:
         lo, hi = low_op(cohorts, low), high_op(cohorts, high)
-        lines.append(f"  participant age: ({p2(f'p2.age {lo} {number(low)} AND p2.age {hi} {number(high)}')} "
-                     f"OR (d.age_min {hi} {number(high)} AND d.age_max {lo} {number(low)}))")
+        stated_age = grammar.any_of([p2(grammar.compare(age, lo, low), grammar.compare(age, hi, high)),
+                               grammar.all_of([grammar.compare(age_min, hi, high), grammar.compare(age_max, lo, low)])])
     elif low is not None:
         lo = low_op(cohorts, low)
-        lines.append(f"  participant age: ({p2(f'p2.age {lo} {number(low)}')} OR d.age_max {lo} {number(low)})")
+        stated_age = grammar.any_of([p2(grammar.compare(age, lo, low)), grammar.compare(age_max, lo, low)])
     elif high is not None:
         hi = high_op(cohorts, high)
-        lines.append(f"  participant age: ({p2(f'p2.age {hi} {number(high)}')} OR d.age_min {hi} {number(high)})")
+        stated_age = grammar.any_of([p2(grammar.compare(age, hi, high)), grammar.compare(age_min, hi, high)])
+    if stated_age is not None:
+        lines.append(FilterLine(kind=FilterKind.PARTICIPANT_AGE, condition=stated_age))
     return lines
 
 
-def _every_age_condition(groups: List[ParticipantGroup]) -> str:
+def _every_age_condition(groups: List[ParticipantGroup]) -> exp.Expr:
     """Every participant's recorded age lies in the range of the groups (the
     narrowest one when several give one), and at least one age is recorded;
     the dataset's age range (d.age_min, d.age_max) for datasets without ages
     per participant."""
-    def number(x: float) -> str:
-        return str(int(x)) if float(x).is_integer() else str(x)
-
-    ages = [a for g in groups if (a := g.age())]
+    grammar = _services.sources().grammar
+    has_participant = _services.sources().participants.has_row
+    ages = [a for group in groups if (a := group.age())]
     lows = [a.min for a in ages if a.min is not None]
     highs = [a.max for a in ages if a.max is not None]
     low, high = (max(lows) if lows else None), (min(highs) if highs else None)
     # "all over 50": an age of 50 is outside too
     low_out = any(a.min == low and a.min_exclusive for a in ages)
     high_out = any(a.max == high and a.max_exclusive for a in ages)
-    outside = " OR ".join(([f"p3.age {'<=' if low_out else '<'} {number(low)}"] if low is not None else [])
-                          + ([f"p3.age {'>=' if high_out else '>'} {number(high)}"] if high is not None else []))
-    dataset = " AND ".join(([f"d.age_min {'>' if low_out else '>='} {number(low)}"] if low is not None else [])
-                           + ([f"d.age_max {'<' if high_out else '<='} {number(high)}"] if high is not None else []))
-    rows = _services.sources().participants
-    some_age = rows.any_row_text("d", "p2.age IS NOT NULL", "p2")
-    return (f"(({some_age} AND NOT {rows.any_row_text('d', f'({outside})', 'p3')}) "
-            f"OR (NOT {some_age} AND {dataset}))")
+    age = exp.column("age", table="p3")
+    outside = ([grammar.compare(age, "<=" if low_out else "<", low)] if low is not None else []) + (
+        [grammar.compare(age, ">=" if high_out else ">", high)] if high is not None else [])
+    dataset = ([grammar.compare(exp.column("age_min", table="d"), ">" if low_out else ">=", low)]
+               if low is not None else []) + (
+        [grammar.compare(exp.column("age_max", table="d"), "<" if high_out else "<=", high)] if high is not None else [])
+    some_age = has_participant(grammar.is_not_null(exp.column("age", table="p2")), row="p2", alias="d")
+    outside_any = exp.paren(exp.or_(*outside) if len(outside) > 1 else outside[0], copy=False)
+    return grammar.any_of([
+        grammar.all_of([some_age, grammar.negate(has_participant(outside_any, row="p3", alias="d"))]),
+        grammar.all_of([grammar.negate(some_age), *dataset]),
+    ])
 
 
 def build_rag_requests(plan: PlanAnswer) -> List[RAGRequest]:

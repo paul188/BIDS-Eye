@@ -5,15 +5,17 @@ store or only write in its text. Its terms become filter lines of their own:
     institution "Stanford": (d.institutions && ARRAY[...] OR text_match(...))
     not institution "MIT": NOT COALESCE(d.institutions && ARRAY[...], false)
 The fields differ in where the stored values are and how a condition reads
-them; reading the plan, the resolved values and the line format are here.
+them; reading the plan and the resolved values are here, the line format
+in filters.py.
 """
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from typing import ClassVar, Dict, Iterable, List, Optional
 
+from ..filters import FilterKind, FilterLine
 from ..plan import PlanAnswer, CatalogueField, CodesByField
-from ..sql_writer import SqlWriter
+from ..sql_writer import Condition, SqlWriter
 
 
 def present(terms: Iterable[str]) -> List[str]:
@@ -26,16 +28,12 @@ def term_key(term: str) -> str:
     return " ".join((term or "").lower().split())
 
 
-def quoted(term: str) -> str:
-    """*term* for a line label: its double quotes made single."""
-    return term.replace('"', "'")
-
-
 class SearchField(ABC):
     """One field whose terms become filter lines of their own."""
 
-    # Starts each line: 'institution "Stanford": ...', 'not institution ...'.
-    label: ClassVar[str]
+    # The kind of its lines: 'institution "Stanford": ...', 'not institution ...'.
+    kind: ClassVar[FilterKind]
+    excluded_kind: ClassVar[Optional[FilterKind]] = None
     # The retriever resolves the terms to stored values; None: the field
     # resolves them itself in condition().
     rag_field: ClassVar[Optional[CatalogueField]] = None
@@ -49,14 +47,14 @@ class SearchField(ABC):
         return []
 
     @abstractmethod
-    def condition(self, term: str, stored: List[str], sql: SqlWriter) -> Optional[str]:
-        """SQL for datasets that match *term*; *stored* are its resolved values.
+    def condition(self, term: str, stored: List[str], sql: SqlWriter) -> Condition:
+        """The condition for datasets that match *term*; *stored* are its resolved values.
 
         None leaves the term out.
         """
 
-    def excluded_condition(self, term: str, stored: List[str], sql: SqlWriter) -> Optional[str]:
-        """SQL for datasets that do not match *term*; None leaves it out."""
+    def excluded_condition(self, term: str, stored: List[str], sql: SqlWriter) -> Condition:
+        """The condition for datasets that do not match *term*; None leaves it out."""
         return None
 
     def has_terms(self, plan: PlanAnswer) -> bool:
@@ -69,33 +67,33 @@ class SearchField(ABC):
         return {term: list(values) for term, values in resolved.get(self.rag_field, {}).items()}
 
     def asked_lines(self, plan: PlanAnswer, resolved: CodesByField,
-                    unresolved: List[str], sql: SqlWriter) -> List[str]:
+                    unresolved: List[str], sql: SqlWriter) -> List[FilterLine]:
         """One line per asked term. A term the retriever resolved or missed
         counts as asked even when the plan's own list lacks it."""
         stored = self.stored(resolved)
         excluded = present(self.excluded(plan))
-        lines: List[str] = []
+        lines: List[FilterLine] = []
         for term in present(self.asked(plan) + list(stored) + list(unresolved)):
             if term in excluded:
                 continue
             condition = self.condition(term, stored.get(term, []), sql)
             if condition:
-                lines.append(f'  {self.label} "{quoted(term)}": {condition}')
+                lines.append(FilterLine(kind=self.kind, terms=[term], condition=condition))
         return lines
 
     def excluded_lines(self, plan: PlanAnswer, resolved: CodesByField,
-                       unresolved: List[str], sql: SqlWriter) -> List[str]:
+                       unresolved: List[str], sql: SqlWriter) -> List[FilterLine]:
         """One line per excluded term."""
         stored = self.stored(resolved)
-        lines: List[str] = []
+        lines: List[FilterLine] = []
         for term in present(self.excluded(plan)):
             condition = self.excluded_condition(term, stored.get(term, []), sql)
-            if condition:
-                lines.append(f'  not {self.label} "{quoted(term)}": {condition}')
+            if condition and self.excluded_kind is not None:
+                lines.append(FilterLine(kind=self.excluded_kind, terms=[term], condition=condition))
         return lines
 
     def lines(self, plan: PlanAnswer, resolved: CodesByField,
-              unresolved: List[str], sql: SqlWriter) -> List[str]:
+              unresolved: List[str], sql: SqlWriter) -> List[FilterLine]:
         """The filter lines: excluded terms first, then the asked ones."""
         return (self.excluded_lines(plan, resolved, unresolved, sql)
                 + self.asked_lines(plan, resolved, unresolved, sql))

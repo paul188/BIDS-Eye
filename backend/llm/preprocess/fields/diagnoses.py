@@ -23,17 +23,19 @@ from __future__ import annotations
 from typing import Dict, List, Optional, Set, Tuple
 
 from criteria import without_diagnosis
+from sqlglot import exp
 from text_terms import MODE_ALL, MODE_SHORT, diagnosis_alternatives, diagnosis_qualifier
 
+from ..filters import FilterKind, FilterLine
 from ..plan import ParticipantAttribute, PlanAnswer, CatalogueField, CodesByField
 from ..rag import is_healthy_term
-from ..sql_writer import SqlWriter
-from .base import SearchField, quoted, term_key
+from ..sql_writer import Condition, SqlWriter
+from .base import SearchField, term_key
 
 
-def line_groups(plan: PlanAnswer,
-                term_to_codes: Dict[str, List[str]]) -> List[Tuple[str, Dict[str, List[str]]]]:
-    """The asked diagnosis lines: (label, terms).
+def line_groups(plan: PlanAnswer, term_to_codes: Dict[str, List[str]]
+                ) -> List[Tuple[Optional[Tuple[int, int]], Dict[str, List[str]]]]:
+    """The asked diagnosis lines: ((group, number of groups) or None, terms).
 
     One line for all diagnoses, except when the plan asks for several groups
     that must all be present ("schizophrenia patients and healthy controls"):
@@ -41,7 +43,7 @@ def line_groups(plan: PlanAnswer,
     accept a dataset with only one of them. The lines of the block are ANDed
     by the SQL stage, so separate lines keep the AND between the groups.
     """
-    everything = [("diagnosis", term_to_codes)]
+    everything: List[Tuple[Optional[Tuple[int, int]], Dict[str, List[str]]]] = [(None, term_to_codes)]
     if plan.group_operator != "AND":
         return everything
     by_key = {term.strip().casefold(): term for term in term_to_codes}
@@ -54,12 +56,11 @@ def line_groups(plan: PlanAnswer,
     grouped = {term for terms in per_group for term in terms}
     if len(per_group) < 2 or grouped != set(term_to_codes):
         return everything   # one group, or a term no group owns: as before
-    return [(f"diagnosis (participant group {i} of {len(per_group)}, every group is required)", terms)
-            for i, terms in enumerate(per_group, 1)]
+    return [((i, len(per_group)), terms) for i, terms in enumerate(per_group, 1)]
 
 
 def codes_condition(term_to_codes: Dict[str, List[str]], qualifier: List[str],
-                    sql: SqlWriter) -> Optional[str]:
+                    sql: SqlWriter) -> Condition:
     """The diagnosis filter for some terms: coded rows OR the words in the short fields.
 
     With *qualifier* (text_terms.diagnosis_qualifier) the dataset text must
@@ -69,7 +70,7 @@ def codes_condition(term_to_codes: Dict[str, List[str]], qualifier: List[str],
     codes = list(dict.fromkeys(c for cs in term_to_codes.values() for c in cs))
     if not codes:
         return None
-    coded = sql.exists([CatalogueField.DIAGNOSIS], sql.in_list(CatalogueField.DIAGNOSIS.stored.ref, codes))
+    coded = sql.exists([CatalogueField.DIAGNOSIS], sql.in_list(sql.stored(CatalogueField.DIAGNOSIS), codes))
     # Structured diagnosis rows are sparse: back them up with the user's words
     # and the vocabulary synonyms in name, description and study fields.
     condition = sql.widen(coded, sql.text(diagnosis_alternatives(term_to_codes), MODE_SHORT))
@@ -78,7 +79,8 @@ def codes_condition(term_to_codes: Dict[str, List[str]], qualifier: List[str],
 
 
 class Diagnoses(SearchField):
-    label = "diagnosis"
+    kind = FilterKind.DIAGNOSIS
+    excluded_kind = FilterKind.NOT_DIAGNOSIS
     rag_field = CatalogueField.DIAGNOSIS
 
     def asked(self, plan: PlanAnswer) -> List[str]:
@@ -96,17 +98,17 @@ class Diagnoses(SearchField):
         return {term_key(t) for t in plan.plain_excluded_diagnoses
                 if t and t.strip() and not is_healthy_term(t)} - asked
 
-    def condition(self, term: str, stored: List[str], sql: SqlWriter) -> Optional[str]:
+    def condition(self, term: str, stored: List[str], sql: SqlWriter) -> Condition:
         return codes_condition({term: stored}, diagnosis_qualifier(term, stored), sql)
 
     def asked_lines(self, plan: PlanAnswer, resolved: CodesByField,
-                    unresolved: List[str], sql: SqlWriter) -> List[str]:
+                    unresolved: List[str], sql: SqlWriter) -> List[FilterLine]:
         excluded = self.excluded_keys(plan)
-        lines: List[str] = []
+        lines: List[FilterLine] = []
         if self.rag_field not in resolved:
             return lines
         asked = {t: cs for t, cs in resolved[self.rag_field].items() if term_key(t) not in excluded}
-        for label, term_to_codes in line_groups(plan, asked):
+        for group, term_to_codes in line_groups(plan, asked):
             # A term whose codes miss one of its disease words ("Lewy body
             # dementia" → the dementia group) needs those words in the
             # dataset text; such terms get a condition of their own.
@@ -117,15 +119,16 @@ class Diagnoses(SearchField):
             else:
                 condition = codes_condition(term_to_codes, [], sql)
             if condition:
-                lines.append(f'  {label}: {condition}')
+                lines.append(FilterLine(kind=self.kind, group=group, terms=list(term_to_codes),
+                                        condition=condition))
         return lines
 
     def excluded_lines(self, plan: PlanAnswer, resolved: CodesByField,
-                       unresolved: List[str], sql: SqlWriter) -> List[str]:
+                       unresolved: List[str], sql: SqlWriter) -> List[FilterLine]:
         excluded = self.excluded_keys(plan)
         if not excluded:
             return []
-        conditions: Dict[str, str] = {}
+        conditions: Dict[str, exp.Expr] = {}
         for term, codes in resolved.get(self.rag_field, {}).items():
             if term_key(term) not in excluded or not codes:
                 continue
@@ -136,8 +139,7 @@ class Diagnoses(SearchField):
             text = sql.text([term], MODE_SHORT)
             if term_key(term) in excluded and text:
                 conditions.setdefault(term, text)
-        return [f'  not {self.label} "{quoted(term)}" (complete, datasets that record '
-                f'no diagnosis stay): {without_diagnosis(stated)}'
+        return [FilterLine(kind=FilterKind.NOT_DIAGNOSIS, terms=[term], condition=without_diagnosis(stated))
                 for term, stated in conditions.items()]
 
     def unresolved_left(self, plan: PlanAnswer, unresolved: List[str]) -> List[str]:
