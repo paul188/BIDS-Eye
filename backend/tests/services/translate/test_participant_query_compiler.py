@@ -5,8 +5,10 @@ import pytest
 
 import preprocess
 from preprocess.fields.diagnoses import line_groups
-from preprocess import Ordering, ParticipantCriterion, ParticipantGroup, CheckedPlan, RAGField, ResolvedTerms, ScanRequirement
+from preprocess import Ordering, ParticipantCriterion, ParticipantGroup, CheckedPlan, ScanRequirement
 from services.translate import participant_query_compiler as pqc
+from services.schema.fields import CatalogueField
+from tests.helpers import participant_group
 
 SCZ = ["schizophrenia", "schizophrenia_with_avh"]
 HC = ["healthy_control", "healthy_volunteer"]
@@ -17,16 +19,15 @@ FMRI_LINE = ("EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id "
 def _plan(*groups, operator="AND", **fields) -> CheckedPlan:
     return CheckedPlan(
         natural_language_summary="demo",
-        groups=[ParticipantGroup(group_name=f"g{i}", diagnosis_terms=list(terms))
+        groups=[participant_group(name=f"g{i}", diagnosis=list(terms))
                 for i, terms in enumerate(groups)],
         group_operator=operator,
         **fields,
     )
 
 
-def _resolved(**term_to_codes) -> list:
-    return [ResolvedTerms(field=RAGField.DIAGNOSIS,
-                          term_to_codes={k.replace("_", " "): v for k, v in term_to_codes.items()})]
+def _resolved(**term_to_codes) -> dict:
+    return {CatalogueField.DIAGNOSIS: {k.replace("_", " "): v for k, v in term_to_codes.items()}}
 
 
 def _augmented(*lines) -> str:
@@ -137,7 +138,7 @@ def test_an_excluded_diagnosis_is_no_alternative_of_the_cohorts() -> None:
     # its own line and does not count as an alternative without a condition.
     plan = _plan(["schizophrenia"], ["ADHD"], operator="OR")
     plan.groups.append(_group("none", dx=["epilepsy"]))
-    assert plan.excluded_diagnosis_terms == ["epilepsy"]
+    assert plan.plain_excluded_diagnoses == ["epilepsy"]
     sql = pqc.compile_plan(plan, RESOLVED).sql
     assert sql is not None and ") OR (" in sql
 
@@ -153,7 +154,7 @@ def test_complete_filter_lines_are_anded_without_a_diagnosis_group() -> None:
         "  not searchable (add NO condition for these): for machine learning",
         "  subject count: HAVING COUNT(DISTINCT o.subject) >= 20 [apply this HAVING clause on the outer query, not in a subquery]",
     )
-    sql = pqc.compile_plan(plan, [], augmented).sql
+    sql = pqc.compile_plan(plan, {}, augmented).sql
     assert sql is not None
     assert FMRI_LINE in sql and "d.species ~* 'macaque'" in sql and "LOWER(p2.sex)" in sql
     assert "text_match('reward')" in sql and "d.size_bytes <= 10" in sql
@@ -189,7 +190,7 @@ def test_an_unknown_term_with_nothing_searchable_is_left_out() -> None:
 
 def test_recorded_facts_replace_their_words() -> None:
     plan = _plan(description_search="fMRIPrep", doi_required=True, min_sessions=3)
-    sql = pqc.compile_plan(plan, [], _augmented("  dataset text: text_match('fmriprep')")).sql
+    sql = pqc.compile_plan(plan, {}, _augmented("  dataset text: text_match('fmriprep')")).sql
     assert "dv.pipeline IN ('fmriprep')" in sql and "text_match" not in sql
     assert "dp.role = 'primary'" in sql
     assert "HAVING COUNT(DISTINCT s.session) < 3" in sql
@@ -199,7 +200,7 @@ def test_recorded_facts_replace_their_words() -> None:
         "those columns store canonical codes, not free text. For free-text search use: "
         "text_match('mriqc derivatives', 'loose')]")
     plan = _plan(scan_requirements=[ScanRequirement(scan_terms=["MRIQC derivatives"])])
-    assert "dv.pipeline IN ('mriqc')" in pqc.compile_plan(plan, [], vocabulary).sql
+    assert "dv.pipeline IN ('mriqc')" in pqc.compile_plan(plan, {}, vocabulary).sql
 
 
 def test_a_code_that_is_not_a_plain_code_is_never_written_into_sql() -> None:
@@ -273,8 +274,8 @@ def test_one_line_when_the_groups_are_alternatives_or_one_group() -> None:
 
 def test_augmented_question_has_a_line_per_required_group() -> None:
     plan = _plan(["schizophrenia"], ["healthy controls"])
-    resolved = [ResolvedTerms(field=RAGField.DIAGNOSIS, term_to_codes=TERMS)]
-    text = preprocess.augment._build_augmented_question(plan, resolved)
+    resolved = {CatalogueField.DIAGNOSIS: TERMS}
+    text = preprocess.augment._build_augmented_question(plan, resolved).text
     assert text.count("  diagnosis (participant group") == 2
     assert "IN ('schizophrenia', 'schizophrenia_with_avh'))" in text
     assert "IN ('healthy_control', 'healthy_volunteer'))" in text
@@ -292,12 +293,12 @@ def test_an_unknown_scan_term_with_other_words_still_compiles() -> None:
         "Do NOT filter bids_participants.diagnosis or bids_objects.task/datatype/suffix for these terms — "
         "those columns store canonical codes, not free text. For free-text search use: "
         "(text_match('mriqc derivatives', 'loose') OR text_match('mriqc outputs | mriqc reports', 'also'))]")
-    sql = pqc.compile_plan(plan, [], augmented).sql
+    sql = pqc.compile_plan(plan, {}, augmented).sql
     assert sql is not None and "bids_derivatives" in sql and "'mriqc'" in sql
     # A plain term with other words keeps both searches together.
     plan = _plan(scan_requirements=[ScanRequirement(scan_terms=["vestibular"])])
     augmented = augmented.replace("MRIQC derivatives", "vestibular").replace(
         "text_match('mriqc derivatives', 'loose') OR text_match('mriqc outputs | mriqc reports', 'also')",
         "text_match('vestibular', 'loose') OR text_match('caloric', 'also')")
-    sql = pqc.compile_plan(plan, [], augmented).sql
+    sql = pqc.compile_plan(plan, {}, augmented).sql
     assert "(text_match('vestibular', 'loose') OR text_match('caloric', 'also'))" in sql

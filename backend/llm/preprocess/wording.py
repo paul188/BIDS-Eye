@@ -41,7 +41,7 @@ def keep_adults(plan: PlanAnswer, query: str) -> PlanAnswer:
     without any age lost it ("adults with no history of stroke").
     """
     cohorts = plan.cohorts
-    has_age = plan.age_groups or any(g.age_min is not None or g.age_max is not None for g in cohorts)
+    has_age = plan.age_groups or any(g.age() is not None for g in cohorts)
     if has_age or not _says_plain_adults(query):
         return plan
     plan = plan.model_copy(deep=True)

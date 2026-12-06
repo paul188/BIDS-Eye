@@ -7,6 +7,7 @@ import json
 from preprocess import MetadataFilter, ParticipantGroup, PlanAnswer, ScanRequirement
 from services.translate.prompt import example_families
 from services.translate.prompt.examples import _FEW_SHOT_PATH
+from tests.helpers import participant_group
 
 COMBINED = example_families.COMBINED
 
@@ -28,7 +29,7 @@ def test_one_kind_of_condition_is_one_family() -> None:
 def test_a_mix_is_every_family_plus_the_combined_one() -> None:
     # qx12: human EEG under 10 GB with more than 30 subjects and a linked paper
     families = _families(
-        groups=[ParticipantGroup(group_name="all", min_subjects=30, sex=["female"])],
+        groups=[participant_group(name="all", min_subjects=30, sex=["female"])],
         scan_requirements=[ScanRequirement(scan_terms=["EEG"])],
         doi_required=True,
     )
@@ -37,7 +38,7 @@ def test_a_mix_is_every_family_plus_the_combined_one() -> None:
 
 def test_patients_with_controls_is_a_clinical_design() -> None:
     families = _families(groups=[
-        ParticipantGroup(group_name="patients", diagnosis_terms=["schizophrenia"]),
+        participant_group(name="patients", diagnosis=["schizophrenia"]),
         ParticipantGroup(group_name="controls"),
     ])
     assert families[:2] == ["concept_query", "clinical_design_query"]
@@ -79,7 +80,7 @@ def test_every_family_it_names_is_in_the_pool() -> None:
 def test_an_excluded_diagnosis_is_an_absence_not_a_cohort() -> None:
     # "depression, excluding bipolar disorder": one cohort, one exclusion.
     families = _families(groups=[
-        ParticipantGroup(group_name="patients", diagnosis_terms=["depression"]),
-        ParticipantGroup(group_name="excluded", quantifier="none", diagnosis_terms=["bipolar disorder"]),
+        participant_group(name="patients", diagnosis=["depression"]),
+        participant_group(name="excluded", quantifier="none", diagnosis=["bipolar disorder"]),
     ])
     assert families == ["concept_query", "absence_query", COMBINED]
