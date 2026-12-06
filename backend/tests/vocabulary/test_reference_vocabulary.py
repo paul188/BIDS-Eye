@@ -112,7 +112,7 @@ def test_bare_disease_name_becomes_the_diagnosis(names: MetadataRetriever) -> No
     plan = _plan(["rasmussen"], "The user is searching for datasets by an author named Rasmussen.")
     plan = pp.pipeline._names_that_are_conditions(plan, "rasmussen", names)
     assert plan.author_names == []
-    assert plan.groups[0].diagnosis_terms == ["rasmussen"]
+    assert plan.groups[0].terms(pp.ParticipantAttribute.DIAGNOSIS) == ["rasmussen"]
     assert "author named" not in plan.natural_language_summary
     assert "Rasmussen syndrome" in plan.natural_language_summary
 
@@ -122,7 +122,7 @@ def test_misspelt_disease_surname_without_such_an_author(names: MetadataRetrieve
     plan = _plan(["rasmussehn"])
     plan = pp.pipeline._names_that_are_conditions(plan, "rasmussehn", names)
     assert plan.author_names == []
-    assert plan.groups[0].diagnosis_terms == ["rasmussen"]
+    assert plan.groups[0].terms(pp.ParticipantAttribute.DIAGNOSIS) == ["rasmussen"]
 
 
 def test_near_surname_needs_one_clear_candidate() -> None:

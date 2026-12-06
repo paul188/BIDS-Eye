@@ -4,8 +4,15 @@ from __future__ import annotations
 
 import pytest
 
-from criteria import (ANY_ANIMAL, HUMAN, HUMAN_SPECIES, SPECIES, SPECIES_ASSUMED_HUMAN,
-                      normalise_species, species_condition)
+import sqlglot
+
+from criteria import (ANY_ANIMAL, HUMAN, SPECIES, human_species, normalise_species, species_assumed_human,
+                      species_condition)
+from tests.filter_helpers import sql_of
+from tests.helpers import participant_group
+
+HUMAN_SPECIES = sql_of(human_species())
+SPECIES_ASSUMED_HUMAN = sql_of(species_assumed_human())
 
 
 def _augmented(species, available=("species",), description_search=None) -> str:
@@ -17,7 +24,7 @@ def _augmented(species, available=("species",), description_search=None) -> str:
         species=species,
         description_search=description_search,
     )
-    return _build_augmented_question(plan, [], available_columns=set(available))
+    return _build_augmented_question(plan, {}, available_columns=set(available)).text
 
 
 def test_planner_words_become_codes_and_unknown_ones_are_dropped() -> None:
@@ -40,7 +47,7 @@ def test_plan_accepts_a_bad_species_value_without_failing() -> None:
 
 
 def test_mouse_reads_the_label_and_the_title_of_unlabelled_datasets() -> None:
-    cond = species_condition(["mouse"])
+    cond = sql_of(species_condition(["mouse"]))
     assert cond.startswith("(d.species ~* '\\m(mouse|mice|mus)\\M' OR ")
     # 'Other' / 'n/a' / empty labels say nothing, like NULL.
     assert "(d.species IS NULL OR d.species ~* '^\\s*(other|n/?a|unknown)?\\s*$')" in cond
@@ -49,28 +56,28 @@ def test_mouse_reads_the_label_and_the_title_of_unlabelled_datasets() -> None:
 
 def test_primate_fallback_reads_the_whole_text() -> None:
     assert "text_match('macaque | macaca | monkey | monkeys | rhesus | marmoset | baboon')" \
-        in species_condition(["primate"])
+        in sql_of(species_condition(["primate"]))
 
 
 def test_any_animal_excludes_human_and_phantom_labels() -> None:
-    cond = species_condition([ANY_ANIMAL])
+    cond = sql_of(species_condition([ANY_ANIMAL]))
     assert "d.species !~* '(human|homo sapiens|phantom|synthetic|printed)'" in cond
     assert "'short')" in cond
 
 
 def test_several_species_are_alternatives() -> None:
-    cond = species_condition(["mouse", "rat"])
+    cond = sql_of(species_condition(["mouse", "rat"]))
     assert "(mouse|mice|mus)" in cond and "(rats?|rattus)" in cond
     assert ") OR d.species ~* '\\m(rats?|rattus)\\M'" in cond
 
 
 def test_without_the_column_only_the_text_is_searched() -> None:
-    assert species_condition(["mouse"], has_column=False) == "(text_match('mouse | mice | murine', 'short'))"
+    assert sql_of(species_condition(["mouse"], has_column=False)) == "(text_match('mouse | mice | murine', 'short'))"
 
 
 def test_human_is_the_default_for_unlabelled_datasets() -> None:
     assert SPECIES.default == HUMAN
-    assert species_condition([HUMAN]) == f"({HUMAN_SPECIES})"
+    assert sql_of(species_condition([HUMAN])) == f"({HUMAN_SPECIES})"
     # A human label, anchored: 'Non-Human Primates' and 'Phantom Human' are not human.
     assert HUMAN_SPECIES.startswith("(d.species ~* '^\\s*(humans?|homo sapiens)\\s*$' OR ")
     # No label: human unless the name or description names an animal species.
@@ -85,12 +92,12 @@ def test_human_is_the_default_for_unlabelled_datasets() -> None:
 
 def test_human_without_the_column_is_no_condition() -> None:
     # Every dataset counts as human by default.
-    assert species_condition([HUMAN], has_column=False) is None
-    assert species_condition([HUMAN, "mouse"], has_column=False) is None
+    assert sql_of(species_condition([HUMAN], has_column=False)) is None
+    assert sql_of(species_condition([HUMAN, "mouse"], has_column=False)) is None
 
 
 def test_human_and_animals_are_alternatives() -> None:
-    cond = species_condition([HUMAN, ANY_ANIMAL])
+    cond = sql_of(species_condition([HUMAN, ANY_ANIMAL]))
     assert cond.startswith(f"({HUMAN_SPECIES} OR (d.species !~* ")
 
 
@@ -122,7 +129,7 @@ def test_species_condition_stays_hard_in_the_uncertain_tier() -> None:
     base = ("SELECT d.id, d.name FROM bids_datasets AS d WHERE "
             "EXISTS(SELECT 1 FROM bids_objects AS o2 WHERE o2.dataset_id = d.id "
             "AND o2.datatype = 'functional_mri') AND {cond}")
-    expanded = text_search.expand_text_search(base.format(cond=species_condition(["mouse"])),
+    expanded = text_search.expand_text_search(base.format(cond=sql_of(species_condition(["mouse"]))),
                                               papers=True).sql
     assert uncertain_tier.apply(expanded, papers=True) == expanded
 
@@ -136,7 +143,7 @@ def test_human_condition_is_hard_in_the_tier_and_a_human_chip() -> None:
     base = ("SELECT d.id, d.name FROM bids_datasets AS d WHERE "
             "EXISTS(SELECT 1 FROM bids_objects AS o2 WHERE o2.dataset_id = d.id "
             "AND o2.datatype = 'functional_mri') AND {cond}")
-    expanded = text_search.expand_text_search(base.format(cond=species_condition([HUMAN])),
+    expanded = text_search.expand_text_search(base.format(cond=sql_of(species_condition([HUMAN]))),
                                               papers=True).sql
     # The animal words stay negated on the name and description.
     assert "AND NOT d.search_tsv @@ to_tsquery('bidseye_english', 'mouse:AB | mice:AB" in expanded
@@ -151,18 +158,19 @@ EPILEPSY_STATED = ("(EXISTS (SELECT 1 FROM bids_participants p2 WHERE p2.dataset
 
 
 def _without(excluded, resolved_terms=None, unresolved=None, groups=()):
-    from preprocess import ParticipantGroup, PlanAnswer, RAGField, ResolvedTerms
+    from preprocess import PlanAnswer
+    from services.schema.fields import CatalogueField
     from preprocess.augment import _build_augmented_question
 
     plan = PlanAnswer(
         natural_language_summary="Find datasets without these patients.",
-        groups=[ParticipantGroup(group_name=f"g{i}", diagnosis_terms=list(terms))
-                for i, terms in enumerate(groups)],
-        excluded_diagnosis_terms=excluded,
+        groups=[participant_group(name=f"g{i}", diagnosis=list(terms))
+                for i, terms in enumerate(groups)]
+               + [participant_group(name="excluded", quantifier="none", diagnosis=[term])
+                  for term in excluded or []],
     )
-    resolved = ([ResolvedTerms(field=RAGField.DIAGNOSIS, term_to_codes=resolved_terms)]
-                if resolved_terms else [])
-    return plan, resolved, _build_augmented_question(plan, resolved, unresolved_terms=unresolved)
+    resolved = {CatalogueField.DIAGNOSIS: resolved_terms} if resolved_terms else {}
+    return plan, resolved, _build_augmented_question(plan, resolved, unresolved_terms=unresolved).text
 
 
 def test_an_unstated_diagnosis_is_absent_without_a_named_default() -> None:
@@ -170,16 +178,18 @@ def test_an_unstated_diagnosis_is_absent_without_a_named_default() -> None:
 
     # The general rule, not a named default like species = human.
     assert DIAGNOSIS.default is None and SPECIES.default == "human"
-    assert without_diagnosis("text_match('epilepsy', 'short')") == "NOT (text_match('epilepsy', 'short'))"
+    epilepsy = sqlglot.parse_one("text_match('epilepsy', 'short')", read="postgres")
+    assert sql_of(without_diagnosis(epilepsy)) == "NOT (text_match('epilepsy', 'short'))"
     # No coded participant and no dx_status: nothing is recorded.
-    assert "dx_any.diagnosis IS NOT NULL" in diagnosis_unknown("x") and "x.dx_status" in diagnosis_unknown("x")
+    assert "dx_any.diagnosis IS NOT NULL" in sql_of(diagnosis_unknown("x")) and "x.dx_status" in sql_of(diagnosis_unknown("x"))
 
 
 def test_an_excluded_diagnosis_is_the_negated_request_for_it() -> None:
-    from preprocess import RAGField, build_rag_requests
+    from preprocess import build_rag_requests
+    from services.schema.fields import CatalogueField
 
     plan, _, augmented = _without(["epilepsy"], {"epilepsy": ["epilepsy"]})
-    assert [r.terms for r in build_rag_requests(plan) if r.field == RAGField.DIAGNOSIS] == [["epilepsy"]]
+    assert [r.terms for r in build_rag_requests(plan) if r.field == CatalogueField.DIAGNOSIS] == [["epilepsy"]]
     line = next(row for row in augmented.splitlines() if row.startswith('  not diagnosis "epilepsy"'))
     # A dataset that records no diagnosis fails every part of the inner
     # condition, so the NOT keeps it.
@@ -216,23 +226,25 @@ def test_excluding_healthy_people_is_no_condition() -> None:
 def test_an_excluded_diagnosis_compiles() -> None:
     from services.translate import participant_query_compiler as pqc
 
-    plan, resolved, augmented = _without(["epilepsy"], {"epilepsy": ["epilepsy"]})
-    compiled = pqc.compile_plan(plan, resolved, augmented)
+    from preprocess.augment import _build_filters
+
+    plan, resolved, _ = _without(["epilepsy"], {"epilepsy": ["epilepsy"]})
+    compiled = pqc.compile_plan(plan, resolved, _build_filters(plan, resolved))
     assert compiled.sql is not None, compiled.reason
     assert f"WHERE NOT ({EPILEPSY_STATED} OR text_match('" in compiled.sql
 
 
 def _sex_augmented(species, summary="Datasets with only female participants.") -> str:
-    from preprocess import ParticipantGroup, PlanAnswer
+    from preprocess import PlanAnswer
     from preprocess.augment import _build_augmented_question
 
     plan = PlanAnswer(
         query_family="participant_filter",
         natural_language_summary=summary,
-        groups=[ParticipantGroup(group_name="all_participants", sex=["female"])],
+        groups=[participant_group(name="all_participants", sex=["female"])],
         species=species,
     )
-    return _build_augmented_question(plan, [], available_columns={"species"})
+    return _build_augmented_question(plan, {}, available_columns={"species"}).text
 
 
 def test_a_sex_without_a_species_asks_for_people() -> None:

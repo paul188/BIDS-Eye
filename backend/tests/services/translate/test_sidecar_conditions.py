@@ -10,25 +10,28 @@ from __future__ import annotations
 import pytest
 from sqlglot import parse_one
 
-from preprocess import MetadataFilter, PlanAnswer, RAGField, ResolvedTerms, ScanRequirement
+from preprocess import FilterKind, Filters, MetadataFilter, PlanAnswer, ScanRequirement
 from services import asked
 from services.schema import sidecar_fields
 from services.schema.value_types import FIELD_STRENGTH, SidecarKey
 from services.translate import participant_query_compiler as pqc
+from tests.filter_helpers import line, lines
 from services.translate.sql_rewriter import sql_rewrite_service
+from services.schema.fields import CatalogueField
+from tests.helpers import codes_by_field
 
 FMRI_LINE = ("EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id "
              "AND (o2.datatype = 'functional_mri' OR o2.suffix = 'fmri_bold'))")
 EEG_LINE = "EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.datatype = 'electroencephalography')"
 
 
-def _augmented(*lines: str) -> str:
-    return ("[Resolved DB filters — copy each filter expression verbatim into the SQL WHERE clause]\n"
-            + "\n".join(lines) + "\n\nFind datasets.")
+def _scans(**conditions: str) -> Filters:
+    """Scan lines: term → condition."""
+    return lines(*(line(FilterKind.SCAN, condition, term) for term, condition in conditions.items()))
 
 
-def _scan(term: str, **codes) -> list:
-    return [ResolvedTerms(field=RAGField(field), term_to_codes={term: found}) for field, found in codes.items()]
+def _scan(term: str, **codes) -> dict:
+    return {CatalogueField(field): {term: found} for field, found in codes.items()}
 
 
 def _plan(*filters: MetadataFilter, scans=()) -> PlanAnswer:
@@ -47,7 +50,7 @@ def _where(sql: str) -> str:
 def test_a_recording_setting_holds_for_the_files_of_that_recording() -> None:
     plan = _plan(_filter("RepetitionTime", "<", 1.0), scans=["fMRI"])
     resolved = _scan("fMRI", datatype=["functional_mri"], suffix=["fmri_bold"])
-    sql = pqc.compile_plan(plan, resolved, _augmented(f'  scan "fMRI": {FMRI_LINE}')).sql
+    sql = pqc.compile_plan(plan, resolved, _scans(fMRI=FMRI_LINE)).sql
     assert sql is not None
     assert ("EXISTS(SELECT 1 FROM bids_objects AS sc WHERE sc.dataset_id = d.id AND "
             "(sc.datatype IN ('functional_mri') OR sc.suffix IN ('fmri_bold')) AND "
@@ -58,24 +61,23 @@ def test_a_recording_setting_holds_for_the_files_of_that_recording() -> None:
 
 
 @pytest.mark.parametrize("scans, resolved", [
-    ((), []),                                                   # no recording asked for
-    (("fMRI", "EEG"), _scan("fMRI", datatype=["functional_mri"])
-     + _scan("EEG", datatype=["electroencephalography"])),      # two: which one?
-    (("fMRI",), []),                                            # not resolved
+    ((), {}),                                                   # no recording asked for
+    (("fMRI", "EEG"), codes_by_field(_scan("fMRI", datatype=["functional_mri"]),
+                                     _scan("EEG", datatype=["electroencephalography"]))),  # two: which one?
+    (("fMRI",), {}),                                            # not resolved
 ])
 def test_a_recording_setting_without_one_recording_is_declined(scans, resolved) -> None:
     # Field maps have short repetition times too: "TR below 1 s" on any file
     # would find nearly every dataset with field maps.
     plan = _plan(_filter("RepetitionTime", "<", 1.0), scans=scans)
-    lines = [f'  scan "{t}": {FMRI_LINE}' for t in scans]
-    result = pqc.compile_plan(plan, resolved, _augmented(*lines))
+    result = pqc.compile_plan(plan, resolved, _scans(**dict.fromkeys(scans, FMRI_LINE)))
     assert result.sql is None
     assert result.reason == "sidecar RepetitionTime without one resolved recording"
 
 
 def test_several_scanner_names_are_alternatives() -> None:
     plan = _plan(_filter("Manufacturer", "=", "GE"), _filter("Manufacturer", "=", "Philips"))
-    sql = pqc.compile_plan(plan, []).sql
+    sql = pqc.compile_plan(plan, {}).sql
     assert _where(sql).strip().startswith(
         "EXISTS(SELECT 1 FROM bids_objects AS sc WHERE sc.dataset_id = d.id AND "
         "(sc.other_entities ->> 'Manufacturer' ILIKE '%GE%' OR "
@@ -83,7 +85,7 @@ def test_several_scanner_names_are_alternatives() -> None:
 
 
 def test_the_scanner_model_is_read_under_both_keys() -> None:
-    sql = pqc.compile_plan(_plan(_filter("ManufacturerModelName", "=", "Prisma")), []).sql
+    sql = pqc.compile_plan(_plan(_filter("ManufacturerModelName", "=", "Prisma")), {}).sql
     assert ("COALESCE(sc.other_entities ->> 'ManufacturersModelName', "
             "sc.other_entities ->> 'ManufacturerModelName') ILIKE '%Prisma%'") in sql
 
@@ -95,7 +97,7 @@ def test_the_scanner_model_is_read_under_both_keys() -> None:
     ("<", [0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 4.7]),
 ])
 def test_a_field_strength_is_the_range_vendors_record_for_it(operator, strengths) -> None:
-    sql = pqc.compile_plan(_plan(_filter("MagneticFieldStrength", operator, 7.0)), []).sql
+    sql = pqc.compile_plan(_plan(_filter("MagneticFieldStrength", operator, 7.0)), {}).sql
     condition = parse_one(_where(sql).split("GROUP BY")[0], read="postgres")
     # The chips read the same nominal strengths back (services/asked.py).
     assert asked.field_strengths(condition) == strengths
@@ -111,23 +113,23 @@ def test_recorded_ranges_reach_halfway_to_the_neighbours() -> None:
 def test_bounds_with_room_between_them_hold_for_one_file_others_for_one_each() -> None:
     plan = _plan(_filter("SamplingFrequency", ">=", 200), _filter("SamplingFrequency", "<", 1000), scans=["EEG"])
     resolved = _scan("EEG", datatype=["electroencephalography"])
-    sql = pqc.compile_plan(plan, resolved, _augmented(f'  scan "EEG": {EEG_LINE}')).sql
+    sql = pqc.compile_plan(plan, resolved, _scans(EEG=EEG_LINE)).sql
     assert sql.count("bids_objects AS sc") == 1
     # "below 1 T and at least 3 T": two scans, not one impossible file.
     plan = _plan(_filter("MagneticFieldStrength", "<", 1.0), _filter("MagneticFieldStrength", ">=", 3.0))
-    assert pqc.compile_plan(plan, []).sql.count("bids_objects AS sc") == 2
+    assert pqc.compile_plan(plan, {}).sql.count("bids_objects AS sc") == 2
 
 
 @pytest.mark.parametrize("value", ["C11", "11C", "[11C]", "C-11"])
 def test_a_radionuclide_matches_every_written_form(value) -> None:
-    sql = pqc.compile_plan(_plan(_filter("TracerRadionuclide", "=", value)), []).sql
+    sql = pqc.compile_plan(_plan(_filter("TracerRadionuclide", "=", value)), {}).sql
     assert "sc.other_entities ->> 'TracerRadionuclide' ~* '(c-?11|11c)'" in sql
 
 
 def test_a_recorded_key_is_any_file_with_a_value() -> None:
-    sql = pqc.compile_plan(_plan(_filter("EffectiveEchoSpacing", "exists")), []).sql
+    sql = pqc.compile_plan(_plan(_filter("EffectiveEchoSpacing", "exists")), {}).sql
     assert "NULLIF(TRIM(uk.other_entities ->> 'EffectiveEchoSpacing'), '')" in sql
-    sql = pqc.compile_plan(_plan(_filter("EffectiveEchoSpacing", "not_exists")), []).sql
+    sql = pqc.compile_plan(_plan(_filter("EffectiveEchoSpacing", "not_exists")), {}).sql
     assert "WHERE NOT EXISTS(" in sql
 
 
@@ -143,7 +145,7 @@ def test_a_recorded_key_is_any_file_with_a_value() -> None:
     ([_filter("TracerRadionuclide", "=", "carbon")], "radionuclide not understood"),
 ])
 def test_what_is_unclear_goes_to_the_sql_model(filters, reason) -> None:
-    result = pqc.compile_plan(_plan(*filters), [])
+    result = pqc.compile_plan(_plan(*filters), {})
     assert result.sql is None
     assert result.reason == reason
 

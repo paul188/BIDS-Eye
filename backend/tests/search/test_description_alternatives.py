@@ -18,6 +18,8 @@ from services.fulltext import ranking, text_search, word_frequencies  # noqa: E4
 from services import sql_tree  # noqa: E402
 from services.fulltext.text_search import Clause  # noqa: E402
 from services.uncertain import text as tier_text  # noqa: E402
+from preprocess import FilterKind  # noqa: E402
+from tests.filter_helpers import line, lines  # noqa: E402
 
 
 def _plan(**fields) -> pp.CheckedPlan:
@@ -43,6 +45,27 @@ def test_alternatives_are_checked_against_the_catalogue() -> None:
     assert checked.dropped_alternatives == {"cadaver": "no dataset uses it", "brain": "too common (900 datasets)"}
 
 
+def test_the_too_common_limit_is_the_setting(monkeypatch) -> None:
+    from preprocess.settings import PreprocessSettings, settings_obj
+
+    monkeypatch.setenv("TOPIC_MAX_ALTERNATIVE_MATCHES", "40")
+    assert PreprocessSettings().TOPIC_MAX_ALTERNATIVE_MATCHES == 40
+    monkeypatch.setattr(settings_obj, "TOPIC_MAX_ALTERNATIVE_MATCHES", 40)
+    plan = _plan(description_search="dead people", description_alternatives=["post-mortem", "cadaver"])
+    checked = pp.check_plan(plan, _counts({"post-mortem": 41, "cadaver": 40}))
+    assert checked.description_alternatives == ["cadaver"]
+    assert checked.dropped_alternatives == {"post-mortem": "too common (41 datasets)"}
+
+
+def test_a_wrong_limit_stops_the_import(monkeypatch) -> None:
+    from pydantic import ValidationError
+    from preprocess.settings import PreprocessSettings
+
+    monkeypatch.setenv("TOPIC_MAX_ALTERNATIVE_MATCHES", "many")
+    with pytest.raises(ValidationError):
+        PreprocessSettings()
+
+
 def test_an_alternative_the_search_cuts_to_one_word_is_dropped() -> None:
     # "epilepsy ONLY postictal": "after seizure" is searched as "seizure" and
     # gave 25 epilepsy datasets (live, 2026-11-23).
@@ -57,7 +80,7 @@ def test_without_a_description_search_nothing_is_added() -> None:
     plan = _plan(description_alternatives=["post-mortem"])
     checked = pp.check_plan(plan, _counts({}))
     assert checked.description_alternatives == []
-    assert "post-mortem" not in pp.augment_with_rag(checked, {}).augmented_question
+    assert "post-mortem" not in pp.augment_with_rag(checked).augmented_question
 
 
 def test_without_counts_alternatives_are_kept_unchecked() -> None:
@@ -74,7 +97,7 @@ CONDITION = ("(text_match('dead people') OR "
 def test_filter_line_adds_the_alternatives_to_the_users_words() -> None:
     plan = _plan(description_search="dead people",
                  description_alternatives=["post-mortem", "ex vivo", "deceased"])
-    question = pp.augment_with_rag(plan, {}).augmented_question
+    question = pp.augment_with_rag(plan).augmented_question
     assert f"dataset text: {CONDITION}" in question
 
 
@@ -82,10 +105,10 @@ def test_words_no_dataset_says_stay_a_filter_when_they_have_alternatives(monkeyp
     monkeypatch.setattr(pp.augment, "_matches_too_few", lambda text: True)
     plan = _plan(description_search="dead people",
                  description_alternatives=["post-mortem", "ex vivo", "deceased"])
-    assert f"dataset text: {CONDITION}" in pp.augment_with_rag(plan, {}).augmented_question
+    assert f"dataset text: {CONDITION}" in pp.augment_with_rag(plan).augmented_question
     # Without alternatives such words are not searched next to another filter, as before.
-    alone = pp.augment_with_rag(_plan(description_search="dead people", name_search="brain"),
-                                {}).augmented_question
+    alone = pp.augment_with_rag(
+        _plan(description_search="dead people", name_search="brain")).augmented_question
     assert "dataset text:" not in alone and "not searchable" in alone
 
 
@@ -93,7 +116,7 @@ def test_words_no_dataset_says_stay_when_they_are_the_whole_question(monkeypatch
     # "bonn" (2026-11-18) answered with all 1,721 datasets: its only condition
     # was dropped as matching too few, which left no condition at all.
     monkeypatch.setattr(pp.augment, "_matches_too_few", lambda text: True)
-    question = pp.augment_with_rag(_plan(description_search="Bonn"), {}).augmented_question
+    question = pp.augment_with_rag(_plan(description_search="Bonn")).augmented_question
     assert "dataset text: text_match('bonn')" in question and "not searchable" not in question
 
 
@@ -119,7 +142,7 @@ def test_the_search_the_chip_and_the_tier_read_the_condition() -> None:
 def test_rewriter_restores_alternatives_the_model_left_out() -> None:
     service = sql_rewriter.sql_rewrite_service
     condition = "(text_match('dead people') OR text_match('post-mortem | ex vivo', 'near'))"
-    question = f"[Resolved DB filters]\n  dataset text: {condition}\n\nsummary"
+    question = lines(line(FilterKind.DATASET_TEXT, condition))
     left_out = ("SELECT d.id FROM bids_datasets AS d WHERE text_match('dead people') "
                 "AND d.license = 'CC0' GROUP BY d.id")
     restored = service._restore_description_alternatives(left_out, question)
@@ -130,7 +153,7 @@ def test_rewriter_restores_alternatives_the_model_left_out() -> None:
     absent = ("SELECT d.id FROM bids_datasets AS d WHERE EXISTS (SELECT 1 FROM bids_derivatives AS dv "
               "WHERE dv.dataset_id = d.id AND dv.pipeline = 'fmriprep') GROUP BY d.id")
     assert service._restore_description_alternatives(absent, question) == absent
-    plain = "[Resolved DB filters]\n  dataset text: text_match('complex')\n\nsummary"
+    plain = lines(line(FilterKind.DATASET_TEXT, "text_match('complex')"))
     assert service._restore_description_alternatives(left_out, plain) == left_out
 
 
@@ -138,7 +161,7 @@ def test_rewriter_restores_alternatives_the_model_left_out() -> None:
 
 def _question(monkeypatch, **fields) -> str:
     monkeypatch.setattr(pp.augment, "_matches_too_few", lambda text: True)
-    return pp.augment_with_rag(_plan(**fields), {}).augmented_question
+    return pp.augment_with_rag(_plan(**fields)).augmented_question
 
 
 def test_words_that_are_the_whole_question_are_searched_even_when_rare(monkeypatch) -> None:

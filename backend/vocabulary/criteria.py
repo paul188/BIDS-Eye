@@ -19,10 +19,14 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 import yaml
+from sqlglot import exp
 
 from services.schema.value_types import AGE
 from services.sources import participants  # backend/ is on the path wherever RAG runs
-from text_terms import MODE_ALL, MODE_SHORT, format_text_match
+from services.sources.expressions import literal
+from services.sources.grammar import compare, is_not_null, is_null, matches, negate, not_matches, or_value
+from services.sources.query import written
+from text_terms import MODE_ALL, MODE_SHORT, text_match_condition
 
 
 @dataclass(frozen=True)
@@ -68,15 +72,6 @@ _SPECIES_PATH = Path(__file__).resolve().parent / "species.yaml"
 _MODES = {"short": MODE_SHORT, "all": MODE_ALL}
 
 
-@dataclass(frozen=True)
-class SpeciesGroup:
-    code: str
-    label: str                  # Postgres regex over d.species (case-insensitive)
-    words: Tuple[str, ...]      # text fallback for unlabelled datasets
-    mode: str = MODE_SHORT      # where the fallback looks
-    ncbi_taxon: Optional[int] = None   # for the harmonised code stored later
-
-
 def _load_species() -> Dict[str, Any]:
     with _SPECIES_PATH.open(encoding="utf-8") as handle:
         return yaml.safe_load(handle)
@@ -86,10 +81,40 @@ _SPECIES = _load_species()
 
 # A label that says nothing about the species.
 _UNKNOWN_LABEL = _SPECIES["unknown_label"]
-SPECIES_UNKNOWN = f"(d.species IS NULL OR d.species ~* '{_UNKNOWN_LABEL}')"
+
+
+def _dataset(column: str) -> exp.Column:
+    """A column of the dataset row d."""
+    return exp.column(column, table="d")
+
+
+def _paren_or(terms: Sequence[exp.Expr]) -> exp.Expr:
+    """(a OR b ...), parenthesised also for one term."""
+    return exp.paren(exp.or_(*terms) if len(terms) > 1 else terms[0], copy=False)
+
+
+def _paren_and(terms: Sequence[exp.Expr]) -> exp.Expr:
+    """(a AND b ...), parenthesised also for one term."""
+    return exp.paren(exp.and_(*terms) if len(terms) > 1 else terms[0], copy=False)
+
+
+def species_unknown() -> exp.Expr:
+    """The dataset's species label says nothing: NULL, empty, 'Other', 'n/a', 'unknown'."""
+    species = _dataset("species")
+    return _paren_or([is_null(species), matches(species, _UNKNOWN_LABEL)])
 
 _HUMAN_LABEL = _SPECIES["human"]["label"]
 HUMAN = "human"
+
+
+@dataclass(frozen=True)
+class SpeciesGroup:
+    code: str
+    label: str                  # Postgres regex over d.species (case-insensitive)
+    words: Tuple[str, ...]      # text fallback for unlabelled datasets
+    mode: str = MODE_SHORT      # where the fallback looks
+    ncbi_taxon: Optional[int] = None   # for the harmonised code stored later
+
 
 SPECIES_GROUPS: Dict[str, SpeciesGroup] = {
     code: SpeciesGroup(code, entry["label"], tuple(entry["words"]), _MODES[entry.get("mode", "short")],
@@ -107,10 +132,16 @@ SPECIES_CODES = (HUMAN, ANY_ANIMAL) + tuple(SPECIES_GROUPS)
 # description names an animal species (species.yaml, assumed_human_unless).
 _ANIMAL_NAME_WORDS = tuple(word for code in _SPECIES["assumed_human_unless"]
                            for word in SPECIES_GROUPS[code].words)
-SPECIES_ASSUMED_HUMAN = (f"({SPECIES_UNKNOWN} AND NOT "
-                         f"{format_text_match(list(_ANIMAL_NAME_WORDS), MODE_SHORT)})")
-# Human by label, or by default.
-HUMAN_SPECIES = f"(d.species ~* '{_HUMAN_LABEL}' OR {SPECIES_ASSUMED_HUMAN})"
+
+
+def species_assumed_human() -> exp.Expr:
+    """No species label and no animal named in the name or description."""
+    return _paren_and([species_unknown(), negate(_text(_ANIMAL_NAME_WORDS, MODE_SHORT))])
+
+
+def human_species() -> exp.Expr:
+    """Human by label, or by default."""
+    return _paren_or([matches(_dataset("species"), _HUMAN_LABEL), species_assumed_human()])
 
 # What the planner may write instead of a code.
 _SYNONYMS: Dict[str, str] = {
@@ -155,45 +186,43 @@ def normalise_species(values: Iterable[str]) -> List[str]:
     return out
 
 
-def _text(words: Sequence[str], mode: str) -> str:
-    match = format_text_match(list(words), mode)
-    assert match, words
+def _text(words: Sequence[str], mode: str) -> exp.Expr:
+    match = text_match_condition(list(words), mode)
+    assert match is not None, words
     return match
 
 
-def species_condition(codes: Sequence[str], has_column: bool = True) -> Optional[str]:
-    """One SQL condition for the species asked for (OR between them).
+def species_condition(codes: Sequence[str], has_column: bool = True) -> Optional[exp.Expr]:
+    """One condition for the species asked for (OR between them).
 
     With the column: the uploader's label decides; a dataset whose label says
     nothing counts when its text names the species. Without it: text only.
 
-    Human is the default (HUMAN_SPECIES): a dataset without a label counts
+    Human is the default (human_species): a dataset without a label counts
     unless its name or description names an animal. Without the column
     every dataset counts as human, so asking for humans is no condition.
     """
     codes = normalise_species(codes)
     if not codes or (HUMAN in codes and not has_column):
         return None
-    parts: List[str] = []
+    species = _dataset("species")
+    terms: List[exp.Expr] = []
     for code in codes:
         if code == HUMAN:
-            parts.append(HUMAN_SPECIES)
+            terms.append(human_species())
             continue
         if code == ANY_ANIMAL:
             text = _text(_ANY_ANIMAL_WORDS, MODE_SHORT)
-            if not has_column:
-                parts.append(text)
-                continue
-            parts.append(f"(d.species !~* '{_NOT_ANIMAL_LABEL}' AND d.species !~* '{_UNKNOWN_LABEL}')"
-                         f" OR ({SPECIES_UNKNOWN} AND {text})")
-            continue
-        group = SPECIES_GROUPS[code]
-        text = _text(group.words, group.mode)
+            labelled = _paren_and([not_matches(species, _NOT_ANIMAL_LABEL), not_matches(species, _UNKNOWN_LABEL)])
+        else:
+            group = SPECIES_GROUPS[code]
+            text = _text(group.words, group.mode)
+            labelled = matches(species, group.label)
         if not has_column:
-            parts.append(text)
+            terms.append(text)
             continue
-        parts.append(f"d.species ~* '{group.label}' OR ({SPECIES_UNKNOWN} AND {text})")
-    return "(" + " OR ".join(parts) + ")"
+        terms.extend([labelled, _paren_and([species_unknown(), text])])
+    return _paren_or(terms)
 
 
 # species.yaml, prompt_examples.
@@ -205,7 +234,12 @@ def species_prompt_lines() -> Tuple[str, ...]:
     shown to the SQL model (backend/services/translate/prompt/schema_ddl.py).
     Built by species_condition, so the model's own filter is the one the
     planner's species line carries."""
-    return tuple(f"  {asked}: {species_condition([code])}" for asked, code in _PROMPT_SPECIES)
+    lines = []
+    for asked, code in _PROMPT_SPECIES:
+        condition = species_condition([code])
+        assert condition is not None, code
+        lines.append(f"  {asked}: {written(condition)}")
+    return tuple(lines)
 
 
 # ── Age group ────────────────────────────────────────────────────────────────
@@ -294,48 +328,51 @@ def normalise_age_groups(values: Iterable[str]) -> List[str]:
     return [code for code in out if code not in covered]
 
 
-def _num(value: float) -> str:
-    return f"{value:g}"
-
-
-def _recorded_age_in(low: float, high: Optional[float]) -> str:
-    """Recorded ages that overlap [low, high): a participant row, or the dataset's range.
+def _recorded_age_in(low: float, high: Optional[float]) -> List[exp.Expr]:
+    """Recorded ages that overlap [low, high): a participant row, or the
+    dataset's range (two OR terms).
 
     d.age_min / d.age_max complement the participant rows; some datasets have
     only one of the two bounds. AGE.not_recorded (0) never counts as a recorded age.
     """
-    unknown = _num(AGE.not_recorded)
-    bounds = [f"pa.age >= {_num(low)}" if AGE.recorded(low) else f"pa.age > {unknown}"]
+    unknown = AGE.not_recorded
+    age = exp.column("age", table="pa")
+    bounds = [compare(age, ">=", low) if AGE.recorded(low) else compare(age, ">", unknown)]
     if high is not None:
-        bounds.append(f"pa.age < {_num(high)}")
-    rows = participants.any_row_text("d", " AND ".join(bounds), "pa")
+        bounds.append(compare(age, "<", high))
+    rows = participants.has_row(exp.and_(*bounds), row="pa", alias="d")
+    age_min, age_max = _dataset("age_min"), _dataset("age_max")
     if high is None:
-        dataset = f"(d.age_max >= {_num(low)} OR d.age_min >= {_num(low)})"
+        dataset = _paren_or([compare(age_max, ">=", low), compare(age_min, ">=", low)])
     elif not AGE.recorded(low):
-        hi = _num(high)
-        dataset = (f"((d.age_min > {unknown} AND d.age_min < {hi})"
-                   f" OR (d.age_max > {unknown} AND d.age_max < {hi}))")
+        dataset = _paren_or([_paren_and([compare(age_min, ">", unknown), compare(age_min, "<", high)]),
+                             _paren_and([compare(age_max, ">", unknown), compare(age_max, "<", high)])])
     else:
-        lo, hi = _num(low), _num(high)
-        dataset = (f"((d.age_min > {unknown} AND d.age_min < {hi} AND d.age_max >= {lo})"
-                   f" OR (d.age_max IS NULL AND d.age_min >= {lo} AND d.age_min < {hi})"
-                   f" OR ((d.age_min IS NULL OR d.age_min <= {unknown})"
-                   f" AND d.age_max >= {lo} AND d.age_max < {hi}))")
-    return f"{rows} OR {dataset}"
+        dataset = _paren_or([
+            _paren_and([compare(age_min, ">", unknown), compare(age_min, "<", high), compare(age_max, ">=", low)]),
+            _paren_and([is_null(age_max), compare(age_min, ">=", low), compare(age_min, "<", high)]),
+            _paren_and([_paren_or([is_null(age_min), compare(age_min, "<=", unknown)]),
+                        compare(age_max, ">=", low), compare(age_max, "<", high)]),
+        ])
+    return [rows, dataset]
 
 
-# No age above 0 anywhere (see _recorded_age_in).
-_UNKNOWN = f"{AGE.not_recorded:g}"
-AGE_UNKNOWN = (f"(COALESCE(d.age_min, {_UNKNOWN}) <= {_UNKNOWN} AND COALESCE(d.age_max, {_UNKNOWN}) "
-               f"<= {_UNKNOWN} AND NOT {participants.any_row_text('d', f'pa.age > {_UNKNOWN}', 'pa')})")
+def age_unknown() -> exp.Expr:
+    """No age above 0 anywhere (see _recorded_age_in)."""
+    unknown = AGE.not_recorded
+    above = compare(exp.column("age", table="pa"), ">", unknown)
+    return _paren_and([compare(or_value(_dataset("age_min"), unknown), "<=", unknown),
+                       compare(or_value(_dataset("age_max"), unknown), "<=", unknown),
+                       negate(participants.has_row(above, row="pa", alias="d"))])
+
 
 # Animal ages are in days or weeks: a non-human dataset is never a human age
 # group (ds004819, pigs aged 0-14). The species default decides for datasets
-# without a label (HUMAN_SPECIES).
+# without a label (human_species).
 
 
-def age_condition(codes: Sequence[str], has_species_column: bool = True) -> Optional[str]:
-    """One SQL condition for the age groups asked for (OR between them).
+def age_condition(codes: Sequence[str], has_species_column: bool = True) -> Optional[exp.Expr]:
+    """One condition for the age groups asked for (OR between them).
 
     Recorded ages decide. A dataset without any recorded age counts when its
     short fields name the group; the uncertain tier adds those whose README
@@ -345,13 +382,13 @@ def age_condition(codes: Sequence[str], has_species_column: bool = True) -> Opti
     codes = normalise_age_groups(codes)
     if not codes:
         return None
-    parts = []
+    terms: List[exp.Expr] = []
     for code in codes:
         group = AGE_GROUPS[code]
-        text = _text(group.words, MODE_SHORT)
-        parts.append(f"{_recorded_age_in(group.low, group.high)} OR ({AGE_UNKNOWN} AND {text})")
-    ages = "(" + " OR ".join(parts) + ")"
-    return f"({ages} AND {HUMAN_SPECIES})" if has_species_column else ages
+        terms.extend(_recorded_age_in(group.low, group.high))
+        terms.append(_paren_and([age_unknown(), _text(group.words, MODE_SHORT)]))
+    ages = _paren_or(terms)
+    return _paren_and([ages, human_species()]) if has_species_column else ages
 
 
 def age_group_label(codes: Sequence[str]) -> str:
@@ -389,19 +426,20 @@ DIAGNOSIS = Criterion(
 # in about four of five cases, not nearly always.
 
 
-def without_diagnosis(stated: str) -> str:
+def without_diagnosis(stated: exp.Expr) -> exp.Expr:
     """The condition for datasets that do not have a diagnosis.
 
     *stated* is the condition that finds the datasets stating it, the one a
     request for the diagnosis uses. Its negation keeps every dataset that
     states nothing.
     """
-    return f"NOT ({stated})"
+    return negate(exp.paren(stated.copy(), copy=False))
 
 
-def diagnosis_unknown(alias: str = "d") -> str:
+def diagnosis_unknown(alias: str = "d") -> exp.Expr:
     """True for a dataset that records no diagnosis at all: no coded
     participant and no dx_status. An excluded diagnosis is absent there
     because nothing is stated, not by a record (the result card says so)."""
-    return (f"(NOT {participants.recorded_text(alias, 'diagnosis', 'dx_any')} "
-            f"AND COALESCE(BTRIM({alias}.dx_status), '') = '')")
+    coded = participants.has_row(is_not_null(exp.column("diagnosis", table="dx_any")), row="dx_any", alias=alias)
+    status = or_value(exp.Anonymous(this="BTRIM", expressions=[exp.column("dx_status", table=alias)]), "")
+    return _paren_and([negate(coded), compare(status, "=", literal(""))])

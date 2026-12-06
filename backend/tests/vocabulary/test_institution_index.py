@@ -6,6 +6,7 @@ import pytest
 
 import institution_index as ii
 from institution_index import InstitutionIndex, text_alternatives, tokens
+from services.schema.fields import CatalogueField
 
 # A slice of the real bids_datasets.institutions values (production, Nov 2026).
 NAMES = [
@@ -115,32 +116,32 @@ def test_text_alternatives_drop_short_acronyms_and_keep_spelling() -> None:
 # ── Pipeline integration ──────────────────────────────────────────────────────
 
 def _augmented(term_to_names: dict, available=("institutions",), unresolved=()) -> str:
-    from preprocess import PlanAnswer, RAGField, ResolvedTerms
+    from preprocess import PlanAnswer
     from preprocess.augment import _build_augmented_question
 
     plan = PlanAnswer(
         natural_language_summary="Find datasets from the given institution.",
         institution_terms=list(term_to_names) + list(unresolved),
     )
-    resolved = [ResolvedTerms(field=RAGField.INSTITUTION, term_to_codes=term_to_names)] if term_to_names else []
+    resolved = {CatalogueField.INSTITUTION: term_to_names} if term_to_names else {}
     return _build_augmented_question(
         plan, resolved,
         unresolved_terms={"institution": list(unresolved)} if unresolved else {},
         available_columns=set(available),
-    )
+    ).text
 
 
 def test_resolved_institution_becomes_exact_array_filter_with_text_backup() -> None:
     augmented = _augmented({"Stanford": ["Stanford University", "Stanford_Lucas_Center"]})
     assert (
-        "institution \"Stanford\": (d.institutions && ARRAY['Stanford University', "
-        "'Stanford_Lucas_Center']::text[] OR text_match('stanford', 'short'))"
+        "institution \"Stanford\": (d.institutions && CAST(ARRAY['Stanford University', "
+        "'Stanford_Lucas_Center'] AS TEXT[]) OR text_match('stanford', 'short'))"
     ) in augmented
 
 
 def test_quotes_in_names_are_escaped() -> None:
     augmented = _augmented({"Queen's University": ["Queen's University"]})
-    assert "ARRAY['Queen''s University']::text[]" in augmented
+    assert "CAST(ARRAY['Queen''s University'] AS TEXT[])" in augmented
 
 
 def test_unknown_institution_falls_back_to_full_text_and_not_vocabulary_miss() -> None:
@@ -163,7 +164,7 @@ def test_array_filter_survives_sql_rewrite() -> None:
         "AND o.subject IS NOT NULL WHERE (d.institutions && ARRAY['Queen''s University']::text[] "
         "OR text_match('queens university', 'short')) GROUP BY d.id"
     )
-    rewritten = rewrite_generated_sql(sql, "").sql
+    rewritten = rewrite_generated_sql(sql).sql
     # sqlglot may render the cast as ::text[] or CAST(... AS TEXT[]); only the
     # overlap on the exact, quote-escaped name matters.
     assert re.search(r"d\.institutions && (?:CAST\()?ARRAY\['Queen''s University'\]", rewritten)
@@ -190,24 +191,24 @@ def test_retriever_resolves_institutions_from_shared_index(tmp_path) -> None:
 
 
 def test_excluded_institution_keeps_datasets_without_recorded_institution() -> None:
-    from preprocess import PlanAnswer, RAGField, ResolvedTerms, build_rag_requests
+    from preprocess import PlanAnswer, build_rag_requests
     from preprocess.augment import _build_augmented_question
 
     plan = PlanAnswer(
         natural_language_summary="Find fMRI datasets not collected at Stanford.",
         excluded_institution_terms=["Stanford"],
     )
-    assert [r.terms for r in build_rag_requests(plan) if r.field == RAGField.INSTITUTION] == [["Stanford"]]
-    resolved = [ResolvedTerms(field=RAGField.INSTITUTION, term_to_codes={"Stanford": ["Stanford University"]})]
-    augmented = _build_augmented_question(plan, resolved, available_columns={"institutions"})
+    assert [r.terms for r in build_rag_requests(plan) if r.field == CatalogueField.INSTITUTION] == [["Stanford"]]
+    resolved = {CatalogueField.INSTITUTION: {"Stanford": ["Stanford University"]}}
+    augmented = _build_augmented_question(plan, resolved, available_columns={"institutions"}).text
     assert (
         "not institution \"Stanford\": NOT COALESCE(d.institutions && "
-        "ARRAY['Stanford University']::text[], false)"
+        "CAST(ARRAY['Stanford University'] AS TEXT[]), FALSE)"
     ) in augmented
     assert "  institution \"Stanford\"" not in augmented
 
-    unknown = _build_augmented_question(plan, [], unresolved_terms={"institution": ["Stanford"]},
-                                        available_columns={"institutions"})
+    unknown = _build_augmented_question(plan, {}, unresolved_terms={"institution": ["Stanford"]},
+                                        available_columns={"institutions"}).text
     assert "not institution \"Stanford\": NOT text_match('stanford', 'short')" in unknown
 
 
