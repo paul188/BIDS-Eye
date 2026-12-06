@@ -92,6 +92,7 @@ from yaml_to_llamaindex import (
 import institution_index as _institution_index
 import reference_vocabulary as _reference
 import shorthands as _shorthands
+from recording_terms import terms as recording_terms
 from services.schema.fields import CODED_FIELDS, FILE_FIELDS, CatalogueField  # backend/ is on the path wherever RAG runs
 
 log = logging.getLogger(__name__)
@@ -132,39 +133,6 @@ _SEMANTIC_THRESHOLD = 80
 # ultimatum_game_responder) from contaminating task resolution when the
 # construct path legitimately returns nothing.
 _TASK_SEMANTIC_THRESHOLD = 88
-
-# Terms that are pure modality abbreviations or generic imaging phrases.
-# For these, the task field is skipped in retrieve_scan_terms to prevent
-# spurious task hits (e.g. "fMRI" → bold_acquisition_general, "DTI" → dual_task).
-# Generic imaging terms also skip the suffix field because suffix fuzzy-matches
-# produce impossibly specific filters (e.g. "brain imaging" → t1w, pet).
-_PURE_MODALITY_TERMS = {
-    # Abbreviations
-    "fmri", "mri", "meg", "eeg", "dti", "dwi", "ieeg", "ecog",
-    "fnirs", "nirs", "pet", "asl", "mrs", "bold", "mr", "ct",
-    "bld", "t1", "t2", "t1w", "t2w",
-    # Short phrases with modality abbreviation
-    "fmri scan", "fmri data", "eeg data", "meg data",
-    "eeg recording", "meg recording", "mri scan", "mri data",
-    "bold fmri", "bold signal", "bold response", "bold mri",
-    # Full names
-    "functional mri", "functional magnetic resonance imaging",
-    "diffusion tensor imaging", "diffusion weighted imaging",
-    "diffusion mri", "diffusion weighted mri",
-    "electroencephalography", "magnetoencephalography",
-    "intracranial eeg", "intracranial electroencephalography",
-    "functional near-infrared spectroscopy",
-    "positron emission tomography",
-    "arterial spin labeling", "arterial spin labelling",
-    "structural mri", "anatomical mri", "structural magnetic resonance imaging",
-    "t1 weighted", "t1-weighted", "t2 weighted", "t2-weighted",
-}
-_GENERIC_IMAGING_TERMS = {
-    "brain imaging", "brain scan", "brain scans", "neuroimaging",
-    "neuroimaging data", "brain study", "brain studies", "imaging study",
-    "imaging data", "brain recording", "brain recordings", "brain imaging data",
-    "brain images", "brain image",
-}
 
 # No fuzzy match below this WRatio is used.
 # At or above it, one string contains the other or the two differ by a typo.
@@ -1064,6 +1032,7 @@ class MetadataRetriever:
         }
         """
         result: Dict[str, Dict[str, List[str]]] = {}
+        recording = recording_terms()
         for field in _SCAN_FIELDS:
             term_map: Dict[str, List[str]] = {}
             for term in terms:
@@ -1071,14 +1040,13 @@ class MetadataRetriever:
                 # Skip task field for pure modality abbreviations and generic
                 # imaging terms — fuzzy matching produces spurious task hits
                 # (e.g. "fMRI" → bold_acquisition_general, "DTI" → dual_task).
-                if field == "task" and term_lower in (
-                    _PURE_MODALITY_TERMS | _GENERIC_IMAGING_TERMS
-                ):
+                if field == "task" and (term_lower in recording.modality_terms
+                                        or term_lower in recording.generic_imaging_terms):
                     continue
                 # Skip suffix field for generic imaging terms — suffix fuzzy
                 # matching produces over-specific filters (e.g. "brain imaging"
                 # → t1_weighted_mri) that make queries unnecessarily restrictive.
-                if field == "suffix" and term_lower in _GENERIC_IMAGING_TERMS:
+                if field == "suffix" and term_lower in recording.generic_imaging_terms:
                     continue
                 codes = _resolve_yaml_term(field, term)
                 if codes:
@@ -1152,15 +1120,15 @@ class MetadataRetriever:
         Returns {field: {term: [(code, score), ...]}}.
         """
         result: Dict[str, Dict[str, List[tuple[str, float]]]] = {}
+        recording = recording_terms()
         for field in _SCAN_FIELDS:
             term_map: Dict[str, List[tuple[str, float]]] = {}
             for term in terms:
                 term_lower = term.lower().strip()
-                if field == "task" and term_lower in (
-                    _PURE_MODALITY_TERMS | _GENERIC_IMAGING_TERMS
-                ):
+                if field == "task" and (term_lower in recording.modality_terms
+                                        or term_lower in recording.generic_imaging_terms):
                     continue
-                if field == "suffix" and term_lower in _GENERIC_IMAGING_TERMS:
+                if field == "suffix" and term_lower in recording.generic_imaging_terms:
                     continue
                 scored = _resolve_yaml_term_scored(field, term)
                 if scored:

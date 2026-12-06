@@ -89,7 +89,8 @@ catalogue (several entries = several possible meanings).
         abbreviations, or the vocabulary is not importable.
         """
         try:
-            from retriever import _PURE_MODALITY_TERMS, is_shorthand, shorthand_meanings
+            from recording_terms import terms as recording_terms
+            from retriever import is_shorthand, shorthand_meanings
             from text_terms import POSTGRES_STOPWORDS
         except ImportError as exc:
             log.warning("Shorthands left out of the prompt (%s)", exc)
@@ -98,7 +99,7 @@ catalogue (several entries = several possible meanings).
         for token in _TOKEN_RE.findall(query or ""):
             if token in found or token.lower() in POSTGRES_STOPWORDS or not is_shorthand(token):
                 continue
-            if token.lower() in _PURE_MODALITY_TERMS:
+            if token.lower() in recording_terms().modality_terms:
                 # "fMRI", "EEG", "MRI": the model knows them and 60 of the 70 gold
                 # requests carry one. Listing them changed plans that were right
                 # ("MRI" became "functional MRI", "M/EEG" two required scans):
