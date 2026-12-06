@@ -17,6 +17,7 @@ from text_terms import (
 from cohort_count import placeholder as _participants_placeholder
 import text_formula as _text_formula
 from criteria import species_condition as _species_condition, species_words as _species_words
+from describing_words import words as _describing_words
 from request_words import words as _request_words
 from text_evidence import study_designs as _study_designs
 from criteria import normalise_age_groups as _normalise_age_groups, age_condition as _age_condition, \
@@ -28,7 +29,7 @@ from .fields.scans import SCAN_FIELD_NAMES as _SCAN_FIELD_NAMES
 from .fields.base import term_key as _term_key
 from .cohorts import counted_cohort, counts_person_criteria, sex_of
 from .plan import AugmentedQueryPlan, CheckedPlan, ParticipantAttribute, PlanAnswer, RAGField, ResolvedTerms, ResolvedTopic, ScoredFilter
-from .rag import _HEALTHY_WORDS, _build_scored_filters, is_healthy_term, _participant_conditions
+from .rag import _build_scored_filters, is_healthy_term, _participant_conditions
 from .sql_writer import SqlWriter
 
 log = logging.getLogger("preprocess")
@@ -489,11 +490,12 @@ def _build_augmented_question(
     def searched_words(phrase: str) -> str:
         nonlocal said_healthy
         kept_words = []
+        listed = _describing_words()
         for word in _content_words(phrase).split():
             bare = word.lower().strip(".,;:()'\"")
-            if bare in _HEALTHY_WORDS and bare not in ("typical", "developing", "control"):
+            if bare in listed.healthy and bare not in listed.healthy_kept_in_text:
                 said_healthy = True
-            elif not (participant_lines and bare in ("adult", "adults", "male", "female", "males", "females", "men", "women")):
+            elif not (participant_lines and bare in listed.participant_line_words):
                 kept_words.append(word)
         return " ".join(kept_words)
 
