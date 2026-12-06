@@ -44,7 +44,8 @@ Modules, in import order (each uses only those before it):
   plan.py      The plan the model returns (PlanAnswer), after the checks (CheckedPlan) and after RAG (AugmentedQueryPlan).
   prompt.py    The system prompt of the planning call.
   query_string_processing.py  The question's words for the model: shorthands, stem collisions (shown, answer read, decided).
-  initial_plan.py  The model call: a question in, the model's PlanAnswer out (create_query_plan).
+  initial_plan.py  The model call: a question in, the model's PlanAnswer out (create_query_plan,
+                   plan_with_kept_forms).
   rag.py       What to look up in the vocabulary for a plan, and the scored filters that come back.
   topics.py    Topics: a qualified subject, searched as one unit; description alternatives.
   augment.py   The plan with RAG results: filter lines and the augmented question (augment_with_rag).
@@ -77,10 +78,11 @@ from .plan import (  # noqa: F401
 from .query_string_processing import (  # noqa: F401
     Shorthands,
     StemCollisions,
-    planner_input,
+    PlannerInput,
 )
 from .initial_plan import (  # noqa: F401
     create_query_plan,
+    plan_with_kept_forms,
 )
 from .rag import (  # noqa: F401
     build_rag_requests,

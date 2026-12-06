@@ -451,14 +451,12 @@ def test_the_models_choice_is_read_outside_the_plan(monkeypatch) -> None:
     _model(monkeypatch, {**PLAN, "kept_forms": [
         {"word": "ageing", "forms": ["ageing", "aging"]}, "nonsense", {"word": 3}]})
     stems = pp.StemCollisions({"ageing": AGEING})
-    plan = pp.create_query_plan("MRI on ageing", stems)
+    plan, kept_forms = pp.plan_with_kept_forms("MRI on ageing", stems)
     assert plan.description_search == "ageing"
-    assert stems.answers == [("ageing", ["ageing", "aging"])]
+    assert kept_forms == [("ageing", ["ageing", "aging"])]
     # No answer for the word: nothing decided, the plan is still read.
     _model(monkeypatch, PLAN)
-    stems = pp.StemCollisions({"ageing": AGEING})
-    pp.create_query_plan("MRI on ageing", stems)
-    assert stems.answers == []
+    assert pp.plan_with_kept_forms("MRI on ageing", stems)[1] == []
 
 
 def test_structured_output_schema_includes_conditional_kept_forms(monkeypatch) -> None:
