@@ -21,7 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from security import rate_limits
 import routers.history as history_router
 import routers.search as query_router
-from deps import get_db, require_auth, user_id
+from routers.deps import get_db, require_auth, user_id
 from exceptions.handlers import add_error_handlers
 from database.tables.query_log import QueryLog
 from database.tables.search_history import SearchHistoryConsent, SearchHistoryEntry

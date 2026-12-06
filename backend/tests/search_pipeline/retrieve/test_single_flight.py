@@ -7,8 +7,8 @@ import threading
 
 import pytest
 
-import single_flight
-from single_flight import SingleFlight
+from search_pipeline.retrieve import single_flight
+from search_pipeline.retrieve.single_flight import SingleFlight
 
 
 def _slow(runs: list[str], value: str, *, gate: asyncio.Event | None = None, fail: Exception | None = None):

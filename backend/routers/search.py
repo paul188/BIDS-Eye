@@ -19,7 +19,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Path, Response
 
-from deps import AsyncSessionDep, GithubIdDep
+from routers.deps import AsyncSessionDep, GithubIdDep
 from security.rate_limits import Category, rate_limit
 from routers.schemas import QueryRequest, QueryResponse, SearchReply
 from search_pipeline.retrieve import pagination, search

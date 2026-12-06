@@ -1,6 +1,6 @@
 """
-services/in_process_crawler.py
-------------------------------
+in_process_crawler.py
+---------------------
 The OpenNeuro crawler run inside the API process.
 
 For development with a single container: RUN_CRAWLER_IN_PROCESS=true. In
@@ -24,8 +24,8 @@ from config.settings import settings_obj
 
 log = logging.getLogger(__name__)
 
-# <repo>/ingest/openneuro-crawler; this file is <repo>/backend/services/….
-CRAWLER_DIR = Path(__file__).resolve().parents[2] / "ingest" / "openneuro-crawler"
+# <repo>/ingest/openneuro-crawler; this file is <repo>/backend/in_process_crawler.py.
+CRAWLER_DIR = Path(__file__).resolve().parents[1] / "ingest" / "openneuro-crawler"
 
 
 def wanted() -> bool:
