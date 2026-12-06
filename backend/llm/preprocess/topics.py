@@ -11,6 +11,7 @@ from text_terms import (
     searched_words as _searched_words,
     split_words as _split_words,
 )
+import other_words as _other_words
 import senses as _senses
 import shorthands as _shorthands
 from retriever import is_shorthand as _is_shorthand, shorthand_meanings as _shorthand_meanings
@@ -126,21 +127,26 @@ _DESCRIPTION_MAX_ALTERNATIVES = 8
 
 
 def _listed_forms(term: str) -> Optional[List[str]]:
-    """The listed written-out forms of a shorthand; None when *term* is not one.
+    """The listed other words for *term*; None when it is no shorthand and has none listed.
 
     What a shorthand stands for is listed (backend/vocabulary/shorthands.yaml, the
     vocabulary), not asked from the language model: it read "APT" as
-    "Arterial Perfusion Tagging" (2026-11-23).
+    "Arterial Perfusion Tagging" (2026-11-23). Other words for a plain word
+    are listed in value_mappings.yaml (other_words), because the model gives
+    them only some of the time.
     """
     term = (term or "").strip()
-    if not term or not _is_shorthand(term):
+    if not term:
         return None
-    return _shorthands.written_out(term)
+    if _is_shorthand(term):
+        return _shorthands.written_out(term)
+    return _other_words.listed(term) or None
 
 
 def _unknown_shorthand(term: str) -> bool:
     """A shorthand no listing explains: whatever the model proposes for it is a guess."""
-    return _listed_forms(term) is not None and not _shorthand_meanings(term)
+    term = (term or "").strip()
+    return bool(term) and _is_shorthand(term) and not _shorthand_meanings(term)
 
 
 def _checked_alternatives(own_text: str, alternatives: List[str],

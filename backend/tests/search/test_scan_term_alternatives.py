@@ -60,6 +60,25 @@ def test_a_listed_form_is_never_too_common() -> None:
     assert plan.scan_term_alternatives[0].alternatives == ["event-related potential"]
 
 
+def test_a_plain_word_gets_its_listed_other_words_without_the_model() -> None:
+    # "spine fMRI" got no other words from the model and 2 results; "spine
+    # fmri" got "spinal cord" and 15 (live, 2026-12-03). value_mappings.yaml
+    # lists them (other_words), so every wording searches them.
+    for term in ("spine", "Spine"):
+        plan = _plan([term], {})
+        pp.check_scan_term_alternatives(plan, _counts({}))
+        assert [(e.term, e.alternatives) for e in plan.scan_term_alternatives] == [
+            (term, ["spinal cord", "cervical cord", "spinal fMRI", "vertebrae", "vertebra"])]
+
+
+def test_the_models_other_words_for_a_listed_word_come_after_the_listed_ones() -> None:
+    plan = _plan(["spinal cord"], {"spinal cord": ["spinal cord fMRI", "spine"]})
+    dropped = pp.check_scan_term_alternatives(plan, _counts({"spine": 400, "spinal cord fMRI": 400}))
+    assert plan.scan_term_alternatives[0].alternatives == ["spine", "cervical cord", "spinal fMRI"]
+    # A plain word is no shorthand: what the model adds is checked, not dropped as a guess.
+    assert dropped == {"spinal cord: spinal cord fMRI": "too common (400 datasets)"}
+
+
 def test_what_the_model_proposes_for_an_unexplained_shorthand_is_dropped() -> None:
     # No listing knows "XQZ": the model's words for it are guesses, as
     # "Arterial Perfusion Tagging" was for "APT" (2026-11-23).
