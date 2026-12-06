@@ -141,10 +141,10 @@ def _run_local(question: str) -> TextToSQLResult:
     # query and RAG resolved each group; asking another model to reconstruct
     # their AND/OR semantics as SQL adds variance without adding information.
     # Unsupported plans still use the established SQL-generation path below.
-    resolved_codes = _examples.extract_resolved_codes(augmented_question)
+    resolved_codes = _examples.extract_resolved_codes(augmented_plan.filters)
     plan = augmented_plan.plan
     compiled = _compile_plan(plan, getattr(augmented_plan, "resolved", None) or {},
-                             augmented_question)
+                             augmented_plan.filters)
     raw_sql = compiled.sql
     if raw_sql:
         log.info("SQL path: compiled (%d participant groups, no SQL generation)",
@@ -169,7 +169,7 @@ def _run_local(question: str) -> TextToSQLResult:
     # handles projection normalization, scan-filter cleanup, and text search.
     rewritten = _rewrite_generated_sql(
         raw_sql,
-        augmented_question,
+        augmented_plan.filters,
         # Allowed forms decided for this question (backend/vocabulary/stem_collisions.py); {} mostly.
         getattr(augmented_plan, "allowed_forms", None) or None,
     )

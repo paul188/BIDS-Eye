@@ -21,6 +21,7 @@ from services.translate.sql_rewriter import SqlRewriteService, build_count_sql  
 from services.results.page_sql import build_page_sql  # noqa: E402
 from services.fulltext.ranking import RankQuery  # noqa: E402
 from services.schema.fields import CatalogueField  # noqa: E402
+from tests.filter_helpers import lines, missed  # noqa: E402
 
 SERVICE = SqlRewriteService()
 BASE = (
@@ -315,7 +316,7 @@ def test_stray_ilike_on_long_text_becomes_full_text_search() -> None:
 
 def test_rewriter_expands_and_returns_the_rank_query() -> None:
     rewritten = SERVICE.rewrite_generated_sql(
-        BASE + "WHERE text_match('ketamine') GROUP BY d.id", "datasets mentioning ketamine"
+        BASE + "WHERE text_match('ketamine') GROUP BY d.id"
     )
     assert "search_tsv @@" in rewritten.sql
     assert rewritten.params == {}
@@ -323,10 +324,7 @@ def test_rewriter_expands_and_returns_the_rank_query() -> None:
 
 
 def test_vocabulary_miss_filter_is_added_once_and_keeps_or_groups_intact() -> None:
-    augmented = (
-        "[VOCABULARY MISS — these terms are not in the known concept vocabulary: scan: "
-        "'eye tracking'. For free-text search use: text_match('eye tracking', 'loose')]"
-    )
+    augmented = lines(missed(("scan", "eye tracking", "text_match('eye tracking', 'loose')")))
     raw = BASE + "WHERE d.license ILIKE '%CC0%' OR d.doi IS NOT NULL GROUP BY d.id"
     rewritten = SERVICE.rewrite_generated_sql(raw, augmented)
     filter_sql = "d.search_tsv @@ to_tsquery('bidseye_english', 'tracking')"
@@ -345,7 +343,7 @@ def test_vocabulary_miss_filter_is_added_once_and_keeps_or_groups_intact() -> No
 
 def test_page_sql_orders_by_structured_score_plus_text_rank() -> None:
     base = SERVICE.rewrite_generated_sql(
-        BASE + "WHERE text_match('epilepsy', 'short') GROUP BY d.id", "epilepsy"
+        BASE + "WHERE text_match('epilepsy', 'short') GROUP BY d.id"
     )
     page_sql, params = build_page_sql(
         base.sql,
@@ -377,7 +375,7 @@ def test_generated_sql_survives_the_sqlglot_round_trip() -> None:
     they are added after the last sqlglot pass.
     """
     base = SERVICE.rewrite_generated_sql(
-        BASE + "WHERE text_match('resting-state | n-back', 'short') GROUP BY d.id", "q"
+        BASE + "WHERE text_match('resting-state | n-back', 'short') GROUP BY d.id"
     )
     page_sql, _ = build_page_sql(base.sql, [], True, 20, 0, rank_query=base.rank_query)
     for sql in (build_count_sql(base.sql), page_sql):
@@ -413,9 +411,9 @@ def test_unresolved_term_alone_still_gets_its_text_filter() -> None:
     import preprocess
 
     plan = preprocess.PlanAnswer(natural_language_summary="Datasets with eye tracking")
-    question = preprocess.augment._build_augmented_question(plan, {}, unresolved_terms={"scan": ["eye tracking"]}).text
-    assert "text_match('eye tracking', 'loose')" in question
-    rewritten = SERVICE.rewrite_generated_sql(BASE + "GROUP BY d.id", question)
+    filters = preprocess.augment._build_filters(plan, {}, unresolved_terms={"scan": ["eye tracking"]})
+    assert "text_match('eye tracking', 'loose')" in filters.render(plan.natural_language_summary)
+    rewritten = SERVICE.rewrite_generated_sql(BASE + "GROUP BY d.id", filters)
     assert "search_tsv @@" in rewritten.sql
 
 

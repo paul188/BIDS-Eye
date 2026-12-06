@@ -80,7 +80,7 @@ def main() -> None:
                 raise LookupError("not recorded: no plan for this question")
             return preprocess.PlanAnswer.model_validate(recording[query]["plan"])
 
-        def recorded_forms(stems):
+        def recorded_forms(stems, *_kept_forms):
             if not stems.counts:
                 return {}
             return dict(recording.get(current.get("question"), {}).get("allowed_forms") or {})
@@ -89,7 +89,10 @@ def main() -> None:
             current["question"] = query
             return run_pipeline(query, *a, **k)
 
-        pipeline.create_query_plan = recorded_plan
+        if hasattr(pipeline, "plan_with_kept_forms"):   # since the kept forms are returned
+            pipeline.plan_with_kept_forms = lambda query, *a, **k: (recorded_plan(query), [])
+        else:
+            pipeline.create_query_plan = recorded_plan
         pipeline.StemCollisions.decide = recorded_forms
         preprocess.run_pipeline = rerun_pipeline
     else:

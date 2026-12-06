@@ -10,14 +10,15 @@ from __future__ import annotations
 import pytest
 
 from preprocess import PlanAnswer
-from preprocess.augment import _build_augmented_question
+from preprocess.augment import _build_augmented_question, _build_filters
 from services.translate import participant_query_compiler as pqc
 
 
 def _search(**dates) -> tuple[str, str]:
     plan = PlanAnswer(natural_language_summary="fMRI datasets", **dates)
     augmented = _build_augmented_question(plan, {}, available_columns={"publish_date"}).text
-    return augmented, pqc.compile_plan(plan, {}, augmented).sql
+    filters = _build_filters(plan, {}, available_columns={"publish_date"})
+    return augmented, pqc.compile_plan(plan, {}, filters).sql
 
 
 @pytest.mark.parametrize("dates, condition", [

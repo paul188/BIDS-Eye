@@ -7,10 +7,8 @@ the dataset row *alias* of the outer query; *row* is the alias of the
 table's row inside it, which every condition passed in uses.
 
 has_row() and value_of() are conditions (sqlglot expressions, see
-dataset_text.py). exists() writes the same subquery as text, the way the
-model's prompt shows it ("EXISTS (SELECT 1 FROM bids_participants p WHERE
-p.dataset_id = d.id AND …)"): for the filter and hint lines the model
-reads, which must not change by a character.
+dataset_text.py). The filter lines the model reads render them with
+query.written().
 """
 
 from __future__ import annotations
@@ -40,11 +38,3 @@ def value_of(table: str, what: exp.Expr, condition: Optional[exp.Expr] = None, *
              row: str, alias: str = "d") -> exp.Subquery:
     """The one value *what* (an aggregate) over the dataset's rows of *table*."""
     return select_rows(table, what, condition, row=row, alias=alias).subquery()
-
-
-# ── As the model reads it ─────────────────────────────────────────────────────
-
-def exists(table: str, row: str, dataset: str = "d", where: Optional[str] = None) -> str:
-    """SQL text: the dataset has a row in *table* (for which *where* holds)."""
-    condition = f" AND {where}" if where else ""
-    return f"EXISTS (SELECT 1 FROM {table} {row} WHERE {row}.dataset_id = {dataset}.id{condition})"

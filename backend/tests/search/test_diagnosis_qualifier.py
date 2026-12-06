@@ -117,7 +117,7 @@ def test_a_known_diagnosis_without_participant_rows_keeps_its_line(monkeypatch) 
     plan = p.PlanAnswer(natural_language_summary="FTD",
                        groups=[participant_group(name="g",
                                                   diagnosis=["frontotemporal dementia"])])
-    monkeypatch.setattr(p.pipeline, "create_query_plan", lambda question, stems=None: plan)
+    monkeypatch.setattr(p.pipeline, "plan_with_kept_forms", lambda question, stems=None: (plan, []))
     augmented = p.run_pipeline("frontotemporal dementia", retriever=Retriever()).augmented_question
     assert "DB MISS" not in augmented
     assert "p2.diagnosis IN ('frontotemporal_dementia')" in augmented
@@ -142,7 +142,7 @@ def test_a_diagnosis_keeps_its_own_code_when_only_a_narrower_one_has_rows(monkey
 
     plan = p.PlanAnswer(natural_language_summary="TLE",
                        groups=[participant_group(name="g", diagnosis=["TLE"])])
-    monkeypatch.setattr(p.pipeline, "create_query_plan", lambda question, stems=None: plan)
+    monkeypatch.setattr(p.pipeline, "plan_with_kept_forms", lambda question, stems=None: (plan, []))
     augmented = p.run_pipeline("20 patients with TLE", retriever=Retriever()).augmented_question
     line = next(ln for ln in augmented.splitlines() if ln.startswith("  diagnosis:"))
     assert "DB MISS" not in augmented

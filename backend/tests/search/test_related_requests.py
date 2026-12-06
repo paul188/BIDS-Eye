@@ -102,7 +102,7 @@ def run(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(pipeline, "check_plan", lambda plan, *a, **k: check(plan, None))
 
     def _run(plan: PlanAnswer):
-        monkeypatch.setattr(pipeline, "create_query_plan", lambda *a, **k: plan)
+        monkeypatch.setattr(pipeline, "plan_with_kept_forms", lambda *a, **k: (plan, []))
         monkeypatch.setattr(pipeline.StemCollisions, "look_up", classmethod(lambda cls, q: cls()))
         monkeypatch.setattr(pipeline, "resolve_topics", lambda *a, **k: [])
         index = retriever.Path(retriever._THIS_DIR / "name_index.json")
