@@ -47,15 +47,20 @@ async def _run(questions: List[dict], out_dir: Path, backend_dir: str, label: st
     from db.db import async_session_maker, engine
     try:
         try:
-            from services.search.search_runner import count_with_base_correction
-        except ImportError:  # before services/search/ was a folder
-            from services.search_runner import count_with_base_correction
+            from search_pipeline.retrieve.search_runner import count_with_base_correction
+        except ImportError:  # before search_pipeline/retrieve/
+            try:
+                from services.search.search_runner import count_with_base_correction
+            except ImportError:  # before services/search/ was a folder
+                from services.search_runner import count_with_base_correction
     except ImportError:
         # Search code before the router split: these lived in routers/query.py.
         from routers.query import _count_with_base_correction as count_with_base_correction
     from services_layout import open_search_parts
     open_search_type, open_search_store = open_search_parts()
-    from services.translate.sql_rewriter import FALLBACK_SQL, build_page_sql
+    from services.translate.sql_rewriter import FALLBACK_SQL
+    from rank_compat import page_sql_builder
+    build_page_sql = page_sql_builder()
     from services.translate.text_to_sql import text_to_sql
     from backend_capabilities import has_fts, has_paper_fts, start
     from services.fulltext import word_frequencies

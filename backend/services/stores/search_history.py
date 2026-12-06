@@ -40,7 +40,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from exceptions.domain import DomainError
 from database.tables.search_history import SearchHistoryConsent, SearchHistoryEntry
-from routers.schemas import HistoryEntry, HistoryEntrySummary, QueryResponse
+from contracts.history import HistoryEntry, HistoryEntrySummary
+from contracts.results import QueryResponse
 from services.stores.saved_sql import pipeline_version
 from services.stores.open_searches import SavedQuery, open_search_store
 

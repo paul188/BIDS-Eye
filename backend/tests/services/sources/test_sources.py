@@ -115,7 +115,7 @@ def test_rows_of_any_table_of_the_dataset():
     assert query.sql(derivatives.any_derivative(pipeline=OneOf(("fmriprep",)))).endswith(
         "AND dv.pipeline IN ('fmriprep'))")
     # The text form the model reads keeps the prompt's spelling.
-    assert rows.exists("bids_derivatives", "dv", "d", "dv.pipeline = 'fmriprep'") == (
+    assert query.written(rows.has_row("bids_derivatives", pipeline, row="dv")) == (
         "EXISTS (SELECT 1 FROM bids_derivatives dv WHERE dv.dataset_id = d.id AND dv.pipeline = 'fmriprep')")
 
 
@@ -130,7 +130,10 @@ def test_counts_over_participants_and_files():
 
 
 def test_sites_and_papers():
-    assert sites.at_place_text("d", "sp.city = 'Bonn'").endswith("WHERE s.dataset_id = d.id AND sp.city = 'Bonn')")
+    bonn = exp.column("city", table="sp").eq(exp.Literal.string("Bonn"))
+    assert query.written(sites.at_place(bonn)) == (
+        "EXISTS (SELECT 1 FROM bids_dataset_sites s JOIN bids_site_places sp ON sp.name_raw = s.name_raw "
+        "WHERE s.dataset_id = d.id AND sp.city = 'Bonn')")
     assert query.sql(papers.has_primary_paper()) == (
         "EXISTS(SELECT 1 FROM bids_dataset_papers AS dp WHERE dp.dataset_id = d.id AND dp.role = 'primary')")
     assert query.sql(papers.relation("shown")) == "d.paper_relation ->> 'shown'"

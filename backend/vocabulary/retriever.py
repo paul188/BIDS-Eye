@@ -118,7 +118,7 @@ _SCAN_FIELDS = FILE_FIELDS
 # University' must not pull in 'Jiangsu Normal University'.
 _INSTITUTION_FIELD = "institution"
 
-# RAGField.value → name_index.json key
+# CatalogueField.value → name_index.json key
 _NAME_FIELD_KEY = {
     "author":  "authors",
     "funding": "funding_sources",

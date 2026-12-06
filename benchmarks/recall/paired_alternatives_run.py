@@ -97,7 +97,9 @@ async def _run(questions: List[dict], out_dir: Path, backend_dir: str, label: st
     from services.fulltext import ranking, tsquery, word_frequencies
     from services.uncertain import tier as uncertain_tier
     from services.translate import text_to_sql as translator
-    from services.translate.sql_rewriter import FALLBACK_SQL, build_page_sql
+    from services.translate.sql_rewriter import FALLBACK_SQL
+    from rank_compat import page_sql_builder
+    build_page_sql = page_sql_builder()
     from backend_capabilities import has_fts, start
     database = f"{settings_obj.METADATA_DB_HOST}:{settings_obj.METADATA_DB_PORT}/{settings_obj.METADATA_DB_NAME}"
     started = time.strftime("%Y-%m-%dT%H:%M:%S%z")

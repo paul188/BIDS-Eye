@@ -19,22 +19,25 @@ import cohort_count  # noqa: E402
 from services.sources.comparisons import Above, AtLeast, AtMost, Below  # noqa: E402
 import group_labels  # noqa: E402
 import sqlglot  # noqa: E402
-from preprocess import ParticipantGroup, PlanAnswer, RAGField, ResolvedTerms, ScanRequirement  # noqa: E402
-from preprocess.augment import _build_augmented_question  # noqa: E402
+from preprocess import ParticipantGroup, PlanAnswer, ScanRequirement  # noqa: E402
+from services.schema.fields import CatalogueField  # noqa: E402
+from preprocess.augment import _build_augmented_question, _build_filters  # noqa: E402
 from config.settings import settings_obj  # noqa: E402
 from services.fulltext.text_search import Clause  # noqa: E402
 from services.uncertain import classify as tier_classify, tier as uncertain_tier  # noqa: E402
 from services.translate.sql_rewriter import rewrite_generated_sql  # noqa: E402
+from tests.helpers import participant_group  # noqa: E402
+from tests.filter_helpers import sql_of  # noqa: E402
 
-PD = ResolvedTerms(field=RAGField.DIAGNOSIS, term_to_codes={
-    "Parkinson's disease": ["parkinsons_disease", "de_novo_parkinsons"]})
-EEG = ResolvedTerms(field=RAGField.DATATYPE, term_to_codes={"EEG": ["electroencephalography"]})
+PD = {CatalogueField.DIAGNOSIS: {
+    "Parkinson's disease": ["parkinsons_disease", "de_novo_parkinsons"]}}
+EEG = {CatalogueField.DATATYPE: {"EEG": ["electroencephalography"]}}
 
 
 def _plan(minimum=40, diagnosis=("Parkinson's disease",), scans=()):
     return PlanAnswer(
         natural_language_summary="Summary.",
-        groups=[ParticipantGroup(group_name="patients", diagnosis_terms=list(diagnosis),
+        groups=[participant_group(name="patients", diagnosis=list(diagnosis),
                                  min_subjects=minimum)],
         scan_requirements=[ScanRequirement(scan_terms=list(scans))] if scans else [],
     )
@@ -53,7 +56,7 @@ NEW_PLACEHOLDER = "participants_with('diagnosis parkinsons_disease,de_novo_parki
 
 
 def test_the_placeholder_and_its_expansion():
-    text = cohort_count.placeholder(PD_COHORT)
+    text = sql_of(cohort_count.placeholder(PD_COHORT))
     assert text == NEW_PLACEHOLDER
     sql = cohort_count.expand(f"SELECT 1 FROM bids_datasets d WHERE {text}")
     assert "participants_with" not in sql
@@ -116,7 +119,7 @@ def test_possible_counts_rows_that_say_nothing_and_subjects_without_a_row():
     cohort_count.Cohort(40), cohort_count.Cohort(40, ("bad code!",)), cohort_count.Cohort(0, ("adhd",)),
     cohort_count.Cohort(40, sex="not a code!")])
 def test_no_placeholder_without_a_usable_criterion_or_number(cohort):
-    assert cohort_count.placeholder(cohort) is None
+    assert sql_of(cohort_count.placeholder(cohort)) is None
 
 
 # ── age and sex in the count ────────────────────────────────────────────────────
@@ -125,7 +128,7 @@ OVER_50 = cohort_count.Cohort(40, low=Above(50))
 
 
 def test_an_age_is_counted_on_the_same_participants():
-    text = cohort_count.placeholder(OVER_50)
+    text = sql_of(cohort_count.placeholder(OVER_50))
     assert text == "participants_with('age above 50') >= 40"
     sql = cohort_count.expand(text)
     assert "cohort_n.age > 50" in sql and "cohort_n.diagnosis" not in sql
@@ -138,7 +141,7 @@ def test_an_age_is_counted_on_the_same_participants():
     cohort_count.Cohort(20, (), None, AtMost(12.5), "male"),
 ])
 def test_placeholder_expansion_and_find_agree(cohort):
-    text = cohort_count.placeholder(cohort)
+    text = sql_of(cohort_count.placeholder(cohort))
     assert cohort_count.parse(re.search(r"'(.*)'", text).group(1), cohort.minimum) == cohort
     assert cohort_count.find(_where(cohort_count.expand(text))) == cohort
 
@@ -159,7 +162,7 @@ def test_possible_needs_ages_unrecorded_or_in_range():
 # ── the filter line ─────────────────────────────────────────────────────────────
 
 def test_the_filter_line_counts_patients_and_not_all_subjects():
-    augmented = _build_augmented_question(_plan(), [PD])
+    augmented = _build_augmented_question(_plan(), PD).text
     line = next(ln for ln in augmented.splitlines() if ln.startswith("  participants ("))
     assert line.endswith(NEW_PLACEHOLDER)
     assert "add no other count" in line
@@ -170,7 +173,7 @@ def test_a_minimum_without_a_diagnosis_is_still_the_size_of_the_dataset():
     plan = PlanAnswer(natural_language_summary="Summary.",
                      groups=[ParticipantGroup(group_name="all", min_subjects=50)],
                      description_search="memory")
-    augmented = _build_augmented_question(plan, [])
+    augmented = _build_augmented_question(plan, {}).text
     assert "HAVING COUNT(DISTINCT o.subject) >= 50" in augmented
     assert "participants_with" not in augmented
 
@@ -178,9 +181,9 @@ def test_a_minimum_without_a_diagnosis_is_still_the_size_of_the_dataset():
 def test_healthy_controls_are_not_counted_as_a_diagnosis():
     plan = PlanAnswer(
         natural_language_summary="Summary.",
-        groups=[ParticipantGroup(group_name="hc", diagnosis_terms=["healthy controls"], min_subjects=20)])
-    resolved = [ResolvedTerms(field=RAGField.DIAGNOSIS, term_to_codes={"healthy controls": ["healthy_control"]})]
-    augmented = _build_augmented_question(plan, resolved)
+        groups=[participant_group(name="hc", diagnosis=["healthy controls"], min_subjects=20)])
+    resolved = {CatalogueField.DIAGNOSIS: {"healthy controls": ["healthy_control"]}}
+    augmented = _build_augmented_question(plan, resolved).text
     assert "participants_with" not in augmented
     assert "HAVING COUNT(DISTINCT o.subject) >= 20" in augmented
 
@@ -200,8 +203,8 @@ MODEL_SQL = (
 
 def _final_sql(monkeypatch, tier: bool) -> str:
     monkeypatch.setattr(settings_obj.switches, "UNCERTAIN_TIER", tier)
-    augmented = _build_augmented_question(_plan(), [PD])
-    return " ".join(rewrite_generated_sql(MODEL_SQL, augmented).sql.split())
+    filters = _build_filters(_plan(), PD)
+    return " ".join(rewrite_generated_sql(MODEL_SQL, filters).sql.split())
 
 
 def test_without_the_tier_only_counted_patients_pass(monkeypatch):
@@ -252,10 +255,10 @@ def test_the_tier_reads_the_stored_subject_count():
 
 
 def test_the_filter_chips_can_read_the_query(monkeypatch):
-    from services.results.display.chips import describe
+    from search_pipeline.present.chips import describe
     monkeypatch.setattr(settings_obj.switches, "UNCERTAIN_TIER", False)
-    augmented = _build_augmented_question(_plan(), [PD])
-    rewritten = rewrite_generated_sql(MODEL_SQL, augmented)
+    filters = _build_filters(_plan(), PD)
+    rewritten = rewrite_generated_sql(MODEL_SQL, filters)
     chips = describe(rewritten.filter_sql or rewritten.sql)
     assert chips, "no chips for a diagnosis with a patient count"
 
@@ -270,14 +273,14 @@ _JOINED = ("SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.d
 @pytest.mark.parametrize("side", ["LEFT", ""])
 def test_a_join_on_participants_only_to_count_them_becomes_the_subject_count(monkeypatch, side):
     monkeypatch.setattr(settings_obj.switches, "UNCERTAIN_TIER", False)
-    sql = rewrite_generated_sql(_JOINED % (side, ""), "datasets with at least 100 participants").sql
+    sql = rewrite_generated_sql(_JOINED % (side, "")).sql
     assert "bids_participants" not in sql
     assert re.search(r"HAVING COUNT\(DISTINCT o\.subject\) >= 100", sql)
 
 
 def test_a_count_of_filtered_participants_is_left_alone(monkeypatch):
     monkeypatch.setattr(settings_obj.switches, "UNCERTAIN_TIER", False)
-    sql = rewrite_generated_sql(_JOINED % ("", "WHERE p.sex = 'female'"), "at least 100 women").sql
+    sql = rewrite_generated_sql(_JOINED % ("", "WHERE p.sex = 'female'")).sql
     assert "bids_participants" in sql and "p.participant_id" in sql
 
 
@@ -298,8 +301,8 @@ _OWN_HAVING = (" HAVING (SELECT COUNT(*) FROM bids_participants p WHERE p.datase
 @pytest.mark.parametrize("having", ["", _OWN_HAVING])
 def test_the_models_own_count_is_replaced(monkeypatch, having):
     monkeypatch.setattr(settings_obj.switches, "UNCERTAIN_TIER", False)
-    augmented = _build_augmented_question(_plan(), [PD])
-    sql = " ".join(rewrite_generated_sql(OWN_COUNT_SQL % having, augmented).sql.split())
+    filters = _build_filters(_plan(), PD)
+    sql = " ".join(rewrite_generated_sql(OWN_COUNT_SQL % having, filters).sql.split())
     assert sql.count("cohort_n.diagnosis IN") == 1
     assert "COUNT(DISTINCT p.participant_id)" not in sql and "HAVING" not in sql.upper()
     # The diagnosis condition itself stays.
@@ -308,20 +311,20 @@ def test_the_models_own_count_is_replaced(monkeypatch, having):
 
 def test_the_count_is_added_when_the_model_wrote_none(monkeypatch):
     monkeypatch.setattr(settings_obj.switches, "UNCERTAIN_TIER", False)
-    augmented = _build_augmented_question(_plan(), [PD])
+    filters = _build_filters(_plan(), PD)
     plain = MODEL_SQL.replace(f" AND {NEW_PLACEHOLDER}", "")
     assert "participants_with" not in plain
-    sql = rewrite_generated_sql(plain, augmented).sql
+    sql = rewrite_generated_sql(plain, filters).sql
     assert sql.count("cohort_n.diagnosis IN") == 1
 
 
 def test_a_copied_count_is_not_added_twice(monkeypatch):
     monkeypatch.setattr(settings_obj.switches, "UNCERTAIN_TIER", False)
-    augmented = _build_augmented_question(_plan(), [PD])
-    assert rewrite_generated_sql(MODEL_SQL, augmented).sql.count("cohort_n.diagnosis IN") == 1
+    filters = _build_filters(_plan(), PD)
+    assert rewrite_generated_sql(MODEL_SQL, filters).sql.count("cohort_n.diagnosis IN") == 1
 
 
 def test_no_filter_line_no_count(monkeypatch):
     monkeypatch.setattr(settings_obj.switches, "UNCERTAIN_TIER", False)
-    sql = rewrite_generated_sql(OWN_COUNT_SQL % "", "datasets with Parkinson's patients").sql
+    sql = rewrite_generated_sql(OWN_COUNT_SQL % "").sql
     assert "cohort_n" not in sql and "COUNT(DISTINCT p.participant_id)" in sql

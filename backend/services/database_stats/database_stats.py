@@ -84,9 +84,9 @@ class ColumnCoverage:
           compiled conditions of preprocessing.
       services/translate/prompt/examples.py    the few-shot examples a
           question is shown.
-      services/results/rerank.py               the columns a dataset is
+      search_pipeline/rerank/rerank.py         the columns a dataset is
           described with.
-      main.py, services/search/search.py       the log of the usable columns
+      main.py, search_pipeline/retrieve/search.py       the log of the usable columns
           after a load.
     """
 

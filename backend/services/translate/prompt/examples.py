@@ -18,6 +18,8 @@ import re
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence
 
+from preprocess.filters import Filters
+from services import sql_tree
 from services.database_stats.database_stats import database_stats as _database_stats
 from services.schema.fields import CONCEPT_FIELDS
 from services.schema.tables import objects as _objects, participants as _participants
@@ -260,25 +262,13 @@ def _static_guard_reason(sql: str) -> Optional[str]:
     return check_static(sql.replace("{{COLS}}", "d.id"))
 
 
-def extract_resolved_codes(augmented_question: str) -> Dict[str, List[str]]:
-    """Parse resolved ontology codes from the augmented question string.
-
-    Extracts canonical DB codes from lines like:
-      o2.datatype = 'functional_mri'
-      o2.task IN ('resting_state', 'n_back')
-      p.diagnosis IN ('autism_spectrum_disorder')
-    Returns a dict with keys 'datatype', 'task', 'diagnosis', 'suffix'.
-    """
+def extract_resolved_codes(filters: Filters) -> Dict[str, List[str]]:
+    """The codes the filter conditions compare datatype, task, diagnosis and suffix with
+    ("o2.task IN ('resting_state', 'n_back')"), by column."""
     codes: Dict[str, List[str]] = {"datatype": [], "task": [], "diagnosis": [], "suffix": []}
-    for field in codes:
-        for m in re.finditer(rf"\.{field}\s*=\s*'([^']+)'", augmented_question):
-            v = m.group(1)
-            if v not in codes[field]:
-                codes[field].append(v)
-        for m in re.finditer(rf"\.{field}\s+IN\s*\(([^)]+)\)", augmented_question, re.IGNORECASE):
-            for v in re.findall(r"'([^']+)'", m.group(1)):
-                if v not in codes[field]:
-                    codes[field].append(v)
+    for condition in filters.conditions():
+        for column, found in codes.items():
+            found.extend(code for code in sql_tree.compared_values(condition, [column]) if code not in found)
     return codes
 
 
