@@ -12,7 +12,7 @@ import pytest
 
 import retriever
 from preprocess import pipeline
-from preprocess.plan import PlanAnswer
+from preprocess.plan import ParticipantAttribute, PlanAnswer
 from preprocess.related import RELATED_SCORE, rewrite_relation_words, widen_related
 
 DEMENTIAS = {"alzheimers_disease", "frontotemporal_dementia", "mild_cognitive_impairment",
@@ -38,7 +38,7 @@ def test_related_words_leave_the_plan() -> None:
     plan = _alzheimers_or_related(["Alzheimer's disease", "related dementias"],
                                   "Alzheimer's disease or related diseases")
     plan, widen = rewrite_relation_words(plan)
-    assert plan.groups[0].diagnosis_terms == ["Alzheimer's disease", "dementias"]
+    assert plan.groups[0].terms(ParticipantAttribute.DIAGNOSIS) == ["Alzheimer's disease", "dementias"]
     assert widen == {"Alzheimer's disease"}
     # What is left of the text only repeats the diagnosis: it goes, or it
     # would drop the datasets that have only a related disease.
@@ -51,7 +51,7 @@ def test_other_text_stays() -> None:
                                   "sleep or related topics")
     plan, widen = rewrite_relation_words(plan)
     assert widen == {"alzheimers"}
-    assert plan.groups[0].diagnosis_terms == ["alzheimers"]
+    assert plan.groups[0].terms(ParticipantAttribute.DIAGNOSIS) == ["alzheimers"]
     assert plan.description_search == "sleep"
 
 
@@ -102,7 +102,7 @@ def run(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(pipeline, "check_plan", lambda plan, *a, **k: check(plan, None))
 
     def _run(plan: PlanAnswer):
-        monkeypatch.setattr(pipeline, "create_query_plan", lambda *a, **k: plan)
+        monkeypatch.setattr(pipeline, "plan_with_kept_forms", lambda *a, **k: (plan, []))
         monkeypatch.setattr(pipeline.StemCollisions, "look_up", classmethod(lambda cls, q: cls()))
         monkeypatch.setattr(pipeline, "resolve_topics", lambda *a, **k: [])
         index = retriever.Path(retriever._THIS_DIR / "name_index.json")

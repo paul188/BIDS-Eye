@@ -8,18 +8,16 @@ pytest.importorskip("sqlglot")
 
 from routers.schemas import TextToSQLResult  # noqa: E402
 from services.translate import text_to_sql  # noqa: E402
-from services.translate.participant_query_compiler import _line_kind  # noqa: E402
+from preprocess import FilterKind, FilterLine, Filters  # noqa: E402
+from services.translate.participant_query_compiler import compile_plan  # noqa: E402
 
 
-@pytest.mark.parametrize("line, kind", [
-    ('  institution "Secret Clinic": d.x', "institution"),
-    ('  not institution "Secret Clinic": d.x', "not institution"),
-    ("  author names (exact DB strings): Secret", "author names"),
-    ("  Secret words", "unknown"),
-    ("  secret words without a label", "unknown"),
-])
-def test_a_declined_line_is_named_by_its_label(line, kind):
-    assert _line_kind(line) == kind
+@pytest.mark.parametrize("kind", [FilterKind.INSTITUTION, FilterKind.NOT_INSTITUTION, FilterKind.AUTHORS])
+def test_a_declined_line_is_named_by_its_kind(kind):
+    line = FilterLine(kind=kind, terms=["Secret Clinic"], condition="d.x")
+    reason = compile_plan({"natural_language_summary": "x"}, [], Filters(entries=[line])).reason
+    assert reason == f"filter line not supported: {kind.value}"
+    assert "Secret" not in reason
 
 
 def test_the_api_does_not_send_the_path():

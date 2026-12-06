@@ -41,7 +41,8 @@ def plan_for(field: str, term: str):
     from preprocess.plan import PlanAnswer
     if field == "diagnosis":
         return PlanAnswer(natural_language_summary="",
-                         groups=[{"group_name": "patients", "diagnosis_terms": [term]}])
+                         groups=[{"group_name": "patients",
+                                  "criteria": [{"attribute": "diagnosis", "terms": [term]}]}])
     if field == "scan":
         return PlanAnswer(natural_language_summary="", scan_requirements=[{"scan_terms": [term]}])
     raise ValueError(f"unknown field {field!r}")
@@ -51,11 +52,10 @@ def resolve(field: str, term: str) -> Dict[str, List[str]]:
     """{column: [codes]} for *term*; an empty dict when nothing is looked up
     or nothing is found. Columns: diagnosis, or datatype/suffix/task."""
     from preprocess.rag import build_rag_requests
-    from preprocess.plan import RAGField
 
     found: Dict[str, List[str]] = {}
     for request in build_rag_requests(plan_for(field, term)):
-        if request.field == RAGField.SCAN:
+        if request.field is None:
             scored = retriever().retrieve_scan_terms_scored(request.terms)
             for column, by_term in scored.items():
                 for pairs in by_term.values():

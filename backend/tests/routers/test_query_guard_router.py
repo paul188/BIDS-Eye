@@ -10,10 +10,11 @@ import pytest
 from fastapi import Response
 
 from config.settings import settings_obj
+from contracts.rerank import RerankOrder
 import routers.search as query_router
-from services.results.display import dataset_cards, readme_snippets
+from search_pipeline.present import dataset_cards, readme_snippets
 from services import query_guard
-from services.search import search_runner
+from search_pipeline.retrieve import search_runner
 from services.stores.open_searches import OpenSearch, open_search_store
 from services.translate.sql_rewriter import FALLBACK_SQL
 
@@ -140,7 +141,7 @@ def test_page_query_runs_with_limits(monkeypatch) -> None:
     monkeypatch.setattr(readme_snippets, "attach_snippets", nothing)
     monkeypatch.setattr(dataset_cards, "attach_descriptions", nothing)
     cached = OpenSearch(base_sql=_SAFE, params={}, scored_filters=[], apply_relevance=False, explanation="",
-                         rerank_done=True)
+                         rerank=RerankOrder())
     cached.total = 5
     query_id = open_search_store.put(cached)
     session = _Session()
@@ -153,7 +154,7 @@ def test_busy_search_answers_503(monkeypatch) -> None:
     monkeypatch.setattr(settings_obj.query_guard, "SEARCH_MAX_CONCURRENT", 1)
     monkeypatch.setattr(settings_obj.query_guard, "SEARCH_SLOT_WAIT_SECONDS", 0.05)
     cached = OpenSearch(base_sql=_SAFE, params={}, scored_filters=[], apply_relevance=False, explanation="",
-                         rerank_done=True)
+                         rerank=RerankOrder())
     query_id = open_search_store.put(cached)
 
     async def scenario():
@@ -184,7 +185,7 @@ class _SlowRankingSession(_Session):
 
 
 def _ranked_cached():
-    cached = OpenSearch(base_sql=_SAFE, params={}, explanation="", apply_relevance=True, rerank_done=True,
+    cached = OpenSearch(base_sql=_SAFE, params={}, explanation="", apply_relevance=True, rerank=RerankOrder(),
                          scored_filters=[{"field": "datatype", "code": "anatomical_mri", "score": 1.0}])
     cached.total = 1200
     return cached, open_search_store.put(cached)

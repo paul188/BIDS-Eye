@@ -25,7 +25,7 @@ alternatives when OR appears between the same parentheses ("drawings,
 paintings or sculptures"); otherwise it separates nothing. Parentheses that
 do not nest properly are ignored.
 
-compile_formula() turns a formula into SQL over text_match() placeholders
+compile_formula() turns a formula into a condition (a sqlglot tree) over text_match() placeholders
 (backend/vocabulary/text_terms.py):
 
   - an OR of phrases (and of ANDs of phrases) is one placeholder with
@@ -45,7 +45,8 @@ import re
 from dataclasses import dataclass
 from typing import Callable, List, Optional, Sequence, Union
 
-from text_terms import format_text_match, split_words
+from sqlglot import exp
+from text_terms import split_words, text_match_condition
 
 # ── Tree ─────────────────────────────────────────────────────────────────────
 
@@ -303,45 +304,43 @@ def alternatives(node: Node) -> Optional[List[str]]:
     return None
 
 
-def placeholder(node: Node) -> Optional[str]:
+def placeholder(node: Node) -> Optional[exp.Expr]:
     """One text_match() for *node* when it is an OR of ANDs of phrases, else None."""
     found = alternatives(node)
-    return format_text_match(found) if found else None
+    return text_match_condition(found) if found else None
 
 
-def _sql(node: Node, top: bool = False) -> Optional[str]:
+def _condition(node: Node) -> Optional[exp.Expr]:
     single = placeholder(node)
-    if single or isinstance(node, Phrase):
+    if single is not None or isinstance(node, Phrase):
         return single
     if isinstance(node, Not):
-        inner = _sql(node.child)
-        return f"NOT {inner}" if inner else None
+        inner = _condition(node.child)
+        return exp.Not(this=inner) if inner is not None else None
     if isinstance(node, And):
-        parts = [_sql(part) for part in conjuncts(node)]
-        joiner = " AND "
+        found = [p for part in conjuncts(node) if (p := _condition(part)) is not None]
+        joined = exp.and_(*found, copy=False) if len(found) > 1 else None
     else:
-        parts = [_sql(part) for part in node.children]
-        joiner = " OR "
-    found = [p for p in parts if p]
+        found = [p for part in node.children if (p := _condition(part)) is not None]
+        joined = exp.or_(*found, copy=False) if len(found) > 1 else None
     if not found:
         return None
-    if len(found) == 1:
-        return found[0]
-    joined = joiner.join(found)
-    return joined if top and joiner == " AND " else f"({joined})"
+    return exp.paren(joined, copy=False) if joined is not None else found[0]
 
 
-def compile_formula(node: Optional[Node]) -> Optional[str]:
-    """SQL for *node* over text_match() placeholders; None when nothing is searchable.
+def compile_formula(node: Optional[Node]) -> Optional[exp.Expr]:
+    """The condition for *node* over text_match() placeholders; None when nothing is searchable.
 
     A top-level AND is not parenthesised: each part is a condition of its own.
     """
     if node is None:
         return None
     if isinstance(node, And):
-        found = [p for part in conjuncts(node) if (p := _sql(part))]
-        return " AND ".join(found) if found else None
-    return _sql(node, top=True)
+        found = [p for part in conjuncts(node) if (p := _condition(part)) is not None]
+        if not found:
+            return None
+        return exp.and_(*found, copy=False) if len(found) > 1 else found[0]
+    return _condition(node)
 
 
 def render(node: Optional[Node]) -> str:
