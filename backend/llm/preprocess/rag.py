@@ -5,9 +5,8 @@ import logging
 import re
 from typing import Dict, List, Optional
 from participant_codes import sex_code
-from services.schema.fields import CONCEPT_FIELDS
 
-from . import catalogue as _catalogue
+from . import service_layer_imports as _services
 from .cohorts import counts_person_criteria
 from .plan import ParticipantGroup, PlanAnswer, RAGField, RAGRequest, ScoredFilter
 
@@ -66,7 +65,7 @@ def _participant_conditions(plan: PlanAnswer) -> List[str]:
         wanted = {code for v in group.sex if (code := sex_code(v))}
         return f"'{next(iter(wanted))}'" if len(wanted) == 1 else None
 
-    rows = _catalogue.sources().participants
+    rows = _services.sources().participants
 
     def p2(where: str) -> str:
         """Some participant row (p2) of the dataset for which *where* holds."""
@@ -160,7 +159,7 @@ def _every_age_condition(groups: List[ParticipantGroup]) -> str:
                           + ([f"p3.age {'>=' if high_out else '>'} {number(high)}"] if high is not None else []))
     dataset = " AND ".join(([f"d.age_min {'>' if low_out else '>='} {number(low)}"] if low is not None else [])
                            + ([f"d.age_max {'<' if high_out else '<='} {number(high)}"] if high is not None else []))
-    rows = _catalogue.sources().participants
+    rows = _services.sources().participants
     some_age = rows.any_row_text("d", "p2.age IS NOT NULL", "p2")
     return (f"(({some_age} AND NOT {rows.any_row_text('d', f'({outside})', 'p3')}) "
             f"OR (NOT {some_age} AND {dataset}))")
@@ -245,7 +244,7 @@ def _build_scored_filters(
     for field, term_map in rag_results.items():
         # Only concept codes are scored (columns of files and participants);
         # author, funding and institution are names on bids_datasets.
-        if field not in CONCEPT_FIELDS:
+        if field not in _services.fields().CONCEPT_FIELDS:
             continue
         field_scores = scores.get(field, {})
         for codes in term_map.values():

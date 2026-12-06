@@ -26,7 +26,7 @@ from typing import Any, ClassVar, Dict, List, Protocol, Tuple, Type
 
 from pydantic import BaseModel, ValidationError, create_model
 
-from . import catalogue as _catalogue
+from . import service_layer_imports as _services
 
 log = logging.getLogger("preprocess")
 
@@ -177,9 +177,9 @@ If every form fits, list them all."""
         as before.
         """
         try:
-            stem_collisions = _catalogue.stem_collisions()
-            vectors = _catalogue.vectors()  # backend/services
-            word_form_counts = _catalogue.word_form_counts()
+            stem_collisions = _services.stem_collisions()
+            vectors = _services.vectors()  # backend/services
+            word_form_counts = _services.word_form_counts()
         except ImportError:  # outside the backend
             return cls()
         if not vectors.exact_enabled():
@@ -192,7 +192,7 @@ If every form fits, list them all."""
         if not self.counts:
             return ""
         try:
-            stem_collisions = _catalogue.stem_collisions()
+            stem_collisions = _services.stem_collisions()
         except ImportError as exc:
             log.warning("Stem collisions left out of the prompt (%s)", exc)
             return ""
@@ -243,7 +243,7 @@ If every form fits, list them all."""
         if not self.counts:
             return {}
         try:
-            stem_collisions = _catalogue.stem_collisions()
+            stem_collisions = _services.stem_collisions()
         except ImportError as exc:
             log.warning("Allowed forms not decided (%s) — searching by stem", exc)
             return {}
@@ -263,8 +263,8 @@ If every form fits, list them all."""
         if not self.counts:
             return
         try:
-            stem_collisions = _catalogue.stem_collisions()
-            word_form_counts = _catalogue.word_form_counts()
+            stem_collisions = _services.stem_collisions()
+            word_form_counts = _services.word_form_counts()
         except ImportError:  # outside the backend
             return
         searched = list(dict.fromkeys(
