@@ -14,6 +14,7 @@ from text_terms import (
 import other_words as _other_words
 import senses as _senses
 import shorthands as _shorthands
+from sql_text import is_one_of
 from retriever import is_shorthand as _is_shorthand, shorthand_meanings as _shorthand_meanings
 
 from . import catalogue as _catalogue
@@ -356,8 +357,7 @@ def _topic_condition(resolved: ResolvedTopic) -> Optional[str]:
     """
     parts: List[str] = []
     if resolved.codes:
-        values = ", ".join(f"'{c}'" for c in resolved.codes)
-        task = f"o2.task = {values}" if len(resolved.codes) == 1 else f"o2.task IN ({values})"
+        task = is_one_of("o2.task", resolved.codes)
         parts.append(_catalogue.sources().file_metadata.any_file_text("d", task, "o2"))
     phrase_match = _format_text_match(_topic_phrase_terms(resolved.topic), _MODE_NEAR)
     if phrase_match:
