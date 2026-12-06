@@ -170,14 +170,11 @@ def species(node: Any) -> Optional[List[str]]:
     return names if seen else None
 
 
-def patients(node: Any) -> Optional[Tuple[int, List[str]]]:
-    """(25, ['frontotemporal_dementia']) for "at least N patients with X"
-    (backend/vocabulary/cohort_count.py): a count of the participants with the
-    diagnosis, not of all subjects."""
-    found = cohort_count.find(node)
-    if found is None:
-        return None
-    return found.minimum, list(found.codes)
+def cohort(node: Any) -> Optional[cohort_count.Cohort]:
+    """The participants counted by "at least N participants who are X"
+    (backend/vocabulary/cohort_count.py): Cohort(25, ('frontotemporal_dementia',)),
+    a count of the participants who meet the criteria, not of all subjects."""
+    return cohort_count.find(node)
 
 
 @dataclass(frozen=True)

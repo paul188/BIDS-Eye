@@ -37,7 +37,7 @@ from routers.schemas import ChipKind, QueryFilterSchema as Chip
 from services import asked, sql_tree
 from services.fulltext.text_search import Clause, read_clauses
 from services.results.display.values import (
-    Age, Codes, Counted, Listed, Measured, Ordering, OtherThan, Patients, Phrases, Plain, Size,
+    Age, Codes, Cohort, Counted, Listed, Measured, Ordering, OtherThan, Phrases, Plain, Size,
     Value, PHRASES_SHOWN, capitalised, words_of,
 )
 from services.schema import tables as _tables
@@ -143,14 +143,13 @@ def describe_condition(clause: Clause) -> Chip:
             detail=(f"Text that names these places does not count as {places}; a dataset "
                     "with a site there still does."))
 
-    patients = asked.patients(node)
-    if patients:
+    cohort = asked.cohort(node)
+    if cohort:
         # Not "subjects": the result cards would emphasise the dataset's subject count.
         # Counting all subjects, the chip said "Subjects: ≥ 25" for datasets with 88.
-        minimum, codes = patients
-        return chip(ChipKind.COUNT, Patients(minimum, codes),
-                    "Participants recorded with the diagnosis in the dataset's participant list.",
-                    field_name="Patients")
+        return chip(ChipKind.COUNT, Cohort(cohort),
+                    "Participants in the dataset's participant list who meet every criterion.",
+                    field_name="Patients" if cohort.codes else "Participants")
 
     count = asked.count(node)
     if count:

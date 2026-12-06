@@ -8,6 +8,7 @@ from participant_codes import sex_code
 from services.schema.fields import CONCEPT_FIELDS
 
 from . import catalogue as _catalogue
+from .cohorts import counts_person_criteria
 from .plan import ParticipantGroup, QueryPlan, RAGField, RAGRequest, ScoredFilter
 
 log = logging.getLogger("preprocess")
@@ -70,7 +71,16 @@ def _participant_conditions(plan: QueryPlan) -> List[str]:
     def p2(where: str) -> str:
         """Some participant row (p2) of the dataset for which *where* holds."""
         return rows.any_row_text("d", where, "p2")
-    cohorts = plan.cohorts
+    # A group with a minimum counts its age and sex in its own condition
+    # ("at least 40 participants over 50": cohorts.py, augment.py).
+    cohorts = [g for g in plan.cohorts if not counts_person_criteria(g)]
+
+    def low_op(groups: List[ParticipantGroup], low: float) -> str:
+        # "over 50" leaves out 50 itself
+        return ">" if any(g.age_min == low and g.age_min_exclusive for g in groups) else ">="
+
+    def high_op(groups: List[ParticipantGroup], high: float) -> str:
+        return "<" if any(g.age_max == high and g.age_max_exclusive for g in groups) else "<="
     all_sexes = {s for s in (sex_values(g) for g in cohorts) if s}
     lines: List[str] = []
 
@@ -81,11 +91,11 @@ def _participant_conditions(plan: QueryPlan) -> List[str]:
         stated = (low is not None or high is not None) and not (low == _ADULT_AGE and high is None)
         if values and stated and len(all_sexes) == 1:
             per_person = " AND ".join(
-                ([f"p2.age >= {number(low)}"] if low is not None else [])
-                + ([f"p2.age <= {number(high)}"] if high is not None else []))
+                ([f"p2.age {low_op([group], low)} {number(low)}"] if low is not None else [])
+                + ([f"p2.age {high_op([group], high)} {number(high)}"] if high is not None else []))
             dataset_level = " AND ".join(
-                ([f"d.age_max >= {number(low)}"] if low is not None else [])
-                + ([f"d.age_min <= {number(high)}"] if high is not None else []))
+                ([f"d.age_max {low_op([group], low)} {number(low)}"] if low is not None else [])
+                + ([f"d.age_min {high_op([group], high)} {number(high)}"] if high is not None else []))
             return [
                 f"  participant sex and age: ({p2(f'p2.sex = {values} AND {per_person}')} "
                 f"OR (NOT {p2('p2.age IS NOT NULL')} "
@@ -120,12 +130,15 @@ def _participant_conditions(plan: QueryPlan) -> List[str]:
             f"  participant age: ({p2(f'p2.age >= {_ADULT_AGE}')} OR d.age_max >= {_ADULT_AGE} "
             f"OR (d.age_min IS NULL AND d.age_max IS NULL AND NOT {p2('p2.age IS NOT NULL')}))")
     elif low is not None and high is not None:
-        lines.append(f"  participant age: ({p2(f'p2.age >= {number(low)} AND p2.age <= {number(high)}')} "
-                     f"OR (d.age_min <= {number(high)} AND d.age_max >= {number(low)}))")
+        lo, hi = low_op(cohorts, low), high_op(cohorts, high)
+        lines.append(f"  participant age: ({p2(f'p2.age {lo} {number(low)} AND p2.age {hi} {number(high)}')} "
+                     f"OR (d.age_min {hi} {number(high)} AND d.age_max {lo} {number(low)}))")
     elif low is not None:
-        lines.append(f"  participant age: ({p2(f'p2.age >= {number(low)}')} OR d.age_max >= {number(low)})")
+        lo = low_op(cohorts, low)
+        lines.append(f"  participant age: ({p2(f'p2.age {lo} {number(low)}')} OR d.age_max {lo} {number(low)})")
     elif high is not None:
-        lines.append(f"  participant age: ({p2(f'p2.age <= {number(high)}')} OR d.age_min <= {number(high)})")
+        hi = high_op(cohorts, high)
+        lines.append(f"  participant age: ({p2(f'p2.age {hi} {number(high)}')} OR d.age_min {hi} {number(high)})")
     return lines
 
 
@@ -140,10 +153,13 @@ def _every_age_condition(groups: List[ParticipantGroup]) -> str:
     lows = [g.age_min for g in groups if g.age_min is not None]
     highs = [g.age_max for g in groups if g.age_max is not None]
     low, high = (max(lows) if lows else None), (min(highs) if highs else None)
-    outside = " OR ".join(([f"p3.age < {number(low)}"] if low is not None else [])
-                          + ([f"p3.age > {number(high)}"] if high is not None else []))
-    dataset = " AND ".join(([f"d.age_min >= {number(low)}"] if low is not None else [])
-                           + ([f"d.age_max <= {number(high)}"] if high is not None else []))
+    # "all over 50": an age of 50 is outside too
+    low_out = any(g.age_min == low and g.age_min_exclusive for g in groups)
+    high_out = any(g.age_max == high and g.age_max_exclusive for g in groups)
+    outside = " OR ".join(([f"p3.age {'<=' if low_out else '<'} {number(low)}"] if low is not None else [])
+                          + ([f"p3.age {'>=' if high_out else '>'} {number(high)}"] if high is not None else []))
+    dataset = " AND ".join(([f"d.age_min {'>' if low_out else '>='} {number(low)}"] if low is not None else [])
+                           + ([f"d.age_max {'<' if high_out else '<='} {number(high)}"] if high is not None else []))
     rows = _catalogue.sources().participants
     some_age = rows.any_row_text("d", "p2.age IS NOT NULL", "p2")
     return (f"(({some_age} AND NOT {rows.any_row_text('d', f'({outside})', 'p3')}) "
@@ -180,9 +196,10 @@ def build_rag_requests(plan: QueryPlan) -> List[RAGRequest]:
     _merge(RAGField.SCAN, all_scan_terms)
 
     # Participant groups — strip generic demographic words before RAG resolution
-    # so that "patients" / "participants" never resolves to unknown_diagnosis
+    # so that "participants" never resolves to unknown_diagnosis
+    # "patients" is no generic word: it is any diagnosis (value_mappings.yaml, patient).
     generic_words = {
-        "patients", "patient", "participants", "participant",
+        "participants", "participant",
         "subjects", "subject", "people", "person",
         "individuals", "individual", "volunteers", "volunteer",
         "adults", "adult", "children", "child",

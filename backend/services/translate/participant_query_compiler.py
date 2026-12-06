@@ -30,7 +30,7 @@ import re
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
-from cohort_count import placeholder as patients_placeholder
+from cohort_count import placeholder as participants_placeholder
 from text_terms import MODE_ALL, MODE_SHORT, diagnosis_alternatives, diagnosis_qualifier, format_text_match
 
 from services.schema.tables import datasets as _datasets, objects as _objects
@@ -93,8 +93,8 @@ _SCAN_LINE_RE = re.compile(
 _AGE_LINE_RE = re.compile(
     r"^  age group [a-z ]+ \(complete, no other age condition\): (?P<condition>\(.+\))$")
 # Lines the compiler builds from the typed plan itself: the diagnosis of a
-# group and, with a minimum, the count of its patients.
-_DIAGNOSIS_LINE_RE = re.compile(r"^  (?:diagnosis\b[^:]*|patients \([^)]*\)): ")
+# group and, with a minimum, the count of its participants.
+_DIAGNOSIS_LINE_RE = re.compile(r"^  (?:diagnosis\b[^:]*|participants \([^)]*\)): ")
 
 
 @dataclass(frozen=True)
@@ -253,13 +253,35 @@ def _group_condition(group: Any, resolved: Dict[str, List[str]]) -> Optional[str
         return condition
     if not codes:
         return None  # a patient count needs coded diagnoses
-    # "At least N patients with X": the dataset is about X, and N of its
-    # participants are known to have it (backend/vocabulary/cohort_count.py; a dataset that
-    # does not record this goes to the uncertain tier).
-    count = patients_placeholder(codes, minimum) if isinstance(minimum, int) else None
+    # "At least N patients with X (over 50)": the dataset is about X, and N of
+    # its participants are known to meet all criteria (backend/vocabulary/cohort_count.py;
+    # a dataset that does not record enough goes to the uncertain tier).
+    count = _count(group, codes)
     if count is None:
         return None
     return f"({condition} AND {count})"
+
+
+def _typed_group(group: Any) -> Any:
+    """*group* as a ParticipantGroup: plans in tests are dicts with the flat keys."""
+    from preprocess import ParticipantGroup
+    if isinstance(group, ParticipantGroup):
+        return group
+    return ParticipantGroup.model_validate({"group_name": "group", **dict(group)})
+
+
+def _count(group: Any, codes: List[str]) -> Optional[str]:
+    """The placeholder of the group's count (preprocess/cohorts.py), or None."""
+    from preprocess.cohorts import counted_cohort
+    if not isinstance(_value(group, "min_subjects"), int):
+        return None
+    cohort = counted_cohort(_typed_group(group), codes)
+    return participants_placeholder(cohort) if cohort else None
+
+
+def _counts_person_criteria(group: Any) -> bool:
+    from preprocess.cohorts import counts_person_criteria
+    return counts_person_criteria(_typed_group(group))
 
 
 def _scan_conditions(augmented_question: Optional[str]) -> Tuple[Optional[List[str]], str]:
@@ -702,7 +724,11 @@ def compile_plan(plan: Any, resolved_terms: Iterable[Any],
     cohort_conditions: List[str] = []
     for group in cohorts:
         if _empty(_value(group, "diagnosis_terms")):
-            continue  # "all participants": no condition
+            # "At least 40 participants over 50": the count; "all participants": no condition.
+            count = _count(group, []) if _counts_person_criteria(group) else None
+            if count:
+                cohort_conditions.append(count)
+            continue
         condition = _group_condition(group, resolved)
         if condition is None:
             return _decline("diagnosis term not resolved")
