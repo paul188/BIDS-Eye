@@ -111,6 +111,16 @@ def _without_connector_tail(tokens: List[str]) -> List[str]:
         tokens[-1] = tokens[-1].rstrip(",;")
     return [t for t in tokens if t]
 
+def same_words(text: str) -> str:
+    """*text* reduced for comparing names: "Alzheimer's disease" and "alzheimers" agree."""
+    out = []
+    for word in re.findall(r"[a-z0-9]+(?:'s)?", (text or "").lower().replace("’", "'")):
+        word = word.removesuffix("'s")
+        if word in words().class_nouns:
+            continue
+        out.append(word[:-1] if len(word) > 3 and word.endswith("s") else word)
+    return " ".join(out)
+
 
 def _only_class_words(bare: Iterable[str]) -> bool:
     """True when *bare* names no thing of its own ("diseases", "other ones", "")."""

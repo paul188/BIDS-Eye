@@ -102,6 +102,8 @@ from .topics import (  # noqa: F401
     check_description_alternatives,
     check_plan,
     check_scan_term_alternatives,
+)
+from .topic_lookup import (  # noqa: F401
     resolve_topic,
     resolve_topics,
 )

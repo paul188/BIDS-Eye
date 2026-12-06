@@ -4,6 +4,7 @@ from __future__ import annotations
 import logging
 import re
 from typing import Dict, List, Optional
+from age_groups import ADULT_AGE
 from cohort_count import Quantifier
 from describing_words import words as _describing_words
 from participant_codes import sex_code
@@ -28,8 +29,6 @@ def is_healthy_term(term: str) -> bool:
     return (any(w in listed.healthy for w in words)
             and all(w in listed.healthy or w in listed.people for w in words))
 
-
-_ADULT_AGE = 18
 
 
 def _participant_conditions(plan: PlanAnswer) -> List[FilterLine]:
@@ -82,7 +81,7 @@ def _participant_conditions(plan: PlanAnswer) -> List[FilterLine]:
         stated_range = group.age()
         low, high = (stated_range.min, stated_range.max) if stated_range else (None, None)
         values = sex_values(group)
-        stated = (low is not None or high is not None) and not (low == _ADULT_AGE and high is None)
+        stated = (low is not None or high is not None) and not (low == ADULT_AGE and high is None)
         if values and stated and len(all_sexes) == 1:
             per_person = ([grammar.compare(age, low_op([group], low), low)] if low is not None else []) + (
                 [grammar.compare(age, high_op([group], high), high)] if high is not None else [])
@@ -117,11 +116,11 @@ def _participant_conditions(plan: PlanAnswer) -> List[FilterLine]:
     said = " ".join([plan.description_search or ""]
                     + [t for group in cohorts for t in group.terms(ParticipantAttribute.DIAGNOSIS)]).lower()
     adults = (low is None and high is None and re.search(r"\badults?\b", said)) or (
-        low == _ADULT_AGE and high is None)
+        low == ADULT_AGE and high is None)
     stated_age: Optional[exp.Expr] = None
     if adults:
         stated_age = grammar.any_of([
-            p2(grammar.compare(age, ">=", _ADULT_AGE)), grammar.compare(age_max, ">=", _ADULT_AGE),
+            p2(grammar.compare(age, ">=", ADULT_AGE)), grammar.compare(age_max, ">=", ADULT_AGE),
             grammar.all_of([grammar.is_null(age_min), grammar.is_null(age_max), grammar.negate(p2(some_age))])])
     elif low is not None and high is not None:
         lo, hi = low_op(cohorts, low), high_op(cohorts, high)

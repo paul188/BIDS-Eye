@@ -12,7 +12,8 @@ from .plan import AugmentedQueryPlan, ParticipantAttribute, ParticipantGroup, Pl
 from .initial_plan import plan_with_kept_forms
 from .query_string_processing import Answers, StemCollisions
 from .rag import build_rag_requests
-from .topics import _count_topic_matches, _detach_topic_terms, _keep_ambiguity_topics, check_plan, resolve_topics
+from .topic_lookup import resolve_topics
+from .topics import _count_topic_matches, _detach_topic_terms, _keep_ambiguity_topics, check_plan
 from .augment import augment_with_rag
 from .related import rewrite_relation_words, widen_related
 from .describing import drop_describing_words

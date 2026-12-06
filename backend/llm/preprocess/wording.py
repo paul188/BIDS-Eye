@@ -8,8 +8,9 @@ from __future__ import annotations
 
 import re
 
+from age_groups import ADULT_AGE
+
 from .plan import ParticipantAttribute, ParticipantCriterion, ParticipantGroup, PlanAnswer
-from .rag import _ADULT_AGE
 
 # "adults", but not "older adults" or "young adults": those name an age group
 # or a range the model writes itself.
@@ -49,7 +50,7 @@ def keep_adults(plan: PlanAnswer, query: str) -> PlanAnswer:
     if not cohorts:
         cohorts = [ParticipantGroup(group_name="all_participants")]
         plan.groups.append(cohorts[0])
-    cohorts[0].criteria.append(ParticipantCriterion(attribute=ParticipantAttribute.AGE, min=_ADULT_AGE))
+    cohorts[0].criteria.append(ParticipantCriterion(attribute=ParticipantAttribute.AGE, min=ADULT_AGE))
     return plan
 
 
