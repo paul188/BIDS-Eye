@@ -13,18 +13,15 @@ from text_terms import (
     MODE_ALL as _MODE_ALL,
     MODE_ALSO as _MODE_ALSO,
     MODE_LOOSE as _MODE_LOOSE,
-    MODE_NEAR as _MODE_NEAR,
     MODE_SHORT as _MODE_SHORT,
     diagnosis_alternatives as _diagnosis_alternatives,
     diagnosis_qualifier as _diagnosis_qualifier,
     format_text_match as _format_text_match,
     format_task_text_match as _format_task_text_match,
 )
-from institution_index import text_alternatives as _institution_text_alternatives
-import place_index as _place_index
 from cohort_count import placeholder as _participants_placeholder
 import text_formula as _text_formula
-from sql_text import contains_pattern as _contains_pattern, sql_string as _sql_string
+from sql_text import contains_pattern as _contains_pattern
 from bids_entities import entity_condition as _entity_condition, \
     file_ending_condition as _file_ending_condition
 from criteria import species_condition as _species_condition
@@ -33,11 +30,14 @@ from criteria import normalise_age_groups as _normalise_age_groups, age_conditio
     age_group_label as _age_group_label
 
 from . import catalogue as _catalogue
+from .fields import OWN_LINE_RAG_FIELDS, SEARCH_FIELDS
 from .cohorts import counted_cohort, counts_person_criteria, sex_of
 from .plan import AugmentedQueryPlan, ParticipantAttribute, QueryPlan, RAGField, ResolvedTerms, ResolvedTopic, ScoredFilter
 from .rag import _HEALTHY_WORDS, _build_scored_filters, _is_healthy_term, _participant_conditions
 
 log = logging.getLogger("preprocess")
+
+_OWN_LINE_FIELD_NAMES = frozenset(f.value for f in OWN_LINE_RAG_FIELDS)
 
 
 def _exists(fields: Collection[RAGField], where: str) -> str:
@@ -126,139 +126,6 @@ def augment_with_rag(
         unmatched_text=unmatched_text,
     )
     return aug
-
-
-def _institution_lines(
-    plan: QueryPlan,
-    resolved: List[ResolvedTerms],
-    unresolved: List[str],
-    available_columns: Collection[str],
-) -> List[str]:
-    """One filter line per institution the user named.
-
-    Resolved names (exact bids_datasets.institutions strings from
-    backend/vocabulary/institution_index.py) become an array overlap, which the GIN index on
-    the column serves:
-        (d.institutions && ARRAY['Stanford University', ...]::text[]
-         OR text_match('Stanford', 'short'))
-    The text part catches datasets that name the site in their title,
-    description or study fields but whose scans carry no InstitutionName.
-    README text only ranks here: README mentions of an institution are often
-    citations or tools ('Harvard-Oxford atlas', 'Stanford Sleepiness Scale').
-
-    An institution the stored names do not know (or a database without the
-    column) falls back to a full-text search that includes the README, where
-    labs usually describe where they scanned.
-
-    An excluded institution removes datasets with any of its stored names:
-        NOT COALESCE(d.institutions && ARRAY[...]::text[], false)
-    (COALESCE keeps datasets without any recorded institution). Without
-    stored names it removes datasets that name it in their short text fields;
-    a README mention alone does not exclude.
-    """
-    resolved_names: Dict[str, List[str]] = {}
-    for r in resolved:
-        if r.field == RAGField.INSTITUTION:
-            for term, names in r.term_to_codes.items():
-                resolved_names.setdefault(term, []).extend(names)
-
-    excluded = list(dict.fromkeys(t for t in plan.excluded_institution_terms if t and t.strip()))
-    terms = list(dict.fromkeys(
-        [t for t in plan.institution_terms if t and t.strip()] + list(resolved_names) + list(unresolved)
-    ))
-    terms = [t for t in terms if t not in excluded]
-    stored = RAGField.INSTITUTION.stored
-    use_column = stored.column in available_columns
-    column = stored.ref
-
-    def _array(names: List[str]) -> str:
-        return "ARRAY[" + ", ".join(_sql_string(n) for n in names) + "]::text[]"
-
-    lines: List[str] = []
-    for term in excluded:
-        names = list(dict.fromkeys(resolved_names.get(term, []))) if use_column else []
-        if names:
-            condition = f"NOT COALESCE({column} && {_array(names)}, false)"
-        else:
-            text_part = _format_text_match(_institution_text_alternatives(term) or [term], _MODE_SHORT)
-            if not text_part:
-                continue
-            condition = f"NOT {text_part}"
-        label = term.replace('"', "'")
-        lines.append(f'  not institution "{label}": {condition}')
-
-    for term in terms:
-        names = list(dict.fromkeys(resolved_names.get(term, []))) if use_column else []
-        # The same institution as ROR names it, from the sites' ethics boards
-        # and scanner names (bids_site_places, backend/vocabulary/place_index.py).
-        ror_names = _place_index.get_index().institutions(term)
-        alternatives = _institution_text_alternatives(term)
-        if names or ror_names:
-            parts = []
-            if names:
-                parts.append(f"{column} && {_array(names)}")
-            if ror_names:
-                parts.append(_catalogue.sources().sites.at_place_text(
-                    "d", f"sp.institution = ANY({_array(ror_names)})"))
-            text_part = _format_text_match(alternatives, _MODE_SHORT)
-            if text_part:
-                parts.append(text_part)
-            condition = parts[0] if len(parts) == 1 else "(" + " OR ".join(parts) + ")"
-        else:
-            text_condition = _format_text_match(alternatives or [term])
-            if not text_condition:
-                continue
-            condition = text_condition
-        label = term.replace('"', "'")
-        lines.append(f'  institution "{label}": {condition}')
-    return lines
-
-
-def _location_lines(plan: QueryPlan) -> List[str]:
-    """One filter line per city, region or country the user named.
-
-    A place stored in bids_site_places (the sites of bids_dataset_sites,
-    matched to ROR; backend/vocabulary/place_index.py) becomes a join on the sites, or the
-    place named in the dataset's short text fields:
-        (EXISTS (SELECT 1 FROM bids_dataset_sites AS s JOIN bids_site_places AS sp
-                 ON sp.name_raw = s.name_raw
-                 WHERE s.dataset_id = d.id AND sp.city = 'Bonn')
-         OR text_match('Bonn', 'short'))
-    A name that is several places ("Washington" the city and the state) joins
-    the sites of each. A name that is also a word of another place's name
-    ("Mexico" in "New Mexico") gets a second condition: a dataset whose text
-    names that other place counts only through its sites.
-        ((EXISTS (... AND sp.country = 'Mexico') OR text_match('mexico', 'short'))
-         AND (EXISTS (... AND sp.country = 'Mexico') OR NOT text_match('new mexico', 'near')))
-    Its own top-level condition, not a NOT beside the text search: the
-    uncertain tier keeps a negated condition as a hard filter, so the README
-    of a University of New Mexico dataset is no "probable" match either, and
-    the chips show it as a location chip of its own (chips.py).
-    A place no site is in is searched in the whole dataset text, README
-    included, where labs often say where they scanned.
-    """
-    lines: List[str] = []
-    index = _place_index.get_index()
-    for term in dict.fromkeys(t.strip() for t in plan.location_terms if t and t.strip()):
-        readings = index.readings(term)
-        if readings:
-            places = " OR ".join(f"sp.{column} = {_sql_string(value)}"
-                                 for column, value in readings)
-            sites = _catalogue.sources().sites.at_place_text(
-                "d", places if len(readings) == 1 else "(" + places + ")")
-            text_part = _format_text_match(
-                list(dict.fromkeys([term] + [value for _, value in readings])), _MODE_SHORT)
-            condition = f"({sites} OR {text_part})" if text_part else sites
-            elsewhere = _format_text_match(index.foreign_names(term), _MODE_NEAR)
-            if text_part and elsewhere:
-                condition = f"({condition} AND ({sites} OR NOT {elsewhere}))"
-        else:
-            text_condition = _format_text_match([term])
-            if not text_condition:
-                continue
-            condition = text_condition
-        lines.append(f'  location "{term.replace(chr(34), chr(39))}": {condition}')
-    return lines
 
 
 _BYTES_PER_GB = 1024 ** 3
@@ -745,11 +612,9 @@ def _build_augmented_question(
             and not size_conds and not publish_cond and not participant_lines
             and not any(counts_person_criteria(g) for g in plan.groups)
             and not design_cond and not species_cond and not age_cond
-            and not plan.institution_terms
-            and not plan.excluded_institution_terms
             and not plan.excluded_diagnosis_terms
             and not plan.excluded_groups()
-            and not plan.location_terms
+            and not any(f.has_terms(plan) for f in SEARCH_FIELDS)
             and not unresolved_terms and not db_miss_terms
             and not any(t.condition for t in topics)):
         return plan.natural_language_summary
@@ -793,8 +658,8 @@ def _build_augmented_question(
                     condition = _diagnosis_condition(term_to_codes, [])
                 if condition:
                     context_lines.append(f'  {label}: {condition}')
-        elif r.field == RAGField.INSTITUTION:
-            continue  # see _institution_lines()
+        elif r.field in OWN_LINE_RAG_FIELDS:
+            continue  # written by its search field (fields/)
         else:
             if r.all_codes:
                 label = label_map.get(r.field, r.field.value)
@@ -990,7 +855,7 @@ def _build_augmented_question(
             if _term_key(term) in held:
                 continue
             for field_name, missed in unresolved_terms.items():
-                if field_name != RAGField.INSTITUTION.value and any(_term_key(m) == _term_key(term) for m in missed):
+                if field_name not in _OWN_LINE_FIELD_NAMES and any(_term_key(m) == _term_key(term) for m in missed):
                     text_only = with_alternatives(term, _format_text_match([term], _MODE_LOOSE))
                     if text_only:
                         held[_term_key(term)] = text_only
@@ -1014,16 +879,14 @@ def _build_augmented_question(
 
     context_lines.extend(non_scan_lines)
 
-    # Institutions: an exact filter on d.institutions, or a text search when
-    # the stored names do not know the institution. Unresolved institution
-    # terms are handled there, not in the VOCABULARY MISS block below.
+    # Institutions, locations (fields/): a filter on the stored names, or a
+    # text search where none is stored. Their unresolved terms are handled
+    # there, not in the VOCABULARY MISS block below.
     unresolved_terms = dict(unresolved_terms or {})
-    context_lines.extend(_institution_lines(
-        plan, resolved,
-        unresolved_terms.pop(RAGField.INSTITUTION.value, []),
-        available_columns,
-    ))
-    context_lines.extend(_location_lines(plan))
+    for search_field in SEARCH_FIELDS:
+        missed = (unresolved_terms.pop(search_field.rag_field.value, [])
+                  if search_field.rag_field is not None else [])
+        context_lines.extend(search_field.lines(plan, resolved, missed, available_columns))
     # Excluded diagnoses the vocabulary does not know are excluded by their
     # words, not searched for by the VOCABULARY MISS block below.
     _unknown_diagnoses = unresolved_terms.pop(RAGField.DIAGNOSIS.value, [])
