@@ -274,7 +274,7 @@ def test_one_line_when_the_groups_are_alternatives_or_one_group() -> None:
 def test_augmented_question_has_a_line_per_required_group() -> None:
     plan = _plan(["schizophrenia"], ["healthy controls"])
     resolved = [ResolvedTerms(field=RAGField.DIAGNOSIS, term_to_codes=TERMS)]
-    text = preprocess.augment._build_augmented_question(plan, resolved)
+    text = preprocess.augment._build_augmented_question(plan, resolved).text
     assert text.count("  diagnosis (participant group") == 2
     assert "IN ('schizophrenia', 'schizophrenia_with_avh'))" in text
     assert "IN ('healthy_control', 'healthy_volunteer'))" in text

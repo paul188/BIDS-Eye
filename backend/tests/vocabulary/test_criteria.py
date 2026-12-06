@@ -17,7 +17,7 @@ def _augmented(species, available=("species",), description_search=None) -> str:
         species=species,
         description_search=description_search,
     )
-    return _build_augmented_question(plan, [], available_columns=set(available))
+    return _build_augmented_question(plan, [], available_columns=set(available)).text
 
 
 def test_planner_words_become_codes_and_unknown_ones_are_dropped() -> None:
@@ -162,7 +162,7 @@ def _without(excluded, resolved_terms=None, unresolved=None, groups=()):
     )
     resolved = ([ResolvedTerms(field=RAGField.DIAGNOSIS, term_to_codes=resolved_terms)]
                 if resolved_terms else [])
-    return plan, resolved, _build_augmented_question(plan, resolved, unresolved_terms=unresolved)
+    return plan, resolved, _build_augmented_question(plan, resolved, unresolved_terms=unresolved).text
 
 
 def test_an_unstated_diagnosis_is_absent_without_a_named_default() -> None:
@@ -232,7 +232,7 @@ def _sex_augmented(species, summary="Datasets with only female participants.") -
         groups=[ParticipantGroup(group_name="all_participants", sex=["female"])],
         species=species,
     )
-    return _build_augmented_question(plan, [], available_columns={"species"})
+    return _build_augmented_question(plan, [], available_columns={"species"}).text
 
 
 def test_a_sex_without_a_species_asks_for_people() -> None:

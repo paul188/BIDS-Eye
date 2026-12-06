@@ -127,7 +127,7 @@ def _augmented(term_to_names: dict, available=("institutions",), unresolved=()) 
         plan, resolved,
         unresolved_terms={"institution": list(unresolved)} if unresolved else {},
         available_columns=set(available),
-    )
+    ).text
 
 
 def test_resolved_institution_becomes_exact_array_filter_with_text_backup() -> None:
@@ -199,7 +199,7 @@ def test_excluded_institution_keeps_datasets_without_recorded_institution() -> N
     )
     assert [r.terms for r in build_rag_requests(plan) if r.field == RAGField.INSTITUTION] == [["Stanford"]]
     resolved = [ResolvedTerms(field=RAGField.INSTITUTION, term_to_codes={"Stanford": ["Stanford University"]})]
-    augmented = _build_augmented_question(plan, resolved, available_columns={"institutions"})
+    augmented = _build_augmented_question(plan, resolved, available_columns={"institutions"}).text
     assert (
         "not institution \"Stanford\": NOT COALESCE(d.institutions && "
         "ARRAY['Stanford University']::text[], false)"
@@ -207,7 +207,7 @@ def test_excluded_institution_keeps_datasets_without_recorded_institution() -> N
     assert "  institution \"Stanford\"" not in augmented
 
     unknown = _build_augmented_question(plan, [], unresolved_terms={"institution": ["Stanford"]},
-                                        available_columns={"institutions"})
+                                        available_columns={"institutions"}).text
     assert "not institution \"Stanford\": NOT text_match('stanford', 'short')" in unknown
 
 

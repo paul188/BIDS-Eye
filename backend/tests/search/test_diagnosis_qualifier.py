@@ -80,7 +80,7 @@ def _augmented(term: str, codes: list) -> str:
     plan = p.PlanAnswer(natural_language_summary=term,
                        groups=[p.ParticipantGroup(group_name="g", diagnosis_terms=[term])])
     resolved = [p.ResolvedTerms(field=p.RAGField.DIAGNOSIS, term_to_codes={term: codes})]
-    return p.augment._build_augmented_question(plan, resolved)
+    return p.augment._build_augmented_question(plan, resolved).text
 
 
 def test_ftd_line_searches_no_alzheimer_or_parkinson_words() -> None:
