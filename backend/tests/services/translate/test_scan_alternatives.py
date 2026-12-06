@@ -12,12 +12,12 @@ for _p in ("backend/llm", "backend/vocabulary"):
     if str(_ROOT / _p) not in sys.path:
         sys.path.insert(0, str(_ROOT / _p))
 
-from preprocess import (  # noqa: E402
-    PlanAnswer, ScanRequirement, _SYSTEM_PROMPT,
-    _build_augmented_question, _plan_output_schema,
-)
+from preprocess import PlanAnswer, ScanRequirement  # noqa: E402
 from services.schema.fields import CatalogueField  # noqa: E402
-from tests.helpers import codes_by_field  # noqa: E402
+from preprocess.prompt import _SYSTEM_PROMPT  # noqa: E402
+from preprocess.augment import _build_augmented_question  # noqa: E402
+from preprocess.initial_plan import _plan_output_schema  # noqa: E402
+from tests.helpers import codes_by_field, participant_group  # noqa: E402
 
 EEG = {CatalogueField.DATATYPE: {"EEG": ["electroencephalography"]}}
 MEG = {CatalogueField.DATATYPE: {"MEG": ["magnetoencephalography"]}}
@@ -37,7 +37,7 @@ def _scan_lines(augmented: str) -> list:
 def test_alternatives_become_one_line_joined_with_or():
     plan = _plan(ScanRequirement(scan_terms=["EEG"]),
                  ScanRequirement(scan_terms=["grasping", "reaching"], any_of=True))
-    lines = _scan_lines(_build_augmented_question(plan, codes_by_field(EEG, TASKS)))
+    lines = _scan_lines(_build_augmented_question(plan, codes_by_field(EEG, TASKS)).text)
 
     assert len(lines) == 2
     assert lines[0].startswith('scan "EEG": EXISTS')
@@ -53,7 +53,7 @@ def test_alternatives_become_one_line_joined_with_or():
 
 def test_without_the_flag_every_term_keeps_its_own_required_line():
     plan = _plan(ScanRequirement(scan_terms=["EEG", "grasping", "reaching"]))
-    lines = _scan_lines(_build_augmented_question(plan, codes_by_field(EEG, TASKS)))
+    lines = _scan_lines(_build_augmented_question(plan, codes_by_field(EEG, TASKS)).text)
     assert [line.split(":")[0] for line in lines] == [
         'scan "EEG"', 'scan "grasping"', 'scan "reaching"']
 
@@ -62,7 +62,7 @@ def test_two_modalities_as_alternatives():
     plan = _plan(ScanRequirement(scan_terms=["EEG", "MEG"], any_of=True))
     both = {CatalogueField.DATATYPE: {
         "EEG": ["electroencephalography"], "MEG": ["magnetoencephalography"]}}
-    lines = _scan_lines(_build_augmented_question(plan, both))
+    lines = _scan_lines(_build_augmented_question(plan, both).text)
     assert len(lines) == 1
     assert "o2.datatype = 'electroencephalography') OR EXISTS" in lines[0]
     assert "o2.datatype = 'magnetoencephalography')" in lines[0]
@@ -72,7 +72,7 @@ def test_an_alternative_the_vocabulary_does_not_know_joins_the_or_as_text():
     plan = _plan(ScanRequirement(scan_terms=["EEG"]),
                  ScanRequirement(scan_terms=["grasping", "juggling"], any_of=True))
     grasping = {CatalogueField.TASK: {"grasping": ["grasping_task"]}}
-    augmented = _build_augmented_question(plan, codes_by_field(EEG, grasping), unresolved_terms={"scan": ["juggling"]})
+    augmented = _build_augmented_question(plan, codes_by_field(EEG, grasping), unresolved_terms={"scan": ["juggling"]}).text
     lines = _scan_lines(augmented)
 
     assert lines[1].startswith('scan any of "grasping", "juggling"')
@@ -84,21 +84,21 @@ def test_an_alternative_the_vocabulary_does_not_know_joins_the_or_as_text():
 def test_a_miss_outside_the_list_stays_required():
     plan = _plan(ScanRequirement(scan_terms=["grasping", "reaching"], any_of=True),
                  ScanRequirement(scan_terms=["juggling"]))
-    augmented = _build_augmented_question(plan, TASKS, unresolved_terms={"scan": ["juggling"]})
+    augmented = _build_augmented_question(plan, TASKS, unresolved_terms={"scan": ["juggling"]}).text
     assert "VOCABULARY MISS" in augmented and "'juggling'" in augmented.split("VOCABULARY MISS")[1]
 
 
 def test_one_resolved_alternative_is_a_plain_line():
     plan = _plan(ScanRequirement(scan_terms=["grasping", "juggling"], any_of=True))
     only = {CatalogueField.TASK: {"grasping": ["grasping_task"]}}
-    lines = _scan_lines(_build_augmented_question(plan, only))
+    lines = _scan_lines(_build_augmented_question(plan, only).text)
     assert len(lines) == 1 and lines[0].startswith('scan "grasping": ')
 
 
 def test_a_negated_list_keeps_one_line_per_term():
     # "no grasping or reaching" excludes both (test_plan_logic.py).
     plan = _plan(ScanRequirement(scan_terms=["grasping", "reaching"], any_of=True, required=False))
-    augmented = _build_augmented_question(plan, TASKS)
+    augmented = _build_augmented_question(plan, TASKS).text
     assert _scan_lines(augmented) == []
     assert [line.split(":")[0].strip() for line in augmented.splitlines() if "not scan" in line] == [
         'not scan "grasping" (complete)', 'not scan "reaching" (complete)']
@@ -106,7 +106,7 @@ def test_a_negated_list_keeps_one_line_per_term():
 
 def test_terms_are_matched_whatever_their_case():
     plan = _plan(ScanRequirement(scan_terms=["eeg", "Meg"], any_of=True))
-    lines = _scan_lines(_build_augmented_question(plan, codes_by_field(EEG, MEG)))
+    lines = _scan_lines(_build_augmented_question(plan, codes_by_field(EEG, MEG)).text)
     assert len(lines) == 1 and lines[0].startswith("scan any of")
 
 
@@ -137,7 +137,7 @@ def test_the_or_line_is_one_bracketed_unit():
     # Copied next to another filter with AND, "A AND B OR C" must not arise.
     plan = _plan(ScanRequirement(scan_terms=["EEG"]),
                  ScanRequirement(scan_terms=["grasping", "reaching"], any_of=True))
-    lines = _scan_lines(_build_augmented_question(plan, codes_by_field(EEG, TASKS)))
+    lines = _scan_lines(_build_augmented_question(plan, codes_by_field(EEG, TASKS)).text)
     eeg, alternatives = (line.split(": ", 1)[1] for line in lines)
 
     assert alternatives.startswith("(") and alternatives.endswith(")")
@@ -149,13 +149,12 @@ def test_the_or_line_is_one_bracketed_unit():
 
 def test_the_compiler_takes_the_or_line_as_one_condition():
     from services.translate.participant_query_compiler import compile_plan
-    from preprocess import ParticipantGroup
     plan = _plan(ScanRequirement(scan_terms=["EEG"]),
                  ScanRequirement(scan_terms=["grasping", "reaching"], any_of=True))
-    plan.groups = [ParticipantGroup(group_name="patients", diagnosis_terms=["schizophrenia"])]
+    plan.groups = [participant_group(name="patients", diagnosis=["schizophrenia"])]
     diagnosis = {CatalogueField.DIAGNOSIS: {"schizophrenia": ["schizophrenia"]}}
     resolved = codes_by_field(EEG, TASKS, diagnosis)
-    compiled = compile_plan(plan, resolved, _build_augmented_question(plan, resolved))
+    compiled = compile_plan(plan, resolved, _build_augmented_question(plan, resolved).text)
 
     assert compiled.sql, compiled.reason
     where = " ".join(compiled.sql.split("WHERE", 1)[1].split("GROUP BY")[0].split())
@@ -179,7 +178,7 @@ def test_with_full_text_search_a_short_term_is_matched_as_a_word():
     from services.translate.sql_rewriter import rewrite_generated_sql
     plan = _plan(ScanRequirement(scan_terms=["grasping", "ERP"], any_of=True))
     grasping = {CatalogueField.TASK: {"grasping": ["grasping_task"]}}
-    augmented = _build_augmented_question(plan, grasping, unresolved_terms={"scan": ["ERP"]})
+    augmented = _build_augmented_question(plan, grasping, unresolved_terms={"scan": ["ERP"]}).text
     condition = _scan_lines(augmented)[0].split(": ", 1)[1]
     sql = ("SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id "
            f"AND o.subject IS NOT NULL WHERE {condition} GROUP BY d.id")
@@ -192,7 +191,7 @@ def test_the_rewriter_keeps_the_or_between_alternatives():
     from services.translate.sql_rewriter import rewrite_generated_sql
     plan = _plan(ScanRequirement(scan_terms=["EEG"]),
                  ScanRequirement(scan_terms=["grasping", "juggling"], any_of=True))
-    augmented = _build_augmented_question(plan, codes_by_field(EEG, TASKS), unresolved_terms={"scan": ["juggling"]})
+    augmented = _build_augmented_question(plan, codes_by_field(EEG, TASKS), unresolved_terms={"scan": ["juggling"]}).text
     conditions = [line.split(": ", 1)[1] for line in _scan_lines(augmented)]
     sql = ("SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id "
            "AND o.subject IS NOT NULL WHERE " + " AND ".join(conditions) + " GROUP BY d.id")
@@ -206,7 +205,7 @@ def test_the_rewriter_keeps_the_or_between_alternatives():
 def test_a_modality_listed_with_its_tasks_is_required_not_an_alternative():
     # "EEG during sleep or anesthesia" planned as one list of all three.
     plan = _plan(ScanRequirement(scan_terms=["EEG", "grasping", "reaching"], any_of=True))
-    lines = _scan_lines(_build_augmented_question(plan, codes_by_field(EEG, TASKS)))
+    lines = _scan_lines(_build_augmented_question(plan, codes_by_field(EEG, TASKS)).text)
     assert lines[0].startswith('scan "EEG": EXISTS')
     assert lines[1].startswith('scan any of "grasping", "reaching"')
     assert "electroencephalography" not in lines[1]
@@ -215,11 +214,11 @@ def test_a_modality_listed_with_its_tasks_is_required_not_an_alternative():
 def test_a_modality_and_one_task_stay_alternatives():
     plan = _plan(ScanRequirement(scan_terms=["EEG", "grasping"], any_of=True))
     grasping = {CatalogueField.TASK: {"grasping": ["grasping_task"]}}
-    lines = _scan_lines(_build_augmented_question(plan, codes_by_field(EEG, grasping)))
+    lines = _scan_lines(_build_augmented_question(plan, codes_by_field(EEG, grasping)).text)
     assert len(lines) == 1 and lines[0].startswith('scan any of "EEG", "grasping"')
 
 
 def test_two_modalities_with_tasks_stay_alternatives():
     plan = _plan(ScanRequirement(scan_terms=["EEG", "MEG", "grasping", "reaching"], any_of=True))
-    lines = _scan_lines(_build_augmented_question(plan, codes_by_field(EEG, MEG, TASKS)))
+    lines = _scan_lines(_build_augmented_question(plan, codes_by_field(EEG, MEG, TASKS)).text)
     assert len(lines) == 1 and lines[0].startswith('scan any of "EEG", "MEG", "grasping", "reaching"')

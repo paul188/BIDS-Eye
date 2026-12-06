@@ -70736,6 +70736,22 @@ text_evidence:
     toshiba: [toshiba, canon medical]
     hitachi: [hitachi]
     united imaging: [united imaging, uih]
+  # Study designs a request can ask for (plan.study_structure), by that value.
+  #   label_words    what the uploader's free-text design label on OpenNeuro
+  #                  (d.study_longitudinal) contains for the design; the whole
+  #                  word, so that "cross-over" is no cross-sectional label
+  #   text_words     searched in the dataset text
+  #   request_words  a description search that only names the design (hyphen
+  #                  or space alike); the design filter already covers it
+  study_designs:
+    longitudinal:
+      label_words: [longitudinal]
+      text_words: [longitudinal]
+      request_words: [longitudinal, longitudinal study]
+    cross-sectional:
+      label_words: [cross-sectional, cross sectional]
+      text_words: [cross-sectional]
+      request_words: [cross-sectional, cross-sectional study]
 
 # What a study showed or played to participants, as a dataset's README states
 # it (services/indexing/readme_profile.py records these from the README; the

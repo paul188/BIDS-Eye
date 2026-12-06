@@ -6,10 +6,9 @@ import logging
 import re
 from typing import Any, Collection, Dict, List, Tuple, TypeVar
 import reference_vocabulary as _reference_vocabulary
-from services.schema.fields import CatalogueField, FILE_FIELDS
 
-from . import catalogue as _catalogue
-from .plan import AugmentedQueryPlan, ParticipantAttribute, ParticipantGroup, PlanAnswer, RagResults, ScanRequirement
+from . import service_layer_imports as _services
+from .plan import AugmentedQueryPlan, ParticipantAttribute, ParticipantGroup, PlanAnswer, CatalogueField, RagResults, ScanRequirement
 from .initial_plan import create_query_plan
 from .query_string_processing import StemCollisions
 from .rag import build_rag_requests
@@ -204,7 +203,7 @@ def run_pipeline(
             else:
                 # Fallback for retrievers that don't yet have retrieve_scan_terms
                 scan_resolved = {}
-                for field in FILE_FIELDS:
+                for field in _services.fields().FILE_FIELDS:
                     if hasattr(retriever, "retrieve_for_field_multi"):
                         tm = retriever.retrieve_for_field_multi(field, req.terms)
                     else:
@@ -254,7 +253,7 @@ def run_pipeline(
 
     # DB back-check: remove codes that no dataset has and surface them as
     # DB_MISS warnings so the SQL model omits those filters. In the API the
-    # backend's cache of coded values answers (catalogue.verify_codes).
+    # backend's cache of coded values answers (_services.verify_codes).
     db_miss_terms: Dict[str, List[str]] = {}
     for field in list(rag_results.keys()):
         term_map = rag_results[field]
@@ -271,7 +270,7 @@ def run_pipeline(
                 # dementia" became every dementia (2026-11-17).
                 new_term_map[term] = codes
                 continue
-            live, miss = _catalogue.verify_codes(field, codes, retriever)
+            live, miss = _services.verify_codes(field, codes, retriever)
             if miss:
                 db_miss_terms.setdefault(field, []).extend(miss)
             if live:
@@ -287,7 +286,7 @@ def run_pipeline(
     for req in rag_requests:
         if req.field is None:
             resolved_scan: set[str] = set()
-            for sf in FILE_FIELDS:
+            for sf in _services.fields().FILE_FIELDS:
                 resolved_scan.update(rag_results.get(sf, {}).keys())
             missed = [t for t in req.terms if t not in resolved_scan]
             if missed:

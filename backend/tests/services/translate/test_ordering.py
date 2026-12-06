@@ -7,16 +7,17 @@ from __future__ import annotations
 
 import pytest
 
-from preprocess import Ordering, ParticipantGroup, PlanAnswer, SortKey
+from preprocess import Ordering, PlanAnswer, SortKey
+from services.schema.fields import CatalogueField
 from services.translate import participant_query_compiler as pqc
 from services.translate import sql_rewriter
-from services.schema.fields import CatalogueField
+from tests.helpers import participant_group
 
 RESOLVED = {CatalogueField.DIAGNOSIS: {"schizophrenia": ["schizophrenia"]}}
 
 
 def _plan(*diagnoses: str, **ordering) -> PlanAnswer:
-    groups = [ParticipantGroup(group_name="g0", diagnosis_terms=list(diagnoses))] if diagnoses else []
+    groups = [participant_group(name="g0", diagnosis=list(diagnoses))] if diagnoses else []
     return PlanAnswer(natural_language_summary="demo", groups=groups,
                      ordering=Ordering(**ordering) if ordering else None)
 

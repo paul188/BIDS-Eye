@@ -22,21 +22,15 @@ a README mention alone does not exclude.
 """
 from __future__ import annotations
 
-from typing import Collection, List, Optional
+from typing import List, Optional
 
 import place_index
 from institution_index import text_alternatives
-from sql_text import sql_string
-from text_terms import MODE_SHORT, format_text_match
-from services.schema.fields import CatalogueField
+from text_terms import MODE_SHORT
 
-from .. import catalogue
-from ..plan import PlanAnswer
+from ..plan import PlanAnswer, CatalogueField
+from ..sql_writer import SqlWriter
 from .base import SearchField
-
-
-def _array(names: List[str]) -> str:
-    return "ARRAY[" + ", ".join(sql_string(n) for n in names) + "]::text[]"
 
 
 class Institutions(SearchField):
@@ -50,36 +44,28 @@ class Institutions(SearchField):
         return list(plan.excluded_institution_terms)
 
     @staticmethod
-    def _stored_names(stored: List[str], available_columns: Collection[str]) -> List[str]:
+    def _stored_names(stored: List[str], sql: SqlWriter) -> List[str]:
         """The resolved names, if the database has the column."""
-        if CatalogueField.INSTITUTION.stored.column not in available_columns:
+        if not sql.has(CatalogueField.INSTITUTION.stored.column):
             return []
         return list(dict.fromkeys(stored))
 
-    def excluded_condition(self, term: str, stored: List[str],
-                           available_columns: Collection[str]) -> Optional[str]:
-        names = self._stored_names(stored, available_columns)
+    def excluded_condition(self, term: str, stored: List[str], sql: SqlWriter) -> Optional[str]:
+        names = self._stored_names(stored, sql)
         if names:
-            return f"NOT COALESCE({CatalogueField.INSTITUTION.stored.ref} && {_array(names)}, false)"
-        text_part = format_text_match(text_alternatives(term) or [term], MODE_SHORT)
-        return f"NOT {text_part}" if text_part else None
+            return sql.not_true(sql.overlaps(CatalogueField.INSTITUTION.stored.ref, names))
+        return sql.negate(sql.text(text_alternatives(term) or [term], MODE_SHORT))
 
-    def condition(self, term: str, stored: List[str],
-                  available_columns: Collection[str]) -> Optional[str]:
-        names = self._stored_names(stored, available_columns)
+    def condition(self, term: str, stored: List[str], sql: SqlWriter) -> Optional[str]:
+        names = self._stored_names(stored, sql)
         # The same institution as ROR names it, from the sites' ethics boards
         # and scanner names (bids_site_places, backend/vocabulary/place_index.py).
         ror_names = place_index.get_index().institutions(term)
         alternatives = text_alternatives(term)
         if not names and not ror_names:
-            return format_text_match(alternatives or [term])
-        parts = []
-        if names:
-            parts.append(f"{CatalogueField.INSTITUTION.stored.ref} && {_array(names)}")
-        if ror_names:
-            parts.append(catalogue.sources().sites.at_place_text(
-                "d", f"sp.institution = ANY({_array(ror_names)})"))
-        text_part = format_text_match(alternatives, MODE_SHORT)
-        if text_part:
-            parts.append(text_part)
-        return parts[0] if len(parts) == 1 else "(" + " OR ".join(parts) + ")"
+            return sql.text(alternatives or [term])
+        return sql.any_of([
+            sql.overlaps(CatalogueField.INSTITUTION.stored.ref, names) if names else None,
+            sql.at_place(sql.equals_any("sp.institution", ror_names)) if ror_names else None,
+            sql.text(alternatives, MODE_SHORT),
+        ])

@@ -8,6 +8,7 @@ from preprocess.fields.diagnoses import line_groups
 from preprocess import Ordering, ParticipantCriterion, ParticipantGroup, CheckedPlan, ScanRequirement
 from services.translate import participant_query_compiler as pqc
 from services.schema.fields import CatalogueField
+from tests.helpers import participant_group
 
 SCZ = ["schizophrenia", "schizophrenia_with_avh"]
 HC = ["healthy_control", "healthy_volunteer"]
@@ -18,7 +19,7 @@ FMRI_LINE = ("EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id "
 def _plan(*groups, operator="AND", **fields) -> CheckedPlan:
     return CheckedPlan(
         natural_language_summary="demo",
-        groups=[ParticipantGroup(group_name=f"g{i}", diagnosis_terms=list(terms))
+        groups=[participant_group(name=f"g{i}", diagnosis=list(terms))
                 for i, terms in enumerate(groups)],
         group_operator=operator,
         **fields,
@@ -137,7 +138,7 @@ def test_an_excluded_diagnosis_is_no_alternative_of_the_cohorts() -> None:
     # its own line and does not count as an alternative without a condition.
     plan = _plan(["schizophrenia"], ["ADHD"], operator="OR")
     plan.groups.append(_group("none", dx=["epilepsy"]))
-    assert plan.excluded_diagnosis_terms == ["epilepsy"]
+    assert plan.plain_excluded_diagnoses == ["epilepsy"]
     sql = pqc.compile_plan(plan, RESOLVED).sql
     assert sql is not None and ") OR (" in sql
 
@@ -274,7 +275,7 @@ def test_one_line_when_the_groups_are_alternatives_or_one_group() -> None:
 def test_augmented_question_has_a_line_per_required_group() -> None:
     plan = _plan(["schizophrenia"], ["healthy controls"])
     resolved = {CatalogueField.DIAGNOSIS: TERMS}
-    text = preprocess._build_augmented_question(plan, resolved)
+    text = preprocess.augment._build_augmented_question(plan, resolved).text
     assert text.count("  diagnosis (participant group") == 2
     assert "IN ('schizophrenia', 'schizophrenia_with_avh'))" in text
     assert "IN ('healthy_control', 'healthy_volunteer'))" in text

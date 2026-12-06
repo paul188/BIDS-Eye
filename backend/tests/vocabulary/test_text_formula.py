@@ -271,11 +271,11 @@ def test_render_shows_the_grouping() -> None:
 
 def test_formula_counts_without_a_database_keep_the_part(monkeypatch) -> None:
     monkeypatch.setattr(tsquery, "count_matches", lambda alternatives, mode="near": None)
-    assert not pp._formula_matches_too_few(tf.parse_formula("drawings or art"))
+    assert not pp.augment._formula_matches_too_few(tf.parse_formula("drawings or art"))
     monkeypatch.setattr(tsquery, "count_matches", lambda alternatives, mode="near": [None, 4])
-    assert not pp._formula_matches_too_few(tf.parse_formula("drawings or art"))
+    assert not pp.augment._formula_matches_too_few(tf.parse_formula("drawings or art"))
     # A part with a NOT inside is no plain text search and is never too few.
-    assert not pp._formula_matches_too_few(tf.parse_formula("dreams or not sleep"))
+    assert not pp.augment._formula_matches_too_few(tf.parse_formula("dreams or not sleep"))
 
 
 def test_request_wishes_are_cut_out_of_a_formula() -> None:

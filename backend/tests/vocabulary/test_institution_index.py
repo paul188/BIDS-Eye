@@ -116,7 +116,8 @@ def test_text_alternatives_drop_short_acronyms_and_keep_spelling() -> None:
 # ── Pipeline integration ──────────────────────────────────────────────────────
 
 def _augmented(term_to_names: dict, available=("institutions",), unresolved=()) -> str:
-    from preprocess import PlanAnswer, _build_augmented_question
+    from preprocess import PlanAnswer
+    from preprocess.augment import _build_augmented_question
 
     plan = PlanAnswer(
         natural_language_summary="Find datasets from the given institution.",
@@ -127,7 +128,7 @@ def _augmented(term_to_names: dict, available=("institutions",), unresolved=()) 
         plan, resolved,
         unresolved_terms={"institution": list(unresolved)} if unresolved else {},
         available_columns=set(available),
-    )
+    ).text
 
 
 def test_resolved_institution_becomes_exact_array_filter_with_text_backup() -> None:
@@ -190,7 +191,8 @@ def test_retriever_resolves_institutions_from_shared_index(tmp_path) -> None:
 
 
 def test_excluded_institution_keeps_datasets_without_recorded_institution() -> None:
-    from preprocess import PlanAnswer, _build_augmented_question, build_rag_requests
+    from preprocess import PlanAnswer, build_rag_requests
+    from preprocess.augment import _build_augmented_question
 
     plan = PlanAnswer(
         natural_language_summary="Find fMRI datasets not collected at Stanford.",
@@ -198,7 +200,7 @@ def test_excluded_institution_keeps_datasets_without_recorded_institution() -> N
     )
     assert [r.terms for r in build_rag_requests(plan) if r.field == CatalogueField.INSTITUTION] == [["Stanford"]]
     resolved = {CatalogueField.INSTITUTION: {"Stanford": ["Stanford University"]}}
-    augmented = _build_augmented_question(plan, resolved, available_columns={"institutions"})
+    augmented = _build_augmented_question(plan, resolved, available_columns={"institutions"}).text
     assert (
         "not institution \"Stanford\": NOT COALESCE(d.institutions && "
         "ARRAY['Stanford University']::text[], false)"
@@ -206,7 +208,7 @@ def test_excluded_institution_keeps_datasets_without_recorded_institution() -> N
     assert "  institution \"Stanford\"" not in augmented
 
     unknown = _build_augmented_question(plan, {}, unresolved_terms={"institution": ["Stanford"]},
-                                        available_columns={"institutions"})
+                                        available_columns={"institutions"}).text
     assert "not institution \"Stanford\": NOT text_match('stanford', 'short')" in unknown
 
 

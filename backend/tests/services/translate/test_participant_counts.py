@@ -10,7 +10,8 @@ from __future__ import annotations
 
 import pytest
 
-from preprocess import ParticipantGroup, PlanAnswer, _build_augmented_question
+from preprocess import ParticipantGroup, PlanAnswer
+from preprocess.augment import _build_augmented_question
 from services.translate import participant_query_compiler as pqc
 from services.schema.fields import CatalogueField
 
@@ -34,7 +35,7 @@ def _group(minimum=None, diagnosis=(), low=None, high=None, low_out=False, high_
 
 def _compiled(group, resolved=None):
     plan = PlanAnswer(natural_language_summary="Summary.", groups=[group])
-    augmented = _build_augmented_question(plan, resolved or {}, available_columns={"species"})
+    augmented = _build_augmented_question(plan, resolved or {}, available_columns={"species"}).text
     compiled = pqc.compile_plan(plan, resolved or {}, augmented)
     return augmented, compiled
 
@@ -72,7 +73,7 @@ def test_parkinsons_patients_over_50_who_are_women():
 
 def test_a_bare_count_is_still_the_size_of_the_dataset():
     plan = PlanAnswer(natural_language_summary="Summary.", groups=[_group(50)], description_search="memory")
-    augmented = _build_augmented_question(plan, {})
+    augmented = _build_augmented_question(plan, {}).text
     assert "HAVING COUNT(DISTINCT o.subject) >= 50" in augmented
     assert "participants_with" not in augmented
 
