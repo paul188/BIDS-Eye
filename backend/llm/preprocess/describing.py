@@ -14,9 +14,9 @@ from typing import List, Optional
 
 from criteria import HUMAN
 from describing_words import Stripped, strip_describing
+from related_terms import same_words
 
 from .plan import ParticipantAttribute, PlanAnswer
-from .related import _same_words
 
 log = logging.getLogger("preprocess")
 
@@ -69,11 +69,11 @@ def drop_describing_words(plan: PlanAnswer) -> PlanAnswer:
     if plan.description_search:
         left: Optional[str] = strip(plan.description_search, "description_search").text
         if left != plan.description_search:
-            searched = {_same_words(t) for r in plan.scan_requirements for t in r.scan_terms}
-            searched |= {_same_words(t) for g in plan.groups for t in g.terms(ParticipantAttribute.DIAGNOSIS)}
-            searched |= {_same_words(n) for t in plan.topics for n in (t.phrase, t.typed) if n}
+            searched = {same_words(t) for r in plan.scan_requirements for t in r.scan_terms}
+            searched |= {same_words(t) for g in plan.groups for t in g.terms(ParticipantAttribute.DIAGNOSIS)}
+            searched |= {same_words(n) for t in plan.topics for n in (t.phrase, t.typed) if n}
             searched.discard("")
-            if not left or _same_words(left) in searched:
+            if not left or same_words(left) in searched:
                 left = None
                 plan.description_alternatives = []
             plan.description_search = left

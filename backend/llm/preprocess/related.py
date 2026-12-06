@@ -9,10 +9,9 @@ user named.
 from __future__ import annotations
 
 import logging
-import re
 from typing import Dict, List, Optional, Set, Tuple
 
-from related_terms import relatives, rewrite_terms, strip_relation_text, words
+from related_terms import relatives, rewrite_terms, same_words, strip_relation_text
 
 from .plan import ParticipantAttribute, PlanAnswer
 
@@ -21,16 +20,6 @@ log = logging.getLogger("preprocess")
 # A relative is a weaker answer than the thing named (an exact match scores 1.0).
 RELATED_SCORE = 0.8
 
-
-def _same_words(text: str) -> str:
-    """*text* reduced for comparing names: "Alzheimer's disease" and "alzheimers" agree."""
-    out = []
-    for word in re.findall(r"[a-z0-9]+(?:'s)?", (text or "").lower().replace("’", "'")):
-        word = word.removesuffix("'s")
-        if word in words().class_nouns:
-            continue
-        out.append(word[:-1] if len(word) > 3 and word.endswith("s") else word)
-    return " ".join(out)
 
 
 def rewrite_relation_words(plan: PlanAnswer) -> Tuple[PlanAnswer, Set[str]]:
@@ -84,10 +73,10 @@ def rewrite_relation_words(plan: PlanAnswer) -> Tuple[PlanAnswer, Set[str]]:
     if plan.description_search:
         text = strip_relation_text(plan.description_search)
         if text != plan.description_search:
-            looked_up = {_same_words(t) for g in plan.groups for t in g.terms(ParticipantAttribute.DIAGNOSIS)}
-            looked_up |= {_same_words(t) for r in plan.scan_requirements for t in r.scan_terms}
+            looked_up = {same_words(t) for g in plan.groups for t in g.terms(ParticipantAttribute.DIAGNOSIS)}
+            looked_up |= {same_words(t) for r in plan.scan_requirements for t in r.scan_terms}
             looked_up.discard("")
-            if not text or _same_words(text) in looked_up:
+            if not text or same_words(text) in looked_up:
                 text = ""
                 plan.description_alternatives = []
             changed.append(f"description_search {plan.description_search!r} -> {text!r}")

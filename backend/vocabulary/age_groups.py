@@ -44,3 +44,6 @@ def _load() -> Dict[str, AgeGroup]:
 
 # Every group, in file order.
 ALL_AGE_GROUPS: Dict[str, AgeGroup] = _load()
+
+# The age from which a participant is an adult: where the adults group starts.
+ADULT_AGE: int = int(ALL_AGE_GROUPS["adults"].low)
