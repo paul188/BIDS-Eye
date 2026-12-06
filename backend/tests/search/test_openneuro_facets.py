@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from services.translate.sql_rewriter import SqlRewriteService
 
 SERVICE = SqlRewriteService()
@@ -21,22 +23,39 @@ def _augmented(structure, available=("study_longitudinal",), description_search=
     return _build_augmented_question(plan, [], available_columns=set(available))
 
 
+LABEL = "COALESCE(d.study_longitudinal, '') ILIKE"
+CROSS_LABEL = f"({LABEL} '%cross-sectional%' OR {LABEL} '%cross sectional%')"
+
+
 def test_longitudinal_reads_the_uploader_label_first() -> None:
     augmented = _augmented("longitudinal")
-    assert ("  study design: (NOT (COALESCE(d.study_longitudinal, '') ~* 'cross' AND "
-            "COALESCE(d.study_longitudinal, '') !~* 'longitudinal') AND "
-            "(d.study_longitudinal ~* 'longitudinal' OR text_match('longitudinal')))") in augmented
+    assert (f"  study design: (NOT ({CROSS_LABEL} AND NOT {LABEL} '%longitudinal%') AND "
+            f"({LABEL} '%longitudinal%' OR text_match('longitudinal')))") in augmented
 
 
 def test_cross_sectional_excludes_datasets_labelled_longitudinal() -> None:
     augmented = _augmented("cross-sectional")
-    assert "COALESCE(d.study_longitudinal, '') ~* 'longitudinal' AND COALESCE(d.study_longitudinal, '') !~* 'cross'" \
-        in augmented
-    assert "(d.study_longitudinal ~* 'cross' OR text_match('cross-sectional'))" in augmented
+    assert f"NOT ({LABEL} '%longitudinal%' AND NOT {CROSS_LABEL})" in augmented
+    assert f"({CROSS_LABEL} OR text_match('cross-sectional'))" in augmented
 
 
-def test_design_word_is_not_searched_twice() -> None:
-    augmented = _augmented("longitudinal", description_search="longitudinal")
+def test_a_crossover_label_is_no_cross_sectional_label() -> None:
+    # 'cross-over' and 'within-subject crossover' are uploader labels on
+    # production (2026-12-06); the old match on 'cross' read them as
+    # cross-sectional and kept them out of longitudinal searches.
+    augmented = _augmented("longitudinal")
+    assert "'%cross%'" not in augmented
+    assert "~*" not in augmented
+
+
+@pytest.mark.parametrize("structure, words", [
+    ("longitudinal", "longitudinal"),
+    ("longitudinal", "Longitudinal study"),
+    ("cross-sectional", "cross sectional"),
+    ("cross-sectional", "cross-sectional study"),
+])
+def test_design_word_is_not_searched_twice(structure: str, words: str) -> None:
+    augmented = _augmented(structure, description_search=words)
     assert "dataset text:" not in augmented
 
 
@@ -207,9 +226,9 @@ def test_label_guard_survives_the_uncertain_tier_paper_evidence() -> None:
             f"WHERE {condition} GROUP BY d.id")
     from services.fulltext.text_search import expand_text_search
     tiered = uncertain_tier.apply(expand_text_search(base, papers=False).sql, papers=True)
-    guard = "NOT (COALESCE(d.study_longitudinal, '') ~* 'cross' AND NOT COALESCE(d.study_longitudinal, '') ~* 'longitudinal')"
+    guard = f"NOT ({CROSS_LABEL} AND NOT {LABEL} '%longitudinal%')"
     where = tiered.split("WHERE", 1)[1]
     assert guard in where
     # the guard is a conjunct of its own, never inside an OR with the paper evidence
     for part in where.split(" OR "):
-        assert "search_tsv_papers" not in part or "'cross'" not in part
+        assert "search_tsv_papers" not in part or "cross" not in part

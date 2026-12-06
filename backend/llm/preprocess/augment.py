@@ -18,6 +18,7 @@ from cohort_count import placeholder as _participants_placeholder
 import text_formula as _text_formula
 from sql_text import contains_pattern as _contains_pattern
 from criteria import species_condition as _species_condition
+from text_evidence import study_designs as _study_designs
 from criteria import normalise_age_groups as _normalise_age_groups, age_condition as _age_condition, \
     age_group_label as _age_group_label
 
@@ -287,16 +288,33 @@ def _study_structure_condition(plan: PlanAnswer, available_columns: Collection[s
     """
     if not plan.study_structure:
         return None
-    if plan.study_structure == "longitudinal":
-        label, other, words = "longitudinal", "cross", "longitudinal"
-    else:
-        label, other, words = "cross", "longitudinal", "cross-sectional"
-    text = _format_text_match([words])
+    designs = _study_designs()
+    design = designs.get(plan.study_structure)
+    if design is None:
+        log.warning("Study design %r not in the vocabulary: no design filter", plan.study_structure)
+        return None
+    text = _format_text_match(list(design.text_words))
     if "study_longitudinal" not in available_columns:
         return text
-    return (f"(NOT (COALESCE(d.study_longitudinal, '') ~* '{other}' "
-            f"AND COALESCE(d.study_longitudinal, '') !~* '{label}') "
-            f"AND (d.study_longitudinal ~* '{label}' OR {text}))")
+    own = _label_names(design.label_words)
+    others = [word for name, other in designs.items() if name != plan.study_structure
+              for word in other.label_words]
+    if not others:
+        return f"({own} OR {text})"
+    return f"(NOT ({_label_names(others)} AND NOT {own}) AND ({own} OR {text}))"
+
+
+def _label_names(words: Sequence[str]) -> str:
+    """The uploader's design label contains one of *words*."""
+    parts = [f"COALESCE(d.study_longitudinal, '') ILIKE {_contains_pattern(word)}" for word in words]
+    return parts[0] if len(parts) == 1 else "(" + " OR ".join(parts) + ")"
+
+
+def _names_only_a_design(text: str) -> bool:
+    """*text* only names a study design (text_evidence.study_designs request_words)."""
+    def norm(words: str) -> str:
+        return " ".join(words.lower().replace("-", " ").split())
+    return norm(text) in {norm(word) for design in _study_designs().values() for word in design.request_words}
 
 
 def _excluded_group_lines(plan: PlanAnswer) -> List[str]:
@@ -479,8 +497,7 @@ def _build_augmented_question(
     # can't be resolved to a DB code (e.g. "complex", "pediatric", "demanding").
     # description_search covers name, description, study fields and README.
     description_search = plan.description_search or ""
-    if design_cond and description_search.strip().lower().replace("-", " ") in (
-            "longitudinal", "cross sectional", "longitudinal study", "cross sectional study"):
+    if design_cond and _names_only_a_design(description_search):
         description_search = ""  # already the study-design filter, which also reads the label
     if _SPECIES_ONLY_RE.fullmatch(description_search):
         # The SQL stage filters d.species (with a title fallback); a README
