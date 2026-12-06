@@ -27,7 +27,7 @@ from .fields.scans import SCAN_FIELD_NAMES as _SCAN_FIELD_NAMES
 from .fields.base import term_key as _term_key
 from .cohorts import counted_cohort, counts_person_criteria, sex_of
 from .plan import AugmentedQueryPlan, CheckedPlan, ParticipantAttribute, PlanAnswer, RAGField, ResolvedTerms, ResolvedTopic, ScoredFilter
-from .rag import _HEALTHY_WORDS, _build_scored_filters, _is_healthy_term, _participant_conditions
+from .rag import _HEALTHY_WORDS, _build_scored_filters, is_healthy_term, _participant_conditions
 from .sql_writer import SqlWriter
 
 log = logging.getLogger("preprocess")
@@ -49,7 +49,7 @@ def augment_with_rag(
 
     Parameters
     ----------
-    plan             : output of create_query_plan()
+    plan             : output of check_plan()
     rag_results      : {field: {term: [canonical_code, ...]}}
                        e.g. {"diagnosis": {"schizophrenia": ["schizophrenia_spectrum"]},
                               "datatype":  {"fMRI": ["func"]},
@@ -518,7 +518,7 @@ def _build_augmented_question(
     not_searched = [w for w in plan.request_wishes if w.strip()]
     # Who the participants are is decided by the participant lines, never by
     # a text search for "healthy", "adult" or "male".
-    said_healthy = any(_is_healthy_term(t) for g in plan.groups for t in g.diagnosis_terms)
+    said_healthy = any(is_healthy_term(t) for g in plan.groups for t in g.diagnosis_terms)
 
     def searched_words(phrase: str) -> str:
         nonlocal said_healthy
@@ -609,7 +609,7 @@ def _build_augmented_question(
     counted_groups = set()
     for index, group in enumerate(plan.groups):
         codes = [code for term in group.diagnosis_terms
-                 if not _is_healthy_term(term)
+                 if not is_healthy_term(term)
                  for code in diagnosis_codes.get(_term_key(term), [])]
         cohort = counted_cohort(group, codes)
         count = _participants_placeholder(cohort) if cohort else None

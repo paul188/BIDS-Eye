@@ -20,7 +20,7 @@ from services.schema.tables import participants as _participants
 
 def only_one_sex(node) -> bool:
     """The condition requires every participant row to have the sex
-    (preprocess._participant_conditions: NOT EXISTS a row without it)."""
+    (preprocess.rag._participant_conditions: NOT EXISTS a row without it)."""
     for not_node in node.find_all(exp.Not):
         inner = not_node.this
         if isinstance(inner, exp.Exists) and any(

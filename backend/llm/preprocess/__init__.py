@@ -53,7 +53,7 @@ Modules, in import order (each uses only those before it):
 """
 from __future__ import annotations
 
-# The names other code and the tests use (private ones included).
+# The names other code uses. Tests import private helpers from their module.
 from .plan import (  # noqa: F401
     AugmentedQueryPlan,
     CheckedPlan,
@@ -73,26 +73,19 @@ from .plan import (  # noqa: F401
     TermAlternatives,
     Topic,
 )
-from .prompt import (  # noqa: F401
-    _SYSTEM_PROMPT,
-)
 from .query_string_processing import (  # noqa: F401
     Shorthands,
     StemCollisions,
     planner_input,
 )
 from .initial_plan import (  # noqa: F401
-    _plan_output_schema,
     create_query_plan,
 )
 from .rag import (  # noqa: F401
-    _is_healthy_term,
-    _participant_conditions,
     build_rag_requests,
+    is_healthy_term,
 )
 from .topics import (  # noqa: F401
-    _detach_topic_terms,
-    _keep_ambiguity_topics,
     check_description_alternatives,
     check_plan,
     check_scan_term_alternatives,
@@ -100,15 +93,8 @@ from .topics import (  # noqa: F401
     resolve_topics,
 )
 from .augment import (  # noqa: F401
-    _age_groups_only,
-    _build_augmented_question,
-    _content_words,
-    _formula_matches_too_few,
-    _matches_too_few,
-    _without_phrases,
     augment_with_rag,
 )
 from .pipeline import (  # noqa: F401
-    _names_that_are_conditions,
     run_pipeline,
 )

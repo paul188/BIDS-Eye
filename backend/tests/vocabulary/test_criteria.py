@@ -9,7 +9,8 @@ from criteria import (ANY_ANIMAL, HUMAN, HUMAN_SPECIES, SPECIES, SPECIES_ASSUMED
 
 
 def _augmented(species, available=("species",), description_search=None) -> str:
-    from preprocess import PlanAnswer, _build_augmented_question
+    from preprocess import PlanAnswer
+    from preprocess.augment import _build_augmented_question
 
     plan = PlanAnswer(
         natural_language_summary="Find animal datasets.",
@@ -150,8 +151,8 @@ EPILEPSY_STATED = ("(EXISTS (SELECT 1 FROM bids_participants p2 WHERE p2.dataset
 
 
 def _without(excluded, resolved_terms=None, unresolved=None, groups=()):
-    from preprocess import (ParticipantGroup, PlanAnswer, RAGField, ResolvedTerms,
-                            _build_augmented_question)
+    from preprocess import ParticipantGroup, PlanAnswer, RAGField, ResolvedTerms
+    from preprocess.augment import _build_augmented_question
 
     plan = PlanAnswer(
         natural_language_summary="Find datasets without these patients.",
@@ -222,7 +223,8 @@ def test_an_excluded_diagnosis_compiles() -> None:
 
 
 def _sex_augmented(species, summary="Datasets with only female participants.") -> str:
-    from preprocess import ParticipantGroup, PlanAnswer, _build_augmented_question
+    from preprocess import ParticipantGroup, PlanAnswer
+    from preprocess.augment import _build_augmented_question
 
     plan = PlanAnswer(
         query_family="participant_filter",

@@ -10,7 +10,8 @@ from __future__ import annotations
 
 import pytest
 
-from preprocess import ParticipantGroup, PlanAnswer, RAGField, ResolvedTerms, _build_augmented_question
+from preprocess import ParticipantGroup, PlanAnswer, RAGField, ResolvedTerms
+from preprocess.augment import _build_augmented_question
 from services.translate import participant_query_compiler as pqc
 
 PATIENT_CODES = ["parkinsons_disease", "alzheimers_disease", "schizophrenia"]

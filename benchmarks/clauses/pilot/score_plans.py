@@ -116,12 +116,12 @@ def plan_tree(plan: dict, together: bool = False):
     scorer accepts either).
     """
     import text_formula as tf
-    from preprocess import _is_healthy_term
+    from preprocess import is_healthy_term
 
     atoms, parts = Atoms(), []
 
     def group_tree(group: dict) -> str:
-        inner = [joined([atoms.add("population" if _is_healthy_term(t) else "diagnosis", t)
+        inner = [joined([atoms.add("population" if is_healthy_term(t) else "diagnosis", t)
                          for t in group.get("diagnosis_terms") or []], "|")]
         inner += [atoms.add("scan", t) for t in group.get("task_terms") or []]
         inner.append(joined([atoms.add("sex", t) for t in group.get("sex") or []], "|"))

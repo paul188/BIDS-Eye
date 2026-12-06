@@ -19,10 +19,8 @@ import cohort_count  # noqa: E402
 from services.sources.comparisons import Above, AtLeast, AtMost, Below  # noqa: E402
 import group_labels  # noqa: E402
 import sqlglot  # noqa: E402
-from preprocess import (  # noqa: E402
-    ParticipantGroup, PlanAnswer, RAGField, ResolvedTerms, ScanRequirement,
-    _build_augmented_question,
-)
+from preprocess import ParticipantGroup, PlanAnswer, RAGField, ResolvedTerms, ScanRequirement  # noqa: E402
+from preprocess.augment import _build_augmented_question  # noqa: E402
 from config.settings import settings_obj  # noqa: E402
 from services.fulltext.text_search import Clause  # noqa: E402
 from services.uncertain import classify as tier_classify, tier as uncertain_tier  # noqa: E402
