@@ -41,6 +41,7 @@ py-modules = [
     "retriever",
     "senses",
     "shorthands",
+    "task_words",
     "text_evidence",
     "text_formula",
     "sql_text",
