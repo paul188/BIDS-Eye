@@ -99,7 +99,7 @@ def run(monkeypatch: pytest.MonkeyPatch):
 
     def _run(plan: QueryPlan):
         monkeypatch.setattr(pipeline, "create_query_plan", lambda *a, **k: plan)
-        monkeypatch.setattr(pipeline, "count_stem_forms", lambda q: {})
+        monkeypatch.setattr(pipeline.StemCollisions, "look_up", classmethod(lambda cls, q: cls()))
         monkeypatch.setattr(pipeline, "resolve_topics", lambda *a, **k: [])
         index = retriever.Path(retriever._THIS_DIR / "name_index.json")
         return pipeline.run_pipeline("alzheimers or related diseases",

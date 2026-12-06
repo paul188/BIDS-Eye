@@ -11,7 +11,7 @@ from services.schema.fields import FILE_FIELDS
 from . import catalogue as _catalogue
 from .plan import AugmentedQueryPlan, ParticipantAttribute, ParticipantGroup, QueryPlan, RAGField, ScanRequirement
 from .intent import create_query_plan
-from .prompt_context import count_stem_forms
+from .query_string_processing import StemCollisions
 from .rag import build_rag_requests
 from .topics import _count_topic_matches, _detach_topic_terms, _keep_ambiguity_topics, check_description_alternatives, check_scan_term_alternatives, resolve_topics
 from .augment import augment_with_rag
@@ -20,50 +20,6 @@ from .describing import drop_describing_words
 from describing_words import strip_describing
 
 log = logging.getLogger("preprocess")
-
-
-def _decide_allowed_forms(stem_counts: Dict[str, Any],
-                          same_meaning: List[Tuple[str, List[str]]]) -> Dict[str, List[str]]:
-    """The forms each colliding word of the question must match in ({} for none)."""
-    try:
-        import stem_collisions
-    except ImportError as exc:
-        log.warning("Allowed forms not decided (%s) — searching by stem", exc)
-        return {}
-    decided = {word: list(forms)
-               for word, forms in stem_collisions.decide(stem_counts, same_meaning).items()}
-    if decided:
-        log.info("Allowed forms: %s", decided)
-    return decided
-
-
-_TEXT_MATCH_WORDS_RE = re.compile(r"text_match\(\s*'([^']*)'", re.IGNORECASE)
-
-
-def _log_undecided_words(augmented_question: str, decided: Dict[str, List[str]]) -> None:
-    """Log searched words with colliding forms nobody judged against them.
-
-    These come from the vocabulary or from the model's own wording, not from
-    the question, so the model was not asked about them. They are searched by
-    stem. The log is the material for backend/vocabulary/stem_collisions.yaml.
-    """
-    try:
-        import stem_collisions
-        word_form_counts = _catalogue.word_form_counts()
-    except ImportError:  # outside the backend
-        return
-    searched = list(dict.fromkeys(
-        word for terms in _TEXT_MATCH_WORDS_RE.findall(augmented_question)
-        for word in re.findall(r"[a-z]+", terms.lower())))
-    open_words = [w for w in searched if w not in decided]
-    # {} when the catalogue cannot answer (lookup catches that).
-    undecided = [e for e in word_form_counts.lookup(open_words).values()
-                 if stem_collisions.open_forms(e)]
-    for item in undecided:
-        log.info("Searched by stem although it collides: %s (%d datasets; own forms %d; "
-                 "nobody judged %s)",
-                 item.word, item.stem_docs, stem_collisions.family_docs(item),
-                 ", ".join(f"{form} {item.count(form)}" for form in stem_collisions.open_forms(item)[:5]))
 
 
 # Words that say a name is a person: "datasets by Huntington", "the Wilson lab".
@@ -139,8 +95,7 @@ def _searches_only_species(plan: QueryPlan) -> bool:
                if name not in _NOT_A_SEARCH)
 
 
-def _plan(query: str, stem_counts: Dict[str, Any],
-          same_meaning: List[Tuple[str, List[str]]]) -> QueryPlan:
+def _plan(query: str, stems: StemCollisions) -> QueryPlan:
     """The planner's plan for *query*; without its describing words when the plan limits only the species.
 
     For "datasets about the spinal cord in humans" the planner kept
@@ -148,15 +103,12 @@ def _plan(query: str, stem_counts: Dict[str, Any],
     saying so (1,815 results, 2026-12-05). Without "in humans" it plans the
     spine; the species of the first plan is kept.
     """
-    forms: Dict[str, Any] = {"stem_counts": stem_counts, "same_meaning": same_meaning} if stem_counts else {}
-    plan = create_query_plan(query, **forms)
+    plan = create_query_plan(query, stems)
     shorter = strip_describing(query).text
     if not _searches_only_species(plan) or not shorter or shorter == query:
         return plan
-    again: List[Tuple[str, List[str]]] = []
-    if stem_counts:
-        forms["same_meaning"] = again
-    second = create_query_plan(shorter, **forms)
+    again = StemCollisions(stems.counts)
+    second = create_query_plan(shorter, again)
     if _searches_only_species(second) or second.model_dump() == QueryPlan(
             natural_language_summary=second.natural_language_summary).model_dump():
         log.info("Plan limited only the species; %r names nothing more", shorter)
@@ -164,7 +116,7 @@ def _plan(query: str, stem_counts: Dict[str, Any],
     log.info("Plan limited only the species; planned %r instead", shorter)
     second.species = list(dict.fromkeys(second.species + plan.species))
     second.natural_language_summary = plan.natural_language_summary
-    same_meaning[:] = again
+    stems.answers[:] = again.answers
     return second
 
 
@@ -184,11 +136,10 @@ def run_pipeline(
     retrieve_for_field_multi() calls otherwise.
     """
     # Words whose stem also matches unrelated words ("ageing" and "age"): the
-    # model sees the catalogue's forms and picks the ones meant (backend/vocabulary/stem_collisions.py).
-    stem_counts = count_stem_forms(query)
-    same_meaning: List[Tuple[str, List[str]]] = []
-    plan = _plan(query, stem_counts, same_meaning)
-    decided = _decide_allowed_forms(stem_counts, same_meaning) if stem_counts else {}
+    # model sees the catalogue's forms and picks the ones meant (query_string_processing.py).
+    stems = StemCollisions.look_up(query)
+    plan = _plan(query, stems)
+    decided = stems.decide()
     # "Alzheimer's or related diseases": the relation words are no search
     # words; the named terms are widened to their relatives after the lookup.
     widen = rewrite_relation_words(plan)
@@ -209,8 +160,7 @@ def run_pipeline(
 
     def finished(augmented: AugmentedQueryPlan) -> AugmentedQueryPlan:
         augmented.allowed_forms = decided
-        if stem_counts:
-            _log_undecided_words(augmented.augmented_question, decided)
+        stems.log_undecided_words(augmented.augmented_question, decided)
         return augmented
 
     if retriever is None:

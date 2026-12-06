@@ -33,7 +33,7 @@ hook). They are in the private archive described in [section 10](#10-moving-to-a
 
 ## 2. How a search works now
 
-1. **Planner** (`backend/llm/preprocess/`): question → `QueryPlan`. `prompt_context.py`
+1. **Planner** (`backend/llm/preprocess/`): question → `QueryPlan`. `query_string_processing.py`
    adds what the catalogue knows about the question's words (listed shorthands, stem
    collisions); `intent.py` calls the model (profile `intent`). Participant groups are
    criteria plus a quantifier (`some`/`all`/`none`); order and number of results are one

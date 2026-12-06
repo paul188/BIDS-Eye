@@ -434,13 +434,13 @@ def _model(monkeypatch, answer: dict, schemas: list | None = None) -> list:
 def test_the_prompt_only_changes_for_a_colliding_word(monkeypatch) -> None:
     prompts = _model(monkeypatch, PLAN)
     pp.create_query_plan("MRI on ageing")
-    pp.create_query_plan("MRI on ageing", stem_counts={})
+    pp.create_query_plan("MRI on ageing", pp.StemCollisions({}))
     scans = StemCounts("scans", "scan", 502, (("scans", 280), ("scan", 252)))
-    pp.create_query_plan("MRI on ageing", stem_counts={"scans": scans})
+    pp.create_query_plan("MRI on ageing", pp.StemCollisions({"scans": scans}))
     assert prompts[0] == prompts[1] == prompts[2]
     assert "same_meaning" not in prompts[0]
 
-    pp.create_query_plan("MRI on ageing", stem_counts={"ageing": AGEING})
+    pp.create_query_plan("MRI on ageing", pp.StemCollisions({"ageing": AGEING}))
     assert '"user_query": "MRI on ageing"' in prompts[3]
     assert '"catalogue_stem_collisions"' in prompts[3]
     assert "ageing: age (220), aged (44), aging (34), ages (30), ageing (4)" in prompts[3]
@@ -450,17 +450,15 @@ def test_the_prompt_only_changes_for_a_colliding_word(monkeypatch) -> None:
 def test_the_models_choice_is_read_outside_the_plan(monkeypatch) -> None:
     _model(monkeypatch, {**PLAN, "same_meaning": [
         {"word": "ageing", "forms": ["ageing", "aging"]}, "nonsense", {"word": 3}]})
-    choices = []
-    plan = pp.create_query_plan("MRI on ageing", stem_counts={"ageing": AGEING},
-                               same_meaning=choices)
+    stems = pp.StemCollisions({"ageing": AGEING})
+    plan = pp.create_query_plan("MRI on ageing", stems)
     assert plan.description_search == "ageing"
-    assert choices == [("ageing", ["ageing", "aging"])]
+    assert stems.answers == [("ageing", ["ageing", "aging"])]
     # No answer for the word: nothing decided, the plan is still read.
     _model(monkeypatch, PLAN)
-    choices = []
-    pp.create_query_plan("MRI on ageing", stem_counts={"ageing": AGEING},
-                        same_meaning=choices)
-    assert choices == []
+    stems = pp.StemCollisions({"ageing": AGEING})
+    pp.create_query_plan("MRI on ageing", stems)
+    assert stems.answers == []
 
 
 def test_structured_output_schema_includes_conditional_same_meaning(monkeypatch) -> None:
@@ -474,7 +472,7 @@ def test_structured_output_schema_includes_conditional_same_meaning(monkeypatch)
 
     _model(monkeypatch, {**PLAN, "same_meaning": [
         {"word": "ageing", "forms": ["ageing", "aging"]}]}, schemas)
-    pp.create_query_plan("MRI on ageing", stem_counts={"ageing": AGEING})
+    pp.create_query_plan("MRI on ageing", pp.StemCollisions({"ageing": AGEING}))
     form_schema = schemas[-1]
     assert "same_meaning" in form_schema["required"]
     entry = form_schema["properties"]["same_meaning"]["items"]["$ref"].rsplit("/", 1)[-1]
