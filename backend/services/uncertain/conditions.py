@@ -13,7 +13,7 @@ import math
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from sql_text import sql_string
+from vocabulary.conditions.sql_text import sql_string
 
 from services.evidence.base import PieceOfEvidence, SourceGroup, Strength
 from services.evidence.confirmed import ConfirmedEvidence

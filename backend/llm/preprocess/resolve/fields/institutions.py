@@ -1,7 +1,7 @@
 """Institutions: where the data was acquired ("scanned at Stanford").
 
 Resolved names (exact bids_datasets.institutions strings from
-backend/vocabulary/institution_index.py) become an array overlap, which the GIN index on
+backend/vocabulary/lookup/institution_index.py) become an array overlap, which the GIN index on
 the column serves:
     (d.institutions && ARRAY['Stanford University', ...]::text[]
      OR text_match('Stanford', 'short'))
@@ -24,9 +24,9 @@ from __future__ import annotations
 
 from typing import List
 
-import place_index
-from institution_index import text_alternatives
-from text_terms import MODE_SHORT
+from vocabulary.lookup import place_index
+from vocabulary.lookup.institution_index import text_alternatives
+from vocabulary.text_search.text_terms import MODE_SHORT
 
 from ...filters import FilterKind
 from ...plan import PlanAnswer, CatalogueField
@@ -61,7 +61,7 @@ class Institutions(SearchField):
     def condition(self, term: str, stored: List[str], sql: SqlWriter) -> Condition:
         names = self._stored_names(stored, sql)
         # The same institution as ROR names it, from the sites' ethics boards
-        # and scanner names (bids_site_places, backend/vocabulary/place_index.py).
+        # and scanner names (bids_site_places, backend/vocabulary/lookup/place_index.py).
         ror_names = place_index.get_index().institutions(term)
         alternatives = text_alternatives(term)
         if not names and not ror_names:

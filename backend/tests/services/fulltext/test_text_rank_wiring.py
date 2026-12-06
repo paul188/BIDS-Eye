@@ -14,7 +14,7 @@ from preprocess import Filters
 import pytest
 
 import preprocess
-import retriever
+from vocabulary.lookup import retriever
 from services.database_stats.database_stats import database_stats
 from tests.helpers import full_coverage
 from services.fulltext import word_frequencies

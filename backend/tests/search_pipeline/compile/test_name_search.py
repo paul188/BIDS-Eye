@@ -19,7 +19,7 @@ from services import query_guard  # noqa: E402
 from search_pipeline.present.chips import describe  # noqa: E402
 from search_pipeline.compile import sql_rewriter  # noqa: E402
 from search_pipeline.compile.participant_query_compiler import compile_plan  # noqa: E402
-from sql_text import contains_pattern, pattern_words  # noqa: E402
+from vocabulary.conditions.sql_text import contains_pattern, pattern_words  # noqa: E402
 
 from tests.postgres import fresh_schema, needs_postgres  # noqa: E402
 

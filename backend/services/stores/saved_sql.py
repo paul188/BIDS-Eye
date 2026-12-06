@@ -56,7 +56,8 @@ _VERSION_DIRS = (_BACKEND / "llm", _BACKEND / "llm" / "preprocess", _BACKEND / "
                  _BACKEND / "llm" / "llm_providers",
                  _BACKEND / "services" / "sources",
                  _FIELDS, _FIELDS / "age", _FIELDS / "scanner", _FIELDS / "sex",
-                 _BACKEND / "vocabulary", _BACKEND / "vocabulary" / "lists")
+                 _BACKEND / "vocabulary", _BACKEND / "vocabulary" / "lists",
+                 *(_BACKEND / "vocabulary" / g for g in ("concepts", "conditions", "lookup", "text_search", "words")))
 _VERSION_SUFFIXES = (".py", ".yaml", ".yml", ".json")
 # The backend modules the translation imports (text_to_sql.py and everything
 # it reaches; test_saved_sql.py checks this list against the

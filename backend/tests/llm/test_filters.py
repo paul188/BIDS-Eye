@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from sqlglot import exp
 
-from cohort_count import is_placeholder
+from vocabulary.conditions.cohort_count import is_placeholder
 from preprocess import FilterKind, FilterLine
 from preprocess.filters import UnreadableConditionError, all_of, any_of, read_sql
 from services.sources.query import written

@@ -5,10 +5,10 @@ import logging
 from enum import Enum
 from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Dict, List, Literal, Optional, Union
 from pydantic import BaseModel, ConfigDict, Field, WithJsonSchema, computed_field, field_validator, model_validator
-from cohort_count import Quantifier
+from vocabulary.conditions.cohort_count import Quantifier
 from .filters import ConditionField, Filters
-from criteria import SPECIES_CODES as _SPECIES_CODES, normalise_species as _normalise_species
-from criteria import AGE_GROUP_CODES as _AGE_GROUP_CODES, \
+from vocabulary.conditions.criteria import SPECIES_CODES as _SPECIES_CODES, normalise_species as _normalise_species
+from vocabulary.conditions.criteria import AGE_GROUP_CODES as _AGE_GROUP_CODES, \
     normalise_age_groups as _normalise_age_groups
 
 from . import service_layer_imports as _services
@@ -459,7 +459,7 @@ class PlanAnswer(BaseModel):
                     "followed over time) or 'cross-sectional'; None when not asked"
     )
 
-    # ── Species (backend/vocabulary/criteria.py) ─────────────────────────────────────────────
+    # ── Species (backend/vocabulary/conditions/criteria.py) ─────────────────────────────────────────────
     species: List[str] = Field(
         default_factory=list,
         description="Species the user asks for, as codes: "
@@ -479,7 +479,7 @@ class PlanAnswer(BaseModel):
         _log_unknown_codes("species", value, _normalise_species)
         return _normalise_species([value] if isinstance(value, str) else value)
 
-    # ── Age group (backend/vocabulary/criteria.py) ───────────────────────────────────────────
+    # ── Age group (backend/vocabulary/conditions/criteria.py) ───────────────────────────────────────────
     age_groups: List[str] = Field(
         default_factory=list,
         description="Age groups the user names in words, as codes: "
@@ -597,7 +597,7 @@ class AugmentedQueryPlan(BaseModel):
         return self.filters.render(self.plan.natural_language_summary)
 
     # Words of the question whose stem also matches unrelated words, with the
-    # forms that may match ("ageing": ["ageing", "aging"]); backend/vocabulary/stem_collisions.py.
+    # forms that may match ("ageing": ["ageing", "aging"]); backend/vocabulary/text_search/stem_collisions.py.
     # The SQL rewriter passes them to the text search.
     allowed_forms: Dict[str, List[str]] = Field(default_factory=dict)
     # Phrases of description_search left out of the search because fewer than

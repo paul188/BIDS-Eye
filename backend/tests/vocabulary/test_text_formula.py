@@ -2,7 +2,7 @@
 
 "datasets related to drawings or art" required both words (2026-11-17): "or"
 was dropped as a stopword and every word of a text_match() term must match.
-backend/vocabulary/text_formula.py reads description_search as phrases joined by AND, OR and
+backend/vocabulary/text_search/text_formula.py reads description_search as phrases joined by AND, OR and
 NOT; preprocess.py writes the 'dataset text:' line from it.
 """
 
@@ -15,7 +15,7 @@ import pytest
 sqlglot = pytest.importorskip("sqlglot")
 
 import preprocess as pp  # noqa: E402
-import text_formula as tf  # noqa: E402
+from vocabulary.text_search import text_formula as tf  # noqa: E402
 from config.settings import settings_obj  # noqa: E402
 from services.fulltext import text_search, tsquery, vectors, word_frequencies  # noqa: E402
 from services import sql_tree  # noqa: E402
@@ -122,7 +122,7 @@ def test_rare_parts_are_not_searched_but_a_negation_stays(monkeypatch) -> None:
 def test_a_part_left_out_is_named_in_the_explanation(monkeypatch) -> None:
     """"epilepsy ONLY postictal" listed every epilepsy dataset and said nothing
     about "postictal", which no dataset mentions (live, 2026-11-23)."""
-    import retriever
+    from vocabulary.lookup import retriever
     from search_pipeline.compile import text_to_sql
 
     monkeypatch.setattr(pp.resolve.augment, "_matches_too_few", lambda text: text == "postictal")

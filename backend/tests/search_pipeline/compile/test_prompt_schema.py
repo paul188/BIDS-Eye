@@ -177,7 +177,7 @@ def test_the_schema_shows_the_species_conditions_the_planner_line_carries() -> N
     """The SQL model's own species filter must not drift from RAG/criteria.py:
     the hand-written copy had lost the 'Other' label for mice, had no rat
     condition and two different primate conditions."""
-    from criteria import ANY_ANIMAL, species_condition, species_prompt_lines
+    from vocabulary.conditions.criteria import ANY_ANIMAL, species_condition, species_prompt_lines
 
     ddl = schema_ddl.build_schema_ddl({"species"})
     for code in ("mouse", "rat", "primate", ANY_ANIMAL):

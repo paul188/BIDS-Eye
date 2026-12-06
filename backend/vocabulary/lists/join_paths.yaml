@@ -1,7 +1,7 @@
 # backend/vocabulary/lists/join_paths.yaml
 # -------------------------------------------------------------------
 # How fields combine in EXISTS subqueries, and what combinations signal
-# a contradiction in a user query. Read by backend/vocabulary/join_registry.py.
+# a contradiction in a user query. Read by backend/vocabulary/conditions/join_registry.py.
 #
 # Where each field is stored (table, alias, column) is not here: it is on
 # the field itself, services/schema/fields.py (CatalogueField.stored).

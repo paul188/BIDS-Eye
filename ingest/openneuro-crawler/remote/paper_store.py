@@ -31,7 +31,7 @@ from sqlalchemy import bindparam, text
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.types import String
 
-import text_sources
+from vocabulary.text_search import text_sources
 from remote import paper_links as links_mod
 from remote import paper_lookup
 from remote.openneuro_metadata import OpenNeuroAPIError, post_graphql
@@ -54,7 +54,7 @@ TEXT_PARTS: Tuple[str, ...] = ("title", "abstract", "mesh", "keywords")
 _MESH_NOISE = frozenset({"Humans", "Male", "Female"})
 
 # What bids_datasets.search_tsv_papers is generated from: search_tsv plus the
-# paper text at the lowest weight (backend/vocabulary/text_sources.py). The
+# paper text at the lowest weight (backend/vocabulary/text_search/text_sources.py). The
 # column itself comes from the migrations (backend/migrations/);
 # backend/tests/test_migrations_postgres.py checks that the two agree.
 PAPER_SEARCH_COLUMN = "search_tsv_papers"

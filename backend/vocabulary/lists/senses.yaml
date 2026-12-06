@@ -1,4 +1,4 @@
-# Senses of ambiguous topic words (backend/vocabulary/senses.py).
+# Senses of ambiguous topic words (backend/vocabulary/concepts/senses.py).
 #
 # A head word such as "conflict" means different things in different studies:
 # conflict between people, response conflict in a Stroop task, an

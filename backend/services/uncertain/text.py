@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import List, Optional, Sequence
 
-from text_terms import MODIFIER_WORDS, NEVER_ALONE_WORDS
+from vocabulary.text_search.text_terms import MODIFIER_WORDS, NEVER_ALONE_WORDS
 
 from services.evidence.probable import TextSearch, WeakenedSearch, ProbableWeakerSearchEvidence, Weakening
 from services.fulltext.text_search import Clause
@@ -21,7 +21,7 @@ from services.fulltext.tsquery import (
 
 
 # Words that qualify the thing searched for rather than name it, and nouns
-# too general to stand for the term they were part of (backend/vocabulary/text_terms.py).
+# too general to stand for the term they were part of (backend/vocabulary/text_search/text_terms.py).
 _MODIFIERS = MODIFIER_WORDS
 _NEVER_ALONE = NEVER_ALONE_WORDS
 

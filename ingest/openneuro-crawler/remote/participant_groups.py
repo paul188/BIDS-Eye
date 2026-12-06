@@ -97,8 +97,8 @@ def _add_rag_to_path() -> None:
     for root in (here.parents[3], here.parents[2], Path("/app")):
         rag = root / "backend" / "vocabulary"
         if (rag / "lists" / "value_mappings.yaml").exists():
-            if str(rag) not in sys.path:
-                sys.path.insert(0, str(rag))
+            if str(rag.parent) not in sys.path:  # the vocabulary package
+                sys.path.insert(0, str(rag.parent))
             return
 
 
@@ -107,11 +107,11 @@ def _vocabulary() -> Tuple[Dict[str, str], Dict[str, Tuple[str, ...]], frozenset
     """(synonym → code, code → broader groups, course words) for diagnoses."""
     _add_rag_to_path()
     import yaml
-    from yaml_to_llamaindex import leaf_db
-    from text_terms import DIAGNOSIS_COURSE_WORDS
+    from vocabulary.concepts.yaml_to_llamaindex import leaf_db
+    from vocabulary.text_search.text_terms import DIAGNOSIS_COURSE_WORDS
 
-    rag = Path(sys.modules["yaml_to_llamaindex"].__file__).resolve().parent
-    entries = (yaml.safe_load((rag / "lists" / "value_mappings.yaml").read_text()) or {}).get("diagnosis", {})
+    from vocabulary.vocabulary_lists import LISTS_DIR
+    entries = (yaml.safe_load((LISTS_DIR / "value_mappings.yaml").read_text()) or {}).get("diagnosis", {})
     broader = {code: tuple((entry or {}).get("broader") or ()) for code, entry in entries.items()}
     return dict(leaf_db.get("diagnosis", {})), broader, frozenset(DIAGNOSIS_COURSE_WORDS)
 

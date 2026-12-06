@@ -10,7 +10,7 @@ from typing import Any, Dict
 
 import pytest
 
-import retriever
+from vocabulary.lookup import retriever
 from preprocess import pipeline
 from preprocess.plan import ParticipantAttribute, PlanAnswer
 from preprocess.resolve.related import RELATED_SCORE, rewrite_relation_words, widen_related

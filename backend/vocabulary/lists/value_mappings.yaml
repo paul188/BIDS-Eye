@@ -70679,7 +70679,7 @@ participant_extra_fields:
 
 # Other words for a search word that is neither a code nor a shorthand. Every
 # listed word is searched with the user's word, whatever the language model
-# proposes, and is never dropped as too common (backend/vocabulary/other_words.py,
+# proposes, and is never dropped as too common (backend/vocabulary/concepts/other_words.py,
 # backend/llm/preprocess/understand/topics.py). The model listed "spinal cord" for
 # "spine fmri" but nothing for "spine fMRI" (live, 2026-12-03): 15 results
 # against 2. Keep entries to domain knowledge.
@@ -70688,7 +70688,7 @@ other_words:
   spinal cord: [spine, cervical cord, spinal fMRI]
 
 # Words a dataset's own text (name, description, README) uses, where they are
-# not the values of one column. Read by backend/vocabulary/text_evidence.py for the uncertain
+# not the values of one column. Read by backend/vocabulary/concepts/text_evidence.py for the uncertain
 # tier (backend/services/uncertain/fields/). The words for one stored code are
 # with that code instead, as its text_words (see sex).
 text_evidence:

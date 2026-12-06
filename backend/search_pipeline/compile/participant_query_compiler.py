@@ -30,10 +30,10 @@ import re
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
-from cohort_count import Quantifier, placeholder as participants_placeholder
-from pipeline_words import PIPELINE_WORDS
+from vocabulary.conditions.cohort_count import Quantifier, placeholder as participants_placeholder
+from vocabulary.words.pipeline_words import PIPELINE_WORDS
 from preprocess.filters import FilterKind, Filters
-from text_terms import MODE_ALL, MODE_SHORT, diagnosis_alternatives, diagnosis_qualifier, text_match_condition
+from vocabulary.text_search.text_terms import MODE_ALL, MODE_SHORT, diagnosis_alternatives, diagnosis_qualifier, text_match_condition
 
 from services.schema.tables import datasets as _datasets, objects as _objects
 from sqlglot import exp
@@ -246,7 +246,7 @@ def _group_condition(group: Any, resolved: Dict[str, List[str]]) -> Optional[exp
     if not codes:
         raise UnresolvedDiagnosisError()  # a patient count needs coded diagnoses
     # "At least N patients with X (over 50)": the dataset is about X, and N of
-    # its participants are known to meet all criteria (backend/vocabulary/cohort_count.py;
+    # its participants are known to meet all criteria (backend/vocabulary/conditions/cohort_count.py;
     # a dataset that does not record enough goes to the uncertain tier).
     count = _count(group, codes)
     if count is None:

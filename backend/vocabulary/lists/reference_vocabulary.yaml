@@ -1,7 +1,7 @@
 # Reference vocabulary: diagnoses and tasks from official sources, also those
 # no OpenNeuro dataset has yet. Built by backend/vocabulary/build_reference_vocabulary.py; do
 # not edit by hand. The curated value_mappings.yaml decides first; this file is
-# read by backend/vocabulary/reference_vocabulary.py only for terms the curated one lacks.
+# read by backend/vocabulary/concepts/reference_vocabulary.py only for terms the curated one lacks.
 #
 # diagnosis: Medical Subject Headings (MeSH) 2025, U.S. National Library of
 #   Medicine, branches C10 (Nervous System Diseases) and F03 (Mental Disorders).

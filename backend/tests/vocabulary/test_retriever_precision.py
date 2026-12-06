@@ -1,4 +1,4 @@
-"""Precision of the vocabulary resolver (backend/vocabulary/retriever.py).
+"""Precision of the vocabulary resolver (backend/vocabulary/lookup/retriever.py).
 
 Each case is a term that used to resolve to its own concept plus an unrelated
 one. The tests run against the real value_mappings.yaml; none of these terms
@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import pytest
 
-import retriever
-from retriever import _plural_variants, _resolve_yaml_term
+from vocabulary.lookup import retriever
+from vocabulary.lookup.retriever import _plural_variants, _resolve_yaml_term
 
 
 @pytest.fixture(autouse=True)
@@ -87,7 +87,7 @@ def test_possessive_variant_is_tried_for_exact_match() -> None:
 def test_no_curated_code_of_another_disease(term: str, official: str) -> None:
     # A wrong code silently returns datasets about another disease. These
     # diseases are not in the curated vocabulary: they resolve to their own
-    # official concept (backend/vocabulary/reference_vocabulary.py, MeSH), whose code no
+    # official concept (backend/vocabulary/concepts/reference_vocabulary.py, MeSH), whose code no
     # participant row carries; the diagnosis line then searches its terms.
     assert _resolve_yaml_term("diagnosis", term) == [official]
 
@@ -205,7 +205,7 @@ def test_construct_match_needs_more_than_the_word_task() -> None:
 # ── Ambiguous terms keep every reading ────────────────────────────────────────
 
 def test_loader_keeps_every_code_of_a_shared_term() -> None:
-    from yaml_to_llamaindex import leaf_codes_db, leaf_db
+    from vocabulary.concepts.yaml_to_llamaindex import leaf_codes_db, leaf_db
 
     codes = leaf_codes_db["diagnosis"]["unipolar major depressive disorder"]
     assert set(codes) == {"major_depressive_disorder", "unipolar_depression"}
@@ -457,7 +457,7 @@ def test_a_name_inside_the_term_still_matches() -> None:
 
 
 def test_the_loader_files_names_by_type() -> None:
-    from yaml_to_llamaindex import fuzzy_codes_db, leaf_codes_db
+    from vocabulary.concepts.yaml_to_llamaindex import fuzzy_codes_db, leaf_codes_db
 
     # related: in no lookup table; outdated: exact only
     assert "neurotypical" not in leaf_codes_db["diagnosis"].get("typically developing", [])

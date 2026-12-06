@@ -3,7 +3,7 @@
     python -m pytest benchmarks/vocabulary --bench [--record] [--split validation]
 
 One case per term of terms.jsonl. No model and no database: the lookup is
-code (backend/vocabulary/retriever.py) over the vocabulary files. How the
+code (backend/vocabulary/lookup/retriever.py) over the vocabulary files. How the
 expected codes were judged: JUDGING.md.
 """
 

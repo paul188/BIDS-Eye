@@ -35,9 +35,9 @@ except ImportError:  # pragma: no cover - keep the service usable when the dep i
 from search_pipeline.compile.concept_keys import expand_concept_keys as _expand_concept_keys  # noqa: E402
 from search_pipeline.compile.participant_query_compiler import derivatives_condition as _derivatives_condition  # noqa: E402
 from preprocess.filters import FilterKind, Filters  # noqa: E402
-from text_terms import parse_alternatives as _parse_alternatives  # noqa: E402
-import cohort_count as _cohort_count  # noqa: E402
-from participant_codes import handedness_code as _handedness_code, sex_code as _sex_code  # noqa: E402
+from vocabulary.text_search.text_terms import parse_alternatives as _parse_alternatives  # noqa: E402
+from vocabulary.conditions import cohort_count as _cohort_count  # noqa: E402
+from vocabulary.concepts.participant_codes import handedness_code as _handedness_code, sex_code as _sex_code  # noqa: E402
 
 from contracts.rank_query import RankQuery  # noqa: E402
 from services.fulltext import text_search as _text_search  # noqa: E402
@@ -259,7 +259,7 @@ class SqlRewriteService:
         the conditions the model left out are put back from them.
 
         *allowed_forms*: the forms decided for words of this question
-        (backend/vocabulary/stem_collisions.py); text search then requires them
+        (backend/vocabulary/text_search/stem_collisions.py); text search then requires them
         (services/fulltext/text_search.py, TEXT_SEARCH_EXACT).
         """
         sql = self.extract_sql(raw_sql)
@@ -288,7 +288,7 @@ class SqlRewriteService:
         sql = self._restore_description_alternatives(sql, filters)
         sql = self._restore_description_formula(sql, filters)
         # "At least N participants who are X": participants_with(...) >= N becomes a
-        # count of the participants known to meet the criteria (backend/vocabulary/cohort_count.py).
+        # count of the participants known to meet the criteria (backend/vocabulary/conditions/cohort_count.py).
         sql = self._inject_patient_counts(sql, filters)
         sql = _cohort_count.expand(sql)
         tiered = _uncertain_tier.enabled()
@@ -919,7 +919,7 @@ class SqlRewriteService:
         """Write each sex literal as the code the column holds.
 
         bids_participants.sex holds 'male', 'female' or 'other_diverse' (the
-        crawler's remote/participant_codes.py; backend/vocabulary/participant_codes.py). The SQL model
+        crawler's remote/participant_codes.py; backend/vocabulary/concepts/participant_codes.py). The SQL model
         still writes 'F', 'Female' or IN ('M', 'male'): each literal the
         vocabulary knows becomes its code, so that p.sex = 'F' does not come
         back empty. A literal it does not know is left as written.
@@ -961,7 +961,7 @@ class SqlRewriteService:
     def _handedness_code(cls, literal: str) -> Optional[str]:
         """The stored code a handedness value stands for, or None if unclear."""
         # What a request or the SQL model says for each code: the vocabulary
-        # (backend/vocabulary/participant_codes.py). A word it does not list is read by its
+        # (backend/vocabulary/concepts/participant_codes.py). A word it does not list is read by its
         # beginning ('lefty', 'right-dominant people').
         code = _handedness_code(literal)
         if code is not None:
@@ -1685,7 +1685,7 @@ class SqlRewriteService:
     def _restore_description_formula(self, sql: str, filters: Filters) -> str:
         """AND back the exclusions of a description formula the model left out.
 
-        A formula line (backend/vocabulary/text_formula.py) reads, for "memory but not sleep",
+        A formula line (backend/vocabulary/text_search/text_formula.py) reads, for "memory but not sleep",
             dataset text: text_match('memory') AND NOT text_match('sleep')
         Its top-level AND parts are separate conditions. A model that copied
         only the first would search for memory and keep the sleep studies.

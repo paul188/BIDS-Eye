@@ -1,7 +1,7 @@
 """Locations: a city, region or country the data comes from ("datasets from Bonn").
 
 A place stored in bids_site_places (the sites of bids_dataset_sites,
-matched to ROR; backend/vocabulary/place_index.py) becomes a join on the sites, or the
+matched to ROR; backend/vocabulary/lookup/place_index.py) becomes a join on the sites, or the
 place named in the dataset's short text fields:
     (EXISTS (SELECT 1 FROM bids_dataset_sites AS s JOIN bids_site_places AS sp
              ON sp.name_raw = s.name_raw
@@ -24,8 +24,8 @@ from __future__ import annotations
 
 from typing import List
 
-import place_index
-from text_terms import MODE_NEAR, MODE_SHORT
+from vocabulary.lookup import place_index
+from vocabulary.text_search.text_terms import MODE_NEAR, MODE_SHORT
 
 from ...filters import FilterKind
 from ...plan import PlanAnswer

@@ -8,7 +8,7 @@ import re
 from dataclasses import asdict, dataclass, fields, replace
 from typing import Any, Dict, Optional
 
-from text_sources import NAME_WEIGHT, SHORT_WEIGHTS
+from vocabulary.text_search.text_sources import NAME_WEIGHT, SHORT_WEIGHTS
 
 # The weight letters a query string can carry (services/fulltext/tsquery.py).
 LABEL_LETTERS = "".join(sorted(set(SHORT_WEIGHTS + NAME_WEIGHT)))

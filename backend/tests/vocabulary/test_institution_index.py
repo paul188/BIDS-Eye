@@ -4,8 +4,8 @@ import re
 
 import pytest
 
-import institution_index as ii
-from institution_index import InstitutionIndex, text_alternatives, tokens
+from vocabulary.lookup import institution_index as ii
+from vocabulary.lookup.institution_index import InstitutionIndex, text_alternatives, tokens
 from services.schema.fields import CatalogueField
 
 # A slice of the real bids_datasets.institutions values (production, Nov 2026).
@@ -175,7 +175,7 @@ def test_array_filter_survives_sql_rewrite() -> None:
 def test_retriever_resolves_institutions_from_shared_index(tmp_path) -> None:
     import json
 
-    from retriever import MetadataRetriever
+    from vocabulary.lookup.retriever import MetadataRetriever
 
     path = tmp_path / "name_index.json"
     path.write_text(json.dumps({"authors": [], "funding_sources": [], "institutions": ["Stale Name"]}))

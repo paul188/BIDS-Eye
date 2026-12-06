@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from sql_text import in_list, is_one_of
+from vocabulary.conditions.sql_text import in_list, is_one_of
 
 
 def test_one_code_is_an_equality():

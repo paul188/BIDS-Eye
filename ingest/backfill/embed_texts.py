@@ -2,7 +2,7 @@
 """Embed the dataset texts, or find the datasets closest to a question.
 
 backend/services/indexing/text_embeddings.py does the work; which texts:
-backend/vocabulary/text_sources.py (EMBEDDED_TEXT, the title and the LLM's
+backend/vocabulary/text_search/text_sources.py (EMBEDDED_TEXT, the title and the LLM's
 README profile). Nothing in the search uses the embeddings yet: this script
 is for trying them by hand before a benchmark decides whether they help.
 

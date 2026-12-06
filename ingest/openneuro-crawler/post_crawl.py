@@ -163,7 +163,7 @@ def _profiles_available() -> bool:
     _add_to_path("backend", "backend/llm", "backend/vocabulary")
     try:
         import llm_client
-        import retriever  # noqa: F401
+        from vocabulary.lookup import retriever  # noqa: F401
         from services.indexing import readme_profile_runner  # noqa: F401
     except ImportError as exc:
         log.warning("[post-crawl] README profiles skipped: %s", exc)

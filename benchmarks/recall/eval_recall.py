@@ -166,7 +166,10 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str,
     except ImportError:  # since catalogue.py the full-text column is required
         has_fts = (lambda: word_frequencies is not None)
     try:
-        import institution_index
+        try:
+            from vocabulary.lookup import institution_index
+        except ImportError:  # before the vocabulary folders
+            import institution_index
     except ImportError:
         institution_index = None
     try:

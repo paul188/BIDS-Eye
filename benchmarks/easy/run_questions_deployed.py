@@ -33,7 +33,10 @@ async def run():
     engine.sync_engine.echo = False
     await start_catalogue(engine)
     try:  # since database_stats.py the start above reads the institution names too
-        import institution_index
+        try:
+            from vocabulary.lookup import institution_index
+        except ImportError:  # before the vocabulary folders
+            import institution_index
         await institution_index.refresh_from_db(engine)
     except Exception:
         pass

@@ -20,7 +20,7 @@ Usage (downloads both sources when no local copies are given):
     python backend/vocabulary/tools/build_reference_vocabulary.py
     python backend/vocabulary/tools/build_reference_vocabulary.py --mesh-xml desc2025.xml --cogatlas-json tasks.json
 
-The output is read by backend/vocabulary/reference_vocabulary.py.
+The output is read by backend/vocabulary/concepts/reference_vocabulary.py.
 """
 from __future__ import annotations
 
@@ -248,7 +248,7 @@ _HEADER = f"""\
 # Reference vocabulary: diagnoses and tasks from official sources, also those
 # no OpenNeuro dataset has yet. Built by backend/vocabulary/tools/build_reference_vocabulary.py; do
 # not edit by hand. The curated value_mappings.yaml decides first; this file is
-# read by backend/vocabulary/reference_vocabulary.py only for terms the curated one lacks.
+# read by backend/vocabulary/concepts/reference_vocabulary.py only for terms the curated one lacks.
 #
 # diagnosis: Medical Subject Headings (MeSH) {MESH_YEAR}, U.S. National Library of
 #   Medicine, branches C10 (Nervous System Diseases) and F03 (Mental Disorders).

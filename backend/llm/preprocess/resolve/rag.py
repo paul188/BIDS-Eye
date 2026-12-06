@@ -4,10 +4,10 @@ from __future__ import annotations
 import logging
 import re
 from typing import Dict, List, Optional
-from age_groups import ADULT_AGE
-from cohort_count import Quantifier
-from describing_words import words as _describing_words
-from participant_codes import sex_code
+from vocabulary.conditions.age_groups import ADULT_AGE
+from vocabulary.conditions.cohort_count import Quantifier
+from vocabulary.words.describing_words import words as _describing_words
+from vocabulary.concepts.participant_codes import sex_code
 from sqlglot import exp
 
 from .. import service_layer_imports as _services
@@ -49,7 +49,7 @@ def _participant_conditions(plan: PlanAnswer) -> List[FilterLine]:
     """
     def sex_values(group: ParticipantGroup) -> Optional[str]:
         # The code the column holds for the words the plan gives ("women",
-        # "F"): the vocabulary, backend/vocabulary/participant_codes.py.
+        # "F"): the vocabulary, backend/vocabulary/concepts/participant_codes.py.
         wanted = {code for v in group.terms(ParticipantAttribute.SEX) if (code := sex_code(v))}
         return next(iter(wanted)) if len(wanted) == 1 else None
 
@@ -211,7 +211,7 @@ def build_rag_requests(plan: PlanAnswer) -> List[RAGRequest]:
     for grp in plan.cohorts:
         _merge(CatalogueField.DIAGNOSIS, real_diagnoses(grp.terms(ParticipantAttribute.DIAGNOSIS)))
     # Excluded diagnoses resolve like asked ones: the exclusion is the
-    # negation of the same condition (backend/vocabulary/criteria.py without_diagnosis).
+    # negation of the same condition (backend/vocabulary/conditions/criteria.py without_diagnosis).
     # A group with quantifier none and more than a diagnosis ("no epilepsy
     # patients over 60") is not resolved: the SQL model writes it from words
     # (augment._excluded_group_lines).

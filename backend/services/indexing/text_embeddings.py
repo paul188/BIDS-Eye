@@ -5,7 +5,7 @@ Embeddings of dataset texts, to find a dataset by meaning where it shares no
 word with the question: "memory problems in old age" and a profile that says
 "mild cognitive impairment".
 
-Which texts: backend/vocabulary/text_sources.py, EMBEDDED_TEXT (the title and
+Which texts: backend/vocabulary/text_search/text_sources.py, EMBEDDED_TEXT (the title and
 the LLM's README profile). Stored in bids_text_embeddings (migration 0009),
 one vector per dataset, text and model, of unit length.
 
@@ -36,7 +36,7 @@ from dataclasses import dataclass
 from typing import Any, List, Optional, Protocol, Sequence, Tuple
 
 import numpy as np
-import text_sources
+from vocabulary.text_search import text_sources
 from sqlalchemy import bindparam, text
 from sqlalchemy.dialects.postgresql import ARRAY, REAL
 

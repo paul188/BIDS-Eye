@@ -15,9 +15,9 @@ for _p in ("backend/llm", "backend/vocabulary"):
     if str(_ROOT / _p) not in sys.path:
         sys.path.insert(0, str(_ROOT / _p))
 
-import cohort_count  # noqa: E402
+from vocabulary.conditions import cohort_count  # noqa: E402
 from services.sources.comparisons import Above, AtLeast, AtMost, Below  # noqa: E402
-import group_labels  # noqa: E402
+from vocabulary.concepts import group_labels  # noqa: E402
 import sqlglot  # noqa: E402
 from preprocess import ParticipantGroup, PlanAnswer, ScanRequirement  # noqa: E402
 from services.schema.fields import CatalogueField  # noqa: E402

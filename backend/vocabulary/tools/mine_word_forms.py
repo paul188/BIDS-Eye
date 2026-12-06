@@ -30,12 +30,12 @@ import sys
 from pathlib import Path
 
 _REPO = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(_REPO / "backend" / "vocabulary"))
+sys.path.insert(0, str(_REPO / "backend"))
 
 from sqlalchemy import text  # noqa: E402
 from sqlalchemy.ext.asyncio import create_async_engine  # noqa: E402
 
-from stem_collisions import inflections  # noqa: E402
+from vocabulary.text_search.stem_collisions import inflections  # noqa: E402
 
 # Stems ranked by the datasets in forms that are not the commonest form's
 # plural or singular; the regular inflections are folded in Python below.

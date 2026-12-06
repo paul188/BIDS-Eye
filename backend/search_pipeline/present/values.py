@@ -21,8 +21,8 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Sequence, Tuple
 
-import cohort_count
-from code_names import code_name, group_name  # RAG/ is on the path wherever the backend runs
+from vocabulary.conditions import cohort_count
+from vocabulary.concepts.code_names import code_name, group_name  # RAG/ is on the path wherever the backend runs
 from sqlglot import exp
 
 from services import asked

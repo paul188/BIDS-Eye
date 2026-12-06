@@ -14,7 +14,7 @@ from preprocess import Filters
 import pytest
 
 import preprocess
-import retriever
+from vocabulary.lookup import retriever
 from config.settings import settings_obj
 from services.database_stats.database_stats import database_stats
 from search_pipeline.compile import text_to_sql

@@ -1,16 +1,16 @@
-"""Other spellings and numbers of a searched word (backend/vocabulary/stem_collisions.py spelling_variants,
+"""Other spellings and numbers of a searched word (backend/vocabulary/text_search/stem_collisions.py spelling_variants,
 plural_variants, search_variants)."""
 
 from __future__ import annotations
 
 import pytest
 
-import stem_collisions
+from vocabulary.text_search import stem_collisions
 from config.settings import settings_obj
 from services.database_stats.database_stats import database_stats
 from tests.helpers import full_coverage
 from services.fulltext import tsquery, vectors, word_frequencies
-from stem_collisions import plural_variants, search_variants, spelling_variants
+from vocabulary.text_search.stem_collisions import plural_variants, search_variants, spelling_variants
 
 # Both directions; the pairs seen in the catalogue on 2026-11-21.
 PAIRS = [

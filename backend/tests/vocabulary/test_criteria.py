@@ -1,4 +1,4 @@
-"""The species criterion (backend/vocabulary/criteria.py): one fixed filter line per question."""
+"""The species criterion (backend/vocabulary/conditions/criteria.py): one fixed filter line per question."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import pytest
 
 import sqlglot
 
-from criteria import (ANY_ANIMAL, HUMAN, SPECIES, human_species, normalise_species, species_assumed_human,
+from vocabulary.conditions.criteria import (ANY_ANIMAL, HUMAN, SPECIES, human_species, normalise_species, species_assumed_human,
                       species_condition)
 from tests.filter_helpers import sql_of
 from tests.helpers import participant_group
@@ -174,7 +174,7 @@ def _without(excluded, resolved_terms=None, unresolved=None, groups=()):
 
 
 def test_an_unstated_diagnosis_is_absent_without_a_named_default() -> None:
-    from criteria import DIAGNOSIS, diagnosis_unknown, without_diagnosis
+    from vocabulary.conditions.criteria import DIAGNOSIS, diagnosis_unknown, without_diagnosis
 
     # The general rule, not a named default like species = human.
     assert DIAGNOSIS.default is None and SPECIES.default == "human"

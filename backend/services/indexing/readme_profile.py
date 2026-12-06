@@ -45,7 +45,7 @@ from enum import Enum
 from functools import lru_cache
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
-from age_groups import ALL_AGE_GROUPS  # backend/vocabulary/ is on the path wherever the backend runs
+from vocabulary.conditions.age_groups import ALL_AGE_GROUPS  # backend/vocabulary/ is on the path wherever the backend runs
 
 # Bump when the prompt or schema changes: every dataset is then re-extracted.
 PROFILE_VERSION = 2
@@ -85,7 +85,7 @@ OWN_CODES_MAX = 3
 def coded_vocabulary() -> Dict[FactKind, Dict[str, Tuple[str, str]]]:
     """{kind: {code: (name, description)}} of the coded kinds, in file order,
     from backend/vocabulary/lists/value_mappings.yaml."""
-    from yaml_to_llamaindex import code_name_db, hierarchy_db
+    from vocabulary.concepts.yaml_to_llamaindex import code_name_db, hierarchy_db
 
     return {kind: {code: (name, str((hierarchy_db.get(code) or {}).get("description") or ""))
                    for code, name in code_name_db.get(kind.value, {}).items()}

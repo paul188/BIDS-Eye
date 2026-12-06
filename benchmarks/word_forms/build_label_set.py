@@ -10,7 +10,7 @@ The set scores the methods that could decide stem collisions offline
 set, not a list the search reads.
 
 Population: the stems where a form passes the search's own collision test
-(backend/vocabulary/stem_collisions.py is_collision, 2x and +10 datasets), forms in >= 2 datasets.
+(backend/vocabulary/text_search/stem_collisions.py is_collision, 2x and +10 datasets), forms in >= 2 datasets.
 Sample: SAMPLE_PER_STRATUM stems from each quartile of the stem's dataset
 count, without the stems stem_collisions.yaml already covers, plus every group of
 stem_collisions.yaml. Forms are grouped into families by plural and singular
@@ -52,7 +52,10 @@ from sqlalchemy import text  # noqa: E402
 from sqlalchemy.ext.asyncio import create_async_engine  # noqa: E402
 
 from remote.openneuro_metadata import EXACT_SEARCH_VECTOR_EXPRESSION  # noqa: E402
-from stem_collisions import StemCounts, inflections, is_collision  # noqa: E402
+try:
+    from vocabulary.text_search.stem_collisions import StemCounts, inflections, is_collision  # noqa: E402
+except ImportError:  # before the vocabulary folders
+    from stem_collisions import StemCounts, inflections, is_collision  # noqa: E402
 
 SEED = 20261119
 SAMPLE_PER_STRATUM = 25

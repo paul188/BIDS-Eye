@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from age_groups import ADULT_AGE
+from vocabulary.conditions.age_groups import ADULT_AGE
 
 from ..plan import ParticipantAttribute, ParticipantCriterion, ParticipantGroup, PlanAnswer
 

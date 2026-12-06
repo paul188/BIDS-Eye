@@ -15,7 +15,7 @@ import sqlglot
 import yaml
 
 import preprocess as pp
-import stem_collisions
+from vocabulary.text_search import stem_collisions
 from config.settings import settings_obj
 from contracts import rank_query
 from search_pipeline.present import highlights
@@ -28,7 +28,7 @@ from services.fulltext import word_form_counts
 from search_pipeline.compile.sql_rewriter import SqlRewriteService
 from search_pipeline.rank.page_sql import build_page_sql
 from contracts.rank_query import RankQuery
-from stem_collisions import StemCounts
+from vocabulary.text_search.stem_collisions import StemCounts
 
 SERVICE = SqlRewriteService()
 HEAD = ("SELECT d.id, d.name, COUNT(DISTINCT o.subject) AS subject_count "

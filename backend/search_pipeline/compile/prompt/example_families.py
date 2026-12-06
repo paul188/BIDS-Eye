@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from typing import Any, Iterable, List
 
-from cohort_count import Quantifier
+from vocabulary.conditions.cohort_count import Quantifier
 from search_pipeline.compile.participant_query_compiler import derivatives_condition
 
 # A family that several of the others combine into.

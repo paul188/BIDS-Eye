@@ -18,7 +18,7 @@ from typing import Any, Collection, Dict, List, Tuple
 from sqlalchemy import Boolean, Column, DateTime, Float, Integer, BigInteger, JSON, String, Table, Uuid
 from sqlalchemy.dialects.postgresql import ARRAY
 
-from criteria import species_prompt_lines
+from vocabulary.conditions.criteria import species_prompt_lines
 
 from services.schema import tables as _tables
 from services.schema.tables import referred_column

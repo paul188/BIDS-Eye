@@ -45,8 +45,14 @@ _REPO = _HERE.parents[2]
 sys.path[:0] = [str(_REPO / "backend" / "vocabulary"), str(_REPO / "backend" / "llm"),
                 str(_REPO / "backend")]
 
-import stem_collisions as wf  # noqa: E402
-from text_terms import POSTGRES_STOPWORDS  # noqa: E402
+try:
+    from vocabulary.text_search import stem_collisions as wf  # noqa: E402
+except ImportError:  # before the vocabulary folders
+    import stem_collisions as wf  # noqa: E402
+try:
+    from vocabulary.text_search.text_terms import POSTGRES_STOPWORDS  # noqa: E402
+except ImportError:  # before the vocabulary folders
+    from text_terms import POSTGRES_STOPWORDS  # noqa: E402
 
 QUESTIONS = _HERE / "questions.yaml"
 RESULTS = _HERE / "results"

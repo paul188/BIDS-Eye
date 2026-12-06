@@ -2,7 +2,7 @@
 services/fulltext/tsquery.py
 ----------------------------
 tsquery strings from the search terms of a text_match() placeholder
-(backend/vocabulary/text_terms.py parses them into words).
+(backend/vocabulary/text_search/text_terms.py parses them into words).
 
 One vector serves three scopes, because a tsquery word can be restricted to
 weights: `word:A` matches the name only, `word:AB` the short fields, plain
@@ -21,7 +21,7 @@ import itertools
 import re
 from typing import List, Mapping, Optional, Sequence, Tuple
 
-from text_terms import (
+from vocabulary.text_search.text_terms import (
     MODE_ALL,
     MODE_LOOSE,
     MODE_NEAR,
@@ -34,18 +34,18 @@ from text_terms import (
     parse_alternatives,
     split_words,
 )
-from stem_collisions import StemCounts, forms_for, search_variants
-from text_sources import NAME_WEIGHT, SHORT_WEIGHTS
+from vocabulary.text_search.stem_collisions import StemCounts, forms_for, search_variants
+from vocabulary.text_search.text_sources import NAME_WEIGHT, SHORT_WEIGHTS
 
 from contracts.rank_query import LABEL_LETTERS as _LABEL_LETTERS, is_safe_tsquery
 from services.fulltext import vectors, word_frequencies
 
 # word → the forms it must match in, as decided for one question
-# (backend/vocabulary/stem_collisions.py). The reviewed list there applies without being passed;
+# (backend/vocabulary/text_search/stem_collisions.py). The reviewed list there applies without being passed;
 # for a word not in the mapping it takes the catalogue's forms (_catalogue_forms).
 AllowedForms = Mapping[str, Sequence[str]]
 
-# The weights come from backend/vocabulary/text_sources.py: SHORT_WEIGHTS ("AB")
+# The weights come from backend/vocabulary/text_search/text_sources.py: SHORT_WEIGHTS ("AB")
 # hold the name and the short fields, NAME_WEIGHT ("A") the name alone.
 SCOPE_LABEL = {MODE_ALL: "", MODE_LOOSE: "", MODE_SHORT: f":{SHORT_WEIGHTS}", MODE_NEAR: ""}
 NAME_LABEL = f":{NAME_WEIGHT}"

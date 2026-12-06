@@ -5,21 +5,21 @@ import logging
 import re
 from dataclasses import dataclass
 from typing import Collection, Dict, List, NamedTuple, Optional, Sequence, Tuple
-from join_registry import check_contradictions as _check_contradictions
-from text_terms import (
+from vocabulary.conditions.join_registry import check_contradictions as _check_contradictions
+from vocabulary.text_search.text_terms import (
     MODE_ALL as _MODE_ALL,
     MODE_ALSO as _MODE_ALSO,
     MODE_LOOSE as _MODE_LOOSE,
     format_text_match as _format_text_match,  # noqa: F401  (tests reach it here)
 )
-from cohort_count import placeholder as _participants_placeholder
-import text_formula as _text_formula
+from vocabulary.conditions.cohort_count import placeholder as _participants_placeholder
+from vocabulary.text_search import text_formula as _text_formula
 from sqlglot import exp
-from criteria import species_condition as _species_condition, species_words as _species_words
-from describing_words import words as _describing_words
-from request_words import words as _request_words
-from text_evidence import study_designs as _study_designs
-from criteria import normalise_age_groups as _normalise_age_groups, age_condition as _age_condition, \
+from vocabulary.conditions.criteria import species_condition as _species_condition, species_words as _species_words
+from vocabulary.words.describing_words import words as _describing_words
+from vocabulary.words.request_words import words as _request_words
+from vocabulary.concepts.text_evidence import study_designs as _study_designs
+from vocabulary.conditions.criteria import normalise_age_groups as _normalise_age_groups, age_condition as _age_condition, \
     age_group_label as _age_group_label
 from ..plan import CatalogueField
 
@@ -341,7 +341,7 @@ def _dataset_conditions(plan: PlanAnswer, sql: SqlWriter) -> _DatasetConditions:
     age_codes = _normalise_age_groups(list(plan.age_groups) + (description_age_groups or []))
     age = _age_condition(age_codes, sql.has("species"))
     if age:
-        # The age-group line is the complete age condition (backend/vocabulary/criteria.py).
+        # The age-group line is the complete age condition (backend/vocabulary/conditions/criteria.py).
         participant_lines = [line for line in participant_lines if line.kind is not FilterKind.PARTICIPANT_AGE]
     return _DatasetConditions(
         name=sql.contains(sql.column("name"), plan.name_search),
@@ -488,9 +488,9 @@ def _description_lines(plan: PlanAnswer, conditions: _DatasetConditions, sql: Sq
         # match on top dropped mouse datasets whose README says "C57BL/6".
         description_search = ""
     if conditions.description_age_groups:
-        description_search = ""  # the age-group line (backend/vocabulary/criteria.py)
+        description_search = ""  # the age-group line (backend/vocabulary/conditions/criteria.py)
     # description_search is a small formula ("drawings or art", "memory but
-    # not sleep"; backend/vocabulary/text_formula.py): its phrases are cleaned one by one and
+    # not sleep"; backend/vocabulary/text_search/text_formula.py): its phrases are cleaned one by one and
     # the operators survive, instead of "or" and "not" being dropped as words.
     formula = _text_formula.parse_formula(_without_phrases(description_search, plan.request_wishes))
     not_searched = [w for w in plan.request_wishes if w.strip()]
@@ -543,7 +543,7 @@ def _count_lines(plan: PlanAnswer, resolved: CodesByField) -> List[FilterLine]:
     """One line per group with a minimum number of participants.
 
     "At least N participants who are X": count the participants who meet
-    every criterion of the group at once (backend/vocabulary/cohort_count.py,
+    every criterion of the group at once (backend/vocabulary/conditions/cohort_count.py,
     cohorts.py). The backend expands the placeholder; a dataset that does not
     record enough to count them goes to the uncertain tier instead of
     counting all its subjects. A minimum without anyone named is the size of
@@ -620,7 +620,7 @@ def _build_augmented_question(
     placeholder on the short text fields, because most datasets about a
     disease have no diagnosis rows.  Free-text terms (description_search,
     unresolved vocabulary) become text_match() placeholders as well; the
-    backend expands them into full-text predicates (backend/vocabulary/text_terms.py).
+    backend expands them into full-text predicates (backend/vocabulary/text_search/text_terms.py).
 
     Author and funding are listed as exact DB strings.
     """

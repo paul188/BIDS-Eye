@@ -9,8 +9,8 @@ from __future__ import annotations
 import pytest
 import yaml
 
-import yaml_to_llamaindex as kb
-from vocabulary_lists import LISTS_DIR as VOCABULARY
+from vocabulary.concepts import yaml_to_llamaindex as kb
+from vocabulary.vocabulary_lists import LISTS_DIR as VOCABULARY
 FILES = ["value_mappings.yaml", "cognitive_atlas_constructs.yaml"]
 
 

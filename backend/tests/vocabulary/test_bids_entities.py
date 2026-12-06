@@ -1,4 +1,4 @@
-"""BIDS filename entities as scan terms (backend/vocabulary/bids_entities.py)."""
+"""BIDS filename entities as scan terms (backend/vocabulary/words/bids_entities.py)."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from bids_entities import entity_condition, file_ending_condition
+from vocabulary.words.bids_entities import entity_condition, file_ending_condition
 from tests.filter_helpers import sql_of  # noqa: E402
 
 MIGRATION = Path(__file__).resolve().parents[2] / "migrations" / "versions" / "0004_entity_indexes.py"

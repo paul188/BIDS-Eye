@@ -12,7 +12,7 @@ from __future__ import annotations
 import asyncio
 import uuid
 
-from criteria import age_condition, species_condition
+from vocabulary.conditions.criteria import age_condition, species_condition
 from routers.schemas import DatasetSchema, ParticipantSummarySchema
 from services.fulltext import text_search
 from search_pipeline.present import highlights, match_reasons, readme_snippets
@@ -20,7 +20,7 @@ from search_pipeline.present import highlights, match_reasons, readme_snippets
 from tests.postgres import fresh_schema, needs_postgres, run_statements
 from tests.filter_helpers import sql_of  # noqa: E402
 
-# What a card says for a text match (backend/vocabulary/text_sources.py):
+# What a card says for a text match (backend/vocabulary/text_search/text_sources.py):
 # a search of the short fields (:AB), and of the whole text.
 NAMED_IN_SHORT_FIELDS = "named in the title, labels, description or README summary"
 NAMED_IN_TEXT = "named in the title, labels, description, README summary or README"

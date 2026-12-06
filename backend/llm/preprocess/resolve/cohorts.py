@@ -1,7 +1,7 @@
 """The count of a participant group: "at least 40 patients over 50".
 
 A group with a minimum and criteria is counted as one cohort
-(backend/vocabulary/cohort_count.py): the participants that meet all its
+(backend/vocabulary/conditions/cohort_count.py): the participants that meet all its
 criteria at once. Its age and sex are then part of the count; no separate
 "some participant is over 50" condition is written for them (rag.py).
 """
@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from typing import Optional, Sequence, Tuple
 
-from cohort_count import Cohort, LowerBound, Quantifier, UpperBound
-from participant_codes import sex_code
+from vocabulary.conditions.cohort_count import Cohort, LowerBound, Quantifier, UpperBound
+from vocabulary.concepts.participant_codes import sex_code
 
 from .. import service_layer_imports as _services
 from ..plan import ParticipantAttribute, ParticipantGroup

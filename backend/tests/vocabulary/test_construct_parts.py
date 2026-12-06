@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-import yaml_to_llamaindex as y
+from vocabulary.concepts import yaml_to_llamaindex as y
 
 VOCABULARY = Path(__file__).resolve().parents[3] / "backend" / "vocabulary"
 

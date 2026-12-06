@@ -1,5 +1,5 @@
 # What a shorthand stands for, when value_mappings.yaml has no code for it
-# (backend/vocabulary/shorthands.py).
+# (backend/vocabulary/concepts/shorthands.py).
 #
 # A shorthand in a question is not interpreted by the language model: on
 # 2026-11-23 it read "APT" as "Arterial Perfusion Tagging". A shorthand that
