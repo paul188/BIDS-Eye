@@ -10,8 +10,9 @@ keeps its own list:
 
     text_words of an entry    the words for one stored code (sex: male, female)
     text_evidence section     words that are not one column's values: the
-                              people a study is about, the age groups, the
-                              scanner makes, the study designs
+                              people a study is about, the scanner makes,
+                              the study designs
+    lists/age_groups.yaml     the age groups: age_groups.py, not here
 
 They are not the request synonyms. A request may say "M" or "AMAB" for male;
 a README that names its participants says "men" or "12 males".
@@ -50,14 +51,6 @@ def text_words(field: str) -> Dict[str, Tuple[str, ...]]:
 def people_words() -> Tuple[str, ...]:
     """Words for the people a study is about: 'participants', 'subjects', …"""
     return tuple(str(word).lower() for word in _loaded()[1].get("people_words") or ())
-
-
-def age_groups() -> Tuple[Tuple[float, float, Tuple[str, ...]], ...]:
-    """(from, to, words) of each age group, ages in years, in file order."""
-    groups = _loaded()[1].get("age_groups") or {}
-    return tuple((float(group["from"]), float(group["to"]),
-                  tuple(str(word).lower() for word in group["words"]))
-                 for group in groups.values())
 
 
 class StudyDesign(NamedTuple):

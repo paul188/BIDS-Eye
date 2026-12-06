@@ -22,6 +22,7 @@ dependencies = [
 
 [tool.setuptools]
 py-modules = [
+    "age_groups",
     "bids_entities",
     "code_names",
     "cohort_count",

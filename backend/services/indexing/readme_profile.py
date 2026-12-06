@@ -45,6 +45,8 @@ from enum import Enum
 from functools import lru_cache
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
+from age_groups import ALL_AGE_GROUPS  # backend/vocabulary/ is on the path wherever the backend runs
+
 # Bump when the prompt or schema changes: every dataset is then re-extracted.
 PROFILE_VERSION = 2
 
@@ -56,7 +58,7 @@ MAX_QUOTE_CHARS = 240
 ROLES = ("patients", "model", "controls", "excluded", "measured", "mentioned")
 # Roles that make a condition something the dataset is about.
 STUDIED_ROLES = ("patients", "model")
-AGE_GROUPS = ("infants", "children", "adolescents", "adults", "older_adults")
+AGE_GROUPS = tuple(ALL_AGE_GROUPS)  # vocabulary/lists/age_groups.yaml
 
 
 class FactKind(str, Enum):
