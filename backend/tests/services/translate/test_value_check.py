@@ -145,7 +145,7 @@ def test_rewriter_runs_the_check_and_reports_it() -> None:
     raw = ("[SQL]\nSELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id "
            "WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.suffix = 'bold') "
            "GROUP BY d.id\n[/SQL]")
-    result = rewrite_generated_sql(raw, "")
+    result = rewrite_generated_sql(raw)
     assert "'fmri_bold'" in result.sql and "'bold'" not in result.sql
     assert result.value_fixes == ["suffix 'bold' occurs in no dataset: replaced by 'fmri_bold'"]
 

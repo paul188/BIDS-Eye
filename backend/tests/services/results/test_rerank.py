@@ -141,7 +141,7 @@ def test_rerank_gives_up_quietly_on_errors_and_timeouts(monkeypatch) -> None:
 
 
 def test_page_sql_applies_the_reranked_order_after_sqlglot() -> None:
-    base = SqlRewriteService().rewrite_generated_sql(BASE, "q").sql
+    base = SqlRewriteService().rewrite_generated_sql(BASE).sql
     sql, params = build_page_sql(base, [], True, 20, 0, rank_query=RankQuery("bipolar"),
                                  rerank=RerankOrder(ordered=[IDS[2], IDS[0]], demoted=[IDS[1]]))
     assert params["_rr_top"] == [IDS[2], IDS[0]] and params["_rr_low"] == [IDS[1]]
@@ -266,7 +266,7 @@ def test_no_context_no_extra_reads(monkeypatch) -> None:
 
 
 def test_page_sql_leaves_out_hidden_rows() -> None:
-    base = SqlRewriteService().rewrite_generated_sql(BASE, "q").sql
+    base = SqlRewriteService().rewrite_generated_sql(BASE).sql
     sql, params = build_page_sql(base, [], True, 20, 0, rerank=RerankOrder(ordered=[IDS[0]], hidden=[IDS[3]]))
     assert params["_rr_hide"] == [IDS[3]]
     assert "WHERE NOT page_result.id = ANY(CAST(:_rr_hide AS uuid[]))" in sql
@@ -290,7 +290,7 @@ def test_rerank_once_hides_rejected_uncertain_rows_only_when_switched_on(monkeyp
 
     monkeypatch.setattr(search_runner, "rerank_candidates", judged)
     monkeypatch.setattr(search_runner.open_search_store, "update", lambda *a: None)
-    cached = OpenSearch(base_sql=SqlRewriteService().rewrite_generated_sql(BASE, "q").sql,
+    cached = OpenSearch(base_sql=SqlRewriteService().rewrite_generated_sql(BASE).sql,
                         params={}, scored_filters=[], apply_relevance=True, total=6)
     class _Candidates(_Session):
         async def execute(self, statement, params=None):
@@ -352,7 +352,7 @@ def test_rerank_once_judges_only_uncertain_rows_by_default(monkeypatch, unsure) 
 
     monkeypatch.setattr(search_runner, "rerank_candidates", judged)
     monkeypatch.setattr(search_runner.open_search_store, "update", lambda *a: None)
-    cached = OpenSearch(base_sql=SqlRewriteService().rewrite_generated_sql(BASE, "q").sql,
+    cached = OpenSearch(base_sql=SqlRewriteService().rewrite_generated_sql(BASE).sql,
                         params={}, scored_filters=[], apply_relevance=True, total=6)
 
     class _Candidates(_Session):

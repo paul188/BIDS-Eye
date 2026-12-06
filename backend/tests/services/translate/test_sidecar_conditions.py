@@ -10,11 +10,12 @@ from __future__ import annotations
 import pytest
 from sqlglot import parse_one
 
-from preprocess import MetadataFilter, PlanAnswer, ScanRequirement
+from preprocess import FilterKind, Filters, MetadataFilter, PlanAnswer, ScanRequirement
 from services import asked
 from services.schema import sidecar_fields
 from services.schema.value_types import FIELD_STRENGTH, SidecarKey
 from services.translate import participant_query_compiler as pqc
+from tests.filter_helpers import line, lines
 from services.translate.sql_rewriter import sql_rewrite_service
 from services.schema.fields import CatalogueField
 from tests.helpers import codes_by_field
@@ -24,9 +25,9 @@ FMRI_LINE = ("EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id "
 EEG_LINE = "EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.datatype = 'electroencephalography')"
 
 
-def _augmented(*lines: str) -> str:
-    return ("[Resolved DB filters — copy each filter expression verbatim into the SQL WHERE clause]\n"
-            + "\n".join(lines) + "\n\nFind datasets.")
+def _scans(**conditions: str) -> Filters:
+    """Scan lines: term → condition."""
+    return lines(*(line(FilterKind.SCAN, condition, term) for term, condition in conditions.items()))
 
 
 def _scan(term: str, **codes) -> dict:
@@ -49,7 +50,7 @@ def _where(sql: str) -> str:
 def test_a_recording_setting_holds_for_the_files_of_that_recording() -> None:
     plan = _plan(_filter("RepetitionTime", "<", 1.0), scans=["fMRI"])
     resolved = _scan("fMRI", datatype=["functional_mri"], suffix=["fmri_bold"])
-    sql = pqc.compile_plan(plan, resolved, _augmented(f'  scan "fMRI": {FMRI_LINE}')).sql
+    sql = pqc.compile_plan(plan, resolved, _scans(fMRI=FMRI_LINE)).sql
     assert sql is not None
     assert ("EXISTS(SELECT 1 FROM bids_objects AS sc WHERE sc.dataset_id = d.id AND "
             "(sc.datatype IN ('functional_mri') OR sc.suffix IN ('fmri_bold')) AND "
@@ -69,8 +70,7 @@ def test_a_recording_setting_without_one_recording_is_declined(scans, resolved) 
     # Field maps have short repetition times too: "TR below 1 s" on any file
     # would find nearly every dataset with field maps.
     plan = _plan(_filter("RepetitionTime", "<", 1.0), scans=scans)
-    lines = [f'  scan "{t}": {FMRI_LINE}' for t in scans]
-    result = pqc.compile_plan(plan, resolved, _augmented(*lines))
+    result = pqc.compile_plan(plan, resolved, _scans(**dict.fromkeys(scans, FMRI_LINE)))
     assert result.sql is None
     assert result.reason == "sidecar RepetitionTime without one resolved recording"
 
@@ -113,7 +113,7 @@ def test_recorded_ranges_reach_halfway_to_the_neighbours() -> None:
 def test_bounds_with_room_between_them_hold_for_one_file_others_for_one_each() -> None:
     plan = _plan(_filter("SamplingFrequency", ">=", 200), _filter("SamplingFrequency", "<", 1000), scans=["EEG"])
     resolved = _scan("EEG", datatype=["electroencephalography"])
-    sql = pqc.compile_plan(plan, resolved, _augmented(f'  scan "EEG": {EEG_LINE}')).sql
+    sql = pqc.compile_plan(plan, resolved, _scans(EEG=EEG_LINE)).sql
     assert sql.count("bids_objects AS sc") == 1
     # "below 1 T and at least 3 T": two scans, not one impossible file.
     plan = _plan(_filter("MagneticFieldStrength", "<", 1.0), _filter("MagneticFieldStrength", ">=", 3.0))

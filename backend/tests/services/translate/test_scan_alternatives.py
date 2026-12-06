@@ -15,7 +15,7 @@ for _p in ("backend/llm", "backend/vocabulary"):
 from preprocess import PlanAnswer, ScanRequirement  # noqa: E402
 from services.schema.fields import CatalogueField  # noqa: E402
 from preprocess.prompt import _SYSTEM_PROMPT  # noqa: E402
-from preprocess.augment import _build_augmented_question  # noqa: E402
+from preprocess.augment import _build_augmented_question, _build_filters  # noqa: E402
 from preprocess.initial_plan import _plan_output_schema  # noqa: E402
 from tests.helpers import codes_by_field, participant_group  # noqa: E402
 
@@ -154,22 +154,13 @@ def test_the_compiler_takes_the_or_line_as_one_condition():
     plan.groups = [participant_group(name="patients", diagnosis=["schizophrenia"])]
     diagnosis = {CatalogueField.DIAGNOSIS: {"schizophrenia": ["schizophrenia"]}}
     resolved = codes_by_field(EEG, TASKS, diagnosis)
-    compiled = compile_plan(plan, resolved, _build_augmented_question(plan, resolved).text)
+    compiled = compile_plan(plan, resolved, _build_filters(plan, resolved))
 
     assert compiled.sql, compiled.reason
     where = " ".join(compiled.sql.split("WHERE", 1)[1].split("GROUP BY")[0].split())
     # EEG, the alternatives and the cohort: three required conditions, no OR between them.
     assert (_top_level(where, "AND"), _top_level(where, "OR")) == (2, 0)
     assert "grasping_task" in where and "reaching_task" in where and "schizophrenia" in where
-
-
-def test_the_compiler_still_declines_what_is_not_a_scan_line():
-    from services.translate.participant_query_compiler import _scan_conditions
-    block = ("[Resolved DB filters — copy each filter expression verbatim into the SQL WHERE clause]\n"
-             '  scan any of "a" (alternatives, one is enough): (x)\n')
-    assert _scan_conditions(block)[0] is None            # a list of one is not this line
-    block = block.replace('"a"', '"a", "b"').replace("(x)", "x OR y")
-    assert _scan_conditions(block)[0] is None            # not bracketed: not taken
 
 
 def test_with_full_text_search_a_short_term_is_matched_as_a_word():
@@ -182,7 +173,8 @@ def test_with_full_text_search_a_short_term_is_matched_as_a_word():
     condition = _scan_lines(augmented)[0].split(": ", 1)[1]
     sql = ("SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id "
            f"AND o.subject IS NOT NULL WHERE {condition} GROUP BY d.id")
-    flat = " ".join(rewrite_generated_sql(sql, augmented).sql.split())
+    filters = _build_filters(plan, grasping, unresolved_terms={"scan": ["ERP"]})
+    flat = " ".join(rewrite_generated_sql(sql, filters).sql.split())
     assert "TO_TSQUERY" in flat.upper() and "erp" in flat.lower()
     assert not re.search(r"ILIKE '%erp%'", flat, re.I)
 
@@ -195,7 +187,8 @@ def test_the_rewriter_keeps_the_or_between_alternatives():
     conditions = [line.split(": ", 1)[1] for line in _scan_lines(augmented)]
     sql = ("SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id "
            "AND o.subject IS NOT NULL WHERE " + " AND ".join(conditions) + " GROUP BY d.id")
-    rewritten = rewrite_generated_sql(sql, augmented).sql
+    filters = _build_filters(plan, codes_by_field(EEG, TASKS), unresolved_terms={"scan": ["juggling"]})
+    rewritten = rewrite_generated_sql(sql, filters).sql
     flat = " ".join(rewritten.split())
     assert "text_match(" not in flat
     assert "grasping_task" in flat and "juggling" in flat.lower()
