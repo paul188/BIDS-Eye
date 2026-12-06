@@ -95,8 +95,8 @@ def is_topic(clause: Clause) -> bool:
 def excluded_places(clause: Clause) -> List[str]:
     """The place names a location's second condition leaves out, [] for any
     other condition. The shape is (a site in the place OR NOT text naming
-    another place), written by LLM_preprocessor/preprocess/augment.py
-    _location_lines for a name that is a word of another place's name:
+    another place), written by backend/llm/preprocess/fields/locations.py
+    for a name that is a word of another place's name:
     "Mexico" must not be found in "University of New Mexico"."""
     node = without_parentheses(clause.node)
     clause = clause.part(node)
