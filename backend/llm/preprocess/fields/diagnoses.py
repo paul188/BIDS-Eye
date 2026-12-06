@@ -26,12 +26,12 @@ from criteria import without_diagnosis
 from text_terms import (MODE_ALL, MODE_SHORT, diagnosis_alternatives, diagnosis_qualifier,
                         format_text_match)
 
-from ..plan import QueryPlan, RAGField, ResolvedTerms
+from ..plan import PlanAnswer, RAGField, ResolvedTerms
 from ..rag import _is_healthy_term
 from .base import SearchField, exists, quoted, term_key
 
 
-def line_groups(plan: QueryPlan,
+def line_groups(plan: PlanAnswer,
                 term_to_codes: Dict[str, List[str]]) -> List[Tuple[str, Dict[str, List[str]]]]:
     """The asked diagnosis lines: (label, terms).
 
@@ -83,14 +83,14 @@ class Diagnoses(SearchField):
     label = "diagnosis"
     rag_field = RAGField.DIAGNOSIS
 
-    def asked(self, plan: QueryPlan) -> List[str]:
+    def asked(self, plan: PlanAnswer) -> List[str]:
         """None: an asked diagnosis has a line only through its codes."""
         return []
 
-    def excluded(self, plan: QueryPlan) -> List[str]:
+    def excluded(self, plan: PlanAnswer) -> List[str]:
         return list(plan.excluded_diagnosis_terms)
 
-    def excluded_keys(self, plan: QueryPlan) -> Set[str]:
+    def excluded_keys(self, plan: PlanAnswer) -> Set[str]:
         """The excluded diagnosis terms, as term_key. A term a group also asks
         for stays asked: the planner contradicted itself, and a search that
         excludes what it looks for finds nothing."""
@@ -102,7 +102,7 @@ class Diagnoses(SearchField):
                   available_columns: Collection[str]) -> Optional[str]:
         return codes_condition({term: stored}, diagnosis_qualifier(term, stored))
 
-    def asked_lines(self, plan: QueryPlan, resolved: List[ResolvedTerms],
+    def asked_lines(self, plan: PlanAnswer, resolved: List[ResolvedTerms],
                     unresolved: List[str], available_columns: Collection[str]) -> List[str]:
         excluded = self.excluded_keys(plan)
         lines: List[str] = []
@@ -126,7 +126,7 @@ class Diagnoses(SearchField):
                     lines.append(f'  {label}: {condition}')
         return lines
 
-    def excluded_lines(self, plan: QueryPlan, resolved: List[ResolvedTerms],
+    def excluded_lines(self, plan: PlanAnswer, resolved: List[ResolvedTerms],
                        unresolved: List[str], available_columns: Collection[str]) -> List[str]:
         excluded = self.excluded_keys(plan)
         if not excluded:
@@ -149,7 +149,7 @@ class Diagnoses(SearchField):
                 f'no diagnosis stay): {without_diagnosis(stated)}'
                 for term, stated in conditions.items()]
 
-    def unresolved_left(self, plan: QueryPlan, unresolved: List[str]) -> List[str]:
+    def unresolved_left(self, plan: PlanAnswer, unresolved: List[str]) -> List[str]:
         """The asked ones: an excluded term is excluded by its words above."""
         excluded = self.excluded_keys(plan)
         return [t for t in unresolved if term_key(t) not in excluded]

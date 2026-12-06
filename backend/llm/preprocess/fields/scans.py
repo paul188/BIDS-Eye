@@ -23,7 +23,7 @@ from bids_entities import entity_condition, file_ending_condition
 from retriever import is_listed
 from text_terms import MODE_ALSO, MODE_LOOSE, MODE_SHORT, format_task_text_match, format_text_match
 
-from ..plan import QueryPlan, RAGField, ResolvedTerms
+from ..plan import PlanAnswer, RAGField, ResolvedTerms
 from .base import exists, term_key
 
 log = logging.getLogger("preprocess")
@@ -92,7 +92,7 @@ class Scans:
     label = "scan"
     rag_field = RAGField.SCAN
 
-    def excluded_keys(self, plan: QueryPlan) -> Set[str]:
+    def excluded_keys(self, plan: PlanAnswer) -> Set[str]:
         """The scan terms the dataset must not have, as term_key. A term another
         requirement asks for stays asked, as with Diagnoses.excluded_keys."""
         asked = {term_key(t) for r in plan.scan_requirements if r.required for t in r.scan_terms}
@@ -110,13 +110,13 @@ class Scans:
                         by_term.setdefault(term, {})[r.field] = codes
         return by_term
 
-    def asked_codes(self, plan: QueryPlan, resolved: List[ResolvedTerms]) -> CodesByTerm:
+    def asked_codes(self, plan: PlanAnswer, resolved: List[ResolvedTerms]) -> CodesByTerm:
         """codes_by_term without the excluded terms."""
         excluded = self.excluded_keys(plan)
         return {t: c for t, c in self.codes_by_term(resolved).items() if term_key(t) not in excluded}
 
     @staticmethod
-    def with_alternatives(plan: QueryPlan, term: str, text: Optional[str]) -> Optional[str]:
+    def with_alternatives(plan: PlanAnswer, term: str, text: Optional[str]) -> Optional[str]:
         """*text* OR a search for the other words of a scan term.
 
         The other words (scan_term_alternatives, checked against the catalogue
@@ -132,7 +132,7 @@ class Scans:
             return text
         return f"({text} OR {other})" if text else other
 
-    def lines(self, plan: QueryPlan, resolved: List[ResolvedTerms],
+    def lines(self, plan: PlanAnswer, resolved: List[ResolvedTerms],
               unresolved: Dict[str, List[str]], skip_fields: Collection[str] = ()) -> ScanLines:
         """The asked and excluded scan lines.
 
@@ -324,7 +324,7 @@ class Scans:
             conditions.append(condition)
         return conditions
 
-    def excluded_lines(self, plan: QueryPlan, excluded: CodesByTerm, asked: CodesByTerm,
+    def excluded_lines(self, plan: PlanAnswer, excluded: CodesByTerm, asked: CodesByTerm,
                        unresolved: Sequence[str]) -> List[str]:
         """One line per scan the dataset must not have (ScanRequirement.required = False).
 

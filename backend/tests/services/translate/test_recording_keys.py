@@ -12,7 +12,7 @@ from __future__ import annotations
 import pytest
 from bidsschematools import schema
 
-from preprocess import MetadataFilter, QueryPlan, RAGField, ResolvedTerms, ScanRequirement
+from preprocess import MetadataFilter, PlanAnswer, RAGField, ResolvedTerms, ScanRequirement
 from preprocess.prompt import _SYSTEM_PROMPT
 from services.results.display.chips import describe
 from services.results.display.values import Measured
@@ -33,7 +33,7 @@ def _augmented(*lines: str) -> str:
 
 
 def _compiled(scan: str, datatype: str, line: str, *filters: MetadataFilter) -> str:
-    plan = QueryPlan(natural_language_summary="demo", metadata_filters=list(filters),
+    plan = PlanAnswer(natural_language_summary="demo", metadata_filters=list(filters),
                      scan_requirements=[ScanRequirement(scan_terms=[scan])])
     resolved = [ResolvedTerms(field=RAGField("datatype"), term_to_codes={scan: [datatype]})]
     sql = pqc.compile_plan(plan, resolved, _augmented(f'  scan "{scan}": {line}')).sql
@@ -42,7 +42,7 @@ def _compiled(scan: str, datatype: str, line: str, *filters: MetadataFilter) -> 
 
 
 def _without_scan(*filters: MetadataFilter):
-    return pqc.compile_plan(QueryPlan(natural_language_summary="demo", metadata_filters=list(filters)), []).sql
+    return pqc.compile_plan(PlanAnswer(natural_language_summary="demo", metadata_filters=list(filters)), []).sql
 
 
 def _filter(key: str, operator: str, value) -> MetadataFilter:

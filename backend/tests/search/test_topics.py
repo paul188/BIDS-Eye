@@ -138,19 +138,19 @@ def test_abbreviation_searches_typed_and_written_out_forms() -> None:
 
 
 def test_scan_terms_inside_a_topic_are_removed() -> None:
-    plan = pp.QueryPlan(
+    plan = pp.PlanAnswer(
         natural_language_summary="x", topics=[SOCIAL],
         scan_requirements=[pp.ScanRequirement(scan_terms=["conflict"]),
                            pp.ScanRequirement(scan_terms=["fMRI"])],
         description_search="social conflicts",
     )
-    pp._detach_topic_terms(plan)
+    plan = pp._detach_topic_terms(plan)
     assert [r.scan_terms for r in plan.scan_requirements] == [["fMRI"]]
     assert plan.description_search is None
 
 
 def test_topic_becomes_a_filter_line_and_ranks_its_codes() -> None:
-    plan = pp.QueryPlan(natural_language_summary="x",
+    plan = pp.CheckedPlan(natural_language_summary="x",
                         topics=[SOCIAL])
     retriever = _Retriever({"social conflict": [("competition_task", 0.8)]})
     topics = pp.resolve_topics(plan, retriever, _counts({}))
@@ -263,13 +263,13 @@ def test_a_narrower_phrase_keeps_its_codes() -> None:
 
 
 def test_only_ambiguous_or_abbreviated_topics_stay_topics() -> None:
-    plan = pp.QueryPlan(
+    plan = pp.PlanAnswer(
         natural_language_summary="x",
         topics=[SOCIAL,
                 pp.Topic(phrase="emotion", typed="emo", head="emotion"),
                 pp.Topic(phrase="sign language processing", typed="sign language processing",
                          head="language", qualifiers=["sign"], not_meant=["spoken language"])],
     )
-    pp._keep_ambiguity_topics(plan)
+    plan = pp._keep_ambiguity_topics(plan)
     assert [t.phrase for t in plan.topics] == ["social conflict", "emotion"]
     assert [r.scan_terms for r in plan.scan_requirements] == [["sign language processing"]]

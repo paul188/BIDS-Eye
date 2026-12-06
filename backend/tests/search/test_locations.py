@@ -36,8 +36,8 @@ def _places(monkeypatch):
     place_index.set_places(())
 
 
-def _plan(**fields) -> pp.QueryPlan:
-    return pp.QueryPlan(natural_language_summary="demo", **fields)
+def _plan(**fields) -> pp.CheckedPlan:
+    return pp.CheckedPlan(natural_language_summary="demo", **fields)
 
 
 def test_place_names_resolve_to_the_stored_value() -> None:

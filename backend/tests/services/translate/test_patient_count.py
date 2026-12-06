@@ -20,7 +20,7 @@ from services.sources.comparisons import Above, AtLeast, AtMost, Below  # noqa: 
 import group_labels  # noqa: E402
 import sqlglot  # noqa: E402
 from preprocess import (  # noqa: E402
-    ParticipantGroup, QueryPlan, RAGField, ResolvedTerms, ScanRequirement,
+    ParticipantGroup, PlanAnswer, RAGField, ResolvedTerms, ScanRequirement,
     _build_augmented_question,
 )
 from config.settings import settings_obj  # noqa: E402
@@ -34,7 +34,7 @@ EEG = ResolvedTerms(field=RAGField.DATATYPE, term_to_codes={"EEG": ["electroence
 
 
 def _plan(minimum=40, diagnosis=("Parkinson's disease",), scans=()):
-    return QueryPlan(
+    return PlanAnswer(
         natural_language_summary="Summary.",
         groups=[ParticipantGroup(group_name="patients", diagnosis_terms=list(diagnosis),
                                  min_subjects=minimum)],
@@ -169,7 +169,7 @@ def test_the_filter_line_counts_patients_and_not_all_subjects():
 
 
 def test_a_minimum_without_a_diagnosis_is_still_the_size_of_the_dataset():
-    plan = QueryPlan(natural_language_summary="Summary.",
+    plan = PlanAnswer(natural_language_summary="Summary.",
                      groups=[ParticipantGroup(group_name="all", min_subjects=50)],
                      description_search="memory")
     augmented = _build_augmented_question(plan, [])
@@ -178,7 +178,7 @@ def test_a_minimum_without_a_diagnosis_is_still_the_size_of_the_dataset():
 
 
 def test_healthy_controls_are_not_counted_as_a_diagnosis():
-    plan = QueryPlan(
+    plan = PlanAnswer(
         natural_language_summary="Summary.",
         groups=[ParticipantGroup(group_name="hc", diagnosis_terms=["healthy controls"], min_subjects=20)])
     resolved = [ResolvedTerms(field=RAGField.DIAGNOSIS, term_to_codes={"healthy controls": ["healthy_control"]})]

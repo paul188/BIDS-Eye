@@ -15,14 +15,15 @@ from typing import List, Optional
 from criteria import HUMAN
 from describing_words import Stripped, strip_describing
 
-from .plan import QueryPlan
+from .plan import PlanAnswer
 from .related import _same_words
 
 log = logging.getLogger("preprocess")
 
 
-def drop_describing_words(plan: QueryPlan) -> None:
-    """Take describing words out of *plan* (in place)."""
+def drop_describing_words(plan: PlanAnswer) -> PlanAnswer:
+    """*plan* without its describing words."""
+    plan = plan.model_copy(deep=True)
     changed: List[str] = []
     human = False
 
@@ -85,3 +86,4 @@ def drop_describing_words(plan: QueryPlan) -> None:
         changed.append(f"species -> [{HUMAN!r}]")
     for line in changed:
         log.info("describing words: %s", line)
+    return plan

@@ -4,7 +4,7 @@ services/translate/text_to_sql.py
 Text-to-SQL service for BIDS-Eye.
 
 Pipeline:
-  1. LLM preprocessing     → structured QueryPlan (intent extraction)
+  1. LLM preprocessing     → structured plan (PlanAnswer, then CheckedPlan)
   2. RAG resolution        → canonical DB codes (diagnoses, tasks, scan types)
  3. SQL construction      → deterministic compiler for supported typed plans,
                              otherwise LLM SQL generation with examples
@@ -96,7 +96,7 @@ def _generate_sql(augmented_question: str, examples: Optional[List[dict]] = None
 def _run_local(question: str) -> TextToSQLResult:
     """
     Translation pipeline:
-      Stage 1: LLM preprocessing     → QueryPlan
+      Stage 1: LLM preprocessing     → CheckedPlan
       Stage 2: RAG resolution        → augmented question with DB codes
       Stage 3: LLM SQL generation    → SELECT statement (+ few-shot examples)
     """

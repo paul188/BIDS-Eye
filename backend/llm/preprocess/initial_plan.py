@@ -1,4 +1,4 @@
-"""The model call: a question in, a QueryPlan out (create_query_plan).
+"""The model call: a question in, the model's PlanAnswer out (create_query_plan).
 
 What the prompt carries besides the question (shorthands, stem collisions)
 comes from query_string_processing.py, which also reads the stem-collision
@@ -13,7 +13,7 @@ from llm_client import llm_generate
 
 from . import query_string_processing as _query_string
 from . import wording as _wording
-from .plan import QueryPlan
+from .plan import PlanAnswer
 from .prompt import _SYSTEM_PROMPT
 
 
@@ -24,7 +24,7 @@ def _plan_output_schema(include_kept_forms: bool = False) -> Dict[str, Any]:
     descriptions and the system prompt; docstrings are for developers.
     Provider limits on JSON Schema (Gemini drops `default`) are the adapters' job
     (backend/llm/llm_client.py)."""
-    answer = _query_string.with_kept_forms(QueryPlan) if include_kept_forms else QueryPlan
+    answer = _query_string.with_kept_forms(PlanAnswer) if include_kept_forms else PlanAnswer
     schema = _without_titles(answer.model_json_schema())
     schema.pop("description", None)
     for definition in schema.get("$defs", {}).values():
@@ -46,9 +46,9 @@ def _without_titles(node: Any) -> Any:
 def create_query_plan(
     query: str,
     stems: Optional[_query_string.StemCollisions] = None,
-) -> QueryPlan:
+) -> PlanAnswer:
     """
-    Send the user query to the model (profile initial_plan) and parse the answer into a QueryPlan.
+    Send the user query to the model (profile initial_plan) and parse the answer into a PlanAnswer.
 
     Parameters
     ----------
@@ -60,7 +60,7 @@ def create_query_plan(
 
     Returns
     -------
-    QueryPlan  (Pydantic model, all fields validated)
+    PlanAnswer  (Pydantic model, all fields validated, wording rules applied)
     """
     stems = stems or _query_string.StemCollisions()
     extra = _query_string.planner_input(_query_string.Shorthands.of(query), stems)
@@ -79,5 +79,5 @@ def create_query_plan(
                        json_schema=output_schema)
 
     raw = stems.read_answer(raw)
-    return _wording.apply(QueryPlan.model_validate_json(raw), query)
+    return _wording.apply(PlanAnswer.model_validate_json(raw), query)
 

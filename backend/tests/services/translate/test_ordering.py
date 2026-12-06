@@ -1,4 +1,4 @@
-"""The order and number of results the user asks for (QueryPlan.ordering).
+"""The order and number of results the user asks for (PlanAnswer.ordering).
 
 The compiler writes them as the base query's own ORDER BY and LIMIT; the
 rewriter and the page builder keep both.
@@ -7,16 +7,16 @@ from __future__ import annotations
 
 import pytest
 
-from preprocess import Ordering, ParticipantGroup, QueryPlan, RAGField, ResolvedTerms, SortKey
+from preprocess import Ordering, ParticipantGroup, PlanAnswer, RAGField, ResolvedTerms, SortKey
 from services.translate import participant_query_compiler as pqc
 from services.translate import sql_rewriter
 
 RESOLVED = [ResolvedTerms(field=RAGField.DIAGNOSIS, term_to_codes={"schizophrenia": ["schizophrenia"]})]
 
 
-def _plan(*diagnoses: str, **ordering) -> QueryPlan:
+def _plan(*diagnoses: str, **ordering) -> PlanAnswer:
     groups = [ParticipantGroup(group_name="g0", diagnosis_terms=list(diagnoses))] if diagnoses else []
-    return QueryPlan(natural_language_summary="demo", groups=groups,
+    return PlanAnswer(natural_language_summary="demo", groups=groups,
                      ordering=Ordering(**ordering) if ordering else None)
 
 
@@ -61,7 +61,7 @@ def test_a_limit_without_a_sort_key_keeps_the_relevance_order() -> None:
     ({}, None),
 ])
 def test_the_plan_keeps_only_an_ordering_it_can_use(ordering, expected) -> None:
-    plan = QueryPlan.model_validate({"natural_language_summary": "demo", "ordering": ordering})
+    plan = PlanAnswer.model_validate({"natural_language_summary": "demo", "ordering": ordering})
     if expected is None:
         assert plan.ordering is None and not plan.user_ordered
     else:
@@ -72,7 +72,7 @@ def test_the_plan_keeps_only_an_ordering_it_can_use(ordering, expected) -> None:
 
 def test_old_plan_keys_are_ignored() -> None:
     # Stored plans from before the ordering field load without one.
-    plan = QueryPlan.model_validate({"natural_language_summary": "demo", "result_limit": 10,
+    plan = PlanAnswer.model_validate({"natural_language_summary": "demo", "result_limit": 10,
                                      "order_by": "subject_count", "order_direction": "ASC"})
     assert plan.ordering is None
 

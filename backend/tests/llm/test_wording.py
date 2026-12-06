@@ -3,12 +3,12 @@ from __future__ import annotations
 
 import pytest
 
-from preprocess import ParticipantGroup, QueryPlan, ScanRequirement
+from preprocess import ParticipantGroup, PlanAnswer, ScanRequirement
 from preprocess import wording
 
 
-def _plan(*requirements, **fields) -> QueryPlan:
-    return QueryPlan(natural_language_summary="Summary.",
+def _plan(*requirements, **fields) -> PlanAnswer:
+    return PlanAnswer(natural_language_summary="Summary.",
                      scan_requirements=list(requirements), **fields)
 
 

@@ -1,4 +1,4 @@
-"""The plan the model returns (QueryPlan) and the plan after RAG (AugmentedQueryPlan)."""
+"""The plan the model returns (PlanAnswer), after the catalogue checks (CheckedPlan) and after RAG (AugmentedQueryPlan)."""
 from __future__ import annotations
 
 import logging
@@ -351,10 +351,10 @@ class Ordering(BaseModel):
         return None
 
 
-class QueryPlan(BaseModel):
+class PlanAnswer(BaseModel):
     """
-    Complete structured representation of a user query.
-    Passed to the RAG layer, then to the SQL generation LLM.
+    The planning model's answer: its JSON schema is the answer format.
+    The pipeline's steps return changed copies; the catalogue checks make it a CheckedPlan.
     """
 
     # ── Intent ────────────────────────────────────────────────────────────────
@@ -619,6 +619,15 @@ class QueryPlan(BaseModel):
         return self.ordering is not None and self.ordering.sort_key is not None
 
 
+class CheckedPlan(PlanAnswer):
+    """A PlanAnswer after the catalogue checks (topics.check_plan).
+
+    description_alternatives and scan_term_alternatives hold only the words
+    that are searched; the dropped ones are in dropped_alternatives.
+    """
+    dropped_alternatives: Dict[str, str] = Field(default_factory=dict)  # word → why not searched
+
+
 class ResolvedTerms(BaseModel):
     """RAG output for one field: mapping from raw user term to canonical DB codes."""
     field: RAGField
@@ -665,10 +674,10 @@ class ResolvedTopic(BaseModel):
 
 class AugmentedQueryPlan(BaseModel):
     """
-    QueryPlan + resolved canonical codes from the RAG layer.
+    CheckedPlan + resolved canonical codes from the RAG layer.
     This is what the SQL generation LLM receives.
     """
-    plan: QueryPlan
+    plan: CheckedPlan
     resolved: List[ResolvedTerms] = Field(default_factory=list)
     scored_filters: List[ScoredFilter] = Field(default_factory=list)
     topics: List[ResolvedTopic] = Field(default_factory=list)

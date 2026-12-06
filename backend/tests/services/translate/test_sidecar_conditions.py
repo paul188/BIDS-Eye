@@ -10,7 +10,7 @@ from __future__ import annotations
 import pytest
 from sqlglot import parse_one
 
-from preprocess import MetadataFilter, QueryPlan, RAGField, ResolvedTerms, ScanRequirement
+from preprocess import MetadataFilter, PlanAnswer, RAGField, ResolvedTerms, ScanRequirement
 from services import asked
 from services.schema import sidecar_fields
 from services.schema.value_types import FIELD_STRENGTH, SidecarKey
@@ -31,8 +31,8 @@ def _scan(term: str, **codes) -> list:
     return [ResolvedTerms(field=RAGField(field), term_to_codes={term: found}) for field, found in codes.items()]
 
 
-def _plan(*filters: MetadataFilter, scans=()) -> QueryPlan:
-    return QueryPlan(natural_language_summary="demo", metadata_filters=list(filters),
+def _plan(*filters: MetadataFilter, scans=()) -> PlanAnswer:
+    return PlanAnswer(natural_language_summary="demo", metadata_filters=list(filters),
                      scan_requirements=[ScanRequirement(scan_terms=[t]) for t in scans])
 
 

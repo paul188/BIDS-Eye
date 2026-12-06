@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from preprocess import MetadataFilter, ParticipantGroup, QueryPlan, ScanRequirement
+from preprocess import MetadataFilter, ParticipantGroup, PlanAnswer, ScanRequirement
 from services.translate.prompt import example_families
 from services.translate.prompt.examples import _FEW_SHOT_PATH
 
@@ -12,7 +12,7 @@ COMBINED = example_families.COMBINED
 
 
 def _families(**fields) -> list:
-    return example_families.plan_families(QueryPlan(natural_language_summary="x", **fields))
+    return example_families.plan_families(PlanAnswer(natural_language_summary="x", **fields))
 
 
 def test_an_empty_plan_asks_for_no_family() -> None:

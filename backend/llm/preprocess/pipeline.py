@@ -1,19 +1,19 @@
-"""The full pipeline: question → QueryPlan → RAG → AugmentedQueryPlan (run_pipeline)."""
+"""The full pipeline: question → PlanAnswer → CheckedPlan → RAG → AugmentedQueryPlan (run_pipeline)."""
 from __future__ import annotations
 
 import functools
 import logging
 import re
-from typing import Any, Collection, Dict, List, Tuple
+from typing import Any, Collection, Dict, List, Tuple, TypeVar
 import reference_vocabulary as _reference_vocabulary
 from services.schema.fields import FILE_FIELDS
 
 from . import catalogue as _catalogue
-from .plan import AugmentedQueryPlan, ParticipantAttribute, ParticipantGroup, QueryPlan, RAGField, ScanRequirement
+from .plan import AugmentedQueryPlan, ParticipantAttribute, ParticipantGroup, PlanAnswer, RAGField, ScanRequirement
 from .initial_plan import create_query_plan
 from .query_string_processing import StemCollisions
 from .rag import build_rag_requests
-from .topics import _count_topic_matches, _detach_topic_terms, _keep_ambiguity_topics, check_description_alternatives, check_scan_term_alternatives, resolve_topics
+from .topics import _count_topic_matches, _detach_topic_terms, _keep_ambiguity_topics, check_plan, resolve_topics
 from .augment import augment_with_rag
 from .related import rewrite_relation_words, widen_related
 from .describing import drop_describing_words
@@ -30,7 +30,19 @@ _AUTHOR_CUE_RE = re.compile(
 )
 
 
-def _names_that_are_conditions(plan: QueryPlan, question: str, retriever: Any) -> None:
+_Plan = TypeVar("_Plan", bound=PlanAnswer)
+
+
+def _logged(step: str, before: PlanAnswer, after: _Plan) -> _Plan:
+    """*after*, with the fields *step* changed logged."""
+    old, new = before.model_dump(), after.model_dump()
+    for field in new:
+        if old.get(field) != new[field]:
+            log.info("%s changed %s: %r → %r", step, field, old.get(field), new[field])
+    return after
+
+
+def _names_that_are_conditions(plan: PlanAnswer, question: str, retriever: Any) -> PlanAnswer:
     """Move a name the model took for an author to the disease or task it names.
 
     "rasmussen" alone was read as an author, and the name lookup then picked
@@ -41,7 +53,8 @@ def _names_that_are_conditions(plan: QueryPlan, question: str, retriever: Any) -
     catalogue has an author of that name.
     """
     if retriever is None or not plan.author_names or not hasattr(retriever, "known_concept"):
-        return
+        return plan
+    plan = plan.model_copy(deep=True)
     says_person = bool(_AUTHOR_CUE_RE.search(question or ""))
     kept: List[str] = []
     moved: List[Tuple[str, str, str]] = []          # (name, field, label)
@@ -66,7 +79,7 @@ def _names_that_are_conditions(plan: QueryPlan, question: str, retriever: Any) -
         moved.append((name, field, label))
         log.info("Name %r is the %s %r, not an author", name, field, label)
     if not moved:
-        return
+        return plan
     plan.author_names = kept
     readings = "; ".join(
         f"'{name}' is the {'diagnosis' if field == 'diagnosis' else 'task'} {label}, not an author"
@@ -80,22 +93,23 @@ def _names_that_are_conditions(plan: QueryPlan, question: str, retriever: Any) -
                  for _name, field, label in moved]
         summary = "Find datasets with " + " and ".join(parts) + "."
     plan.natural_language_summary = f"{summary} ({readings}.)".strip()
+    return plan
 
 
 # Fields that limit or shape the search no further than the species does.
 _NOT_A_SEARCH = frozenset({"natural_language_summary", "species", "request_wishes", "group_operator"})
 
 
-def _searches_only_species(plan: QueryPlan) -> bool:
+def _searches_only_species(plan: PlanAnswer) -> bool:
     """True when *plan* limits the species and nothing else."""
     if not plan.species:
         return False
-    empty = QueryPlan(natural_language_summary="").model_dump()
+    empty = PlanAnswer(natural_language_summary="").model_dump()
     return all(value == empty.get(name) for name, value in plan.model_dump().items()
                if name not in _NOT_A_SEARCH)
 
 
-def _plan(query: str, stems: StemCollisions) -> QueryPlan:
+def _plan(query: str, stems: StemCollisions) -> PlanAnswer:
     """The planner's plan for *query*; without its describing words when the plan limits only the species.
 
     For "datasets about the spinal cord in humans" the planner kept
@@ -109,7 +123,7 @@ def _plan(query: str, stems: StemCollisions) -> QueryPlan:
         return plan
     again = StemCollisions(stems.counts)
     second = create_query_plan(shorter, again)
-    if _searches_only_species(second) or second.model_dump() == QueryPlan(
+    if _searches_only_species(second) or second.model_dump() == PlanAnswer(
             natural_language_summary=second.natural_language_summary).model_dump():
         log.info("Plan limited only the species; %r names nothing more", shorter)
         return plan
@@ -142,21 +156,16 @@ def run_pipeline(
     decided = stems.decide()
     # "Alzheimer's or related diseases": the relation words are no search
     # words; the named terms are widened to their relatives after the lookup.
-    widen = rewrite_relation_words(plan)
+    plan, widen = rewrite_relation_words(plan)
     # "spine in humans", "MRI in vivo": species or true of every dataset, no search words.
-    drop_describing_words(plan)
-    _names_that_are_conditions(plan, query, retriever)
-    _keep_ambiguity_topics(plan)
-    _detach_topic_terms(plan)
-    if decided:
-        count_matches = functools.partial(_count_topic_matches, allowed_forms=decided)
-        topics = resolve_topics(plan, retriever, count_matches)
-        check_description_alternatives(plan, count_matches)
-        check_scan_term_alternatives(plan, count_matches)
-    else:
-        topics = resolve_topics(plan, retriever)
-        check_description_alternatives(plan)
-        check_scan_term_alternatives(plan)
+    plan = drop_describing_words(plan)
+    plan = _logged("Name check", plan, _names_that_are_conditions(plan, query, retriever))
+    plan = _logged("Topic check", plan, _keep_ambiguity_topics(plan))
+    plan = _logged("Topic terms", plan, _detach_topic_terms(plan))
+    count_matches = (functools.partial(_count_topic_matches, allowed_forms=decided)
+                     if decided else _count_topic_matches)
+    topics = resolve_topics(plan, retriever, count_matches)
+    checked = _logged("Alternatives check", plan, check_plan(plan, count_matches))
 
     def finished(augmented: AugmentedQueryPlan) -> AugmentedQueryPlan:
         augmented.allowed_forms = decided
@@ -165,9 +174,9 @@ def run_pipeline(
 
     if retriever is None:
         return finished(augment_with_rag(
-            plan, {}, available_columns=available_columns, topics=topics))
+            checked, {}, available_columns=available_columns, topics=topics))
 
-    rag_requests = build_rag_requests(plan)
+    rag_requests = build_rag_requests(checked)
     rag_results: Dict[str, Dict[str, List[str]]] = {}
     # {field: {code: best_score}} — captured when the retriever exposes the
     # *_scored methods; drives relevance ranking downstream.
@@ -290,7 +299,7 @@ def run_pipeline(
                 unresolved[req.field.value] = missed
 
     return finished(augment_with_rag(
-        plan, rag_results, unresolved_terms=unresolved,
+        checked, rag_results, unresolved_terms=unresolved,
         db_miss_terms=db_miss_terms, scores=rag_scores,
         available_columns=available_columns, topics=topics,
     ))

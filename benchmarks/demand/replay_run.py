@@ -78,7 +78,7 @@ def main() -> None:
         def recorded_plan(query, *a, **k):
             if query not in recording:
                 raise LookupError("not recorded: no plan for this question")
-            return preprocess.QueryPlan.model_validate(recording[query]["plan"])
+            return preprocess.PlanAnswer.model_validate(recording[query]["plan"])
 
         def recorded_forms(stems):
             if not stems.counts:

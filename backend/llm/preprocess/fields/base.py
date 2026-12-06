@@ -13,7 +13,7 @@ from abc import ABC, abstractmethod
 from typing import ClassVar, Collection, Dict, Iterable, List, Optional
 
 from .. import catalogue
-from ..plan import QueryPlan, RAGField, ResolvedTerms
+from ..plan import PlanAnswer, RAGField, ResolvedTerms
 
 
 def present(terms: Iterable[str]) -> List[str]:
@@ -56,10 +56,10 @@ class SearchField(ABC):
     rag_field: ClassVar[Optional[RAGField]] = None
 
     @abstractmethod
-    def asked(self, plan: QueryPlan) -> List[str]:
+    def asked(self, plan: PlanAnswer) -> List[str]:
         """The plan's terms that datasets must match."""
 
-    def excluded(self, plan: QueryPlan) -> List[str]:
+    def excluded(self, plan: PlanAnswer) -> List[str]:
         """The plan's terms that datasets must not match."""
         return []
 
@@ -76,7 +76,7 @@ class SearchField(ABC):
         """SQL for datasets that do not match *term*; None leaves it out."""
         return None
 
-    def has_terms(self, plan: QueryPlan) -> bool:
+    def has_terms(self, plan: PlanAnswer) -> bool:
         return bool(present(self.asked(plan)) or present(self.excluded(plan)))
 
     def stored(self, resolved: List[ResolvedTerms]) -> Dict[str, List[str]]:
@@ -88,7 +88,7 @@ class SearchField(ABC):
                     stored.setdefault(term, []).extend(values)
         return stored
 
-    def asked_lines(self, plan: QueryPlan, resolved: List[ResolvedTerms],
+    def asked_lines(self, plan: PlanAnswer, resolved: List[ResolvedTerms],
                     unresolved: List[str], available_columns: Collection[str]) -> List[str]:
         """One line per asked term. A term the retriever resolved or missed
         counts as asked even when the plan's own list lacks it."""
@@ -103,7 +103,7 @@ class SearchField(ABC):
                 lines.append(f'  {self.label} "{quoted(term)}": {condition}')
         return lines
 
-    def excluded_lines(self, plan: QueryPlan, resolved: List[ResolvedTerms],
+    def excluded_lines(self, plan: PlanAnswer, resolved: List[ResolvedTerms],
                        unresolved: List[str], available_columns: Collection[str]) -> List[str]:
         """One line per excluded term."""
         stored = self.stored(resolved)
@@ -114,13 +114,13 @@ class SearchField(ABC):
                 lines.append(f'  not {self.label} "{quoted(term)}": {condition}')
         return lines
 
-    def lines(self, plan: QueryPlan, resolved: List[ResolvedTerms],
+    def lines(self, plan: PlanAnswer, resolved: List[ResolvedTerms],
               unresolved: List[str], available_columns: Collection[str]) -> List[str]:
         """The filter lines: excluded terms first, then the asked ones."""
         return (self.excluded_lines(plan, resolved, unresolved, available_columns)
                 + self.asked_lines(plan, resolved, unresolved, available_columns))
 
-    def unresolved_left(self, plan: QueryPlan, unresolved: List[str]) -> List[str]:
+    def unresolved_left(self, plan: PlanAnswer, unresolved: List[str]) -> List[str]:
         """The unresolved terms this field writes no line for: the
         VOCABULARY MISS block searches them."""
         return []

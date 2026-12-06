@@ -2,7 +2,7 @@
 
 The language model lists, per scan term that names a task, paradigm or
 stimulus, the words dataset descriptions use for it or for a specific kind of
-it (QueryPlan.scan_term_alternatives). preprocess/ checks them against the
+it (PlanAnswer.scan_term_alternatives). preprocess/ checks them against the
 catalogue and searches them next to the term's own text search, as 'also':
 a dataset that has only them ranks after those with the user's words.
 """
@@ -18,8 +18,8 @@ from preprocess import RAGField, ResolvedTerms, ScanRequirement, TermAlternative
 from services.fulltext import text_search, word_frequencies  # noqa: E402
 
 
-def _plan(terms, alternatives) -> pp.QueryPlan:
-    return pp.QueryPlan(natural_language_summary="Summary.",
+def _plan(terms, alternatives) -> pp.CheckedPlan:
+    return pp.CheckedPlan(natural_language_summary="Summary.",
                         scan_requirements=[ScanRequirement(scan_terms=terms)],
                         scan_term_alternatives=[TermAlternatives(term=t, alternatives=a)
                                                 for t, a in alternatives.items()])
@@ -39,25 +39,25 @@ def test_alternatives_are_checked_against_the_catalogue() -> None:
         "ERP": ["oddball", "P300", "ERPs", "event-related potential", "brain", "N2pc"],
         "not a scan term": ["anything"],
     })
-    dropped = pp.check_scan_term_alternatives(plan, _counts({"brain": 900, "N2pc": 0}))
-    assert [(e.term, e.alternatives) for e in plan.scan_term_alternatives] == [
+    checked = pp.check_plan(plan, _counts({"brain": 900, "N2pc": 0}))
+    assert [(e.term, e.alternatives) for e in checked.scan_term_alternatives] == [
         # The listed written-out form (backend/vocabulary/shorthands.yaml) first, then the model's.
         ("ERP", ["event-related potential", "oddball", "P300"])]
-    assert dropped == {"ERP: brain": "too common (900 datasets)", "ERP: N2pc": "no dataset uses it"}
+    assert checked.dropped_alternatives == {"ERP: brain": "too common (900 datasets)", "ERP: N2pc": "no dataset uses it"}
 
 
 def test_a_shorthand_gets_its_listed_forms_without_the_model() -> None:
     # The model listed nothing for "CEST"; shorthands.yaml says what it stands for.
     plan = _plan(["CEST"], {})
-    pp.check_scan_term_alternatives(plan, _counts({}))
-    assert [(e.term, e.alternatives) for e in plan.scan_term_alternatives] == [
+    checked = pp.check_plan(plan, _counts({}))
+    assert [(e.term, e.alternatives) for e in checked.scan_term_alternatives] == [
         ("CEST", ["chemical exchange saturation transfer"])]
 
 
 def test_a_listed_form_is_never_too_common() -> None:
     plan = _plan(["ERP"], {"ERP": ["oddball"]})
-    pp.check_scan_term_alternatives(plan, _counts({"event-related potential": 400, "oddball": 400}))
-    assert plan.scan_term_alternatives[0].alternatives == ["event-related potential"]
+    checked = pp.check_plan(plan, _counts({"event-related potential": 400, "oddball": 400}))
+    assert checked.scan_term_alternatives[0].alternatives == ["event-related potential"]
 
 
 def test_a_plain_word_gets_its_listed_other_words_without_the_model() -> None:
@@ -65,27 +65,26 @@ def test_a_plain_word_gets_its_listed_other_words_without_the_model() -> None:
     # fmri" got "spinal cord" and 15 (live, 2026-12-03). value_mappings.yaml
     # lists them (other_words), so every wording searches them.
     for term in ("spine", "Spine"):
-        plan = _plan([term], {})
-        pp.check_scan_term_alternatives(plan, _counts({}))
-        assert [(e.term, e.alternatives) for e in plan.scan_term_alternatives] == [
+        checked = pp.check_plan(_plan([term], {}), _counts({}))
+        assert [(e.term, e.alternatives) for e in checked.scan_term_alternatives] == [
             (term, ["spinal cord", "cervical cord", "spinal fMRI", "vertebrae", "vertebra"])]
 
 
 def test_the_models_other_words_for_a_listed_word_come_after_the_listed_ones() -> None:
     plan = _plan(["spinal cord"], {"spinal cord": ["spinal cord fMRI", "spine"]})
-    dropped = pp.check_scan_term_alternatives(plan, _counts({"spine": 400, "spinal cord fMRI": 400}))
-    assert plan.scan_term_alternatives[0].alternatives == ["spine", "cervical cord", "spinal fMRI"]
+    checked = pp.check_plan(plan, _counts({"spine": 400, "spinal cord fMRI": 400}))
+    assert checked.scan_term_alternatives[0].alternatives == ["spine", "cervical cord", "spinal fMRI"]
     # A plain word is no shorthand: what the model adds is checked, not dropped as a guess.
-    assert dropped == {"spinal cord: spinal cord fMRI": "too common (400 datasets)"}
+    assert checked.dropped_alternatives == {"spinal cord: spinal cord fMRI": "too common (400 datasets)"}
 
 
 def test_what_the_model_proposes_for_an_unexplained_shorthand_is_dropped() -> None:
     # No listing knows "XQZ": the model's words for it are guesses, as
     # "Arterial Perfusion Tagging" was for "APT" (2026-11-23).
     plan = _plan(["XQZ"], {"XQZ": ["cross quantile zoning", "quantile maps"]})
-    dropped = pp.check_scan_term_alternatives(plan, _counts({}))
-    assert plan.scan_term_alternatives == []
-    assert set(dropped.values()) == {"no listing says what the shorthand stands for"}
+    checked = pp.check_plan(plan, _counts({}))
+    assert checked.scan_term_alternatives == []
+    assert set(checked.dropped_alternatives.values()) == {"no listing says what the shorthand stands for"}
 
 
 def test_a_resolved_task_term_searches_its_alternatives_too() -> None:

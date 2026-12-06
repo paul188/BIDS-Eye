@@ -467,7 +467,7 @@ def test_structured_output_schema_includes_conditional_kept_forms(monkeypatch) -
     pp.create_query_plan("Find datasets on memory")
     base_schema = schemas[-1]
     assert "kept_forms" not in base_schema["properties"]
-    assert "QueryPlan JSON schema" not in prompts[-1]
+    assert "PlanAnswer JSON schema" not in prompts[-1]
     # `default` keywords stay: the Gemini adapter drops them (tests/llm/test_llm_adapters.py).
 
     _model(monkeypatch, {**PLAN, "kept_forms": [
