@@ -1,5 +1,5 @@
 """
-services/results/display/result_page.py
+search_pipeline/present/result_page.py
 ---------------------------------------
 The API's answer for one page of a search.
 """
@@ -7,7 +7,8 @@ from __future__ import annotations
 
 from typing import List, Optional, Sequence
 
-from routers.schemas import DatasetSchema, QueryFilterSchema, QueryResponse, TextToSQLResult
+from contracts.results import DatasetSchema, QueryFilterSchema, QueryResponse
+from contracts.translation import TextToSQLResult
 
 
 def found_message(total: int) -> str:

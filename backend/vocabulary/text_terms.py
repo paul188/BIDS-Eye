@@ -45,7 +45,10 @@ import re
 from functools import lru_cache
 from typing import Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
+from sqlglot import exp
 from text_fold import fold
+
+from services.sources import grammar  # backend/ is on the path wherever the vocabulary runs
 
 log = logging.getLogger(__name__)
 
@@ -194,19 +197,44 @@ def parse_alternatives(argument: str) -> List[Term]:
     return terms
 
 
-def format_text_match(alternatives: Iterable[str], mode: str = MODE_ALL) -> Optional[str]:
-    """Write a text_match() placeholder, or None if nothing searchable is left."""
+def text_match_arguments(alternatives: Iterable[str], mode: str = MODE_ALL) -> Optional[List[str]]:
+    """The arguments of a text_match() placeholder (the alternatives, the
+    mode unless it is the default), or None if nothing searchable is left."""
     if mode not in MODES:
         raise ValueError(f"unknown text_match mode: {mode!r}")
     terms = parse_alternatives(" | ".join(a for a in alternatives if a))
     if not terms:
         return None
     argument = " | ".join(_canonical(term) for term in terms)
-    return f"text_match('{argument}')" if mode == MODE_ALL else f"text_match('{argument}', '{mode}')"
+    return [argument] if mode == MODE_ALL else [argument, mode]
+
+
+def format_text_match(alternatives: Iterable[str], mode: str = MODE_ALL) -> Optional[str]:
+    """Write a text_match() placeholder, or None if nothing searchable is left."""
+    arguments = text_match_arguments(alternatives, mode)
+    if arguments is None:
+        return None
+    return "text_match(" + ", ".join(f"'{a}'" for a in arguments) + ")"
+
+
+def text_match_condition(alternatives: Iterable[str], mode: str = MODE_ALL) -> Optional[exp.Expr]:
+    """The text_match() placeholder as a tree (services/sources/grammar.py), or None."""
+    return grammar.text_match(text_match_arguments(alternatives, mode))
+
+
+def task_text_condition(terms: Iterable[str]) -> Optional[exp.Expr]:
+    """format_task_text_match as a tree."""
+    return text_match_condition(task_text_phrases(terms), MODE_SHORT)
 
 
 def format_task_text_match(terms: Iterable[str]) -> Optional[str]:
-    """Text search that backs up the structured filter of a resolved task term.
+    """Text search that backs up the structured filter of a resolved task term
+    (task_text_phrases)."""
+    return format_text_match(task_text_phrases(terms), MODE_SHORT)
+
+
+def task_text_phrases(terms: Iterable[str]) -> List[str]:
+    """The phrases of the text search behind a resolved task term (mode 'short').
 
     Task codes are incomplete: many datasets carry a task label the vocabulary
     does not map. A dataset whose name or description names the paradigm
@@ -233,7 +261,7 @@ def format_task_text_match(terms: Iterable[str]) -> Optional[str]:
         if phrase not in seen:
             seen.add(phrase)
             cleaned.append(phrase)
-    return format_text_match(cleaned, MODE_SHORT)
+    return cleaned
 
 
 # ── Diagnosis alternatives ────────────────────────────────────────────────────

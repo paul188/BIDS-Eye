@@ -1,6 +1,6 @@
 """
-services/results/rerank.py
---------------------------
+search_pipeline/rerank/rerank.py
+--------------------------------
 LLM re-ranking of the first result candidates.
 
 The SQL search finds candidates; this step reads them. For a new question the
@@ -68,6 +68,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from config.settings import settings_obj
+from contracts.rerank import RerankOrder
 from services.database_stats.database_stats import database_stats
 from services.schema.tables import datasets as _datasets
 from services.sources import dataset_text, file_metadata, papers, participants
@@ -330,6 +331,17 @@ def order_from_scores(candidate_ids: Sequence[str], scores: Dict[str, int],
     return RerankResult(ordered_ids=ordered, demoted_ids=demoted,
                         scores={cid: scores[cid] for cid in judged},
                         unsure_rejected=[cid for cid in demoted if cid in unsure_set])
+
+
+def page_order(result: RerankResult) -> RerankOrder:
+    """What every page applies of *result*: the uncertain rows judged 0 are
+    left out with RERANK_HIDE_UNSURE, else only demoted."""
+    if not (Switch.RERANK_HIDE_UNSURE.is_on() and result.unsure_rejected):
+        return RerankOrder(ordered=result.ordered_ids, demoted=result.demoted_ids)
+    hidden = set(result.unsure_rejected)
+    return RerankOrder(ordered=result.ordered_ids,
+                       demoted=[cid for cid in result.demoted_ids if cid not in hidden],
+                       hidden=result.unsure_rejected)
 
 
 # ── The step ──────────────────────────────────────────────────────────────────

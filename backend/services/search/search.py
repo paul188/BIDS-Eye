@@ -17,11 +17,12 @@ from __future__ import annotations
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from routers.schemas import QueryResponse, TextToSQLResult
+from contracts.results import QueryResponse
+from contracts.translation import TextToSQLResult
 from single_flight import SingleFlight
 from services.database_stats.database_stats import database_stats
 from services.stores import query_log, saved_sql
-from services.results.display import chips, result_page
+from search_pipeline.present import chips, result_page
 from services.search import search_runner
 from services.stores.open_searches import OpenSearch, open_search_store
 from services.translate import optional_columns
@@ -96,7 +97,7 @@ async def answer_question(session: AsyncSession, question: str) -> QueryResponse
         session, query_id, cached, question, page, page_size
     )
     # run_page may have repaired or relaxed the SQL and re-ranked the results.
-    reranked = len(cached.rerank_ordered) + len(cached.rerank_demoted)
+    reranked = cached.rerank.judged if cached.rerank else 0
     translation = translation.model_copy(
         update={
             "sql": cached.base_sql,

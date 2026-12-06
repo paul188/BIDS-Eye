@@ -7,6 +7,7 @@ from preprocess import service_layer_imports
 
 from services.database_stats.database_stats import ValueCounts
 from services.database_stats.database_stats import database_stats
+from services.schema.fields import CatalogueField
 
 
 class _Retriever:
@@ -55,9 +56,9 @@ def test_the_pipeline_reports_a_cached_miss_as_db_miss(monkeypatch) -> None:
 
     plan = p.PlanAnswer(natural_language_summary="a task",
                        scan_requirements=[])
-    monkeypatch.setattr(p.pipeline, "create_query_plan", lambda question, stems=None: plan)
+    monkeypatch.setattr(p.pipeline, "plan_with_kept_forms", lambda question, stems=None: (plan, []))
     monkeypatch.setattr(p.pipeline, "build_rag_requests",
-                        lambda plan, *args, **kwargs: [p.RAGRequest(field=p.RAGField.TASK,
+                        lambda plan, *args, **kwargs: [p.RAGRequest(field=CatalogueField.TASK,
                                                                     terms=["odd task"])])
     augmented = p.run_pipeline("odd task", retriever=Retriever()).augmented_question
     assert "DB MISS" in augmented and "never_recorded_task" in augmented

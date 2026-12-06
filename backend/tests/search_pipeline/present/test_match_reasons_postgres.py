@@ -1,6 +1,6 @@
 """Match reasons and README marks against a real Postgres.
 
-The SQL of services/results/display/match_reasons.py is built from the generated
+The SQL of search_pipeline/present/match_reasons.py is built from the generated
 query's own conditions; only a database shows that it runs and that each
 branch holds where it should. Skipped unless BIDSEYE_TEST_PG_DSN names a
 scratch database (tests/postgres.py says how to start one); works in a schema
@@ -15,9 +15,10 @@ import uuid
 from criteria import age_condition, species_condition
 from routers.schemas import DatasetSchema, ParticipantSummarySchema
 from services.fulltext import text_search
-from services.results.display import highlights, match_reasons, readme_snippets
+from search_pipeline.present import highlights, match_reasons, readme_snippets
 
 from tests.postgres import fresh_schema, needs_postgres, run_statements
+from tests.filter_helpers import sql_of  # noqa: E402
 
 # What a card says for a text match (backend/vocabulary/text_sources.py):
 # a search of the short fields (:AB), and of the whole text.
@@ -132,7 +133,7 @@ async def _page(session, ids, condition):
 
 def test_infant_search_explains_each_match():
     async def check(session, ids):
-        _, page = await _page(session, ids, age_condition(["infants"]))
+        _, page = await _page(session, ids, sql_of(age_condition(["infants"])))
         assert set(page) == {"ages", "range", "words"}
         assert page["ages"].match_reasons == ["Age: 3 of 5 participants aged 4–23 months"]
         assert page["range"].match_reasons == ["Age: dataset age range 0.5–2 years"]
@@ -153,7 +154,7 @@ def test_diagnosis_and_species_venues():
         assert page["parkinson"].match_reasons == [
             f"Diagnosis: coded for 2 of 3 participants; {NAMED_IN_TEXT}"]
         assert page["pd_readme"].match_reasons == [f"Diagnosis: {NAMED_IN_TEXT}"]
-        _, page = await _page(session, ids, species_condition(["mouse"]))
+        _, page = await _page(session, ids, sql_of(species_condition(["mouse"])))
         assert set(page) == {"mice"}
         assert page["mice"].match_reasons == [f"Species: {NAMED_IN_SHORT_FIELDS}"]
     asyncio.run(_run(check))
@@ -161,7 +162,7 @@ def test_diagnosis_and_species_venues():
 
 def test_readme_excerpt_marks_the_age_group_words():
     async def check(session, ids):
-        sql, page = await _page(session, ids, age_condition(["infants"]))
+        sql, page = await _page(session, ids, sql_of(age_condition(["infants"])))
         datasets = list(page.values())
         await readme_snippets.attach_snippets(
             session, datasets, highlights.highlight_terms(sql),
@@ -178,7 +179,7 @@ def test_uncertain_tier_query_still_runs_with_reasons():
     from services.uncertain import tier as uncertain_tier
 
     async def check(session, ids):
-        sql = _query(age_condition(["infants"]))
+        sql = _query(sql_of(age_condition(["infants"])))
         tiered = uncertain_tier.apply(sql, papers=False, hoist_terms=False)
         rows = (await session.execute(text(tiered))).mappings().all()
         assert {r["id"] for r in rows} >= {ids["ages"], ids["range"], ids["words"]}

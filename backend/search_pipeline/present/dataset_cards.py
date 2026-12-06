@@ -1,5 +1,5 @@
 """
-services/results/display/dataset_cards.py
+search_pipeline/present/dataset_cards.py
 -----------------------------------------
 The datasets of one result page as the cards show them: the catalogue fields
 of the generated query's rows, plus what is read with queries of their own
@@ -19,7 +19,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from routers.schemas import DatasetSchema, LinkedPaperSchema, ParticipantSummarySchema
+from contracts.results import DatasetSchema, LinkedPaperSchema, ParticipantSummarySchema
 from services.indexing import dataset_description
 from services.schema.tables import datasets as _datasets, papers as _papers, participants as _participants
 from sqlglot import exp

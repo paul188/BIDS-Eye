@@ -9,6 +9,8 @@
   file_metadata.py     its files and their sidecar values
   derivatives.py       the pipeline outputs it ships
   sites.py             where it was recorded, matched to places
+  grammar.py           AND / OR / NOT, comparisons and text_match() as trees,
+                       shared with the vocabulary and the filter lines
   papers.py            the papers it names, their text and the checked relation
 
 Each module writes SQL conditions on one dataset row (the query's alias) and

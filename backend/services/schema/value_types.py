@@ -7,7 +7,7 @@ Facts only, with no imports from the database or the SQL side, so RAG/ and
 LLM_preprocessor/ can use them too (like coded_fields.py).
 
 Reading a value out of a condition: services/asked.py. Wording it for a
-chip: services/results/display/values.py.
+chip: search_pipeline/present/values.py.
 
 The comparisons are those that make sense for the values, not only those
 the generated SQL has used so far: an age is never compared with LIKE, but

@@ -28,7 +28,7 @@ from typing import List, Optional
 log = logging.getLogger(__name__)
 
 from config.settings import settings_obj  # noqa: E402
-from routers.schemas import ScoredFilter, TextToSQLResult  # noqa: E402
+from contracts.translation import TextToSQLResult  # noqa: E402
 from llm_client import llm_generate, profile_available, LLMAllFailedError  # noqa: E402
 from services.translate.sql_rewriter import FALLBACK_SQL as _FALLBACK_SQL  # noqa: E402
 from services.translate.sql_rewriter import extract_sql as _extract_sql  # noqa: E402
@@ -140,10 +140,10 @@ def _run_local(question: str) -> TextToSQLResult:
     # query and RAG resolved each group; asking another model to reconstruct
     # their AND/OR semantics as SQL adds variance without adding information.
     # Unsupported plans still use the established SQL-generation path below.
-    resolved_codes = _examples.extract_resolved_codes(augmented_question)
+    resolved_codes = _examples.extract_resolved_codes(augmented_plan.filters)
     plan = augmented_plan.plan
-    compiled = _compile_plan(plan, getattr(augmented_plan, "resolved", None) or [],
-                             augmented_question)
+    compiled = _compile_plan(plan, getattr(augmented_plan, "resolved", None) or {},
+                             augmented_plan.filters)
     raw_sql = compiled.sql
     if raw_sql:
         log.info("SQL path: compiled (%d participant groups, no SQL generation)",
@@ -168,12 +168,12 @@ def _run_local(question: str) -> TextToSQLResult:
     # handles projection normalization, scan-filter cleanup, and text search.
     rewritten = _rewrite_generated_sql(
         raw_sql,
-        augmented_question,
+        augmented_plan.filters,
         # Allowed forms decided for this question (backend/vocabulary/stem_collisions.py); {} mostly.
         getattr(augmented_plan, "allowed_forms", None) or None,
     )
 
-    # Relevance ranking is applied later by services.translate.sql_rewriter.build_page_sql
+    # Relevance ranking is applied later by services.results.page_sql.build_page_sql
     # so the cached base SELECT can be reused across pages without rebaking the
     # order clause. We still decide *whether* to rank: skip for explicit top-N
     # / user-ordered queries so we don't override the order the user asked for.
@@ -188,10 +188,7 @@ def _run_local(question: str) -> TextToSQLResult:
         return keyword_fallback(
             question, ((explanation or "").rstrip()
                        + " No search condition could be taken from the question.").strip())
-    scored_filters = [
-        ScoredFilter(field=f.field, code=f.code, score=f.score)
-        for f in augmented_plan.scored_filters
-    ]
+    scored_filters = list(augmented_plan.scored_filters)
 
     return TextToSQLResult(
         sql=rewritten.sql,
@@ -242,7 +239,7 @@ def keyword_fallback(question: str, explanation: str) -> TextToSQLResult:
     the bounded sample as before.
     """
     from services.fulltext import tsquery
-    from services.fulltext.ranking import RankQuery
+    from contracts.rank_query import RankQuery
     from services.fulltext.text_search import stemmed_match
     from services.translate.sql_rewriter import DEFAULT_DATASET_PROJECTION
 

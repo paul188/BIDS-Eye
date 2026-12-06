@@ -1,4 +1,4 @@
-"""Why a result matched: the venues of each chip (services/results/display/match_reasons.py)."""
+"""Why a result matched: the venues of each chip (search_pipeline/present/match_reasons.py)."""
 
 from __future__ import annotations
 
@@ -17,7 +17,8 @@ from services.evidence.confirmed import (ConfirmedByDefaultEvidence, ConfirmedEv
 from services.evidence.base import Source
 from services.evidence import branches
 from services.fulltext.tsquery import short_fields_only
-from services.results.display import match_reasons as mr
+from search_pipeline.present import match_reasons as mr
+from tests.filter_helpers import sql_of  # noqa: E402
 
 # What a card says for a text match (backend/vocabulary/text_sources.py):
 # a search of the short fields (:AB), and of the whole text.
@@ -61,7 +62,7 @@ def _kinds(plan) -> list:
 # ── Reading the venues ────────────────────────────────────────────────────────
 
 def test_infant_age_group_has_four_venues():
-    plans = _plans(age_condition(["infants"]))
+    plans = _plans(sql_of(age_condition(["infants"])))
     age = plans["Age"]
     assert _kinds(age) == [Source.PARTICIPANTS, Source.FIELD, Source.FIELD, Source.SHORT_FIELDS]
     participants = age.branches[0]
@@ -77,7 +78,7 @@ def test_a_species_asked_for_is_explained_next_to_an_age_group(order):
     # "human infants": the species condition the search asked for is its
     # own chip (a human label, or no label and the default); the age
     # group's guard, the same SQL in parentheses with the ages, is not.
-    conditions = [species_condition(["human"]), age_condition(["infants"])]
+    conditions = [sql_of(species_condition(["human"])), sql_of(age_condition(["infants"]))]
     if order == "age first":
         conditions.reverse()
     plans = mr.plan(_sql(*conditions))[1]
@@ -98,7 +99,7 @@ def test_diagnosis_reads_the_participant_list_and_the_text():
 
 def test_task_reads_files_and_text_species_reads_label_and_text():
     assert _kinds(_plans(TASK)["Task"]) == [Source.FILES, Source.SHORT_FIELDS]
-    assert _kinds(_plans(species_condition(["mouse"]))["Species"]) == [Source.FIELD, Source.SHORT_FIELDS]
+    assert _kinds(_plans(sql_of(species_condition(["mouse"])))["Species"]) == [Source.FIELD, Source.SHORT_FIELDS]
 
 
 def test_single_venue_negated_and_having_chips_are_not_explained():
@@ -262,7 +263,7 @@ def test_unreadable_sql_has_no_plan():
 
 
 def test_built_query_is_valid_sql_with_counts_and_ages():
-    alias, plans = mr.plan(_sql(age_condition(["infants"], has_species_column=False), DIAGNOSIS))
+    alias, plans = mr.plan(_sql(sql_of(age_condition(["infants"], has_species_column=False)), DIAGNOSIS))
     sql = mr.build_sql(alias, plans)
     tree = sqlglot.parse_one(sql.replace(":ids", "'{}'"), read="postgres")
     names = {e.alias_or_name for e in tree.expressions}
@@ -288,12 +289,12 @@ def test_age_span(low, high, expected):
 
 def _age_plans():
     # Without the species guard, so the chips are age (0), diagnosis (1), species (2).
-    return mr.plan(_sql(age_condition(["infants"], has_species_column=False), DIAGNOSIS,
-                        species_condition(["mouse"])))[1]
+    return mr.plan(_sql(sql_of(age_condition(["infants"], has_species_column=False)), DIAGNOSIS,
+                        sql_of(species_condition(["mouse"]))))[1]
 
 
 def test_reason_for_the_species_default():
-    plans = mr.plan(_sql(species_condition(["human"])))[1]
+    plans = mr.plan(_sql(sql_of(species_condition(["human"]))))[1]
     assert [p.field for p in plans] == ["Species"]
     assert _kinds(plans[0]) == [Source.FIELD, Source.ASSUMED]
     assert mr.reasons_for(plans, {"h0_0": True, "f_species": "Human"}, None) == [
@@ -409,7 +410,7 @@ def test_attach_sets_reasons_from_one_query():
     first, second = _dataset(total=40), _dataset()
     rows = [{"dataset_id": first.id, "h0_0": True, "n0_0": 12, "lo0_0": 0.33, "hi0_0": 1.92}]
     session = _Session(rows)
-    asyncio.run(mr.attach_match_reasons(session, [first, second], _sql(age_condition(["infants"]))))
+    asyncio.run(mr.attach_match_reasons(session, [first, second], _sql(sql_of(age_condition(["infants"])))))
     assert len(session.calls) == 1
     assert session.calls[0][1] == {"ids": [first.id, second.id]}
     assert first.match_reasons == ["Age: 12 of 40 participants aged 4–23 months"]
@@ -436,7 +437,8 @@ def test_a_failing_query_leaves_the_page_without_reasons():
 def test_reason_for_an_excluded_diagnosis_that_holds_by_default():
     from criteria import without_diagnosis
 
-    plans = mr.plan(_sql(without_diagnosis(DIAGNOSIS)))[1]
+    import sqlglot
+    plans = mr.plan(_sql(sql_of(without_diagnosis(sqlglot.parse_one(DIAGNOSIS, read="postgres")))))[1]
     assert len(plans) == 1 and plans[0].field.startswith("No ")
     assert _kinds(plans[0]) == [Source.ASSUMED_ABSENT]
     sql = mr.build_sql("d", plans)

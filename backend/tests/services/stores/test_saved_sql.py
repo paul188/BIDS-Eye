@@ -12,6 +12,7 @@ _ROOT = _BACKEND.parent
 # Imported by the translation, but they only define the shape of rows and
 # responses (see saved_sql._VERSION_FILES).
 _NOT_TRANSLATION = {*(_BACKEND / "database" / "tables").glob("*.py"), _BACKEND / "routers" / "schemas.py",
+                    *(_BACKEND / "contracts").glob("*.py"),
                     _BACKEND / "exceptions" / "domain.py",
                     _BACKEND / "security" / "settings.py"}  # sign-in, via config/settings.py
 
@@ -220,7 +221,7 @@ def test_a_stored_payload_that_is_not_a_translation_translates_anew(monkeypatch,
 
 
 def test_a_translation_reads_back_as_it_was_written():
-    from services.fulltext.ranking import RankQuery
+    from contracts.rank_query import RankQuery
 
     written = store.SavedSql(
         sql="SELECT 1", params={"n": 3}, apply_relevance=True,

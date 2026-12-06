@@ -10,8 +10,7 @@ has already produced a draft query:
   - stripping hallucinated scan filters,
   - expanding broad vocabulary keys ('neurodevelopmental') into their codes,
   - injecting VOCABULARY MISS fallback predicates,
-  - expanding text_match() placeholders into full-text predicates,
-  - wrapping relevance scoring, text ranking and pagination.
+  - expanding text_match() placeholders into full-text predicates.
 
 The LLM-facing prompt generation stays in ``services.translate.text_to_sql`` so the
 translation stack has a clean separation between "generate SQL" and "rewrite
@@ -35,17 +34,15 @@ except ImportError:  # pragma: no cover - keep the service usable when the dep i
 
 from services.translate.concept_keys import expand_concept_keys as _expand_concept_keys  # noqa: E402
 from services.translate.participant_query_compiler import derivatives_condition as _derivatives_condition  # noqa: E402
-from services.translate.participant_query_compiler import top_level_and as _top_level_and  # noqa: E402
+from preprocess.filters import FilterKind, Filters  # noqa: E402
 from text_terms import parse_alternatives as _parse_alternatives  # noqa: E402
-from sql_text import sql_string  # noqa: E402
 import cohort_count as _cohort_count  # noqa: E402
 from participant_codes import handedness_code as _handedness_code, sex_code as _sex_code  # noqa: E402
 
-from services.fulltext import ranking, text_search as _text_search  # noqa: E402
-from services.fulltext.ranking import other_words_only_expression as _other_words_only  # noqa: E402
-from services.results import rankers as _rankers  # noqa: E402
+from contracts.rank_query import RankQuery  # noqa: E402
+from services.fulltext import text_search as _text_search  # noqa: E402
 from services.uncertain import tier as _uncertain_tier  # noqa: E402
-from services.schema.fields import CONCEPT_FIELDS, FILE_FIELDS, CatalogueField  # noqa: E402
+from services.schema.fields import FILE_FIELDS  # noqa: E402
 from services.schema.tables import (  # noqa: E402
     dataset_facets as _dataset_facets, datasets as _datasets, derivatives as _derivatives, objects as _objects,
     participants as _participants, sidecar_values as _sidecar_values,
@@ -54,7 +51,6 @@ from services.database_stats.database_stats import database_stats as _database_s
 from services import sql_tree  # noqa: E402
 from services import asked  # noqa: E402
 from services.sources import dataset_columns, file_metadata, participants, query as source_query  # noqa: E402
-from services.sources import rows as dataset_rows  # noqa: E402
 from services.translate import value_check as _value_check  # noqa: E402
 
 log = logging.getLogger(__name__)
@@ -81,47 +77,27 @@ _BAD_OUTER_FILTER = re.compile(
     r"(?:AND\s+)?o\d*\.(task|datatype|suffix)\s*=\s*'[^']*'",
     re.IGNORECASE,
 )
-_VOCAB_MISS_HINT_RE = re.compile(
-    r"For free-text search use:\s*(.+?)(?=\s*\])",
-    re.IGNORECASE | re.DOTALL,
-)
-# A topic filter line of the augmented question (preprocess/topics.py, _topic_condition).
-_TOPIC_LINE_RE = re.compile(r'^\s*topic "[^"\n]*": (?P<condition>.+)$', re.MULTILINE)
-# The description search with its other words (preprocess/, 'dataset text:').
-_DESCRIPTION_LINE_RE = re.compile(r"^\s*dataset text: (?P<condition>\(.+\))\s*$", re.MULTILINE)
-# Any 'dataset text:' line; a formula ("memory AND NOT sleep") has several parts.
-_ANY_DESCRIPTION_LINE_RE = re.compile(r"^\s*dataset text: (?P<condition>.+?)\s*$", re.MULTILINE)
-
-
-def _top_level_and_parts(condition: str) -> list:
-    """*condition* split on the ANDs outside parentheses and quotes."""
-    parts, depth, quoted, start = [], 0, False, 0
-    i = 0
-    while i < len(condition):
-        char = condition[i]
-        if char == "'":
-            quoted = not quoted
-        elif not quoted and char == "(":
-            depth += 1
-        elif not quoted and char == ")":
-            depth -= 1
-        elif not quoted and depth == 0:
-            joiner = re.match(r"\s+AND\s+", condition[i:], re.IGNORECASE)
-            if joiner:
-                parts.append(condition[start:i].strip())
-                i += joiner.end()
-                start = i
-                continue
-        i += 1
-    parts.append(condition[start:].strip())
-    return [p for p in parts if p]
 
 
 _TEXT_MATCH_CALL_RE = re.compile(
     r"\btext_match\s*\(\s*'([^']*)'\s*(?:,\s*'[^']*'\s*)?\)",
     re.IGNORECASE,
 )
-_CODE_RE = re.compile(r"^[A-Za-z0-9_]+$")
+
+
+def _search_key(call: Any) -> Optional[tuple]:
+    """What a text_match() call searches, in any order: its alternatives sorted.
+    None when its first argument is no string."""
+    argument = call.expressions[0] if call.expressions else None
+    if not (isinstance(argument, exp.Literal) and argument.is_string):
+        return None
+    return tuple(sorted(str(term) for term in _parse_alternatives(argument.this)))
+
+
+def _search_keys(sql: str) -> Optional[set]:
+    """The searches of the text_match() calls in *sql*; None when sqlglot cannot read it."""
+    tree = sql_tree.parse(sql)
+    return None if tree is None else {_search_key(call) for call in sql_tree.text_match_calls(tree)}
 # A JSON text value that PostgreSQL can cast to a number (no backslashes, so
 # the pattern survives sqlglot and standard_conforming_strings unchanged).
 _NUMBER_PATTERN = r"^[[:space:]]*[-+]?([0-9]+[.]?[0-9]*|[.][0-9]+)([eE][-+]?[0-9]+)?[[:space:]]*$"
@@ -179,10 +155,7 @@ _PARTICIPANTS_COUNT_SUBQUERY_RE = re.compile(
 )
 
 
-# The filter line of "at least N participants who are X" (backend/llm/preprocess/).
-_PATIENTS_LINE_RE = re.compile(
-    r"^  participants \([^)\n]*\): ((?:participants|patients)_with\('[a-z0-9_,.; ]+'\) >= \d+)\s*$",
-    re.MULTILINE)
+# The condition of a "participants" filter line (backend/llm/preprocess/): a count placeholder.
 
 _SQL_END_MARKER_RE = re.compile(r"\[/SQL\]|\[SQL\]|```", re.IGNORECASE)
 
@@ -212,9 +185,9 @@ class RewriteResult:
     params: dict[str, Any]
     # What ranks the result by its text (services/fulltext/text_search.rank_expression);
     # None without text terms.
-    rank_query: Optional[ranking.RankQuery] = None
+    rank_query: Optional[RankQuery] = None
     # The query before the uncertain tier wraps it: its WHERE conditions are
-    # the filter chips (services/results/display/chips.py). Equals sql without the tier.
+    # the filter chips (search_pipeline/present/chips.py). Equals sql without the tier.
     filter_sql: Optional[str] = None
     # The same query without its free-text-only conditions, for the case that
     # the full query finds nothing (services/search/search_runner.py); None when there is no
@@ -222,12 +195,6 @@ class RewriteResult:
     relaxed_sql: Optional[str] = None
     # Values the catalogue check corrected or dropped (services/translate/value_check.py).
     value_fixes: list[str] = _field(default_factory=list)
-
-
-def _matched_code_row(table: str, column: str) -> str:
-    """SQL: the result row's dataset has a row in *table* whose *column* is the matched code."""
-    code = exp.column(column, table="mt").eq(exp.column("code", table="mc"))
-    return source_query.sql(dataset_rows.has_row(table, code, row="mt", alias="base"))
 
 
 class SqlRewriteService:
@@ -279,7 +246,7 @@ class SqlRewriteService:
             return sql if had_marker else sql.split("\n\n")[0].strip()
         return _FALLBACK_SQL
 
-    def rewrite_generated_sql(self, raw_sql: str, augmented_question: str,
+    def rewrite_generated_sql(self, raw_sql: str, filters: Optional[Filters] = None,
                               allowed_forms: Optional[Mapping[str, Sequence[str]]] = None,
                               ) -> RewriteResult:
         """Normalize raw LLM output into executable SQL plus bind parameters.
@@ -287,6 +254,9 @@ class SqlRewriteService:
         The method intentionally returns a structured result instead of mutating
         the caller's state. That keeps the translation pipeline easy to cache and
         makes the rewrite behavior testable in isolation.
+
+        *filters*: the filter lines preprocessing wrote (preprocess/filters.py);
+        the conditions the model left out are put back from them.
 
         *allowed_forms*: the forms decided for words of this question
         (backend/vocabulary/stem_collisions.py); text search then requires them
@@ -311,14 +281,15 @@ class SqlRewriteService:
         sql = self._guard_json_number_casts(sql)
         sql = self._standard_sex_codes(sql)
         sql = self._handedness_codes(sql)
-        sql = self._drop_invented_text_filters(sql, augmented_question)
-        sql = self._inject_vocab_miss(sql, augmented_question)
-        sql = self._inject_topics(sql, augmented_question)
-        sql = self._restore_description_alternatives(sql, augmented_question)
-        sql = self._restore_description_formula(sql, augmented_question)
+        filters = filters or Filters()
+        sql = self._drop_invented_text_filters(sql, filters)
+        sql = self._inject_vocab_miss(sql, filters)
+        sql = self._inject_topics(sql, filters)
+        sql = self._restore_description_alternatives(sql, filters)
+        sql = self._restore_description_formula(sql, filters)
         # "At least N participants who are X": participants_with(...) >= N becomes a
         # count of the participants known to meet the criteria (backend/vocabulary/cohort_count.py).
-        sql = self._inject_patient_counts(sql, augmented_question)
+        sql = self._inject_patient_counts(sql, filters)
         sql = _cohort_count.expand(sql)
         tiered = _uncertain_tier.enabled()
         relaxed_sql = None
@@ -383,78 +354,6 @@ class SqlRewriteService:
         """Wrap a cached base query in a COUNT(*) query for pagination metadata."""
         base = self._use_precomputed(self._normalize_sql(base_sql))
         return f"SELECT COUNT(*) FROM (\n{base}\n) AS count_result"
-
-    def build_page_sql(
-        self,
-        base_sql: str,
-        scored_filters: list,
-        apply_relevance: bool,
-        limit: int,
-        offset: int,
-        rank_query: Optional[ranking.RankQuery] = None,
-        rerank_ordered: Optional[Sequence[str]] = None,
-        rerank_demoted: Optional[Sequence[str]] = None,
-        ranker: _rankers.Ranker = _rankers.DEFAULT_RANKER,
-        rerank_hidden: Optional[Sequence[str]] = None,
-    ) -> tuple[str, dict[str, Any]]:
-        """Wrap a cached base query for one page of results.
-
-        The order of the page is *ranker*'s (services/results/rankers.py);
-        this method only tells it what the rows carry.
-
-        Relevance ordering is layered on only when requested so the cached base
-        query can be reused across pages without rebaking the sort order.
-
-        *rerank_ordered* / *rerank_demoted* are dataset ids from the LLM
-        re-ranker (services/results/rerank.py): the first come first in that order,
-        the second last, everything else keeps the relevance order between.
-        *rerank_hidden* are left out (rerank.py, RERANK_HIDE_UNSURE).
-        Their parameters are added after the last sqlglot pass, which would
-        otherwise re-render them.
-        """
-        ordered = (
-            self._inject_relevance_cte(base_sql, scored_filters, rank_query, ranker)
-            if apply_relevance else base_sql
-        )
-        ranked = ordered != base_sql
-        ordered = self._use_precomputed(self._normalize_sql(ordered))
-        params: dict[str, Any] = {"_limit": limit, "_offset": offset}
-        judged = bool(rerank_ordered or rerank_demoted)
-        if judged:
-            params["_rr_top"] = [str(i) for i in (rerank_ordered or [])]
-            params["_rr_low"] = [str(i) for i in (rerank_demoted or [])]
-        hide = ""
-        if rerank_hidden:
-            params["_rr_hide"] = [str(i) for i in rerank_hidden]
-            hide = "WHERE NOT page_result.id = ANY(CAST(:_rr_hide AS uuid[]))\n"
-        # Confirmed results first, then the uncertain tier (services/uncertain/tier.py).
-        tiered = _uncertain_tier.LEVEL_COLUMN in base_sql
-        if not (tiered or judged or ranked) and _has_top_level_order(base_sql):
-            # An order the user asked for ("the largest first") is kept:
-            # sorting the page again would undo the request. Rows that tie in
-            # it are told apart by id, so pages cannot repeat or skip one.
-            ordered = _order_ties_by_id(ordered)
-            order_clause = ""
-        else:
-            # Postgres does not promise to keep a subquery's order, and
-            # LIMIT/OFFSET over an unordered or tied result can repeat or skip
-            # rows between pages. So the page orders itself.
-            order_clause = _rankers.order_by(ranker, _rankers.ResultColumns(
-                row="page_result",
-                has_evidence=tiered,
-                evidence_columns=tuple(_uncertain_tier.kind_level_columns(base_sql).items()),
-                has_corroboration=f" AS {_uncertain_tier.CORROBORATION_COLUMN}" in base_sql,
-                has_judgment=judged,
-                has_other_words=ranked and _other_words_only("ft", rank_query) is not None,
-                has_scores=ranked,
-                has_subjects=tiered or judged or ranked or "subject_count" in base_sql,
-            )) + "\n"
-        sql = (
-            f"SELECT * FROM (\n{ordered}\n) AS page_result\n"
-            f"{hide}{order_clause}"
-            "LIMIT :_limit OFFSET :_offset"
-        )
-        return sql, params
 
     # ── Executed SQL: precomputed per-dataset tables instead of the file table
     #
@@ -1320,7 +1219,7 @@ class SqlRewriteService:
             )
         return sql
 
-    def _inject_patient_counts(self, sql: str, augmented_question: str) -> str:
+    def _inject_patient_counts(self, sql: str, filters: Filters) -> str:
         """Put the participant count of the filter lines into the query, whatever the model wrote.
 
         The filter line `participants (…): participants_with('<spec>') >= N` is
@@ -1330,8 +1229,8 @@ class SqlRewriteService:
         placeholder is ANDed in. A changed prompt would shift the SQL of unrelated questions;
         this does not.
         """
-        wanted = list(dict.fromkeys(
-            m.group(1) for m in _PATIENTS_LINE_RE.finditer(augmented_question or "")))
+        wanted = {line.sql(): line.condition for line in filters.of(FilterKind.PARTICIPANT_COUNT)
+                  if _cohort_count.is_placeholder(line.condition)}
         if not wanted or parse_one is None or exp is None:
             return sql
         try:
@@ -1354,8 +1253,8 @@ class SqlRewriteService:
         except SqlglotError as exc:
             log.warning("Could not remove the model's patient count: %s", exc)
         present = {" ".join(m.group(0).lower().split()) for m in _cohort_count.PLACEHOLDER_RE.finditer(sql)}
-        for condition in wanted:
-            if " ".join(condition.lower().split()) not in present:
+        for written, condition in wanted.items():
+            if " ".join(written.lower().split()) not in present:
                 sql = self._and_into_where(sql, condition)
         return sql
 
@@ -1611,11 +1510,11 @@ class SqlRewriteService:
         except SqlglotError:
             return None
 
-    def _drop_invented_text_filters(self, sql: str, augmented_question: str) -> str:
+    def _drop_invented_text_filters(self, sql: str, filters: Filters) -> str:
         """Remove text conditions the SQL model added on its own.
 
         Preprocessing decides which words are searched: every text_match() it
-        wants is in the augmented question. The SQL model adds more for words
+        wants is in a condition of the filters. The SQL model adds more for words
         that describe the request ("standard manner", "30 trials per task"),
         or repeats as text what it already filtered by a table ("mriqc &
         derivatives" next to the bids_derivatives lookup); such a condition
@@ -1628,10 +1527,8 @@ class SqlRewriteService:
         if parse_one is None or exp is None or "text_match" not in sql.lower():
             return sql
 
-        def key(argument: str) -> tuple:
-            return tuple(sorted(str(term) for term in _parse_alternatives(argument)))
-
-        allowed = {key(m.group(1)) for m in _TEXT_MATCH_CALL_RE.finditer(augmented_question)}
+        allowed = {_search_key(call) for condition in filters.conditions()
+                   for call in sql_tree.text_match_calls(condition)}
         try:
             parsed = parse_one(sql, read="postgres")
             where = parsed.args.get("where") if isinstance(parsed, exp.Select) else None
@@ -1651,11 +1548,8 @@ class SqlRewriteService:
                 return isinstance(node, exp.Anonymous) and node.name.lower() == "text_match"
 
             def invented(node) -> bool:
-                calls = [c for c in node.find_all(exp.Anonymous) if c.name.lower() == "text_match"]
-                arguments = [c.expressions[0].this for c in calls
-                             if c.expressions and isinstance(c.expressions[0], exp.Literal)]
-                return bool(calls) and len(arguments) == len(calls) and all(
-                    key(a) not in allowed for a in arguments)
+                keys = [_search_key(call) for call in sql_tree.text_match_calls(node)]
+                return bool(keys) and None not in keys and all(k not in allowed for k in keys)
 
             conjuncts = parts(where.this)
             kept = [c for c in conjuncts if not (text_only(c) and invented(c))]
@@ -1692,11 +1586,11 @@ class SqlRewriteService:
         log.info("Counted participants from participants.tsv and subject folders in HAVING")
         return sql[:having.start()] + tail
 
-    def _inject_vocab_miss(self, sql: str, augmented_question: str) -> str:
+    def _inject_vocab_miss(self, sql: str, filters: Filters) -> str:
         """Add the free-text filter for unresolved vocabulary terms if the model left it out.
 
-        The [VOCABULARY MISS] block of the augmented question carries one
-        text_match() placeholder per unresolved term. A placeholder the model
+        The vocabulary-miss note of the filters carries one text_match()
+        placeholder per unresolved term. A placeholder the model
         already copied (same search terms) is not added twice.
 
         A term that only names a preprocessing pipeline ("MRIQC derivatives")
@@ -1708,58 +1602,47 @@ class SqlRewriteService:
         cleaned, _ = self._strip_outer_scan_filters_fallback(sql)
         # One search per term; a term with other words is "(text_match(...) OR ...)",
         # and its first call holds the term itself.
-        hinted: list[str] = []
-        for hint in _VOCAB_MISS_HINT_RE.finditer(augmented_question):
-            hinted.extend(part for part in _top_level_and(hint.group(1)) if _TEXT_MATCH_CALL_RE.search(part))
-        if not hinted:
+        miss = filters.vocabulary_miss
+        hinted = [(search, calls[0]) for search in (miss.searches() if miss else [])
+                  if (calls := sql_tree.text_match_calls(search)) and _search_key(calls[0])]
+        present = _search_keys(cleaned)
+        if not hinted or present is None:
             return cleaned
 
-        def key(call: str) -> tuple:
-            argument = _TEXT_MATCH_CALL_RE.match(call).group(1)  # type: ignore[union-attr]
-            return tuple(sorted(str(term) for term in _parse_alternatives(argument)))
-
-        def first_call(search: str) -> str:
-            return _TEXT_MATCH_CALL_RE.search(search).group(0)  # type: ignore[union-attr]
-
-        def looked_up(search: str) -> bool:
-            condition = _derivatives_condition(_TEXT_MATCH_CALL_RE.match(first_call(search)).group(1))  # type: ignore[union-attr]
+        def looked_up(first: Any) -> bool:
+            condition = _derivatives_condition(first.expressions[0].this)
             return condition is not None and _derivatives.name in cleaned
 
-        present = {key(m.group(0)) for m in _TEXT_MATCH_CALL_RE.finditer(cleaned)}
-        missing = [search for search in dict.fromkeys(hinted)
-                   if key(first_call(search)) not in present and not looked_up(search)]
+        missing = [search for search, first in hinted
+                   if _search_key(first) not in present and not looked_up(first)]
         if not missing:
             return cleaned
 
-        combined = " AND ".join(missing)
-        log.info("Injecting VOCABULARY MISS text filter: %s", combined)
+        combined = exp.and_(*missing)
+        log.info("Injecting VOCABULARY MISS text filter: %s", source_query.written(combined))
         return self._and_into_where(cleaned, combined)
 
-    def _inject_topics(self, sql: str, augmented_question: str) -> str:
+    def _inject_topics(self, sql: str, filters: Filters) -> str:
         """Add a topic's filter if the model left it out.
 
         A topic is copied when its first text_match() (the user's own phrase)
         is in the SQL. Otherwise the whole condition is ANDed in: without it
         the search would ignore the subject the question is about.
         """
-        present = {
-            tuple(sorted(str(t) for t in _parse_alternatives(m.group(1))))
-            for m in _TEXT_MATCH_CALL_RE.finditer(sql)
-        }
-        for line in _TOPIC_LINE_RE.finditer(augmented_question):
-            condition = line.group("condition").strip()
-            first = _TEXT_MATCH_CALL_RE.search(condition)
-            if first is None:
+        present = _search_keys(sql)
+        if present is None:
+            return sql
+        for line in filters.of(FilterKind.TOPIC):
+            calls = sql_tree.text_match_calls(line.condition) if line.condition is not None else []
+            key = _search_key(calls[0]) if calls else None
+            if key is None or key in present:
                 continue
-            key = tuple(sorted(str(t) for t in _parse_alternatives(first.group(1))))
-            if key in present:
-                continue
-            log.info("Injecting topic filter the model left out: %s", condition)
-            sql = self._and_into_where(sql, condition)
+            log.info("Injecting topic filter the model left out: %s", line.sql())
+            sql = self._and_into_where(sql, line.condition)
             present.add(key)
         return sql
 
-    def _restore_description_alternatives(self, sql: str, augmented_question: str) -> str:
+    def _restore_description_alternatives(self, sql: str, filters: Filters) -> str:
         """Put back the other words of a description search the model left out.
 
         The 'dataset text:' line can read
@@ -1774,18 +1657,19 @@ class SqlRewriteService:
         (deployed a069533 to 049e939) cut those results on the gold requests:
         fMRIPrep 345 → 38 datasets, recall 94% → 10%.
         """
-        line = _DESCRIPTION_LINE_RE.search(augmented_question)
-        if line is None:
+        lines = filters.of(FilterKind.DATASET_TEXT)
+        line = lines[0] if lines else None
+        if line is None or not isinstance(line.condition, exp.Paren):
             return sql
-        condition = line.group("condition").strip()
-        calls = list(_TEXT_MATCH_CALL_RE.finditer(condition))
+        calls = sql_tree.text_match_calls(line.condition)
         if len(calls) != 2:
             return sql
+        condition = line.sql()
 
         def key(match: re.Match) -> tuple:
             return tuple(sorted(str(t) for t in _parse_alternatives(match.group(1))))
 
-        own, others = key(calls[0]), key(calls[1])
+        own, others = _search_key(calls[0]), _search_key(calls[1])
         in_sql = list(_TEXT_MATCH_CALL_RE.finditer(sql))
         if any(key(m) == others for m in in_sql):
             return sql
@@ -1798,7 +1682,7 @@ class SqlRewriteService:
             return sql[:match.start()] + condition + sql[match.end():]
         return sql
 
-    def _restore_description_formula(self, sql: str, augmented_question: str) -> str:
+    def _restore_description_formula(self, sql: str, filters: Filters) -> str:
         """AND back the exclusions of a description formula the model left out.
 
         A formula line (backend/vocabulary/text_formula.py) reads, for "memory but not sleep",
@@ -1813,32 +1697,28 @@ class SqlRewriteService:
         fallback for description alternatives). An exclusion cannot replace
         a table, and putting it back only removes what the user ruled out.
         """
-        line = _ANY_DESCRIPTION_LINE_RE.search(augmented_question)
-        if line is None:
+        lines = filters.of(FilterKind.DATASET_TEXT)
+        if not lines or lines[0].condition is None:
             return sql
-        parts = [p for p in _top_level_and_parts(line.group("condition").strip())
-                 if re.match(r"NOT\s+text_match\s*\(", p, re.IGNORECASE)]
-        if not parts:
+        parts = [p for p in sql_tree.and_parts(lines[0].condition)
+                 if isinstance(p, exp.Not) and sql_tree.text_match_calls(p) == [p.this]]
+        tree = sql_tree.parse(sql)
+        if not parts or tree is None:
             return sql
 
-        def key(argument: str) -> tuple:
-            return tuple(sorted(str(t) for t in _parse_alternatives(argument)))
+        def searches(node: Any) -> set:
+            return {(_search_key(call), sql_tree.directly_negated(call)) for call in sql_tree.text_match_calls(node)}
 
-        def negated_before(text: str, position: int) -> bool:
-            return bool(re.search(r"\bNOT\s*\(?\s*$", text[:position], re.IGNORECASE))
-
-        in_sql = {(key(m.group(1)), negated_before(sql, m.start()))
-                  for m in _TEXT_MATCH_CALL_RE.finditer(sql)}
+        in_sql = searches(tree)
         for part in parts:
-            wanted = {(key(m.group(1)), negated_before(part, m.start()))
-                      for m in _TEXT_MATCH_CALL_RE.finditer(part)}
-            if not wanted or wanted <= in_sql:
+            if searches(part) <= in_sql:
                 continue
-            log.info("Injecting the exclusion of the description formula the model left out: %s", part)
+            log.info("Injecting the exclusion of the description formula the model left out: %s",
+                     source_query.written(part))
             sql = self._and_into_where(sql, part)
         return sql
 
-    def _and_into_where(self, sql: str, condition: str) -> str:
+    def _and_into_where(self, sql: str, condition: Any) -> str:
         """AND *condition* onto the outer WHERE, keeping the existing filter intact.
 
         Into every branch of a UNION / INTERSECT / EXCEPT. SQL sqlglot cannot
@@ -1853,7 +1733,7 @@ class SqlRewriteService:
             return sql
         try:
             parsed = parse_one(sql, read="postgres")
-            extra = exp.condition(condition, dialect="postgres")
+            extra = condition if isinstance(condition, exp.Expr) else exp.condition(condition, dialect="postgres")
         except SqlglotError as exc:
             log.warning("Condition not added to unparsable SQL (%s): %s", exc, condition)
             return sql
@@ -1876,124 +1756,6 @@ class SqlRewriteService:
             return sql
         return parsed.sql(dialect="postgres")
 
-    def _inject_relevance_cte(
-        self, sql: str, scored_filters: list, rank_query: Optional[ranking.RankQuery] = None,
-        ranker: _rankers.Ranker = _rankers.DEFAULT_RANKER,
-    ) -> str:
-        """Wrap the base SQL so each row gets its scores, ordered as *ranker* says.
-
-        relevance_score  sum of the RAG scores of the canonical codes the
-                         dataset really has (structured match)
-        text_rank        0..1 full-text rank of the dataset text against the
-                         question's free-text terms (services/fulltext/ranking.py)
-        other_words_only only for a search widened with other words: true
-                         for a dataset that matches those and not the
-                         user's own
-
-        The default ranker orders by the sum of the two scores, so a dataset
-        with a diagnosis row and the term in its title beats one with only
-        either, and a dataset that merely mentions the term in its README
-        comes last.
-        """
-        rows: list[str] = []
-        field_cols: dict[str, tuple[str, str]] = {}
-        for scored_filter in scored_filters or []:
-            if isinstance(scored_filter, dict):
-                field = scored_filter.get("field")
-                code = scored_filter.get("code")
-                score = scored_filter.get("score")
-            else:
-                field = getattr(scored_filter, "field", None)
-                code = getattr(scored_filter, "code", None)
-                score = getattr(scored_filter, "score", None)
-
-            if field not in CONCEPT_FIELDS or not code or score is None:
-                continue
-            if not _CODE_RE.match(str(code)):
-                continue
-
-            stored = CatalogueField(field).stored
-            field_cols[field] = (stored.table, stored.column)
-            rows.append(f"({sql_string(field)}, {sql_string(str(code))}, {float(score):.4f})")
-
-        text_rank = ranking.rank_expression("ft", rank_query)
-        use_text_rank = text_rank is not None
-        if not rows and not use_text_rank:
-            return sql
-
-        base_sql = self._normalize_sql(sql)
-        with_clause = ""
-        relevance_expr = "0"
-        if rows:
-            values_block = ",\n    ".join(rows)
-            exists_clauses = [
-                f"(mc.field = {sql_string(field)} AND {_matched_code_row(table, col)})"
-                for field, (table, col) in field_cols.items()
-            ]
-            where_expr = "\n           OR ".join(exists_clauses)
-            with_clause = (
-                "WITH matched_codes (field, code, score) AS (\n"
-                f"  VALUES\n    {values_block}\n"
-                ")\n"
-            )
-            relevance_expr = (
-                "COALESCE((\n"
-                "    SELECT SUM(mc.score) FROM matched_codes mc\n"
-                f"    WHERE {where_expr}\n"
-                "  ), 0)"
-            )
-
-        text_rank_expr = "0"
-        text_join = ""
-        other_words_column = ""
-        if use_text_rank:
-            text_rank_expr = text_rank  # type: ignore[assignment]
-            text_join = f"\n  LEFT JOIN {_datasets.name} ft ON ft.id = base.id"
-            other_words = _other_words_only("ft", rank_query)
-            if other_words is not None:
-                other_words_column = f",\n  {other_words} AS {ranking.OTHER_WORDS_COLUMN}"
-        order = _rankers.order_by(ranker, _rankers.ResultColumns(
-            row="ranked", has_other_words=bool(other_words_column), has_scores=True,
-            has_subjects=True))
-
-        # ORDER BY cannot add two output aliases in the same SELECT, hence the
-        # extra level.
-        return (
-            f"{with_clause}"
-            "SELECT * FROM (\n"
-            "  SELECT base.*,\n"
-            f"  {relevance_expr} AS relevance_score,\n"
-            f"  {text_rank_expr} AS text_rank{other_words_column}\n"
-            f"  FROM (\n{base_sql}\n) AS base{text_join}\n"
-            ") AS ranked\n"
-            f"{order}"
-        )
-
-
-def _order_ties_by_id(sql: str) -> str:
-    """*sql* with its result column ``id`` as the last ORDER BY term; unchanged
-    when it cannot be parsed or has no such column."""
-    if parse_one is None:
-        return sql
-    try:
-        tree = parse_one(sql, read="postgres")
-    except SqlglotError:
-        return sql
-    if not isinstance(tree, exp.Select) or "id" not in tree.named_selects:
-        return sql
-    return tree.order_by("id", dialect="postgres").sql(dialect="postgres")
-
-
-def _has_top_level_order(sql: str) -> bool:
-    """True when the outermost SELECT has its own ORDER BY."""
-    if parse_one is not None:
-        try:
-            return parse_one(sql, read="postgres").args.get("order") is not None
-        except SqlglotError:
-            pass
-    # Without a parse: an ORDER BY after the last closing parenthesis.
-    return re.search(r"\bORDER\s+BY\b", sql[sql.rfind(")") + 1:], re.IGNORECASE) is not None
-
 
 sql_rewrite_service = SqlRewriteService()
 
@@ -2002,10 +1764,10 @@ def extract_sql(raw: str) -> str:
     return sql_rewrite_service.extract_sql(raw)
 
 
-def rewrite_generated_sql(raw_sql: str, augmented_question: str,
+def rewrite_generated_sql(raw_sql: str, filters: Optional[Filters] = None,
                           allowed_forms: Optional[Mapping[str, Sequence[str]]] = None,
                           ) -> RewriteResult:
-    return sql_rewrite_service.rewrite_generated_sql(raw_sql, augmented_question, allowed_forms)
+    return sql_rewrite_service.rewrite_generated_sql(raw_sql, filters, allowed_forms)
 
 
 def finish_corrected_sql(raw: str, failed_sql: str) -> str:
@@ -2016,20 +1778,11 @@ def build_count_sql(base_sql: str) -> str:
     return sql_rewrite_service.build_count_sql(base_sql)
 
 
-def build_page_sql(
-    base_sql: str,
-    scored_filters: list,
-    apply_relevance: bool,
-    limit: int,
-    offset: int,
-    rank_query: Optional[ranking.RankQuery] = None,
-    rerank_ordered: Optional[Sequence[str]] = None,
-    rerank_demoted: Optional[Sequence[str]] = None,
-    ranker: _rankers.Ranker = _rankers.DEFAULT_RANKER,
-    rerank_hidden: Optional[Sequence[str]] = None,
-) -> tuple[str, dict[str, Any]]:
-    return sql_rewrite_service.build_page_sql(
-        base_sql, scored_filters, apply_relevance, limit, offset, rank_query=rank_query,
-        rerank_ordered=rerank_ordered, rerank_demoted=rerank_demoted, ranker=ranker,
-        rerank_hidden=rerank_hidden,
-    )
+def normalize_sql(sql: str) -> str:
+    """*sql* as sqlglot writes it, without a trailing semicolon."""
+    return sql_rewrite_service._normalize_sql(sql)
+
+
+def executed_sql(sql: str) -> str:
+    """*sql* normalized, reading the precomputed tables where it can."""
+    return sql_rewrite_service._use_precomputed(sql_rewrite_service._normalize_sql(sql))
