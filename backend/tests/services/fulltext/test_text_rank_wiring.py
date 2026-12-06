@@ -17,7 +17,7 @@ from services.database_stats.database_stats import database_stats
 from tests.helpers import full_coverage
 from services.fulltext import word_frequencies
 from services.translate import text_to_sql
-from services.translate.sql_rewriter import build_page_sql
+from services.results.page_sql import build_page_sql
 from services.fulltext.ranking import RankQuery
 
 BASE = (

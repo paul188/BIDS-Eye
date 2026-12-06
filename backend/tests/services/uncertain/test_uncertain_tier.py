@@ -91,7 +91,7 @@ def test_negated_and_unparseable_queries_are_left_alone() -> None:
 
 
 def test_page_query_puts_the_tier_first() -> None:
-    from services.translate.sql_rewriter import build_page_sql
+    from services.results.page_sql import build_page_sql
     sql = BASE.format(where=f"{MODALITY} AND d.search_tsv @@ to_tsquery('bidseye_english', 'young & children')")
     page_sql, _ = build_page_sql(ut.apply(sql), [], True, 20, 0, rank_query=RankQuery("young | children"))
     assert "ORDER BY page_result.uncertain_level, page_result.relevance_score + page_result.text_rank DESC" in page_sql

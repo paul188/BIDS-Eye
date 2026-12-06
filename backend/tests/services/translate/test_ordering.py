@@ -10,6 +10,7 @@ import pytest
 from preprocess import Ordering, ParticipantGroup, PlanAnswer, RAGField, ResolvedTerms, SortKey
 from services.translate import participant_query_compiler as pqc
 from services.translate import sql_rewriter
+from services.results import page_sql
 
 RESOLVED = [ResolvedTerms(field=RAGField.DIAGNOSIS, term_to_codes={"schizophrenia": ["schizophrenia"]})]
 
@@ -82,6 +83,6 @@ def test_the_rewriter_and_the_page_keep_the_order_and_the_limit() -> None:
     rewritten = sql_rewriter.rewrite_generated_sql(sql, "the 3 largest schizophrenia datasets").sql
     assert "ORDER BY d.size_bytes DESC NULLS LAST" in rewritten
     assert "LIMIT 3" in rewritten
-    page, _ = sql_rewriter.build_page_sql(rewritten, [], apply_relevance=False, limit=20, offset=0)
+    page, _ = page_sql.build_page_sql(rewritten, [], apply_relevance=False, limit=20, offset=0)
     # No second ORDER BY over the page: it would undo the user's order.
     assert page.count("ORDER BY") == 1

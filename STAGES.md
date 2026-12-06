@@ -13,7 +13,7 @@ checks the order in CI.
 | resolve | `CheckedPlan` | `AugmentedQueryPlan` (`preprocess/plan.py`), `ScoredFilter` (`contracts/resolve.py`) | `llm/preprocess`: pipeline, rag, augment, related, catalogue, fields; `vocabulary/retriever.py` |
 | compile | `AugmentedQueryPlan` | `TextToSQLResult` (`contracts/translation.py`) | `services/translate`, `services/uncertain` |
 | retrieve | `TextToSQLResult` | `OpenSearch` (`services/stores/open_searches.py`) | `services/search`, `services/stores`, `services/query_guard.py` |
-| rank, rerank | `OpenSearch` | ordered rows, `RerankResult` (`services/results/rerank.py`) | `services/results/rankers.py`, `services/results/rerank.py`, `services/evidence` |
+| rank, rerank | `OpenSearch` | ordered rows, `RerankResult` (`services/results/rerank.py`) | `services/results/rankers.py`, `services/results/page_sql.py`, `services/results/rerank.py`, `services/evidence` |
 | present | rows | `QueryResponse`, `DatasetSchema` (`contracts/results.py`) | `services/results/display`, `routers` |
 
 Underneath every stage, imported by any of them: `contracts/`,
@@ -41,9 +41,6 @@ Not checked yet. The steps and their order are in `ingest/openneuro-crawler/post
 
 ## Open
 
-- `services/translate/sql_rewriter.py` imports `services/results/rankers.py`:
-  `build_page_sql` adds the ranking to the base SQL. It belongs to rank.
-- `services/stores/saved_sql.py` imports `services/search/search_runner.py` for `MIN_RESULTS`.
 - `ScoredFilter` is defined twice: `contracts/resolve.py` and `preprocess/plan.py`.
 - Rerank hands its order to the page query by setting fields of `OpenSearch`
   (`rerank_ordered`, `rerank_demoted`, `rerank_hidden`), not as a result of its own.

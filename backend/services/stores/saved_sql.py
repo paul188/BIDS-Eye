@@ -39,8 +39,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from config.settings import settings_obj
 from contracts.resolve import ScoredFilter
 from services.fulltext.ranking import RankQuery, rank_from_json
-from services.search import search_runner
-from services.stores.open_searches import OpenSearch
+from services.stores.open_searches import MIN_RESULTS, OpenSearch
 from services.switches import Switch
 from services.translate.sql_rewriter import FALLBACK_SQL
 
@@ -252,9 +251,9 @@ def worth_storing(cached: OpenSearch, total: int) -> bool:
     - an emergency fallback or a model-repaired SQL (self_corrected);
     - a relaxed re-run: it depends on how many datasets matched that day, and
       stored it would never again try the full conditions;
-    - fewer than search_runner.MIN_RESULTS results, the case the relaxed re-run is for.
+    - fewer than MIN_RESULTS results, the case the relaxed re-run is for.
     """
-    return (total >= search_runner.MIN_RESULTS
+    return (total >= MIN_RESULTS
             and cached.base_sql != FALLBACK_SQL
             and not cached.self_corrected
             and not cached.relaxed)

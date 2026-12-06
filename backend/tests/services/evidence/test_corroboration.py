@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from services.fulltext.ranking import RankQuery
 from services.results.rankers import DEFAULT_RANKER, EvidenceFirst
-from services.translate.sql_rewriter import build_page_sql
+from services.results.page_sql import build_page_sql
 from services.uncertain import tier
 
 HEAD = "SELECT d.id, d.name FROM bids_datasets AS d WHERE "

@@ -2,6 +2,7 @@
 import pytest
 
 from services.translate.sql_rewriter import SqlRewriteService
+from services.results.page_sql import build_page_sql
 
 BASE = ("SELECT d.id, d.name, COUNT(DISTINCT o.subject) AS subject_count FROM bids_datasets AS d "
         "LEFT JOIN bids_objects AS o ON o.dataset_id = d.id AND NOT o.subject IS NULL ")
@@ -55,6 +56,6 @@ def test_only_conditions_on_datatype_suffix_task_use_the_facets(svc):
 
 def test_ranking_score_reads_the_facets(svc):
     base = BASE + "WHERE " + FMRI + " GROUP BY d.id"
-    page, _ = svc.build_page_sql(base, [{"field": "task", "code": "rest", "score": 1.0}], True, 20, 0)
+    page, _ = build_page_sql(base, [{"field": "task", "code": "rest", "score": 1.0}], True, 20, 0)
     assert "bids_dataset_facets AS mt" in page and "bids_objects AS mt" not in page
     assert "FROM bids_dataset_facets" in svc.build_count_sql(base)

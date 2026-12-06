@@ -667,7 +667,7 @@ def order_clause(ordering: Any) -> str:
     A limit without a sort key is left out: the page orders by relevance,
     and a LIMIT here would cut the result before that ranking.
     The search keeps a base query's own ORDER BY and LIMIT
-    (sql_rewriter._has_top_level_order; the uncertain tier leaves it alone).
+    (page_sql._has_top_level_order; the uncertain tier leaves it alone).
     """
     key = _value(ordering, "sort_key")
     key = getattr(key, "value", key)

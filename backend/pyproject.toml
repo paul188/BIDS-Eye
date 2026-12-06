@@ -98,8 +98,3 @@ layers = [
     "services.evidence",
     "contracts",
 ]
-# Known back-edges, to be removed (STAGES.md, "Open"); no new ones.
-ignore_imports = [
-    "services.translate.sql_rewriter -> services.results.rankers",
-    "services.stores.saved_sql -> services.search.search_runner",
-]
