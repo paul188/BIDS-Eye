@@ -46,4 +46,24 @@ dangling:
   - and
   - or
   - for
-  - on
+  - 'on'
+
+# Words that say the participants are healthy. Never searched: most datasets
+# include healthy participants and few record it ("healthy controls",
+# "normal adults" is no diagnosis; llm/preprocess/rag.py is_healthy_term).
+healthy: [healthy, normal, control, controls, neurotypical, typical, typically, developing,
+  unaffected, nonclinical, non-clinical, hc, td]
+
+# Healthy words a text search still keeps when they stand among other words:
+# "typical", "developing", "control" are also part of what datasets study.
+healthy_kept_in_text: [typical, developing, control]
+
+# Words for the people next to a healthy word: "healthy controls", "normal adults".
+people: [patients, patient, participants, participant, subjects, subject, people, person,
+  persons, individuals, individual, volunteers, volunteer, adults, adult, children, child,
+  humans, human, men, women, man, woman, male, female, males, females, group, groups,
+  cohort, sample, samples, and, or]
+
+# Words the participant lines answer (sex, adult age): not searched as text
+# when the question has participant lines.
+participant_line_words: [adult, adults, male, female, males, females, men, women]
