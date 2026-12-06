@@ -4,6 +4,7 @@ from __future__ import annotations
 import logging
 import textwrap
 
+from . import service_layer_imports as _services
 
 log = logging.getLogger("preprocess")
 
@@ -473,8 +474,7 @@ _EXPLAINED_KEYS = ("Manufacturer", "ManufacturersModelName", "MagneticFieldStren
 def _sidecar_key_lines() -> str:
     """The other searchable sidecar keys (services/schema/sidecar_fields.py),
     one per line, indented like the prompt around them."""
-    from services.schema import sidecar_fields
-    return "\n  ".join(line for line in sidecar_fields.prompt_lines()
+    return "\n  ".join(line for line in _services.sidecar_fields().prompt_lines()
                         if line.split(":", 1)[0] not in _EXPLAINED_KEYS)
 
 

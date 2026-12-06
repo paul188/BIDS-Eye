@@ -28,9 +28,9 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Tuple
 
-from cohort_count import placeholder as participants_placeholder
+from cohort_count import Quantifier, placeholder as participants_placeholder
 from text_terms import MODE_ALL, MODE_SHORT, diagnosis_alternatives, diagnosis_qualifier, format_text_match
 
 from services.schema.tables import datasets as _datasets, objects as _objects
@@ -147,20 +147,12 @@ def _unsupported_field(plan: Any) -> Optional[str]:
     return None
 
 
-def _quantifier(group: Any) -> str:
-    return _value(group, "quantifier", "some") or "some"
+def _quantifier(group: Any) -> Quantifier:
+    return Quantifier(_value(group, "quantifier", None) or Quantifier.SOME)
 
 
 def _group_attributes(group: Any) -> set:
-    criteria = _value(group, "criteria", None)
-    if criteria is not None:
-        return {getattr(a, "value", a) for a in (_value(c, "attribute") for c in criteria)}
-    # A plain dict with the flat keys (tests).
-    flat = {"diagnosis": "diagnosis_terms", "sex": "sex", "handedness": "handedness"}
-    found = {a for a, key in flat.items() if not _empty(_value(group, key))}
-    if _value(group, "age_min") is not None or _value(group, "age_max") is not None:
-        found.add("age")
-    return found
+    return {getattr(c.attribute, "value", c.attribute) for c in group.criteria}
 
 
 def _unsupported_group(group: Any) -> Optional[str]:
@@ -169,33 +161,34 @@ def _unsupported_group(group: Any) -> Optional[str]:
     for attribute in sorted(attributes - _COMPILED_ATTRIBUTES):
         return f"group criterion {attribute}"
     quantifier = _quantifier(group)
-    if quantifier == "none" and attributes != {"diagnosis"}:
+    if quantifier is Quantifier.NONE and attributes != {"diagnosis"}:
         # Only a plain excluded diagnosis has a line ("not diagnosis ...").
         return "excluded group beyond a diagnosis"
-    if quantifier == "all" and "diagnosis" in attributes:
+    if quantifier is Quantifier.ALL and "diagnosis" in attributes:
         # Every participant has the diagnosis: no line says so.
         return "every participant has a diagnosis"
     return None
 
 
-def _resolved_diagnoses(resolved: Iterable[Any]) -> Dict[str, List[str]]:
+def _resolved_diagnoses(resolved: Mapping[str, Mapping[str, List[str]]]) -> Dict[str, List[str]]:
     terms: Dict[str, List[str]] = {}
-    for item in resolved or []:
-        field = _value(item, "field")
-        if getattr(field, "value", field) != "diagnosis":
-            continue
-        for term, codes in (_value(item, "term_to_codes", {}) or {}).items():
-            key = str(term).strip().casefold()
-            bucket = terms.setdefault(key, [])
-            for code in codes or []:
-                code = str(code).strip().lower()
-                if code not in bucket:
-                    bucket.append(code)
+    for term, codes in ((resolved or {}).get("diagnosis") or {}).items():
+        key = str(term).strip().casefold()
+        bucket = terms.setdefault(key, [])
+        for code in codes or []:
+            code = str(code).strip().lower()
+            if code not in bucket:
+                bucket.append(code)
     return terms
 
 
+def _diagnosis_terms(group: Any) -> List[str]:
+    from preprocess import ParticipantAttribute
+    return group.terms(ParticipantAttribute.DIAGNOSIS)
+
+
 def _group_condition(group: Any, resolved: Dict[str, List[str]]) -> Optional[str]:
-    raw_terms = [str(term).strip() for term in (_value(group, "diagnosis_terms", []) or [])]
+    raw_terms = [str(term).strip() for term in _diagnosis_terms(group)]
     if not raw_terms or any(not term for term in raw_terms):
         return None
     # "Healthy controls" is not searched and not filtered (preprocess/,
@@ -264,7 +257,7 @@ def _group_condition(group: Any, resolved: Dict[str, List[str]]) -> Optional[str
 
 
 def _typed_group(group: Any) -> Any:
-    """*group* as a ParticipantGroup: plans in tests are dicts with the flat keys."""
+    """*group* as a ParticipantGroup (a plan may come as a dict)."""
     from preprocess import ParticipantGroup
     if isinstance(group, ParticipantGroup):
         return group
@@ -590,7 +583,7 @@ def _sidecar_file_conditions(field: SidecarField, asked: List[Tuple[str, Any]]
     return [condition(_number_comparisons(field, o, n)) for o, n in bounds], ""
 
 
-def _recording_files(plan: Any, resolved_terms: Iterable[Any]) -> Optional[exp.Expr]:
+def _recording_files(plan: Any, resolved_terms: Mapping[str, Mapping[str, List[str]]]) -> Optional[exp.Expr]:
     """The files of the one recording the plan asks for (datatype, suffix or
     task codes of its terms); None when it asks for none or several."""
     required = [s for s in _value(plan, "scan_requirements", []) or [] if _value(s, "required", True) is True]
@@ -598,11 +591,11 @@ def _recording_files(plan: Any, resolved_terms: Iterable[Any]) -> Optional[exp.E
         return None
     terms = {str(t).strip().casefold() for t in _value(required[0], "scan_terms", []) or []}
     codes: Dict[str, List[str]] = {}
-    for item in resolved_terms or []:
-        column = getattr(_value(item, "field"), "value", _value(item, "field"))
+    for field, term_to_codes in (resolved_terms or {}).items():
+        column = getattr(field, "value", field)
         if column not in ("datatype", "suffix", "task"):
             continue
-        for term, found in (_value(item, "term_to_codes", {}) or {}).items():
+        for term, found in (term_to_codes or {}).items():
             if str(term).strip().casefold() in terms:
                 codes.setdefault(column, []).extend(c for c in found or [] if c not in codes.get(column, []))
     if not codes:
@@ -611,7 +604,7 @@ def _recording_files(plan: Any, resolved_terms: Iterable[Any]) -> Optional[exp.E
                      for column, found in codes.items()))
 
 
-def _sidecar_conditions(plan: Any, resolved_terms: Iterable[Any]) -> Tuple[Optional[List[str]], str]:
+def _sidecar_conditions(plan: Any, resolved_terms: Mapping[str, Mapping[str, List[str]]]) -> Tuple[Optional[List[str]], str]:
     """(conditions, reason) for the plan's sidecar values; None when declined.
 
     A setting of one kind of recording (repetition time, sampling rate) is
@@ -682,7 +675,7 @@ def order_clause(ordering: Any) -> str:
     return clause
 
 
-def compile_plan(plan: Any, resolved_terms: Iterable[Any],
+def compile_plan(plan: Any, resolved_terms: Optional[Mapping[str, Mapping[str, List[str]]]],
                  augmented_question: Optional[str] = None) -> Compiled:
     """Compile the plan into SQL, or decline with the reason.
 
@@ -690,8 +683,8 @@ def compile_plan(plan: Any, resolved_terms: Iterable[Any],
     versus OR between them, the diagnoses within one group are alternatives.
     Everything else is ANDed.
     """
-    resolved_terms = list(resolved_terms or [])  # read twice: diagnoses, recordings
-    groups = _value(plan, "groups", []) or []
+    resolved_terms = resolved_terms or {}
+    groups = [_typed_group(g) for g in _value(plan, "groups", []) or []]
     operator = _value(plan, "group_operator", "AND")
     if operator not in {"AND", "OR"}:
         return _decline("unknown group operator")
@@ -702,7 +695,7 @@ def compile_plan(plan: Any, resolved_terms: Iterable[Any],
         reason = _unsupported_group(group)
         if reason:
             return _decline(reason)
-    cohorts = [g for g in groups if _quantifier(g) != "none"]
+    cohorts = [g for g in groups if _quantifier(g) is not Quantifier.NONE]
 
     scans = _value(plan, "scan_requirements", []) or []
     for scan in scans:
@@ -724,7 +717,7 @@ def compile_plan(plan: Any, resolved_terms: Iterable[Any],
     resolved = _resolved_diagnoses(resolved_terms)
     cohort_conditions: List[str] = []
     for group in cohorts:
-        if _empty(_value(group, "diagnosis_terms")):
+        if not _diagnosis_terms(group):
             # "At least 40 participants over 50": the count; "all participants": no condition.
             count = _count(group, []) if _counts_person_criteria(group) else None
             if count:
@@ -762,7 +755,7 @@ def compile_plan(plan: Any, resolved_terms: Iterable[Any],
     return Compiled(sql=sql)
 
 
-def compile_participant_groups(plan: Any, resolved_terms: Iterable[Any],
+def compile_participant_groups(plan: Any, resolved_terms: Optional[Mapping[str, Mapping[str, List[str]]]],
                                augmented_question: Optional[str] = None) -> Optional[str]:
     """compile_plan(...).sql: the SQL, or ``None`` when the plan is declined."""
     return compile_plan(plan, resolved_terms, augmented_question).sql

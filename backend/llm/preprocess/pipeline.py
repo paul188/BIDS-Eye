@@ -6,10 +6,9 @@ import logging
 import re
 from typing import Any, Collection, Dict, List, Tuple, TypeVar
 import reference_vocabulary as _reference_vocabulary
-from services.schema.fields import FILE_FIELDS
 
-from . import catalogue as _catalogue
-from .plan import AugmentedQueryPlan, ParticipantAttribute, ParticipantGroup, PlanAnswer, RAGField, ScanRequirement
+from . import service_layer_imports as _services
+from .plan import AugmentedQueryPlan, ParticipantAttribute, ParticipantGroup, PlanAnswer, CatalogueField, RagResults, ScanRequirement
 from .initial_plan import plan_with_kept_forms
 from .query_string_processing import Answers, StemCollisions
 from .rag import build_rag_requests
@@ -174,7 +173,7 @@ def run_pipeline(
 
     if retriever is None:
         return finished(augment_with_rag(
-            checked, {}, available_columns=available_columns, topics=topics))
+            checked, available_columns=available_columns, topics=topics))
 
     rag_requests = build_rag_requests(checked)
     rag_results: Dict[str, Dict[str, List[str]]] = {}
@@ -189,7 +188,7 @@ def run_pipeline(
                 cur[code] = score
 
     for req in rag_requests:
-        if req.field == RAGField.SCAN:
+        if req.field is None:
             # Multi-field lookup: datatype + suffix + task in one pass
             if hasattr(retriever, "retrieve_scan_terms_scored"):
                 scan_scored = retriever.retrieve_scan_terms_scored(req.terms)
@@ -204,7 +203,7 @@ def run_pipeline(
             else:
                 # Fallback for retrievers that don't yet have retrieve_scan_terms
                 scan_resolved = {}
-                for field in FILE_FIELDS:
+                for field in _services.fields().FILE_FIELDS:
                     if hasattr(retriever, "retrieve_for_field_multi"):
                         tm = retriever.retrieve_for_field_multi(field, req.terms)
                     else:
@@ -254,13 +253,13 @@ def run_pipeline(
 
     # DB back-check: remove codes that no dataset has and surface them as
     # DB_MISS warnings so the SQL model omits those filters. In the API the
-    # backend's cache of coded values answers (catalogue.verify_codes).
+    # backend's cache of coded values answers (_services.verify_codes).
     db_miss_terms: Dict[str, List[str]] = {}
     for field in list(rag_results.keys()):
         term_map = rag_results[field]
         new_term_map: Dict[str, List[str]] = {}
         for term, codes in term_map.items():
-            if field == RAGField.DIAGNOSIS.value:
+            if field == CatalogueField.DIAGNOSIS.value:
                 # A diagnosis keeps the codes no participant row carries yet:
                 # they cost nothing in the IN list, and the first code names
                 # the diagnosis, so the diagnosis line searches its words in
@@ -271,7 +270,7 @@ def run_pipeline(
                 # dementia" became every dementia (2026-11-17).
                 new_term_map[term] = codes
                 continue
-            live, miss = _catalogue.verify_codes(field, codes, retriever)
+            live, miss = _services.verify_codes(field, codes, retriever)
             if miss:
                 db_miss_terms.setdefault(field, []).extend(miss)
             if live:
@@ -285,21 +284,20 @@ def run_pipeline(
     # so the SQL model does not fall back to ILIKE on canonical-code columns.
     unresolved: Dict[str, List[str]] = {}
     for req in rag_requests:
-        if req.field == RAGField.SCAN:
+        if req.field is None:
             resolved_scan: set[str] = set()
-            for sf in FILE_FIELDS:
+            for sf in _services.fields().FILE_FIELDS:
                 resolved_scan.update(rag_results.get(sf, {}).keys())
             missed = [t for t in req.terms if t not in resolved_scan]
             if missed:
-                unresolved["scan"] = missed
+                unresolved[RagResults.SCAN] = missed
         else:
             resolved_terms = set(rag_results.get(req.field.value, {}).keys())
             missed = [t for t in req.terms if t not in resolved_terms]
             if missed:
                 unresolved[req.field.value] = missed
 
-    return finished(augment_with_rag(
-        checked, rag_results, unresolved_terms=unresolved,
-        db_miss_terms=db_miss_terms, scores=rag_scores,
-        available_columns=available_columns, topics=topics,
-    ))
+    rag = RagResults(codes=rag_results, scores=rag_scores, unresolved=unresolved,
+                     db_misses=db_miss_terms)
+    return finished(augment_with_rag(checked, rag, available_columns=available_columns,
+                                     topics=topics))
