@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import dataclasses
 from dataclasses import dataclass
+from enum import Enum
 from typing import Optional, Tuple
 
 try:  # sqlglot is a backend dependency; keep the module importable without it
@@ -31,9 +32,11 @@ from services.evidence.possible import PossibleNotRecordedEvidence
 from services.evidence.probable import (ProbableCoreOfTermEvidence, ProbableEvidence, ProbablePaperOnlyEvidence,
                                         TextSearch)
 from services.schema.tables import SEARCH_VECTORS
-from services.sources import dataset_columns
+from services.sources import dataset_columns, dataset_text, query
 from services.uncertain import fields
+from services.uncertain.fields.age.patterns import age_group_words, other_age_group_words
 from services.uncertain.fields.scanner.evidence import sidecar
+from services.schema.value_types import AGE
 
 
 # ── Which conditions may be uncertain ───────────────────────────────────────
@@ -260,16 +263,80 @@ class ProbableParticipantsNotCountedEvidence(ProbableEvidence):
         return f"how many participants have {' and '.join(asked)} is not recorded"
 
 
+class AgeText(str, Enum):
+    """What the dataset's own text says about the ages a count asks for."""
+    NAMED = "named"      # it names the asked age group ("children")
+    SILENT = "silent"    # it names no age group
+    OTHER = "other"      # it names only groups outside the asked ages ("older adults")
+
+
+# Hand-set, not measured: SILENT keeps the probable default, NAMED is the
+# measured score of an age group named in the text (fields/age/evidence.py).
+# OTHER stays listed, last: a dataset can have more age groups than its
+# README names.
+AGE_TEXT_SCORES = {AgeText.NAMED: 0.53, AgeText.SILENT: 0.4, AgeText.OTHER: 0.15}
+
+
+@dataclass(frozen=True)
+class ProbableParticipantsNotCountedAgeTextEvidence(ProbableParticipantsNotCountedEvidence):
+    """ProbableParticipantsNotCountedEvidence for a count with an age, split by
+    what the dataset's own text says about ages (*said*). Only the order
+    changes: every split keeps the datasets the count kept."""
+    # The text decides which of the three holds; one group, so the score is
+    # that of the one that holds (ClauseEvidence.score_sql).
+    source: Source = dataclasses.field(default=Source.TEXT, kw_only=True)
+    said: AgeText = dataclasses.field(default=AgeText.SILENT, kw_only=True)
+    asked_words: Tuple[str, ...] = dataclasses.field(default=(), kw_only=True)
+    other_words: Tuple[str, ...] = dataclasses.field(default=(), kw_only=True)
+
+    def sql(self) -> Optional[str]:
+        named = query.sql(dataset_text.mentions(self.asked_words, alias=self.alias))
+        other = (query.sql(dataset_text.mentions(self.other_words, alias=self.alias))
+                 if self.other_words else "FALSE")
+        text = {AgeText.NAMED: named,
+                AgeText.SILENT: f"NOT ({named}) AND NOT ({other})",
+                AgeText.OTHER: f"NOT ({named}) AND ({other})"}[self.said]
+        return f"({super().sql()}) AND ({text})"
+
+    def score(self) -> float:
+        return AGE_TEXT_SCORES[self.said]
+
+    def reason(self) -> str:
+        said = {AgeText.NAMED: "; the title, description or README names the age group",
+                AgeText.SILENT: "",
+                AgeText.OTHER: "; the title, description or README names only other age groups"}[self.said]
+        return super().reason() + said
+
+
+def _not_counted(cohort: cohort_count.Cohort, alias: str) -> Tuple[ProbableEvidence, ...]:
+    """The probable evidence of a count: split by what the text says about
+    the asked ages when the count asks for one that fits an age group."""
+    plain = ProbableParticipantsNotCountedEvidence(cohort, alias=alias)
+    if cohort.low is None and cohort.high is None:
+        return (plain,)
+    low, high = AGE.clamped(cohort.low.value if cohort.low else None,
+                            cohort.high.value if cohort.high else None)
+    asked_words = tuple(age_group_words(low, high))
+    if not asked_words:
+        return (plain,)
+    other_words = tuple(other_age_group_words(low, high))
+    return tuple(ProbableParticipantsNotCountedAgeTextEvidence(
+        cohort, alias=alias, said=said, asked_words=asked_words, other_words=other_words)
+        for said in AgeText if said is not AgeText.OTHER or other_words)
+
+
 def _patient_count(node, alias: str,
                    confirming: Tuple[ConfirmedEvidence, ...] = ()) -> Optional[ClauseEvidence]:
     """"At least N participants who are X" (backend/vocabulary/cohort_count.py).
 
     Confirmed when that many participant rows meet every criterion. Uncertain
     when the rows leave too much unrecorded to rule it out. Excluded otherwise.
+    With an age asked, the dataset's own text orders the uncertain ones
+    (ProbableParticipantsNotCountedAgeTextEvidence).
     """
     cohort = cohort_count.find(node)
     if cohort is None:
         return None
-    return ClauseEvidence(kind="patient_count", sql=node.sql(dialect="postgres"), confirming=confirming, evidence=(
-        ProbableParticipantsNotCountedEvidence(cohort, alias=alias),
-    ), diagnosis_alone_open=cohort_count.diagnosis_alone_open_sql(cohort, alias) if cohort.codes else None)
+    return ClauseEvidence(kind="patient_count", sql=node.sql(dialect="postgres"), confirming=confirming,
+                          evidence=_not_counted(cohort, alias),
+                          diagnosis_alone_open=cohort_count.diagnosis_alone_open_sql(cohort, alias) if cohort.codes else None)

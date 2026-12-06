@@ -70677,6 +70677,2046 @@ participant_extra_fields:
     - IQ
     - full_iq
 
+# Words that mean different things in dataset texts (backend/vocabulary/ambiguous_words.py):
+# "bipolar" is mostly a bipolar EOG channel or montage, seldom the disorder.
+# Per sense: cues, words of a request that pick it; marks, phrases a dataset
+# text shows it with. listed_for: the codes whose term the word is, and the
+# sense they mean. Mined from the catalogue (2026-12-06), drafted by two
+# agents blind to each other and settled by a third; every mark was checked
+# not to occur in texts of the listed sense. Keep entries to domain knowledge.
+ambiguous_words:
+  ms:
+    listed_for:
+      diagnosis:multiple_sclerosis: multiple_sclerosis
+    senses:
+      multiple_sclerosis:
+        meaning: multiple sclerosis
+        cues:
+        - demyelinating
+        - diagnosed
+        - disease
+        - disorder
+        - illness
+        - lesions
+        - multiple
+        - patients
+        - relapsing
+        - remitting
+        - sclerosis
+        - syndrome
+        marks:
+        - multiple sclerosis
+        - ms patients
+        - patients with ms
+        - people with ms
+        - relapsing-remitting ms
+        - progressive ms
+        - ms lesions
+        - rrms
+      milliseconds:
+        meaning: time unit
+        cues:
+        - duration
+        - interval
+        - latency
+        - millisecond
+        - milliseconds
+        - onset
+        - soa
+        - te
+        - timing
+        - tr
+        marks:
+        - in ms
+        - ms duration
+        - ms interval
+        - ms isi
+        - ms soa
+        - ms window
+        - ms after
+        - ms post-stimulus
+      mass_spectrometry:
+        meaning: mass spectrometry assay
+        cues:
+        - assay
+        - hormone
+        - mass
+        - metabolite
+        - plasma
+        - spectrometry
+        marks:
+        - lc-ms
+        - ms/ms
+        - mass spectrometry
+  conversion:
+    listed_for:
+      diagnosis:somatoform_disorder: conversion_disorder
+    senses:
+      conversion_disorder:
+        meaning: functional neurological (conversion) disorder
+        cues:
+        - diagnosed
+        - disease
+        - disorder
+        - dissociative
+        - functional
+        - hysteria
+        - illness
+        - neurological
+        - nonepileptic
+        - paralysis
+        - patients
+        - psychogenic
+        - somatic
+        - somatoform
+        - syndrome
+        marks:
+        - conversion disorder
+        - conversion symptoms
+        - functional neurological disorder
+        - conversion hysteria
+      data_conversion:
+        meaning: converting files or formats
+        cues:
+        - bids
+        - code
+        - convert
+        - converted
+        - dicom
+        - file
+        - files
+        - format
+        - nifti
+        - script
+        marks:
+        - bids conversion
+        - dicom conversion
+        - dicom to nifti
+        - conversion to bids
+        - conversion to nifti
+        - format conversion
+        - file conversion
+        - conversion script
+        - conversion code
+  mouse:
+    listed_for:
+      diagnosis:animal_preclinical_models: laboratory_mouse
+    senses:
+      laboratory_mouse:
+        meaning: mouse as study animal, incl. disease models
+        cues:
+        - animal
+        - c57bl/6
+        - diagnosed
+        - disease
+        - disorder
+        - illness
+        - in vivo
+        - knock-in
+        - knockout
+        - mice
+        - model
+        - patients
+        - preclinical
+        - rodent
+        - rodents
+        - strain
+        - syndrome
+        - transgenic
+        marks:
+        - mouse model
+        - mouse brain
+        - mouse fmri
+        - mouse mri
+        - mouse cortex
+        - transgenic mouse
+        - mouse strain
+        - awake mouse
+      computer_mouse:
+        meaning: computer mouse used to respond
+        cues:
+        - button
+        - click
+        - computer
+        - cursor
+        - pointer
+        - rating
+        - response
+        - screen
+        - trackball
+        marks:
+        - computer mouse
+        - mouse click
+        - mouse button
+        - mouse cursor
+        - mouse pointer
+        - mouse press
+        - mouse tracking
+        - mouse-tracking
+        - using a mouse
+        - with a mouse
+  bipolar:
+    listed_for:
+      diagnosis:bipolar_disorder: bipolar_disorder
+    senses:
+      bipolar_disorder:
+        meaning: bipolar (manic-depressive) disorder
+        cues:
+        - bd
+        - depression
+        - diagnosed
+        - diagnosis
+        - disease
+        - disorder
+        - illness
+        - lithium
+        - mania
+        - manic
+        - mood
+        - patients
+        - psychiatric
+        - psychosis
+        - syndrome
+        marks:
+        - bipolar disorder
+        - bipolar disorders
+        - bipolar patients
+        - patients with bipolar
+        - bipolar i
+        - bipolar ii
+        - bipolar depression
+        - bipolar affective
+        - bipolar spectrum
+      bipolar_recording:
+        meaning: electrode, channel or reference taken pairwise (EEG, EMG, EOG, ECG, iEEG)
+        cues:
+        - channel
+        - channels
+        - derivation
+        - ecg
+        - electrode
+        - electrodes
+        - emg
+        - eog
+        - ieeg
+        - montage
+        - recording
+        - reference
+        - seeg
+        - stimulation
+        marks:
+        - bipolar montage
+        - bipolar electrode
+        - bipolar electrodes
+        - bipolar channel
+        - bipolar channels
+        - bipolar reference
+        - bipolar referencing
+        - bipolar recording
+        - bipolar recordings
+        - bipolar derivation
+        - bipolar eog
+        - eog bipolar
+        - ecg bipolar
+        - bipolar pair
+        - bipolar pairs
+        - bipolar stimulation
+  depression:
+    listed_for:
+      diagnosis:depression: depressive_disorder
+      diagnosis:major_depressive_disorder: depressive_disorder
+    senses:
+      depressive_disorder:
+        meaning: clinical depression / major depressive disorder
+        cues:
+        - antidepressant
+        - clinical
+        - diagnosed
+        - diagnosis
+        - disease
+        - disorder
+        - geriatric
+        - illness
+        - major
+        - mdd
+        - patients
+        - postnatal
+        - syndrome
+        - treatment-resistant
+        marks:
+        - major depression
+        - major depressive disorder
+        - depressive disorder
+        - depressed patients
+        - depression patients
+        - patients with depression
+        - clinical depression
+        - treatment-resistant depression
+        - postnatal depression
+      symptom_scale:
+        meaning: depression score on a self-report questionnaire
+        cues:
+        - bdi
+        - inventory
+        - phq
+        - questionnaire
+        - scale
+        - score
+        - severity
+        - symptoms
+        marks:
+        - beck depression inventory
+        - beck depression
+        - depression inventory
+        - bdi-ii
+        - depression scale
+        - phq-9
+        - ces-d
+        - depressive symptoms
+      synaptic:
+        meaning: reduced neural/synaptic response (LTD, spreading depression)
+        cues:
+        - cortical
+        - ltd
+        - plasticity
+        - spreading
+        - synaptic
+        marks:
+        - long-term depression
+        - spreading depression
+        - synaptic depression
+  anxiety:
+    listed_for:
+      diagnosis:anxiety_disorder: anxiety_disorder
+    senses:
+      anxiety_disorder:
+        meaning: diagnosed anxiety disorder (GAD, social, separation, panic)
+        cues:
+        - clinical
+        - diagnosed
+        - diagnosis
+        - disease
+        - disorder
+        - disorders
+        - gad
+        - generalized
+        - illness
+        - panic
+        - patients
+        - phobia
+        - separation
+        - social
+        - syndrome
+        marks:
+        - anxiety disorder
+        - anxiety disorders
+        - generalized anxiety disorder
+        - social anxiety disorder
+        - separation anxiety
+        - panic disorder
+        - patients with anxiety
+        - anxious patients
+      anxiety_measure:
+        meaning: anxiety level as a questionnaire score or induced state
+        cues:
+        - bai
+        - induced
+        - inventory
+        - math
+        - questionnaire
+        - scale
+        - score
+        - stai
+        - state
+        - threat
+        - trait
+        marks:
+        - state-trait anxiety
+        - trait anxiety
+        - state anxiety
+        - anxiety inventory
+        - beck anxiety
+        - stai
+        - anxiety sensitivity
+        - math anxiety
+        - anxiety scale
+  mood:
+    listed_for:
+      diagnosis:depression: mood_disorder
+      diagnosis:mood_disorders: mood_disorder
+    senses:
+      mood_disorder:
+        meaning: depressive or bipolar mood disorder
+        cues:
+        - bipolar
+        - clinical
+        - depression
+        - depressive
+        - diagnosed
+        - disease
+        - disorder
+        - disorders
+        - dmdd
+        - dysregulation
+        - illness
+        - patients
+        - syndrome
+        marks:
+        - mood disorder
+        - mood disorders
+        - mood and anxiety disorders
+        - mood dysregulation
+        - disruptive mood dysregulation
+        - mood episode
+      mood_state:
+        meaning: current emotional state
+        cues:
+        - happy
+        - induction
+        - manipulation
+        - negative
+        - panas
+        - poms
+        - positive
+        - rating
+        - ratings
+        - sad
+        - state
+        - states
+        marks:
+        - mood induction
+        - mood state
+        - mood states
+        - mood manipulation
+        - mood rating
+        - mood ratings
+        - positive mood
+        - negative mood
+        - sad mood
+        - profile of mood states
+  load:
+    listed_for:
+      diagnosis:alzheimers_disease: late_onset_alzheimers
+    senses:
+      late_onset_alzheimers:
+        meaning: late-onset Alzheimer's disease (LOAD)
+        cues:
+        - alzheimer
+        - alzheimer's
+        - alzheimers
+        - apoe
+        - dementia
+        - diagnosed
+        - disease
+        - disorder
+        - illness
+        - late-onset
+        - patients
+        - syndrome
+        marks:
+        - late-onset alzheimer's disease
+        - late-onset alzheimer
+        - late onset alzheimer
+      task_load:
+        meaning: demand level of a task
+        cues:
+        - cognitive
+        - demand
+        - difficulty
+        - memory
+        - mental
+        - n-back
+        - perceptual
+        - working
+        - workload
+        marks:
+        - memory load
+        - working memory load
+        - cognitive load
+        - perceptual load
+        - mental load
+        - high load
+        - low load
+        - load condition
+      software:
+        meaning: reading data into a program
+        cues:
+        - code
+        - file
+        - matlab
+        - package
+        - python
+        - script
+        marks:
+        - to load
+        - load the data
+        - load data
+        - load into
+      physiological_load:
+        meaning: amount of a substance given
+        cues:
+        - beverage
+        - caloric
+        - glucose
+        - nutrient
+        - sugar
+        marks:
+        - caloric load
+        - nutrient load
+        - glucose load
+  down:
+    listed_for:
+      diagnosis:down_syndrome: down_syndrome
+    senses:
+      down_syndrome:
+        meaning: trisomy 21
+        cues:
+        - chromosome
+        - diagnosed
+        - disability
+        - disease
+        - disorder
+        - genetic
+        - illness
+        - intellectual
+        - patients
+        - syndrome
+        - trisomy
+        marks:
+        - down syndrome
+        - down's syndrome
+        - trisomy 21
+        - individuals with down
+        - children with down
+      direction:
+        meaning: direction or processing step
+        cues:
+        - arrow
+        - button
+        - direction
+        - regulate
+        - regulation
+        - sampled
+        - sampling
+        - tilt
+        - top-down
+        - up
+        marks:
+        - top-down
+        - up and down
+        - up/down
+        - down arrow
+        - down button
+        - down-regulation
+        - down-regulate
+        - down-sampled
+        - head down
+        - head-down
+        - down tilt
+        - cool-down
+  character:
+    listed_for:
+      diagnosis:personality_disorder: character_disorder
+    senses:
+      character_disorder:
+        meaning: personality (character) disorder
+        cues:
+        - diagnosed
+        - disease
+        - disorder
+        - disorders
+        - illness
+        - pathology
+        - patients
+        - personality
+        - syndrome
+        marks:
+        - character disorder
+        - character disorders
+        - character pathology
+      trait:
+        meaning: temperament/character personality dimension (TCI)
+        cues:
+        - inventory
+        - tci
+        - temperament
+        - trait
+        - traits
+        marks:
+        - temperament and character
+        - character inventory
+        - character traits
+      symbol:
+        meaning: letter, written symbol or typed character
+        cues:
+        - alphabet
+        - bci
+        - chinese
+        - font
+        - keyboard
+        - letter
+        - letters
+        - speller
+        - string
+        - strings
+        - symbol
+        - typing
+        marks:
+        - character string
+        - character strings
+        - character embeddings
+        - chinese characters
+        - target character
+        - each character
+      figure:
+        meaning: person in a story, film or game
+        cues:
+        - actor
+        - avatar
+        - cartoon
+        - film
+        - movie
+        - narrative
+        - story
+        - video game
+        marks:
+        - main character
+        - fictional character
+        - cartoon character
+  ad:
+    listed_for:
+      diagnosis:alzheimers_disease: alzheimers_disease
+    senses:
+      alzheimers_disease:
+        meaning: Alzheimer's disease
+        cues:
+        - alzheimer
+        - alzheimer's
+        - alzheimers
+        - amyloid
+        - cognitive decline
+        - dementia
+        - diagnosed
+        - disease
+        - disorder
+        - illness
+        - patients
+        - syndrome
+        - tau
+        marks:
+        - alzheimer's disease (ad)
+        - ad patients
+        - patients with ad
+        - ad group
+        - ad pathology
+        - ad dementia
+        - mci and ad
+        - ad and ftd
+      axial_diffusivity:
+        meaning: DTI metric axial diffusivity
+        cues:
+        - diffusion
+        - diffusivity
+        - dti
+        - fa
+        - md
+        - rd
+        - tractography
+        - white matter
+        marks:
+        - axial diffusivity
+        - fa/ad/md/rd
+        - fa/ad
+        - ad/md
+        - fa, ad
+        - ad, md
+        - ad, rd
+      ad_libitum:
+        meaning: free access to food or water
+        cues:
+        - chow
+        - diet
+        - feeding
+        - food
+        - rodent
+        - water
+        marks:
+        - ad libitum
+        - ad lib
+      ad_tech:
+        meaning: Ad-Tech electrode manufacturer
+        cues:
+        - depth
+        - ecog
+        - electrode
+        - electrodes
+        - grid
+        - strip
+        marks:
+        - ad-tech
+      advertisement:
+        meaning: an advertisement
+        cues:
+        - advertisement
+        - advertising
+        - commercial
+        - marketing
+        marks:
+        - advertising
+        - advertisement
+  personality:
+    listed_for:
+      diagnosis:personality_disorder: personality_disorder
+    senses:
+      personality_disorder:
+        meaning: diagnosed personality disorder
+        cues:
+        - antisocial
+        - borderline
+        - clinical
+        - diagnosed
+        - disease
+        - disorder
+        - disorders
+        - illness
+        - narcissistic
+        - patients
+        - schizotypal
+        - syndrome
+        marks:
+        - personality disorder
+        - personality disorders
+        - borderline personality
+        - antisocial personality
+        - patients with borderline
+      personality_trait:
+        meaning: normal personality dimensions
+        cues:
+        - agreeableness
+        - big five
+        - extraversion
+        - inventory
+        - neo
+        - neuroticism
+        - openness
+        - questionnaire
+        - trait
+        - traits
+        marks:
+        - personality trait
+        - personality traits
+        - personality inventory
+        - personality questionnaire
+        - personality type
+        - big five
+        - neo-pi
+        - neo-ffi
+  bdi:
+    listed_for:
+      diagnosis:bipolar_disorder: bipolar_i_disorder
+    senses:
+      bipolar_i_disorder:
+        meaning: bipolar I disorder
+        cues:
+        - bd-i
+        - bipolar
+        - diagnosed
+        - disease
+        - disorder
+        - illness
+        - mania
+        - manic
+        - patients
+        - syndrome
+        - type i
+        marks:
+        - bipolar i disorder
+        - bipolar i
+        - bd-i
+      beck_depression_inventory:
+        meaning: Beck Depression Inventory questionnaire
+        cues:
+        - bdi-ii
+        - beck
+        - depression
+        - inventory
+        - questionnaire
+        - score
+        - self-report
+        marks:
+        - beck depression inventory
+        - beck depression
+        - bdi-ii
+        - bdi-ia
+        - bdi score
+  gambling:
+    listed_for:
+      diagnosis:gambling_disorder: gambling_disorder
+    senses:
+      gambling_disorder:
+        meaning: problem or pathological gambling
+        cues:
+        - addiction
+        - compulsive
+        - diagnosed
+        - disease
+        - disorder
+        - gamblers
+        - illness
+        - pathological
+        - patients
+        - problem
+        - syndrome
+        marks:
+        - gambling disorder
+        - problem gambling
+        - pathological gambling
+        - problem gamblers
+        - gambling addiction
+        - disordered gambling
+      gambling_task:
+        meaning: gambling paradigm for risk/reward
+        cues:
+        - bandit
+        - choice
+        - decision
+        - game
+        - iowa
+        - loss
+        - monetary
+        - paradigm
+        - reward
+        - risk
+        - task
+        marks:
+        - gambling task
+        - iowa gambling
+        - gambling game
+        - gambling paradigm
+        - monetary gambling
+  morning:
+    listed_for:
+      diagnosis:early_chronotype: morning_chronotype
+    senses:
+      morning_chronotype:
+        meaning: early (morning) chronotype
+        cues:
+        - chronotype
+        - circadian
+        - diagnosed
+        - disease
+        - disorder
+        - early
+        - eveningness
+        - illness
+        - lark
+        - larks
+        - morningness
+        - patients
+        - preference
+        - syndrome
+        marks:
+        - morning type
+        - morning types
+        - morning-type
+        - morning chronotype
+        - morning person
+        - morningness-eveningness
+      time_of_day:
+        meaning: session or measurement time
+        cues:
+        - afternoon
+        - breakfast
+        - day
+        - evening
+        - fasting
+        - scan
+        - session
+        - time
+        marks:
+        - in the morning
+        - each morning
+        - morning session
+        - morning sessions
+        - morning scan
+        - morning hours
+        - morning and evening
+  doc:
+    listed_for:
+      diagnosis:disorders_of_consciousness: disorders_of_consciousness
+    senses:
+      disorders_of_consciousness:
+        meaning: disorders of consciousness (coma, vegetative, minimally conscious state)
+        cues:
+        - brain injury
+        - coma
+        - conscious
+        - consciousness
+        - diagnosed
+        - disease
+        - disorder
+        - illness
+        - minimally
+        - patients
+        - syndrome
+        - tbi
+        - unresponsive
+        - vegetative
+        - wakefulness
+        marks:
+        - disorder of consciousness
+        - disorders of consciousness
+        - doc patients
+        - patients with doc
+        - chronic doc
+        - unresponsive wakefulness
+      documentation:
+        meaning: documentation file or folder
+        cues:
+        - documentation
+        - file
+        - folder
+        - manual
+        - readme
+        - wiki
+        marks:
+        - /doc
+        - doc/
+        - .doc
+        - doc folder
+        - doc/manual
+  ppa:
+    listed_for:
+      diagnosis:frontotemporal_dementia: primary_progressive_aphasia
+    senses:
+      primary_progressive_aphasia:
+        meaning: primary progressive aphasia
+        cues:
+        - aphasia
+        - dementia
+        - diagnosed
+        - disease
+        - disorder
+        - frontotemporal
+        - illness
+        - logopenic
+        - nonfluent
+        - patients
+        - primary progressive
+        - progressive
+        - semantic
+        - syndrome
+        - variant
+        marks:
+        - primary progressive aphasia
+        - ppa patients
+        - svppa
+        - nfvppa
+        - lvppa
+        - logopenic
+        - semantic variant ppa
+        - nonfluent variant
+      parahippocampal_place_area:
+        meaning: scene-selective visual area
+        cues:
+        - eba
+        - ffa
+        - localizer
+        - opa
+        - parahippocampal
+        - place
+        - roi
+        - rsc
+        - scene
+        - scenes
+        marks:
+        - parahippocampal place area
+        - ppa localizer
+        - ppa roi
+        - ffa, ppa
+        - ppa, ffa
+        - ffa and ppa
+        - opa, ppa
+      promis_pediatric_anxiety:
+        meaning: PROMIS pediatric anxiety scale
+        cues:
+        - pediatric
+        - promis
+        - questionnaire
+        marks:
+        - promis pediatric anxiety
+  dat:
+    listed_for:
+      diagnosis:alzheimers_disease: dementia_alzheimer_type
+    senses:
+      dementia_alzheimer_type:
+        meaning: dementia of the Alzheimer type
+        cues:
+        - alzheimer
+        - cognitive decline
+        - dementia
+        - diagnosed
+        - disease
+        - disorder
+        - illness
+        - patients
+        - syndrome
+        - type
+        marks:
+        - dementia of the alzheimer type
+        - dat patients
+      dopamine_transporter:
+        meaning: dopamine transporter imaging
+        cues:
+        - dopamine
+        - ioflupane
+        - parkinson
+        - spect
+        - striatal
+        - transporter
+        marks:
+        - dat-spect
+        - dat spect
+        - datscan
+        - dat scan
+        - dat imaging
+        - dat binding
+        - dopamine transporter
+      data_file:
+        meaning: .dat data file
+        cues:
+        - binary
+        - extension
+        - file
+        - files
+        - format
+        - raw
+        marks:
+        - .dat
+        - '*.dat'
+        - dat file
+        - dat files
+  aya:
+    listed_for:
+      diagnosis:young_adult: adolescent_young_adult
+    senses:
+      adolescent_young_adult:
+        meaning: adolescents and young adults (AYA), mostly oncology
+        cues:
+        - adolescent
+        - adolescents
+        - adult
+        - cancer
+        - diagnosed
+        - disease
+        - disorder
+        - illness
+        - oncology
+        - patients
+        - survivors
+        - syndrome
+        - young
+        - youth
+        marks:
+        - adolescents and young adults
+        - adolescent and young adult
+        - aya cancer
+        - aya patients
+        - aya survivors
+      personal_name:
+        meaning: first name in author or reference lists
+        cues:
+        - author
+        - citation
+        - et al
+        - reference
+        marks: []
+  inherited:
+    listed_for:
+      diagnosis:genetic_syndromes: genetic
+    senses:
+      genetic:
+        meaning: passed on genetically
+        cues:
+        - diagnosed
+        - disease
+        - disorder
+        - familial
+        - gene
+        - genetic
+        - hereditary
+        - illness
+        - mutation
+        - patients
+        - syndrome
+        marks:
+        - inherited disorder
+        - inherited disorders
+        - inherited disease
+        - inherited condition
+        - inherited mutation
+      bids_inheritance:
+        meaning: metadata inheritance in BIDS
+        cues:
+        - bids
+        - files
+        - json
+        - level
+        - metadata
+        - sidecar
+        marks:
+        - inheritance principle
+        - inherited by all lower levels
+        - inherited by
+  event-related:
+    listed_for:
+      design:event_related: design
+    senses:
+      design:
+        meaning: trials presented as separate events (slow, rapid, jittered), as opposed to a block design
+        cues:
+        - block
+        - design
+        - fast
+        - fmri
+        - jittered
+        - paradigm
+        - rapid
+        - slow
+        marks:
+        - event-related design
+        - slow event-related
+        - rapid event-related
+        - fast event-related
+        - long event-related
+        - event-related paradigm
+        - event-related paradigms
+        - event-related fmri
+        - block/event-related
+        - event-related task
+      event_related_potential:
+        meaning: 'ERP/ERF: averaged EEG/MEG response time-locked to an event'
+        cues:
+        - component
+        - eeg
+        - erf
+        - erp
+        - erps
+        - n170
+        - n400
+        - p300
+        - potential
+        - potentials
+        marks:
+        - event-related potential
+        - event-related potentials
+        - event-related field
+        - event-related fields
+        - event-related desynchronization
+        - event-related spectral perturbation
+        - event-related eeg
+  fa:
+    listed_for:
+      sidecar_fields:flip_angle: flip_angle
+    senses:
+      flip_angle:
+        meaning: RF excitation flip angle in sequence parameters
+        cues:
+        - angle
+        - degree
+        - degrees
+        - excitation
+        - flip
+        - sequence
+        marks:
+        - flip angle (fa)
+        - tr/te/fa
+        - degree fa
+      fractional_anisotropy:
+        meaning: DTI scalar map of diffusion anisotropy
+        cues:
+        - anisotropy
+        - diffusion
+        - dti
+        - fractional
+        - tensor
+        - tractography
+        marks:
+        - fractional anisotropy (fa)
+        - fa map
+        - fa maps
+        - fa, md
+        - fa/ad/md/rd
+        - fa, ad
+  b0:
+    listed_for:
+      sidecar_fields:magnetic_field_strength: field_strength
+    senses:
+      field_strength:
+        meaning: main static magnetic field of the scanner (e.g. 3 T)
+        cues:
+        - 3t
+        - 7t
+        - nominal
+        - static
+        - strength
+        - tesla
+        marks:
+        - magnetic field (b0)
+        - b0 field strength
+      field_map_inhomogeneity:
+        meaning: B0 field map / off-resonance inhomogeneity used for distortion correction or shimming
+        cues:
+        - distortion
+        - fieldmap
+        - inhomogeneities
+        - inhomogeneity
+        - map
+        - shimming
+        - susceptibility
+        - unwarping
+        marks:
+        - b0 field map
+        - b0 field maps
+        - b0 fieldmap
+        - b0 fieldmaps
+        - b0 maps
+        - b0 inhomogeneities
+        - b0 field inhomogeneities
+        - b0 unwarping
+        - b0 distortion
+        - b0 shimming
+        - b0 correction
+      diffusion_b0_volume:
+        meaning: non-diffusion-weighted (b=0) volume in a DWI acquisition
+        cues:
+        - b-value
+        - bval
+        - bvec
+        - diffusion
+        - dti
+        - dwi
+        marks:
+        - b0 volumes
+        - b0 images
+        - b0 image
+      rtf_markup:
+        meaning: RTF formatting code '\b0' left in a README import
+        cues: []
+        marks:
+        - b0 cf0
+  pd:
+    listed_for:
+      diagnosis:parkinsons_disease: parkinsons_disease
+      task:strategic_interaction_game: prisoners_dilemma
+    senses:
+      parkinsons_disease:
+        meaning: Parkinson's disease patients or animal model
+        cues:
+        - dbs
+        - dopaminergic
+        - levodopa
+        - medication
+        - parkinson
+        - parkinson's
+        - parkinsons
+        marks:
+        - parkinson's disease (pd)
+        - pd patients
+        - pd rats
+        - pd-mci
+        - pd-nc
+        - pd-eeg
+      proton_density:
+        meaning: proton-density weighted MRI contrast
+        cues:
+        - contrast
+        - density
+        - proton
+        - weighted
+        marks:
+        - proton density (pd)
+        - pd-weighted
+        - pd weighted
+      prisoners_dilemma:
+        meaning: Prisoner's Dilemma economic game
+        cues:
+        - cooperation
+        - defection
+        - dilemma
+        - game
+        - prisoner
+        - prisoner's
+        marks:
+        - prisoner's dilemma (pd)
+        - pd game
+        - iterated pd
+      pandas_code:
+        meaning: Python pandas alias in code snippets
+        cues: []
+        marks:
+        - import pandas as pd
+        - pd.read_csv
+  mi:
+    listed_for:
+      task:mental_imagery_general: mental_imagery
+      task:motor_imagery_general: motor_imagery
+    senses:
+      motor_imagery:
+        meaning: imagined movement, typically in BCI/EEG paradigms
+        cues:
+        - bci
+        - brain-computer
+        - grasping
+        - hand
+        - kinesthetic
+        - motor
+        - movement
+        marks:
+        - motor imagery (mi)
+        - task-mi
+        - mi task
+        - mi-bci
+        - mi-based
+        - mi-related
+      mental_imagery:
+        meaning: mental imagery in general (visual, auditory, etc.)
+        cues:
+        - imagine
+        - mental
+        - visual
+        - visualize
+        marks:
+        - mental imagery (mi)
+      michigan_address:
+        meaning: US state abbreviation in addresses
+        cues:
+        - michigan
+        marks:
+        - dearborn, mi
+        - houghton, mi
+        - ann arbor, mi
+        - detroit, mi
+      myo_inositol:
+        meaning: myo-inositol metabolite in MR spectroscopy
+        cues:
+        - metabolite
+        - metabolites
+        - mrs
+        - spectroscopy
+        marks:
+        - myo-inositol (mi)
+      mutual_information:
+        meaning: mutual information measure in connectivity/registration
+        cues:
+        - entropy
+        - mutual
+        marks:
+        - mutual information (mi)
+  wm:
+    listed_for:
+      task:working_memory_general: working_memory
+    senses:
+      working_memory:
+        meaning: working memory task or construct
+        cues:
+        - delay
+        - load
+        - maintenance
+        - n-back
+        - sternberg
+        - task
+        - verbal
+        - visuospatial
+        marks:
+        - working memory (wm)
+        - wm task
+        - wm tasks
+        - verbal wm
+        - wm load
+        - visual wm
+      white_matter:
+        meaning: white-matter tissue class in segmentation/masks/regressors
+        cues:
+        - anatomical
+        - csf
+        - gm
+        - mask
+        - matter
+        - segmentation
+        - tissue
+        marks:
+        - white matter (wm)
+        - wm, gm
+        - gm, wm
+        - wm and csf
+        - local wm
+        - wm regressors
+        - wm mask
+  imagining:
+    listed_for:
+      task:mental_imagery_general: mental_imagery
+    senses:
+      mental_imagery:
+        meaning: participants imagine objects, movements or scenarios
+        cues:
+        - imagery
+        - imagine
+        - mental
+        - motor
+        - visualize
+        marks:
+        - imagining movement
+        - imagining and perceiving
+        - actively imagining
+      typo_for_imaging:
+        meaning: misspelling of 'imaging'
+        cues: []
+        marks:
+        - resonance imagining
+        - planar imagining
+        - imagining file
+  rl:
+    listed_for:
+      task:reinforcement_learning: reinforcement_learning
+    senses:
+      reinforcement_learning:
+        meaning: reinforcement learning task or model
+        cues:
+        - bandit
+        - feedback
+        - learning
+        - reinforcement
+        - reward
+        marks:
+        - rl task
+        - rl model
+        - reinforcement learning (rl)
+      right_left_direction:
+        meaning: right-left axis in FOV, voxel size or phase-encoding
+        cues:
+        - axis
+        - direction
+        - encoding
+        - fov
+        - orientation
+        - phase
+        marks:
+        - rl (mm)
+        - fov rl
+        - voxel size rl
+        - lr, rl
+  mid:
+    listed_for:
+      task:monetary_incentive_delay_task: monetary_incentive_delay
+    senses:
+      monetary_incentive_delay:
+        meaning: Monetary Incentive Delay reward task
+        cues:
+        - anticipation
+        - gain
+        - incentive
+        - loss
+        - monetary
+        - reward
+        marks:
+        - monetary incentive delay (mid)
+        - mid task
+        - mid run
+        - mid runs
+      motion_in_depth:
+        meaning: visual motion-in-depth stimuli
+        cues:
+        - binocular
+        - depth
+        - motion
+        - stereo
+        marks:
+        - motion in depth (mid)
+      mid_prefix:
+        meaning: English prefix 'mid-' / 'middle'
+        cues:
+        - middle
+        marks:
+        - mid-insula
+        - mid-frontal
+        - mid-range
+        - mid-luteal
+        - mid-value
+        - mid-cingulate
+        - low, mid, high
+  sep:
+    listed_for:
+      task:somatosensory_evoked_potentials: somatosensory_evoked_potential
+    senses:
+      somatosensory_evoked_potential:
+        meaning: somatosensory evoked potential from nerve stimulation
+        cues:
+        - evoked
+        - median
+        - medianus
+        - nerve
+        - somatosensory
+        - stimulation
+        - tibial
+        marks:
+        - medianus sep
+        - median nerve sep
+        - tibial sep
+        - nerve sep
+        - somatosensory evoked potential (sep)
+      september_date:
+        meaning: month abbreviation in dates
+        cues:
+        - september
+        marks:
+        - epub 2021 sep
+        - 2021 sep
+        - 2018 sep
+        - 2015 sep
+        - 2023 sep
+        - sep 2021
+        - sep to nov
+  sleeping:
+    listed_for:
+      task:sleep: sleep_recording
+    senses:
+      sleep_recording:
+        meaning: data recorded while subjects sleep
+        cues:
+        - asleep
+        - nap
+        - night
+        - overnight
+        - polysomnography
+        - psg
+        - recording
+        - sleep
+        marks:
+        - patient is sleeping
+        - nights sleeping
+        - while sleeping
+        - sleeping subjects
+        - sleeping participants
+      sleep_habits_topic:
+        meaning: sleep habits or schedules as a measured variable
+        cues:
+        - circadian
+        - habits
+        - questionnaire
+        - schedule
+        - schedules
+        marks:
+        - sleeping habits
+        - sleeping and eating
+  navigation:
+    listed_for:
+      task:geospatial_navigation: spatial_navigation
+    senses:
+      spatial_navigation:
+        meaning: way-finding in real or virtual environments
+        cues:
+        - driving
+        - environment
+        - maze
+        - route
+        - spatial
+        - virtual
+        - wayfinding
+        marks:
+        - spatial navigation
+        - navigation task
+        - navigation and memory
+        - navigation memory
+        - virtual navigation
+      neuronavigation:
+        meaning: stereotactic/TMS or surgical navigation systems
+        cues:
+        - brainsight
+        - neuronavigation
+        - stereotactic
+        - surgical
+        - tms
+        marks:
+        - neuro-navigation
+        - surgical planning and navigation
+      document_navigation:
+        meaning: README section on how to navigate the dataset files
+        cues:
+        - files
+        - folders
+        marks:
+        - structure and navigation
+  dd:
+    listed_for:
+      diagnosis:dyscalculia: developmental_dyscalculia
+      diagnosis:dyslexia: developmental_dyslexia
+    senses:
+      developmental_dyscalculia:
+        meaning: children with dyscalculia / math learning difficulties
+        cues:
+        - arithmetic
+        - dyscalculia
+        - math
+        - numerical
+        marks:
+        - developmental dyscalculia (dd)
+        - dyscalculia (dd)
+        - dd group
+      developmental_dyslexia:
+        meaning: developmental dyslexia
+        cues:
+        - dyslexia
+        - dyslexic
+        - reading
+        marks:
+        - developmental dyslexia (dd)
+        - dyslexia (dd)
+        - dd readers
+      date_format:
+        meaning: day placeholder in date formats
+        cues:
+        - date
+        marks:
+        - dd/mm
+        - mm-dd
+        - mm/dd
+  fm:
+    listed_for:
+      diagnosis:fibromyalgia: fibromyalgia
+    senses:
+      fibromyalgia:
+        meaning: fibromyalgia chronic pain patients
+        cues:
+        - chronic
+        - diagnosed
+        - disease
+        - disorder
+        - fibromyalgia
+        - illness
+        - patients
+        - syndrome
+        - widespread
+        marks:
+        - fibromyalgia (fm)
+        - fm patients
+        - fm group
+      frequency_modulation:
+        meaning: frequency-modulated auditory stimuli
+        cues:
+        - auditory
+        - modulated
+        - sound
+        - sweep
+        - tone
+        - tones
+        marks:
+        - fm tone
+        - fm tones
+        - fm sweep
+        - fm sweeps
+        - frequency modulation (fm)
+  addiction:
+    listed_for:
+      diagnosis:substance_use_disorders: substance_addiction
+    senses:
+      substance_addiction:
+        meaning: substance use disorder / drug dependence studied
+        cues:
+        - alcohol
+        - cocaine
+        - craving
+        - dependence
+        - diagnosed
+        - disease
+        - disorder
+        - drug
+        - drugs
+        - illness
+        - nicotine
+        - patients
+        - substance
+        - syndrome
+        marks:
+        - drug addiction
+        - alcohol addiction
+        - cocaine addiction
+        - nicotine addiction
+        - addiction severity
+      behavioural_addiction:
+        meaning: food, internet, gambling or gaming addiction, often as a questionnaire
+        cues:
+        - behavioral
+        - behavioural
+        - food
+        - gambling
+        - gaming
+        - internet
+        marks:
+        - food addiction
+        - internet addiction
+        - gambling addiction
+        - addiction scale
+        - addiction test
+      institution_name:
+        meaning: institute name (CAMH Toronto)
+        cues:
+        - camh
+        - toronto
+        marks:
+        - center for addiction
+        - centre for addiction
+  syntax:
+    listed_for:
+      task:language_speech: linguistic_syntax
+    senses:
+      linguistic_syntax:
+        meaning: sentence structure / grammar in language studies
+        cues:
+        - grammar
+        - grammatical
+        - language
+        - linguistic
+        - parsing
+        - sentence
+        - sentences
+        marks:
+        - sentence syntax
+        - linguistic syntax
+        - syntax and semantics
+        - syntax processing
+      musical_syntax:
+        meaning: harmonic/tonal structure in music
+        cues:
+        - chord
+        - harmony
+        - music
+        - musical
+        - tonality
+        marks:
+        - musical syntax
+      notation_syntax:
+        meaning: formal syntax of annotations, files or code
+        cues:
+        - annotation
+        - annotations
+        - code
+        - format
+        marks:
+        - annotation syntax
+        - command syntax
+  amri:
+    listed_for:
+      datatype:anatomical_mri: anatomical_mri
+    senses:
+      anatomical_mri:
+        meaning: anatomical (T1) MRI accompanying MEG
+        cues:
+        - anatomical
+        - structural
+        - t1
+        marks:
+        - anatomical mri (amri)
+        - anatomicalmri (amri)
+        - t1 weighted amri
+      nih_amri_protocol:
+        meaning: NIH Advanced MRI section protocol number in titles
+        cues:
+        - nih
+        - protocol
+        marks:
+        - amri 16-n-0031
+        - amri 00-n-0082
+  nt:
+    listed_for:
+      diagnosis:neurotypical: neurotypical
+    senses:
+      neurotypical:
+        meaning: neurotypical (non-autistic) participants
+        cues:
+        - asd
+        - autism
+        - diagnosed
+        - disease
+        - disorder
+        - illness
+        - neurotypical
+        - patients
+        - syndrome
+        - typically
+        marks:
+        - neurotypical (nt)
+        - nt participants
+        - nt group
+        - nt controls
+      nanotesla:
+        meaning: nanotesla magnetic field unit
+        cues:
+        - field
+        - magnetic
+        - meg
+        - opm
+        - shielding
+        marks:
+        - 1 nt
+        - nt/m
+  mst:
+    listed_for:
+      task:mnemonic_similarity_task: mnemonic_similarity_task
+    senses:
+      mnemonic_similarity_task:
+        meaning: Mnemonic Similarity Task (lure discrimination, pattern separation)
+        cues:
+        - lure
+        - lures
+        - mnemonic
+        - separation
+        - similarity
+        marks:
+        - mnemonic similarity task (mst)
+        - mst lure
+      visual_area_mst:
+        meaning: medial superior temporal motion area
+        cues:
+        - area
+        - localiser
+        - localizer
+        - motion
+        - mt
+        - visual
+        marks:
+        - mt/mst
+        - mt+/mst
+        - area mst
+      minimum_spanning_tree:
+        meaning: minimum spanning tree in graph analysis
+        cues:
+        - graph
+        - tree
+        marks:
+        - minimum spanning tree (mst)
+        - minimum spanning tree
+  photos:
+    listed_for:
+      stimulus:natural_photographs: natural_photographs
+    senses:
+      natural_photographs:
+        meaning: photographs used as visual stimuli
+        cues:
+        - images
+        - natural
+        - pictures
+        - scene
+        - scenes
+        - stimuli
+        marks:
+        - natural photos
+        - photos of scenes
+        - photos of objects
+        - photos of faces
+      false_photo_condition:
+        meaning: false-photograph control condition of the false-belief (theory of mind) localizer
+        cues:
+        - belief
+        - beliefs
+        - mind
+        - stories
+        - theory
+        - tom
+        marks:
+        - false photos
+        - false photo
+        - false photograph
+  als:
+    listed_for:
+      diagnosis:amyotrophic_lateral_sclerosis: amyotrophic_lateral_sclerosis
+      diagnosis:motor_neuron_disease_general: amyotrophic_lateral_sclerosis
+    senses:
+      amyotrophic_lateral_sclerosis:
+        meaning: amyotrophic lateral sclerosis / motor neuron disease
+        cues:
+        - amyotrophic
+        - bci
+        - motor neuron
+        - sclerosis
+        - speller
+        - tdp-43
+        marks:
+        - amyotrophic lateral sclerosis (als)
+        - als patients
+        - people with als
+        - als-ftd
+      coordinate_convention:
+        meaning: ALS head coordinate orientation (x anterior, y left, z superior)
+        cues:
+        - convention
+        - coordinate
+        - coordinates
+        - electrode
+        - orientation
+        marks:
+        - als convention
+        - als coordinate
+        - als orientation
+      scale_name:
+        meaning: Affective Lability Scale questionnaire
+        cues:
+        - affective
+        - lability
+        marks:
+        - als-18
+  srt:
+    listed_for:
+      task:alertness_attention_litebook: simple_reaction_time
+      task:quick_reaction_task: simple_reaction_time
+      task:simple_reaction_time: simple_reaction_time
+    senses:
+      simple_reaction_time:
+        meaning: simple reaction time / quick reaction task
+        cues:
+        - alertness
+        - reaction
+        - simple
+        - speed
+        marks:
+        - simple reaction task, srt
+        - simple reaction time (srt)
+        - srt task
+      speech_reception_threshold:
+        meaning: speech-in-noise hearing threshold
+        cues:
+        - audiogram
+        - hearing
+        - intelligibility
+        - noise
+        - speech
+        marks:
+        - speech reception threshold (srt)
+        - srt results
+        - srt assessment
+      serial_reaction_time:
+        meaning: serial reaction time task (implicit sequence learning)
+        cues:
+        - implicit
+        - sequence
+        - serial
+        marks:
+        - serial reaction time (srt)
+        - serial reaction time task
+  rpm:
+    listed_for:
+      task:inductive_reasoning: ravens_progressive_matrices
+    senses:
+      ravens_progressive_matrices:
+        meaning: Raven's Progressive Matrices reasoning test
+        cues:
+        - intelligence
+        - iq
+        - matrices
+        - raven
+        - raven's
+        - reasoning
+        marks:
+        - raven's progressive matrices (rpm)
+        - rpm score
+      revolutions_per_minute:
+        meaning: rotation speed unit (centrifuge, ergometer)
+        cues:
+        - blood
+        - centrifuge
+        - centrifuged
+        - cycling
+        - pedalling
+        - rotation
+        marks:
+        - rpm for
+  sct:
+    listed_for:
+      task:semantic_categorization: semantic_categorization
+    senses:
+      semantic_categorization:
+        meaning: semantic categorization task
+        cues:
+        - categorization
+        - category
+        - living
+        - semantic
+        marks:
+        - semantic categorization task (sct)
+      spinal_cord_toolbox:
+        meaning: Spinal Cord Toolbox software
+        cues:
+        - cervical
+        - cord
+        - spinal
+        - toolbox
+        marks:
+        - spinal cord toolbox
+        - sct-pipeline
+        - sct_deepseg
+      scientific_creativity_task:
+        meaning: Scientific Creativity Task (hypothesis generation)
+        cues:
+        - creativity
+        - hypothesis
+        - scientific
+        marks:
+        - scientific creativity task
+  apt:
+    listed_for:
+      suffix:apt: amide_proton_transfer
+    senses:
+      amide_proton_transfer:
+        meaning: amide proton transfer (CEST) MRI
+        cues:
+        - amide
+        - cest
+        - proton
+        - transfer
+        - tumor
+        - tumour
+        marks:
+        - amide proton transfer (apt)
+        - apt imaging
+        - apt-weighted
+        - apt-cest
+      english_adjective:
+        meaning: English adjective 'apt' (suitable)
+        cues:
+        - suitable
+        marks:
+        - apt for
+        - apt to
+  dsi:
+    listed_for:
+      datatype:diffusion_mri: diffusion
+    senses:
+      diffusion:
+        meaning: diffusion spectrum imaging or DSI Studio diffusion processing
+        cues:
+        - diffusion
+        - dwi
+        - q-space
+        - spectrum
+        - tractography
+        marks:
+        - diffusion spectrum imaging (dsi)
+        - cs-dsi
+        - dsi studio
+        - dsi-studio
+        - dsi acquisition
+      eeg_headset:
+        meaning: Wearable Sensing DSI dry-electrode EEG headset
+        cues:
+        - dry
+        - eeg
+        - headset
+        - wearable
+        marks:
+        - dsi-24
+        - dsi-flex
+        - dsi-7
+
 # Other words for a search word that is neither a code nor a shorthand. Every
 # listed word is searched with the user's word, whatever the language model
 # proposes, and is never dropped as too common (backend/vocabulary/other_words.py,

@@ -327,3 +327,22 @@ def test_no_filter_line_no_count(monkeypatch):
     monkeypatch.setattr(settings_obj, "UNCERTAIN_TIER", False)
     sql = rewrite_generated_sql(OWN_COUNT_SQL % "", "datasets with Parkinson's patients").sql
     assert "cohort_n" not in sql and "COUNT(DISTINCT p.participant_id)" in sql
+
+
+def test_an_unsure_count_of_an_age_is_ordered_by_what_the_text_says():
+    # "At least 5 children aged 2 to 12" with no ages recorded: a README that
+    # names children first, one silent about ages next, one naming only other
+    # age groups last; all three stay (gold qp03, 2026-12-06).
+    cohort = cohort_count.Cohort(5, low=AtLeast(2), high=AtMost(12))
+    soft = tier_classify.classify(Clause.read(_where(cohort_count.confirmed_sql(cohort))), "d")
+    assert soft is not None and soft.kind == "patient_count"
+    said = {piece.said: piece for piece in soft.evidence}
+    assert list(said) == list(tier_classify.AgeText)
+    named, silent, other = (said[s] for s in tier_classify.AgeText)
+    assert named.score() > silent.score() > other.score() > 0
+    assert "children" in named.asked_words and "adults" in named.other_words
+    # The three split the datasets the count kept, and nothing else.
+    kept = tier_classify.ProbableParticipantsNotCountedEvidence(cohort, alias="d").sql()
+    for piece in (named, silent, other):
+        assert piece.sql().startswith(f"({kept}) AND ")
+    assert "THEN 1" in soft.score_sql("s", ["TRUE"] * 3)

@@ -31,6 +31,9 @@ class Switch(str, Enum):
     RERANK_HIDE_UNSURE = "RERANK_HIDE_UNSURE"
     # Let it judge confirmed results too, to reorder them; off: only the uncertain tier's.
     RERANK_CONFIRMED = "RERANK_CONFIRMED"
+    # Tell the planning model the senses of a question's ambiguous words
+    # (llm/preprocess/prompt_context.py). Off until measured on fresh plans.
+    AMBIGUOUS_WORDS_PROMPT = "AMBIGUOUS_WORDS_PROMPT"
     # Answer a repeated question with its stored translation (stores/saved_sql.py).
     INTERPRETATION_CACHE = "INTERPRETATION_CACHE"
     # Show the SQL model example queries (translate/prompt/examples.py). Off: with

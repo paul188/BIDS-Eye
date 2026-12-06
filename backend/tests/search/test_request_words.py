@@ -13,7 +13,9 @@ def test_a_generic_word_is_no_weak_evidence(monkeypatch):
     from services.fulltext import word_frequencies
     monkeypatch.setattr(word_frequencies, "_lookup_counts", lambda parts: [5 for _ in parts])
     assert tier_text.relax_tsquery("resting:AB & state:AB") is None
-    assert tier_text.relax_tsquery("bipolar:AB & syndrome:AB") == "bipolar"
+    # "bipolar" alone is mostly a bipolar EOG channel: the disorder's phrases
+    # (tests/vocabulary/test_ambiguous_words.py).
+    assert "(bipolar <-> disorder)" in tier_text.relax_tsquery("bipolar:AB & syndrome:AB")
     assert tier_text.relax_tsquery("young & children") == "children"
 
 

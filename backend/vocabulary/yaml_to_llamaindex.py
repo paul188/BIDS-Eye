@@ -103,6 +103,10 @@ text_evidence_db: Dict[str, Any] = {}
 # backend/vocabulary/other_words.py): {word: [other word, ...]}
 other_words_db: Dict[str, Any] = {}
 
+# Words with more than one sense in dataset texts, as written (read through
+# backend/vocabulary/ambiguous_words.py): {word: {listed_for, senses}}
+ambiguous_words_db: Dict[str, Any] = {}
+
 # What each task measures, reversed: a cognitive construct → the task codes
 # whose value_mappings.yaml entry lists it under `measures` (see
 # tools/apply_task_measures.py). Only tasks with a standard_code count: a
@@ -444,6 +448,8 @@ def build_knowledge_base(yaml_path: str, ca_constructs_path: Optional[str] = Non
     text_evidence_db.update(schema.get("text_evidence") or {})
     other_words_db.clear()
     other_words_db.update(schema.get("other_words") or {})
+    ambiguous_words_db.clear()
+    ambiguous_words_db.update(schema.get("ambiguous_words") or {})
     measures_db.clear()
     measures_db.update(build_measures_db(schema.get("task") or {}))
 

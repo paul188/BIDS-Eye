@@ -386,6 +386,25 @@ def diagnosis_qualifier(
             if w in wanted and w not in covered and not w.isdigit()]
 
 
+def _one_sense(term: Term, code: str, min_part: int) -> List[Term]:
+    """*term*, or for a single word with several senses (ambiguous_words) the
+    phrases of the sense diagnosis *code* means, each one word of adjacent
+    parts: "bipolar" for bipolar disorder → "bipolar-disorder", "bipolar-patients",
+    …, since most texts with "bipolar" name a bipolar EOG channel. [] when the
+    word is not listed for the code: no phrase says which sense is meant."""
+    import ambiguous_words
+    if len(term) != 1 or _longest_part(term) < min_part:
+        return [term]   # a term too short to search is left out below as before
+    entry = ambiguous_words.lookup("-".join(term[0]))
+    if entry is None:
+        return [term]
+    sense = entry.listed_sense("diagnosis", code)
+    if sense is None:
+        return []
+    return [[[part for word in split_words(mark) for part in word]] for mark in sense.marks
+            if len(searched_words(mark)) > 1]
+
+
 def diagnosis_alternatives(
     term_to_codes: Mapping[str, Sequence[str]],
     lookup: Optional[Callable[[str], List[Tuple[str, int]]]] = None,
@@ -405,6 +424,8 @@ def diagnosis_alternatives(
     lookup = lookup or _lookup_strings
     candidates: List[Tuple[Term, int]] = []   # (words, minimum longest part)
 
+    # The user's own words stay as typed, whatever their senses: "depression"
+    # finds depression datasets that never say "major depression" (gold qf38).
     for term in term_to_codes:
         candidates.append((_label_words(term), _MIN_TRUSTED_PART))
 
@@ -416,13 +437,16 @@ def diagnosis_alternatives(
                 continue
             label, synonyms = strings[0][0], strings[1:]
             if position > 0:
-                other_labels.append((_label_words(label), _MIN_TRUSTED_PART))
+                other_labels.extend((one, _MIN_TRUSTED_PART)
+                                    for one in _one_sense(_label_words(label), code, _MIN_TRUSTED_PART))
                 continue
-            candidates.append((_label_words(label), _MIN_TRUSTED_PART))
+            candidates.extend((one, _MIN_TRUSTED_PART)
+                              for one in _one_sense(_label_words(label), code, _MIN_TRUSTED_PART))
             searched = [item for item in synonyms if item[1] in _TEXT_ORDER]
             for synonym, _type in sorted(searched, key=lambda item: _TEXT_ORDER.index(item[1])):
                 if not _mentions_population(synonym):
-                    candidates.append((_label_words(synonym), _MIN_SYNONYM_PART))
+                    candidates.extend((one, _MIN_SYNONYM_PART)
+                                      for one in _one_sense(_label_words(synonym), code, _MIN_SYNONYM_PART))
     candidates.extend(other_labels)
 
     kept: List[Term] = []

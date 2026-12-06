@@ -442,7 +442,11 @@ def expand_text_search(
             # Nothing searchable ("???"): the term cannot match any dataset.
             return f"{negated}FALSE"
         # What each alternative requires: a loose term its core, counted once here.
-        required = [tsquery.filter_term(term, mode, allowed_forms) for term in terms]
+        cores = [tsquery.filter_term(term, mode, allowed_forms) for term in terms]
+        # A core of one word with several senses: the phrases of the sense
+        # the term's other words pick (ambiguous_words).
+        required = [phrase for term, core in zip(terms, cores)
+                    for phrase in ((tsquery.sense_terms(term, core) if mode == MODE_LOOSE else None) or [core])]
         if also and not inside_not and previous_filter:
             own_parts.append(previous_filter[-1])
         elif not inside_not:
@@ -496,7 +500,7 @@ def expand_text_search(
             return "(" + " OR ".join(pieces) + ")"
 
         core = core_expression()
-        lost_words = any(len(core_term) < len(term) for core_term, term in zip(required, terms))
+        lost_words = any(len(core_term) < len(term) for core_term, term in zip(cores, terms))
         if mode == MODE_LOOSE and not inside_not and lost_words:
             # A loose term that lost words ("physical exercise" → "exercise"):
             # (all its words OR its core). The same rows as the core alone,

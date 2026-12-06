@@ -178,3 +178,9 @@ def test_an_order_the_user_asked_for_is_not_the_rankers() -> None:
     page, _ = build_page_sql(BASE + " ORDER BY d.size_bytes DESC LIMIT 10", [], False, 20, 0,
                              ranker=Never())
     assert _page_order(page) == ""
+
+
+def test_a_participant_count_orders_by_its_own_evidence() -> None:
+    columns = ResultColumns("r", has_evidence=True, has_count_score=True)
+    assert rankers.order_by(rankers.DEFAULT_RANKER, columns) == (
+        "ORDER BY r.uncertain_level, r.count_evidence_score DESC, r.id")

@@ -14,8 +14,9 @@ from text_terms import MODIFIER_WORDS, NEVER_ALONE_WORDS
 
 from services.evidence.probable import TextSearch, WeakenedSearch, ProbableWeakerSearchEvidence, Weakening
 from services.fulltext.text_search import Clause
+import ambiguous_words
 from services.fulltext.tsquery import (
-    is_near, near_parts, outer_parentheses_removed, query_phrases, query_words, split_top_level,
+    build_filter_tsquery, is_near, near_parts, sense_terms, outer_parentheses_removed, query_phrases, query_words, split_top_level,
     without_labels,
 )
 
@@ -141,6 +142,15 @@ def relax_tsquery(query: str, guard: Optional[str] = None) -> Optional[str]:
     dropped = [p for p in parts if p not in kept]
     if dropped and not all(_says_nothing(p) for p in dropped) and not _rare_enough(kept, guard):
         kept = parts
+    if len(kept) == 1 and len(kept) < len(parts):
+        # One word left that means different things ("bipolar" from "bipolar &
+        # syndrome": mostly a bipolar EOG channel): the phrases of the sense
+        # the dropped words pick, else no weaker form (ambiguous_words).
+        bare = kept[0].strip("()")
+        if ambiguous_words.lookup(bare) is not None:
+            others = [[word] for part in parts if part not in kept for word in query_words(part)]
+            marks = sense_terms([[bare], *others], [[bare]])
+            return build_filter_tsquery(marks) if marks else None
     relaxed = " & ".join(kept)
     return relaxed if relaxed.replace(" ", "") != query.replace(" ", "") else None
 

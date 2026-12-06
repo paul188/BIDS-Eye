@@ -90,6 +90,7 @@ class Settings(BaseSettings):
     RERANK_ENABLED: OnOff = False
     RERANK_HIDE_UNSURE: OnOff = False
     RERANK_CONFIRMED: OnOff = False
+    AMBIGUOUS_WORDS_PROMPT: OnOff = False
     INTERPRETATION_CACHE: OnOff = False
     SQL_EXAMPLES: OnOff = False
 

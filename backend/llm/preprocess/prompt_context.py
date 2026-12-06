@@ -5,6 +5,9 @@ catalogue holds about its words, so the model does not have to guess them:
 
   shorthands       the abbreviations of the question with what the listings
                    say they stand for (listed_shorthands)
+  ambiguous words  a word that means different things in dataset texts, with
+                   its senses ("bipolar": the disorder, or a bipolar EOG
+                   channel; backend/vocabulary/ambiguous_words.py)
   stem collisions  for a word whose stem also matches unrelated words
                    ("ageing" and "age"), the catalogue's forms with their
                    dataset counts; the model names the forms that mean the
@@ -48,6 +51,16 @@ catalogue (several entries = several possible meanings).
 - Use the list only to decide which field it belongs in and which other words
   describe it."""
 
+_AMBIGUOUS_INSTRUCTION = """\
+## Words with several senses
+`ambiguous_words` lists words of the query that mean different things in
+dataset texts, with the phrases that show each sense.
+- Decide from the query which sense the user means. If it does not say,
+  take the sense that fits the rest of the query.
+- Search the meant sense by its phrases ("bipolar disorder"), never by the
+  word alone, and list the other senses' phrases in not_meant where the
+  field has one."""
+
 _TOKEN_RE = re.compile(r"[A-Za-z][A-Za-z0-9]*")
 
 
@@ -73,10 +86,29 @@ def planner_input(query: str, stem_counts: Optional[Dict[str, Any]] = None) -> P
     if shorthands:
         extra.fields["shorthands"] = shorthands
         extra.instructions.append(_SHORTHANDS_INSTRUCTION)
+    ambiguous = ambiguous_words(query)
+    if ambiguous:
+        extra.fields["ambiguous_words"] = ambiguous
+        extra.instructions.append(_AMBIGUOUS_INSTRUCTION)
     if forms_block:
         extra.instructions.append(_SAME_MEANING_INSTRUCTION)
         extra.asks_same_meaning = True
     return extra
+
+
+def ambiguous_words(query: str) -> List[str]:
+    """One line per word of *query* that the vocabulary lists with several
+    senses; [] when it has none, the vocabulary is not importable or
+    AMBIGUOUS_WORDS_PROMPT is off."""
+    try:
+        import ambiguous_words as _ambiguous
+        from services.switches import Switch
+    except ImportError as exc:
+        log.warning("Ambiguous words left out of the prompt (%s)", exc)
+        return []
+    if not Switch.AMBIGUOUS_WORDS_PROMPT.is_on():
+        return []
+    return [entry.hint() for entry in _ambiguous.in_text(query)]
 
 
 def listed_shorthands(query: str) -> Dict[str, List[str]]:

@@ -101,6 +101,10 @@ def hoist_terms_enabled() -> bool:
 LEVEL_COLUMN = "uncertain_level"
 SCORE_COLUMN = "evidence_score"
 CORROBORATION_COLUMN = "corroboration"
+# The score of the "at least N participants" conditions alone: among the
+# unsure, what the text says about the asked ages orders them
+# (classify.AgeText; results/rankers.py).
+COUNT_SCORE_COLUMN = "count_evidence_score"
 REASONS_COLUMN = "uncertain_reasons"
 
 
@@ -305,6 +309,9 @@ def apply(sql: str, papers: Optional[bool] = None, hoist_terms: Optional[bool] =
 
     corroboration = query.corroboration_sql()
     corroborated = f", {corroboration} AS {CORROBORATION_COLUMN}" if corroboration else ""
+    count_score = query.kind_score_sql("patient_count")
+    if count_score:
+        corroborated += f", {count_score} AS {COUNT_SCORE_COLUMN}"
 
     ctes = [f"{name} AS MATERIALIZED ({select})"
             for name, select in dict.fromkeys(cte for c in soft for cte in c.ctes)]

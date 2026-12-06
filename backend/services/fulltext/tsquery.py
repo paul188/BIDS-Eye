@@ -32,8 +32,10 @@ from text_terms import (
     Term,
     Word,
     parse_alternatives,
+    searched_words,
     split_words,
 )
+import ambiguous_words
 from stem_collisions import StemCounts, forms_for, search_variants
 from text_sources import NAME_WEIGHT, SHORT_WEIGHTS
 
@@ -228,6 +230,27 @@ def _loose_core(term: Term, allowed_forms: Optional[AllowedForms] = None) -> Ter
 def filter_term(term: Term, mode: str, allowed_forms: Optional[AllowedForms] = None) -> Term:
     """The words of *term* a dataset must contain: all, or a loose term's core."""
     return _loose_core(term, allowed_forms) if mode == MODE_LOOSE else term
+
+
+def sense_terms(term: Term, core: Term) -> Optional[List[Term]]:
+    """A loose term cut down to one word with several senses
+    (ambiguous_words), whose other words pick one sense: that sense's marks,
+    each one word of adjacent parts. "bipolar syndrome" → "bipolar-disorder",
+    "bipolar-patients", …, not "bipolar", which is mostly a bipolar EOG
+    channel. None for any other term."""
+    if len(core) != 1 or len(term) < 2:
+        return None
+    entry = ambiguous_words.lookup("-".join(core[0]))
+    if entry is None:
+        return None
+    sense = entry.picked("-".join(word) for word in term if word != core[0])
+    if sense is None:
+        return None
+    # A mark is searched as a phrase; one PostgreSQL cuts down to a single
+    # word ("bipolar i") would search the ambiguous word again.
+    marks = [[[part for word in split_words(mark) for part in word]] for mark in sense.marks
+             if len(searched_words(mark)) > 1]
+    return marks or None
 
 
 def build_filter_tsquery(terms: Sequence[Term], mode: str = MODE_ALL,

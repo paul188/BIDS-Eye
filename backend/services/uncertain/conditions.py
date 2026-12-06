@@ -316,6 +316,18 @@ class QueryEvidence:
         return (f"COALESCE({weakest} * POWER(({product}) / NULLIF({weakest}, 0), "
                 f"{CLAUSE_INDEPENDENCE:g}), 0)")
 
+    def kind_score_sql(self, kind: str) -> Optional[str]:
+        """The score of the conditions of *kind* for the dataset, multiplied;
+        None when the query has none."""
+        scores = []
+        for i, (state, clause) in enumerate(zip(self._states(), self.conditions)):
+            if clause.kind != kind:
+                continue
+            flags = [f"{self.row}.{flag}" for flag in self.flag_columns(i)] or ["TRUE"]
+            recorded = self.recorded_column(i)
+            scores.append("(" + clause.score_sql(state, flags, f"{self.row}.{recorded}" if recorded else None) + ")")
+        return " * ".join(scores) or None
+
     def witness_columns(self, i: int) -> Dict[str, List[ConfirmedEvidence]]:
         """Columns that say which source groups confirm condition *i*, with
         the pieces of each. None with a single group: it cannot tell datasets apart."""
