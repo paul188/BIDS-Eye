@@ -583,7 +583,7 @@ def _excluded_group_lines(plan: QueryPlan) -> List[str]:
     return lines
 
 
-_SCAN_FIELD_NAMES = frozenset(f.value for f in (RAGField.DATATYPE, RAGField.SUFFIX, RAGField.TASK))
+_SCAN_FIELD_NAMES = frozenset(f.value for f in RAGField.SCAN.fields)
 
 
 def _excluded_scan_keys(plan: QueryPlan) -> set:
@@ -754,8 +754,8 @@ def _build_augmented_question(
             and not any(t.condition for t in topics)):
         return plan.natural_language_summary
 
-    scan_fields = {RAGField.DATATYPE, RAGField.SUFFIX, RAGField.TASK}
-    field_order = (RAGField.DATATYPE, RAGField.SUFFIX, RAGField.TASK)
+    field_order = RAGField.SCAN.fields
+    scan_fields = set(field_order)
 
     # Group scan codes by source term: term → {RAGField: [codes]}
     scan_by_term: Dict[str, Dict[RAGField, List[str]]] = {}
