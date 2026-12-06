@@ -16,7 +16,7 @@ from criteria import HUMAN
 from describing_words import Stripped, strip_describing
 from related_terms import same_words
 
-from .plan import ParticipantAttribute, PlanAnswer
+from ..plan import ParticipantAttribute, PlanAnswer
 
 log = logging.getLogger("preprocess")
 

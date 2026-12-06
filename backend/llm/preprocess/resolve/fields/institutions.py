@@ -28,8 +28,8 @@ import place_index
 from institution_index import text_alternatives
 from text_terms import MODE_SHORT
 
-from ..filters import FilterKind
-from ..plan import PlanAnswer, CatalogueField
+from ...filters import FilterKind
+from ...plan import PlanAnswer, CatalogueField
 from ..sql_writer import Condition, SqlWriter
 from .base import SearchField
 

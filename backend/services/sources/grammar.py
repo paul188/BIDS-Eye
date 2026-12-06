@@ -3,7 +3,7 @@ services/sources/grammar.py
 ---------------------------
 The grammar of a condition as sqlglot trees: values, comparisons, AND / OR /
 NOT, and the text_match() placeholder. The vocabulary (criteria.py,
-bids_entities.py) and the filter lines (llm/preprocess/sql_writer.py) build
+bids_entities.py) and the filter lines (llm/preprocess/resolve/sql_writer.py) build
 their conditions with it, so a condition has one shape wherever it is built.
 
 The SQL model reads these trees rendered (query.written), so their shape is

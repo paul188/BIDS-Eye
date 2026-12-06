@@ -6,7 +6,7 @@ import pytest
 from sqlglot import exp
 
 from services.schema.fields import CatalogueField
-from preprocess.sql_writer import SqlWriter
+from preprocess.resolve.sql_writer import SqlWriter
 from services.sources.query import written
 
 sql = SqlWriter(columns=["size_bytes"])

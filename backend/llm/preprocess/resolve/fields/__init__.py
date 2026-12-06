@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import FrozenSet, Tuple
 
-from ..plan import CatalogueField
+from ...plan import CatalogueField
 
 from .base import SearchField
 from .diagnoses import Diagnoses

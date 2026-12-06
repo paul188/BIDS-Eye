@@ -9,14 +9,14 @@ import reference_vocabulary as _reference_vocabulary
 
 from . import service_layer_imports as _services
 from .plan import AugmentedQueryPlan, ParticipantAttribute, ParticipantGroup, PlanAnswer, CatalogueField, RagResults, ScanRequirement
-from .initial_plan import plan_with_kept_forms
-from .query_string_processing import Answers, StemCollisions
-from .rag import build_rag_requests
-from .topic_lookup import resolve_topics
-from .topics import _count_topic_matches, _detach_topic_terms, _keep_ambiguity_topics, check_plan
-from .augment import augment_with_rag
-from .related import rewrite_relation_words, widen_related
-from .describing import drop_describing_words
+from .understand.initial_plan import plan_with_kept_forms
+from .understand.query_string_processing import Answers, StemCollisions
+from .resolve.rag import build_rag_requests
+from .resolve.topic_lookup import resolve_topics
+from .understand.topics import _count_topic_matches, _detach_topic_terms, _keep_ambiguity_topics, check_plan
+from .resolve.augment import augment_with_rag
+from .resolve.related import rewrite_relation_words, widen_related
+from .understand.describing import drop_describing_words
 from describing_words import strip_describing
 
 log = logging.getLogger("preprocess")

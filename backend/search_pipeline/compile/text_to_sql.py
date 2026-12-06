@@ -127,7 +127,7 @@ def _run_local(question: str) -> TextToSQLResult:
     augmented_question = augmented_plan.augmented_question
     explanation = augmented_plan.plan.natural_language_summary
     # A phrase too few datasets say is left out of the search
-    # (preprocess/augment.py): "epilepsy ONLY postictal" listed every epilepsy
+    # (preprocess/resolve/augment.py): "epilepsy ONLY postictal" listed every epilepsy
     # dataset and said nothing about "postictal" (live, 2026-11-23).
     unmatched_text = list(getattr(augmented_plan, "unmatched_text", None) or [])
     if unmatched_text:

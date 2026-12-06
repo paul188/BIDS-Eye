@@ -5,7 +5,7 @@ The written-out forms of a shorthand, from shorthands.yaml.
 
 A shorthand ("ERP", "CEST") is searched as typed; what it stands for is
 listed, not asked from the language model. The forms listed here are searched
-as its other words (backend/llm/preprocess/topics.py).
+as its other words (backend/llm/preprocess/understand/topics.py).
 """
 
 from __future__ import annotations

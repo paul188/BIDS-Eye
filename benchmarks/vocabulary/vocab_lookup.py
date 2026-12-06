@@ -1,7 +1,7 @@
 """The vocabulary lookup of one term, the way a search does it.
 
 A diagnosis term goes in as a participant group's diagnosis, a scan term as
-a scan requirement; preprocess.rag.build_rag_requests() decides what is
+a scan requirement; preprocess.resolve.rag.build_rag_requests() decides what is
 looked up (it drops "patients", "healthy controls" and the like), and the
 retriever is called as preprocess/pipeline.py calls it. Left out: the
 database back-check that drops codes no dataset has (it needs the database,
@@ -51,7 +51,10 @@ def plan_for(field: str, term: str):
 def resolve(field: str, term: str) -> Dict[str, List[str]]:
     """{column: [codes]} for *term*; an empty dict when nothing is looked up
     or nothing is found. Columns: diagnosis, or datatype/suffix/task."""
-    from preprocess.rag import build_rag_requests
+    try:
+        from preprocess.resolve.rag import build_rag_requests
+    except ImportError:  # before preprocess/understand/ and resolve/
+        from preprocess.rag import build_rag_requests
 
     found: Dict[str, List[str]] = {}
     for request in build_rag_requests(plan_for(field, term)):

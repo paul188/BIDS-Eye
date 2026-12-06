@@ -28,7 +28,7 @@ tests that step alone: no model, no database, about ten seconds.
   answers were written by a model in April and some are wrong ("PET" → perfusion ASL);
   only its terms were kept. `../eval_rag.py` no longer runs (it imports `RAG/`).
 
-A term is looked up as the search does it (`preprocess.rag.build_rag_requests`, then the
+A term is looked up as the search does it (`preprocess.resolve.rag.build_rag_requests`, then the
 retriever): a diagnosis term as a group's diagnosis, a scan term as a scan requirement,
 which looks in datatype, suffix and task at once. Words the search drops before the
 lookup ("patients", "healthy controls") return nothing, and that is expected. Left out:

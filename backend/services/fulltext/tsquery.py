@@ -250,7 +250,7 @@ def count_matches(alternatives: Sequence[str], mode: str = MODE_NEAR,
     """How many datasets match each search term on its own; None when unknown.
 
     Used to check search terms a language model proposed before they are
-    searched (backend/llm/preprocess/topics.py). A term with nothing
+    searched (backend/llm/preprocess/understand/topics.py). A term with nothing
     searchable counts 0. A word with decided forms is counted in those forms,
     as the search will match it.
     """

@@ -1,4 +1,4 @@
-"""'Alzheimer's or related diseases' through the pipeline (llm/preprocess/related.py).
+"""'Alzheimer's or related diseases' through the pipeline (llm/preprocess/resolve/related.py).
 
 The planner model is replaced by the plan it wrote live on 2026-12-02 (its
 terms, as far as the saved SQL shows them); retriever and vocabulary are real.
@@ -13,7 +13,7 @@ import pytest
 import retriever
 from preprocess import pipeline
 from preprocess.plan import ParticipantAttribute, PlanAnswer
-from preprocess.related import RELATED_SCORE, rewrite_relation_words, widen_related
+from preprocess.resolve.related import RELATED_SCORE, rewrite_relation_words, widen_related
 
 DEMENTIAS = {"alzheimers_disease", "frontotemporal_dementia", "mild_cognitive_impairment",
              "parkinsons_disease_mci"}

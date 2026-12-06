@@ -26,7 +26,7 @@ them out ("mexico" matched nine University of New Mexico datasets).
 The backend reads the values from the database and hands them to set_places()
 at startup and again when they changed
 (backend/services/database_stats/database_stats.py). Until then the index is empty and every place falls back to a text
-search (backend/llm/preprocess/fields/locations.py).
+search (backend/llm/preprocess/resolve/fields/locations.py).
 """
 
 from __future__ import annotations

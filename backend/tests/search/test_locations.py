@@ -1,4 +1,4 @@
-"""Places in questions: "datasets from Bonn" (backend/vocabulary/place_index.py, preprocess/fields/locations.py).
+"""Places in questions: "datasets from Bonn" (backend/vocabulary/place_index.py, preprocess/resolve/fields/locations.py).
 
 "bonn" (2026-11-18) found nothing: no dataset text says Bonn, but two
 datasets name the University of Bonn's ethics committee. The sites of

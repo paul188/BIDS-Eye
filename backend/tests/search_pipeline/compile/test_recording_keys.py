@@ -13,7 +13,7 @@ import pytest
 from bidsschematools import schema
 
 from preprocess import FilterKind, Filters, MetadataFilter, PlanAnswer, ScanRequirement
-from preprocess.prompt import _SYSTEM_PROMPT
+from preprocess.understand.prompt import _SYSTEM_PROMPT
 from search_pipeline.present.chips import describe
 from search_pipeline.present.values import Measured
 from services.schema import sidecar_fields

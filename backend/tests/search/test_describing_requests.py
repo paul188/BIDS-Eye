@@ -1,4 +1,4 @@
-"""'spine in humans' through the plan step (llm/preprocess/describing.py).
+"""'spine in humans' through the plan step (llm/preprocess/understand/describing.py).
 
 The plans are the ones the planner wrote live (2026-12-03 and 2026-12-05).
 """
@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from preprocess.describing import drop_describing_words
+from preprocess.understand.describing import drop_describing_words
 from preprocess.plan import PlanAnswer
 
 

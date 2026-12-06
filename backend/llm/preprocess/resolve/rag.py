@@ -10,10 +10,10 @@ from describing_words import words as _describing_words
 from participant_codes import sex_code
 from sqlglot import exp
 
-from . import service_layer_imports as _services
+from .. import service_layer_imports as _services
 from .cohorts import counts_person_criteria
-from .filters import FilterKind, FilterLine
-from .plan import ParticipantAttribute, ParticipantGroup, PlanAnswer, CatalogueField, RAGRequest, ScoredFilter
+from ..filters import FilterKind, FilterLine
+from ..plan import ParticipantAttribute, ParticipantGroup, PlanAnswer, CatalogueField, RAGRequest, ScoredFilter
 
 log = logging.getLogger("preprocess")
 

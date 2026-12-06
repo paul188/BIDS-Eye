@@ -27,8 +27,8 @@ from typing import List
 import place_index
 from text_terms import MODE_NEAR, MODE_SHORT
 
-from ..filters import FilterKind
-from ..plan import PlanAnswer
+from ...filters import FilterKind
+from ...plan import PlanAnswer
 from ..sql_writer import Condition, SqlWriter
 from .base import SearchField
 

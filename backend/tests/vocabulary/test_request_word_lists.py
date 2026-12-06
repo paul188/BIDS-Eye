@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-import preprocess.augment as augment
+import preprocess.resolve.augment as augment
 from criteria import species_words
 from request_words import words
 

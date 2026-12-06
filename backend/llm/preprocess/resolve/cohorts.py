@@ -12,8 +12,8 @@ from typing import Optional, Sequence, Tuple
 from cohort_count import Cohort, LowerBound, Quantifier, UpperBound
 from participant_codes import sex_code
 
-from . import service_layer_imports as _services
-from .plan import ParticipantAttribute, ParticipantGroup
+from .. import service_layer_imports as _services
+from ..plan import ParticipantAttribute, ParticipantGroup
 
 
 def age_bounds(group: ParticipantGroup) -> Tuple[Optional[LowerBound], Optional[UpperBound]]:

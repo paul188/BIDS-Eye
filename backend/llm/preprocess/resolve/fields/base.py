@@ -13,8 +13,8 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import ClassVar, Dict, Iterable, List, Optional
 
-from ..filters import FilterKind, FilterLine
-from ..plan import PlanAnswer, CatalogueField, CodesByField
+from ...filters import FilterKind, FilterLine
+from ...plan import PlanAnswer, CatalogueField, CodesByField
 from ..sql_writer import Condition, SqlWriter
 
 

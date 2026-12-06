@@ -112,7 +112,7 @@ def plan_tree(plan: dict, together: bool = False):
     """(tree, atoms, wishes) of a plan.
 
     *together*: a negated requirement with several terms excludes only the
-    combination (Scans.excluded_lines in preprocess/fields/scans.py decides by the vocabulary; the
+    combination (Scans.excluded_lines in preprocess/resolve/fields/scans.py decides by the vocabulary; the
     scorer accepts either).
     """
     import text_formula as tf

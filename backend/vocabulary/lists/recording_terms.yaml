@@ -2,7 +2,7 @@
 # recording_terms.py reads this file. Lowercase.
 
 # Single words that name a kind of recording ("fMRI", "task fMRI", "EEG data"
-# are made only of these and the words around them; llm/preprocess/fields/scans.py).
+# are made only of these and the words around them; llm/preprocess/resolve/fields/scans.py).
 recording_kinds:
   [fmri, mri, smri, dmri, eeg, meg, ieeg, seeg, ecog, pet, ct, bold, dwi, dti, asl, fnirs,
     nirs, t1, t1w, t2, t2w, flair, swi, mra, tof, anatomical, structural, functional,

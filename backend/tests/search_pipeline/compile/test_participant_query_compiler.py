@@ -4,7 +4,7 @@ from __future__ import annotations
 import pytest
 
 import preprocess
-from preprocess.fields.diagnoses import line_groups
+from preprocess.resolve.fields.diagnoses import line_groups
 from preprocess import Ordering, ParticipantCriterion, ParticipantGroup, CheckedPlan, ScanRequirement
 from preprocess import FilterKind as K
 from search_pipeline.compile import participant_query_compiler as pqc
@@ -243,7 +243,7 @@ def test_compiled_sql_passes_the_rewriter_and_the_guard() -> None:
     assert query_guard.check_static(rewritten.sql) is None
 
 
-# ── The model path keeps the groups apart too (preprocess.fields.diagnoses.line_groups)
+# ── The model path keeps the groups apart too (preprocess.resolve.fields.diagnoses.line_groups)
 
 TERMS = {"schizophrenia": SCZ, "healthy controls": HC}
 
@@ -264,7 +264,7 @@ def test_one_line_when_the_groups_are_alternatives_or_one_group() -> None:
 def test_augmented_question_has_a_line_per_required_group() -> None:
     plan = _plan(["schizophrenia"], ["healthy controls"])
     resolved = {CatalogueField.DIAGNOSIS: TERMS}
-    text = preprocess.augment._build_augmented_question(plan, resolved).text
+    text = preprocess.resolve.augment._build_augmented_question(plan, resolved).text
     assert text.count("  diagnosis (participant group") == 2
     assert "IN ('schizophrenia', 'schizophrenia_with_avh'))" in text
     assert "IN ('healthy_control', 'healthy_volunteer'))" in text

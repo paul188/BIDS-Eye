@@ -95,17 +95,17 @@ def test_eating_disorder_alternatives_do_not_search_eating_alone():
 # ── request words: concept words inside a phrase stay ──────────────────────
 
 def test_request_words_inside_a_concept_stay():
-    assert preprocess.augment._content_words("deep brain stimulation") == "deep brain stimulation"
-    assert preprocess.augment._content_words("reward learning") == "reward learning"
-    assert preprocess.augment._content_words("sleep quality") == "sleep quality"
-    assert preprocess.augment._content_words("eyes open") == "eyes open"
-    assert preprocess.augment._content_words("free recall") == "free recall"
-    assert preprocess.augment._content_words("cognitive training") == "cognitive training"
+    assert preprocess.resolve.augment._content_words("deep brain stimulation") == "deep brain stimulation"
+    assert preprocess.resolve.augment._content_words("reward learning") == "reward learning"
+    assert preprocess.resolve.augment._content_words("sleep quality") == "sleep quality"
+    assert preprocess.resolve.augment._content_words("eyes open") == "eyes open"
+    assert preprocess.resolve.augment._content_words("free recall") == "free recall"
+    assert preprocess.resolve.augment._content_words("cognitive training") == "cognitive training"
 
 
 def test_wish_phrases_still_go():
-    assert preprocess.augment._content_words("preprocessed machine learning") == "preprocessed"
-    assert preprocess.augment._content_words("good quality open data") == ""
-    assert preprocess.augment._content_words("classification") == ""
-    assert preprocess.augment._content_words("deep learning") == ""
-    assert preprocess.augment._content_words("very simple randomized") == "randomized"
+    assert preprocess.resolve.augment._content_words("preprocessed machine learning") == "preprocessed"
+    assert preprocess.resolve.augment._content_words("good quality open data") == ""
+    assert preprocess.resolve.augment._content_words("classification") == ""
+    assert preprocess.resolve.augment._content_words("deep learning") == ""
+    assert preprocess.resolve.augment._content_words("very simple randomized") == "randomized"

@@ -10,10 +10,10 @@ from typing import Any, Dict, List, Optional
 import senses as _senses
 from text_terms import MODE_NEAR as _MODE_NEAR, MODE_SHORT as _MODE_SHORT, split_words as _split_words
 
-from . import service_layer_imports as _services
-from .plan import CatalogueField, PlanAnswer, ResolvedTopic, Topic
+from .. import service_layer_imports as _services
+from ..plan import CatalogueField, PlanAnswer, ResolvedTopic, Topic
 from .sql_writer import Condition, SqlWriter
-from .topics import (
+from ..understand.topics import (
     _TOPIC_MAX_ALTERNATIVES,
     _TOPIC_MAX_LLM_ALTERNATIVES,
     _count_topic_matches,

@@ -7,9 +7,9 @@ from tests.filter_helpers import line, lines
 
 
 def test_request_words_are_not_searched_as_text():
-    assert preprocess.augment._content_words("standard manner") == ""
-    assert preprocess.augment._content_words("very simple randomized") == "randomized"
-    assert preprocess.augment._content_words("pediatric") == "pediatric"
+    assert preprocess.resolve.augment._content_words("standard manner") == ""
+    assert preprocess.resolve.augment._content_words("very simple randomized") == "randomized"
+    assert preprocess.resolve.augment._content_words("pediatric") == "pediatric"
 
 
 def test_a_generic_word_is_no_weak_evidence(monkeypatch):
@@ -36,21 +36,21 @@ def test_text_filters_the_sql_model_invented_are_dropped():
 
 def _rendered(plan) -> list:
     """The participant lines as the SQL model reads them."""
-    return [line.render() for line in preprocess.rag._participant_conditions(plan)]
+    return [line.render() for line in preprocess.resolve.rag._participant_conditions(plan)]
 
 
 def test_wish_phrases_are_cut_from_the_text_search():
-    assert preprocess.augment._without_phrases("preprocessed in a Standard Manner", ["standard manner"]) == "preprocessed in a"
+    assert preprocess.resolve.augment._without_phrases("preprocessed in a Standard Manner", ["standard manner"]) == "preprocessed in a"
 
 
 def test_free_text_no_dataset_contains_is_not_searched(monkeypatch):
     from services.fulltext import tsquery
     monkeypatch.setattr(tsquery, "count_matches", lambda alts, mode: [1 for _ in alts])
-    assert preprocess.augment._matches_too_few("adjacency matrices graphml")
+    assert preprocess.resolve.augment._matches_too_few("adjacency matrices graphml")
     monkeypatch.setattr(tsquery, "count_matches", lambda alts, mode: [40 for _ in alts])
-    assert not preprocess.augment._matches_too_few("pediatric")
+    assert not preprocess.resolve.augment._matches_too_few("pediatric")
     monkeypatch.setattr(tsquery, "count_matches", lambda alts, mode: None)
-    assert not preprocess.augment._matches_too_few("pediatric")
+    assert not preprocess.resolve.augment._matches_too_few("pediatric")
 
 
 def test_relaxed_query_drops_only_free_text_conditions():
@@ -135,7 +135,7 @@ def test_sex_and_age_are_written_by_preprocessing():
         "AND p2.age >= 18) OR d.age_max >= 18 OR (d.age_min IS NULL AND d.age_max IS NULL AND NOT "
         "EXISTS (SELECT 1 FROM bids_participants p2 WHERE p2.dataset_id = d.id AND p2.age IS NOT NULL)))",
     ]
-    question = preprocess.augment._build_augmented_question(plan, {}).text
+    question = preprocess.resolve.augment._build_augmented_question(plan, {}).text
     assert "text_match" not in question and "participant sex:" in question
     assert "not searchable (add NO condition for these): healthy" in question
     children = preprocess.PlanAnswer.model_validate({
@@ -160,8 +160,8 @@ def test_a_stated_age_and_sex_describe_one_participant():
 
 
 def test_more_request_words():
-    assert preprocess.augment._content_words("analyse emotional state") == "emotional state"
-    assert preprocess.augment._content_words("BIDS-valid language") == "language"
+    assert preprocess.resolve.augment._content_words("analyse emotional state") == "emotional state"
+    assert preprocess.resolve.augment._content_words("BIDS-valid language") == "language"
 
 
 def test_only_one_sex_means_every_participant():
@@ -204,6 +204,6 @@ def test_an_excluded_group_beyond_a_diagnosis_is_described_not_resolved():
     assert plan.plain_excluded_diagnoses == [] and plan.cohorts == []
     assert not [r for r in preprocess.build_rag_requests(plan) if r.field == CatalogueField.DIAGNOSIS]
     assert _rendered(plan) == []
-    question = preprocess.augment._build_augmented_question(plan, {}).text
+    question = preprocess.resolve.augment._build_augmented_question(plan, {}).text
     assert ("  no participant (write this condition: no row of bids_participants of the dataset "
             "has all of these): diagnosis 'epilepsy'; age >= 60") in question

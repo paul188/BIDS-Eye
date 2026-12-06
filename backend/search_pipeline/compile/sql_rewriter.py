@@ -1647,7 +1647,7 @@ class SqlRewriteService:
 
         The 'dataset text:' line can read
             (text_match('dead people') OR text_match('post-mortem | ex vivo', 'also'))
-        (preprocess/topics.py, check_description_alternatives). A model that copied
+        (preprocess/understand/topics.py, check_description_alternatives). A model that copied
         only the first search would find what the user's own words find,
         which for "dead people" is nothing.
 
