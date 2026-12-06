@@ -1,5 +1,5 @@
 """
-services/results/display/dataset_cards.py
+search_pipeline/present/dataset_cards.py
 -----------------------------------------
 The datasets of one result page as the cards show them: the catalogue fields
 of the generated query's rows, plus what is read with queries of their own

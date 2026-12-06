@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 import uuid
 
-from services.results.display import dataset_cards, result_page
+from search_pipeline.present import dataset_cards, result_page
 
 from tests.postgres import fresh_schema, needs_postgres, run_statements
 

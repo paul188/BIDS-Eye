@@ -209,7 +209,7 @@ class RewriteResult:
     # None without text terms.
     rank_query: Optional[RankQuery] = None
     # The query before the uncertain tier wraps it: its WHERE conditions are
-    # the filter chips (services/results/display/chips.py). Equals sql without the tier.
+    # the filter chips (search_pipeline/present/chips.py). Equals sql without the tier.
     filter_sql: Optional[str] = None
     # The same query without its free-text-only conditions, for the case that
     # the full query finds nothing (services/search/search_runner.py); None when there is no

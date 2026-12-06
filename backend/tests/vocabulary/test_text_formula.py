@@ -311,7 +311,7 @@ def full_text(monkeypatch):
 
 
 def _rewrite(monkeypatch, description: str, model_where: Optional[str] = None, tier: bool = True):
-    from services.results.display.chips import describe
+    from search_pipeline.present.chips import describe
     monkeypatch.setattr(settings_obj.switches, "UNCERTAIN_TIER", tier)
     question = _question(description_search=description)
     line = next(ln for ln in question.splitlines() if "dataset text:" in ln)

@@ -252,7 +252,7 @@ def test_the_tier_reads_the_stored_subject_count():
 
 
 def test_the_filter_chips_can_read_the_query(monkeypatch):
-    from services.results.display.chips import describe
+    from search_pipeline.present.chips import describe
     monkeypatch.setattr(settings_obj.switches, "UNCERTAIN_TIER", False)
     augmented = _build_augmented_question(_plan(), [PD])
     rewritten = rewrite_generated_sql(MODEL_SQL, augmented)

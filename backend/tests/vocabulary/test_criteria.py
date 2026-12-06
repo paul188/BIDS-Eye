@@ -131,7 +131,7 @@ def test_human_condition_is_hard_in_the_tier_and_a_human_chip() -> None:
     pytest.importorskip("sqlglot")
     from services.fulltext import text_search
     from services.uncertain import tier as uncertain_tier
-    from services.results.display.chips import describe
+    from search_pipeline.present.chips import describe
 
     base = ("SELECT d.id, d.name FROM bids_datasets AS d WHERE "
             "EXISTS(SELECT 1 FROM bids_objects AS o2 WHERE o2.dataset_id = d.id "

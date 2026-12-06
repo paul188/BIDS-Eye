@@ -307,7 +307,7 @@ def test_rerank_once_hides_rejected_uncertain_rows_only_when_switched_on(monkeyp
 
 
 def test_context_names_the_conditions_settings_and_unsure_rows() -> None:
-    from services.results.display import chips
+    from search_pipeline.present import chips
     from services.search import search_runner
     from services.stores.open_searches import OpenSearch
 

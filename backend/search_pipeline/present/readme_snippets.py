@@ -1,8 +1,8 @@
 """
-services/results/display/readme_snippets.py
+search_pipeline/present/readme_snippets.py
 -------------------------------------------
 The README excerpt on each result card: the passages that match the search's
-highlight words (services/results/display/highlights.highlight_terms), or the README's
+highlight words (search_pipeline/present/highlights.highlight_terms), or the README's
 start. Matched words are wrapped in SNIPPET_START/SNIPPET_STOP, which READMEs
 do not use, so the page can bold them without HTML.
 """
@@ -18,7 +18,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from contracts.results import DatasetSchema
-from services.results.display import highlights
+from search_pipeline.present import highlights
 from services.fulltext.vectors import EXACT_TS_CONFIG, TS_CONFIG
 from services.schema.tables import datasets as _datasets
 from services.sources import dataset_text, search_index
@@ -125,7 +125,7 @@ async def attach_snippets(
     exact: Collection[str] = (), strengths: Sequence[float] = (),
 ) -> None:
     """Give each dataset a README excerpt: the passages matching the highlight
-    *terms* (services/results/display/highlights.highlight_terms), or the start.
+    *terms* (search_pipeline/present/highlights.highlight_terms), or the start.
 
     *exact*: the terms that only count as written
     (highlights.highlight_exact_words). Where the README has one of them,
@@ -136,7 +136,7 @@ async def attach_snippets(
     Postgres words only steer the passage towards them ("1.5T" is the word
     "1.5" there); the marks come from highlights.field_strength_pattern.
 
-    Read with its own query, like services/results/display/dataset_cards.py, so the generated SQL stays
+    Read with its own query, like search_pipeline/present/dataset_cards.py, so the generated SQL stays
     unchanged. A failure leaves
     the page without excerpts rather than failing it.
     """

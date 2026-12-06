@@ -1,5 +1,5 @@
 """
-services/results/display/match_reasons.py
+search_pipeline/present/match_reasons.py
 -----------------------------------------
 Why each result matched: for every filter chip that can match in more than
 one way, the ways that hold for the dataset ("Age: 12 of 40 participants
@@ -36,7 +36,7 @@ from contracts.results import ChipKind, DatasetSchema
 from services.evidence.base import Source
 from services.evidence.branches import confirming_evidence
 from services.evidence.confirmed import CardColumn, ConfirmedByDefaultEvidence, ConfirmedEvidence
-from services.results.display import chips
+from search_pipeline.present import chips
 from services.schema import tables as _tables
 
 try:

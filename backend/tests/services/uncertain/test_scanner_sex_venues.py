@@ -14,8 +14,8 @@ from config.settings import settings_obj
 from services.uncertain import classify as tier_classify, tier as ut
 from services.uncertain.fields.scanner import patterns as tier_scanner
 from services import asked
-from services.results.display import highlights
-from services.results.display.chips import describe
+from search_pipeline.present import highlights
+from search_pipeline.present.chips import describe
 from services.fulltext.text_search import Clause
 
 _HEAD = "SELECT d.id, d.name FROM bids_datasets AS d WHERE "

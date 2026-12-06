@@ -16,7 +16,7 @@ from sqlglot import exp  # noqa: E402
 
 import preprocess as pp  # noqa: E402
 from services import query_guard  # noqa: E402
-from services.results.display.chips import describe  # noqa: E402
+from search_pipeline.present.chips import describe  # noqa: E402
 from services.translate import sql_rewriter  # noqa: E402
 from services.translate.participant_query_compiler import compile_plan  # noqa: E402
 from sql_text import contains_pattern, pattern_words  # noqa: E402

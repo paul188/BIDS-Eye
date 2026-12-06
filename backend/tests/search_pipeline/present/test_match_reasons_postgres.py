@@ -1,6 +1,6 @@
 """Match reasons and README marks against a real Postgres.
 
-The SQL of services/results/display/match_reasons.py is built from the generated
+The SQL of search_pipeline/present/match_reasons.py is built from the generated
 query's own conditions; only a database shows that it runs and that each
 branch holds where it should. Skipped unless BIDSEYE_TEST_PG_DSN names a
 scratch database (tests/postgres.py says how to start one); works in a schema
@@ -15,7 +15,7 @@ import uuid
 from criteria import age_condition, species_condition
 from routers.schemas import DatasetSchema, ParticipantSummarySchema
 from services.fulltext import text_search
-from services.results.display import highlights, match_reasons, readme_snippets
+from search_pipeline.present import highlights, match_reasons, readme_snippets
 
 from tests.postgres import fresh_schema, needs_postgres, run_statements
 

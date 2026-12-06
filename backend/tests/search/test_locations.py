@@ -18,7 +18,7 @@ sqlglot = pytest.importorskip("sqlglot")
 import place_index  # noqa: E402
 import preprocess as pp  # noqa: E402
 from services.translate import participant_query_compiler as pqc  # noqa: E402
-from services.results.display.chips import describe  # noqa: E402
+from search_pipeline.present.chips import describe  # noqa: E402
 from services.fulltext import text_search, word_frequencies  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "ingest" / "openneuro-crawler"))
@@ -94,7 +94,7 @@ def test_every_reading_joins_the_sites() -> None:
 def test_text_naming_another_place_does_not_count() -> None:
     # "mexico" found nine University of New Mexico datasets through their READMEs.
     from services.uncertain import tier as uncertain_tier
-    from services.results.display import match_reasons
+    from search_pipeline.present import match_reasons
 
     place_index.set_places((), ROWS)
     plan = _plan(location_terms=["mexico"])

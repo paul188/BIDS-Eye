@@ -26,7 +26,7 @@ class TextToSQLResult(BaseModel):
     # Number of first candidates an LLM judged and reordered; None = not re-ranked.
     reranked: Optional[int] = None
     # The query before the uncertain tier wraps it, read for the filter chips
-    # (services/results/display/chips.py). Server-side only.
+    # (search_pipeline/present/chips.py). Server-side only.
     filter_sql: Optional[str] = Field(default=None, exclude=True)
     # The query without its free-text-only conditions (empty-result fallback).
     relaxed_sql: Optional[str] = Field(default=None, exclude=True)
