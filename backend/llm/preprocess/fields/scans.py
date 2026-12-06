@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from typing import Collection, Dict, List, Sequence, Set, Tuple
 
 from bids_entities import entity_condition, file_ending_condition
+from request_words import words as request_words
 from retriever import is_listed
 from sqlglot import exp
 from text_terms import MODE_ALSO, MODE_LOOSE, MODE_SHORT
@@ -36,23 +37,14 @@ log = logging.getLogger("preprocess")
 FIELD_ORDER = tuple(CatalogueField(f.value) for f in _services.fields().FileField)
 SCAN_FIELD_NAMES = frozenset(f.value for f in FIELD_ORDER)
 
-# Words that name a kind of recording, and filler that may accompany them.
-_MODALITY_WORDS = frozenset("""
-    fmri mri smri dmri eeg meg ieeg seeg ecog pet ct bold dwi dti asl fnirs nirs t1 t1w t2 t2w
-    flair swi mra tof anatomical structural functional diffusion perfusion
-    electroencephalography magnetoencephalography neuroimaging imaging
-""".split())
-
-
-_SCAN_FILLER_WORDS = frozenset("task based data scan scans images image recordings recording dataset datasets weighted".split())
-
 CodesByTerm = Dict[str, Dict[CatalogueField, List[str]]]
 
 
 def _names_only_recordings(term: str) -> bool:
     """True for a term made only of modality words ("fMRI", "task fMRI", "EEG data")."""
-    words = [w for w in re.findall(r"[a-z0-9*]+", term.lower()) if w not in _SCAN_FILLER_WORDS]
-    return bool(words) and all(w in _MODALITY_WORDS for w in words)
+    listed = request_words()
+    words = [w for w in re.findall(r"[a-z0-9*]+", term.lower()) if w not in listed.around_recording]
+    return bool(words) and all(w in listed.recording_kinds for w in words)
 
 
 def _excluded_codes(term: str, field_codes: Dict[CatalogueField, List[str]]) -> Dict[CatalogueField, List[str]]:
@@ -80,7 +72,7 @@ def _excluded_codes(term: str, field_codes: Dict[CatalogueField, List[str]]) -> 
 
 def _names_codes(term: str, field: CatalogueField) -> bool:
     """True when the vocabulary lists the term in *field*, as typed or without filler ("T1w images")."""
-    bare = " ".join(w for w in term.split() if w.lower() not in _SCAN_FILLER_WORDS)
+    bare = " ".join(w for w in term.split() if w.lower() not in request_words().around_recording)
     return any(is_listed(field.value, form) for form in (term, bare) if form)
 
 

@@ -15,8 +15,10 @@ mention "animal studies".
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from pathlib import Path
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
+import yaml
 from sqlglot import exp
 
 from services.schema.value_types import AGE
@@ -66,8 +68,19 @@ SPECIES = Criterion(
     default="human",
 )
 
+_SPECIES_PATH = Path(__file__).resolve().parent / "species.yaml"
+_MODES = {"short": MODE_SHORT, "all": MODE_ALL}
+
+
+def _load_species() -> Dict[str, Any]:
+    with _SPECIES_PATH.open(encoding="utf-8") as handle:
+        return yaml.safe_load(handle)
+
+
+_SPECIES = _load_species()
+
 # A label that says nothing about the species.
-_UNKNOWN_LABEL = r"^\s*(other|n/?a|unknown)?\s*$"
+_UNKNOWN_LABEL = _SPECIES["unknown_label"]
 
 
 def _dataset(column: str) -> exp.Column:
@@ -90,8 +103,7 @@ def species_unknown() -> exp.Expr:
     species = _dataset("species")
     return _paren_or([is_null(species), matches(species, _UNKNOWN_LABEL)])
 
-# Anchored: "Non-Human Primates" and "Phantom Human" contain "human".
-_HUMAN_LABEL = r"^\s*(humans?|homo sapiens)\s*$"
+_HUMAN_LABEL = _SPECIES["human"]["label"]
 HUMAN = "human"
 
 
@@ -104,45 +116,21 @@ class SpeciesGroup:
     ncbi_taxon: Optional[int] = None   # for the harmonised code stored later
 
 
-# Labels seen on OpenNeuro (2026-11-14): Human, Mouse, mouse, 'Mice B6/129P', Rat,
-# rat, Macaque, Monkey, Non-Human Primates, 'Nonhunam primates (Macaca mulatta)',
-# baboon, 'Sus scrofa domesticus', Sheep, canine, Bat, Pigeon, Other, phantoms.
-SPECIES_GROUPS: Dict[str, SpeciesGroup] = {g.code: g for g in (
-    SpeciesGroup("mouse", r"\m(mouse|mice|mus)\M", ("mouse", "mice", "murine"), ncbi_taxon=10090),
-    SpeciesGroup("rat", r"\m(rats?|rattus)\M", ("rat", "rats", "rattus"), ncbi_taxon=10116),
-    # Primate words are rare in human READMEs, so the fallback reads the whole text.
-    SpeciesGroup("primate", r"(macaque|macaca|monkey|primate|baboon|marmoset|rhesus|capuchin|cynomolgus)",
-                 ("macaque", "macaca", "monkey", "monkeys", "rhesus", "marmoset", "baboon"),
-                 mode=MODE_ALL, ncbi_taxon=9443),
-    SpeciesGroup("pig", r"(\mpigs?\M|piglet|swine|sus scrofa|porcine)", ("pig", "piglet", "swine", "porcine"),
-                 ncbi_taxon=9823),
-    SpeciesGroup("sheep", r"(sheep|\movis\M|ovine)", ("sheep", "ovine"), ncbi_taxon=9940),
-    SpeciesGroup("dog", r"(\mdogs?\M|canine|canis)", ("dog", "dogs", "canine"), ncbi_taxon=9615),
-    SpeciesGroup("cat", r"(\mcats?\M|feline|felis)", ("cat", "cats", "feline"), ncbi_taxon=9685),
-    SpeciesGroup("ferret", r"(ferret|mustela)", ("ferret", "ferrets"), ncbi_taxon=9669),
-    SpeciesGroup("bat", r"\mbats?\M", ("bat", "bats"), ncbi_taxon=9397),
-    SpeciesGroup("bird", r"(bird|pigeon|columba|finch|songbird|taeniopygia)",
-                 ("bird", "birds", "pigeon", "songbird", "finch"), ncbi_taxon=8782),
-    SpeciesGroup("zebrafish", r"(zebrafish|danio)", ("zebrafish",), ncbi_taxon=7955),
-)}
+SPECIES_GROUPS: Dict[str, SpeciesGroup] = {
+    code: SpeciesGroup(code, entry["label"], tuple(entry["words"]), _MODES[entry.get("mode", "short")],
+                       entry.get("ncbi_taxon"))
+    for code, entry in _SPECIES["groups"].items()
+}
 
-# Any non-human animal: a label that is neither human nor a phantom, or an
-# unlabelled dataset whose name or description names an animal.
-_NOT_ANIMAL_LABEL = r"(human|homo sapiens|phantom|synthetic|printed)"
-_ANY_ANIMAL_WORDS = ("animal", "animals", "mouse", "mice", "rat", "rats", "rodent",
-                     "macaque", "monkey", "primate", "nonhuman")
+_NOT_ANIMAL_LABEL = _SPECIES["any_animal"]["not_label"]
+_ANY_ANIMAL_WORDS = tuple(_SPECIES["any_animal"]["words"])
 ANY_ANIMAL = "any_animal"
 
 SPECIES_CODES = (HUMAN, ANY_ANIMAL) + tuple(SPECIES_GROUPS)
 
 # The default: a dataset without a species label is human, unless its name or
-# description names an animal species. Of 670 unlabelled datasets on the live
-# database (2026-11-18), these words named 13, all of them animal studies
-# (Mouse_rest_*, Rat_rest_STZ, TheVirtualBrain Macaque, the pig ischemia
-# model). Not "animal": it shares the stem 'anim' with "animated", and
-# ds000228 (children watching an animated film) is human. Not cat, bat, bird
-# or dog: "CAT snacks", "CAT Faces" are human studies.
-_ANIMAL_NAME_WORDS = tuple(word for code in ("mouse", "rat", "primate", "pig")
+# description names an animal species (species.yaml, assumed_human_unless).
+_ANIMAL_NAME_WORDS = tuple(word for code in _SPECIES["assumed_human_unless"]
                            for word in SPECIES_GROUPS[code].words)
 
 
@@ -156,17 +144,25 @@ def human_species() -> exp.Expr:
     return _paren_or([matches(_dataset("species"), _HUMAN_LABEL), species_assumed_human()])
 
 # What the planner may write instead of a code.
-_SYNONYMS = {
-    "mice": "mouse", "murine": "mouse", "rats": "rat", "rodent": None, "rodents": None,
-    "monkey": "primate", "monkeys": "primate", "macaque": "primate", "macaques": "primate",
-    "nonhuman_primate": "primate", "non-human primate": "primate", "nhp": "primate",
-    "primates": "primate", "marmoset": "primate", "baboon": "primate", "rhesus": "primate",
-    "pigs": "pig", "swine": "pig", "dogs": "dog", "canine": "dog", "cats": "cat",
-    "bats": "bat", "birds": "bird", "pigeon": "bird", "songbird": "bird",
-    "animal": ANY_ANIMAL, "animals": ANY_ANIMAL, "non-human": ANY_ANIMAL,
-    "nonhuman": ANY_ANIMAL, "any animal": ANY_ANIMAL,
-    "humans": HUMAN, "homo sapiens": HUMAN,
+_SYNONYMS: Dict[str, str] = {
+    **{word: code for code, entry in _SPECIES["groups"].items() for word in entry.get("synonyms") or ()},
+    **dict.fromkeys(_SPECIES["any_animal"]["synonyms"], ANY_ANIMAL),
+    **dict.fromkeys(_SPECIES["human"]["synonyms"], HUMAN),
 }
+_SEVERAL: Dict[str, Tuple[str, ...]] = {word: tuple(codes) for word, codes in _SPECIES["several"].items()}
+
+
+def species_words() -> frozenset:
+    """Every word or phrase that names a species code, lowercase, "-" as a space.
+
+    Each single word also with a plural "s" ("baboons"). A text made only of
+    these says no more than the species filter does.
+    """
+    words = {HUMAN, ANY_ANIMAL.replace("_", " ")} | set(_ANY_ANIMAL_WORDS) | set(_SEVERAL)
+    for group in SPECIES_GROUPS.values():
+        words |= {group.code, *group.words}
+    words |= {key.replace("_", " ").replace("-", " ") for key in _SYNONYMS}
+    return frozenset(words | {w + "s" for w in words if " " not in w and not w.endswith("s")})
 
 
 def normalise_species(values: Iterable[str]) -> List[str]:
@@ -175,8 +171,8 @@ def normalise_species(values: Iterable[str]) -> List[str]:
     for value in values or ():
         key = str(value).strip().lower().replace("_", " ") if value else ""
         key = key.replace(" ", "_") if key.replace(" ", "_") in SPECIES_CODES else key
-        if key in ("rodent", "rodents"):
-            codes = ["mouse", "rat"]
+        if key in _SEVERAL:
+            codes = list(_SEVERAL[key])
         elif key in SPECIES_CODES:
             codes = [key]
         elif synonym := _SYNONYMS.get(key):
@@ -229,11 +225,8 @@ def species_condition(codes: Sequence[str], has_column: bool = True) -> Optional
     return _paren_or(terms)
 
 
-# The species the SQL model is shown a condition for, for a question whose
-# plan carries no species (the species line of the augmented question is the
-# normal route). Rarer species follow the same shape.
-_PROMPT_SPECIES = (("mice", "mouse"), ("rats", "rat"),
-                   ("monkeys / non-human primates (NHP)", "primate"), ("any animal", ANY_ANIMAL))
+# species.yaml, prompt_examples.
+_PROMPT_SPECIES = tuple((str(example["asked"]), str(example["code"])) for example in _SPECIES["prompt_examples"])
 
 
 def species_prompt_lines() -> Tuple[str, ...]:

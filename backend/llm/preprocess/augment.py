@@ -15,7 +15,9 @@ from text_terms import (
 from cohort_count import placeholder as _participants_placeholder
 import text_formula as _text_formula
 from sqlglot import exp
-from criteria import species_condition as _species_condition
+from criteria import species_condition as _species_condition, species_words as _species_words
+from describing_words import words as _describing_words
+from request_words import words as _request_words
 from text_evidence import study_designs as _study_designs
 from criteria import normalise_age_groups as _normalise_age_groups, age_condition as _age_condition, \
     age_group_label as _age_group_label
@@ -29,7 +31,7 @@ from .cohorts import counted_cohort, counts_person_criteria, sex_of
 from .filters import (all_of, ContradictionNote, DbMissNote, Entry, FilterKind, FilterLine, Filters, MissedTerm,
                       VocabularyMissNote)
 from .plan import AugmentedQueryPlan, CheckedPlan, ParticipantAttribute, CodesByField, PlanAnswer, RagResults, ResolvedTopic, ScoredFilter
-from .rag import _HEALTHY_WORDS, _build_scored_filters, is_healthy_term, _participant_conditions
+from .rag import _build_scored_filters, is_healthy_term, _participant_conditions
 from .sql_writer import Condition, SqlWriter
 
 log = logging.getLogger("preprocess")
@@ -115,42 +117,6 @@ def _size_conditions(plan: PlanAnswer, sql: SqlWriter) -> List[exp.Expr]:
     return conds
 
 
-# Words that describe a request, not a dataset: a text search for them empties
-# the result ("standard & manner" matched 17 of 1,721 datasets and removed 975
-# of 986 correct answers of one real request).
-_REQUEST_WORDS = frozenset("""
-    standard manner simple very trivial non-trivial nontrivial complex easy good great nice
-    suitable useful appropriate sufficient enough complete completely comprehensive
-    available included including provided labeled labelled annotated documented public
-    benchmark benchmarking
-    publication paper reports reported reporting results that which with have has containing
-    contains format formatted dataset datasets data collection collections looking need want
-    similar like ideally preferably possible
-    analyse analyze analyses analyzes analysing analyzing analysed analyzed analysis specifically
-    bids bids-valid bids-compliant valid compliant raw
-""".split())
-
-
-# Request words that are also part of what datasets study: "deep brain
-# stimulation", "reward learning", "cognitive training", "sleep quality",
-# "eyes open", "free recall", "basic emotions". Dropped only when no
-# neighbouring word is content ("for training", "open dataset").
-_AMBIGUOUS_REQUEST_WORDS = frozenset("""
-    machine learning deep training train classification classify quality open free basic
-""".split())
-
-
-# Whole wish phrases, cut out before single words are looked at.
-_REQUEST_PHRASES_RE = re.compile(
-    r"\b(?:machine[ -]learning|deep[ -]learning|high[ -]quality|good[ -]quality|open[ -]access|"
-    r"open[ -]source|freely available|free to use|publicly available|raw (?:or|and) processed)\b",
-    re.IGNORECASE,
-)
-
-
-_FUNCTION_WORDS = frozenset("a an and as at by for from in of on or the to".split())
-
-
 def _without_phrases(text: str, phrases: Sequence[str]) -> str:
     """*text* with every phrase of *phrases* cut out (case-insensitive)."""
     for phrase in sorted((p.strip() for p in phrases if p and p.strip()), key=len, reverse=True):
@@ -198,39 +164,33 @@ def _formula_matches_too_few(part: "_text_formula.Node") -> bool:
 
 
 def _content_words(text: str) -> str:
-    """*text* without the words that describe the request (see _REQUEST_WORDS).
+    """*text* without the words that describe the request (backend/vocabulary/request_words.yaml).
 
-    A word of _AMBIGUOUS_REQUEST_WORDS stays when a neighbour is content:
+    An ambiguous request word stays when a neighbour is content:
     "deep brain stimulation" keeps "deep", "open data, classification" is "".
     """
-    words = _REQUEST_PHRASES_RE.sub(" ", text).split()
+    listed = _request_words()
+    if listed.wish_phrases is not None:
+        text = listed.wish_phrases.sub(" ", text)
+    words = text.split()
     bare = [w.lower().strip(".,;:()'\"") for w in words]
 
     def content(i: int) -> bool:
-        return (0 <= i < len(bare) and bare[i] not in _REQUEST_WORDS
-                and bare[i] not in _AMBIGUOUS_REQUEST_WORDS and bare[i] not in _FUNCTION_WORDS)
+        return (0 <= i < len(bare) and bare[i] not in listed.request
+                and bare[i] not in listed.ambiguous and bare[i] not in listed.joining)
 
     kept = [
         word for i, word in enumerate(words)
-        if bare[i] not in _REQUEST_WORDS
-        and (bare[i] not in _AMBIGUOUS_REQUEST_WORDS or content(i - 1) or content(i + 1))
+        if bare[i] not in listed.request
+        and (bare[i] not in listed.ambiguous or content(i - 1) or content(i + 1))
     ]
     return " ".join(kept)
-
-
-# Words around an age group in "datasets with children", "data from kids".
-_AGE_FILLER_WORDS = frozenset((
-    "datasets", "dataset", "data", "recordings", "recording", "studies", "study", "research",
-    "participants", "participant", "subjects", "subject", "people", "population", "populations",
-    "samples", "sample", "cohort", "cohorts", "find", "show", "me", "that", "which", "with",
-    "from", "of", "in", "on", "all", "any", "the", "and", "or", "aged", "group", "groups",
-))
 
 
 def _age_groups_only(description_search: Optional[str]) -> Optional[List[str]]:
     """The age groups, when *description_search* names nothing else ("pediatric", "kids")."""
     text = (description_search or "").lower().replace("_", " ")
-    words = [w for w in re.findall(r"[a-z]+(?:-[a-z]+)*", text) if w not in _AGE_FILLER_WORDS]
+    words = [w for w in re.findall(r"[a-z]+(?:-[a-z]+)*", text) if w not in _request_words().around_age_group]
     if not words:
         return None
     # The whole phrase ("older adults"), or every word on its own ("kids, teenagers").
@@ -242,15 +202,22 @@ def _age_groups_only(description_search: Optional[str]) -> Optional[List[str]]:
     return None
 
 
-_SPECIES_ONLY_RE = re.compile(
-    r"\s*(?:(?:non[- ]?human|humans?|homo sapiens|animals?|rodents?|rats?|mouse|mice|murine|monkeys?|macaques?|macaca|rhesus|"
-    r"baboons?|marmosets?|capuchins?|cynomolgus|lemurs?|primates?|nhps?|pigs?|swine|sheep|dogs?|canine|cats?|"
-    r"ferrets?|bats?|birds?|pigeons?|songbirds?|zebra ?finch(?:es)?|zebrafish|species|"
-    # words around the species in "datasets that contain monkeys", "data from rats"
-    r"datasets?|data|recordings?|studies|study|research|experiments?|models?|subjects?|"
-    r"find|show|me|that|which|contain(?:s|ing)?|with|from|of|in|on|all|any|the|and|or|,)\s*)+",
-    re.IGNORECASE,
-)
+def _names_only_species(text: str) -> bool:
+    """True for a text made only of species words and the words around them ("data from rats")."""
+    words = re.findall(r"[a-z0-9]+", text.lower())
+    if not words:
+        return False
+    species = _species_words()
+    longest = max((len(p.split()) for p in species), default=1)
+    around = _request_words().around_species
+    i = 0
+    while i < len(words):
+        n = next((n for n in range(min(longest, len(words) - i), 0, -1)
+                  if " ".join(words[i:i + n]) in species), 0)
+        if not n and words[i] not in around:
+            return False
+        i += n or 1
+    return True
 
 
 def _study_structure_condition(plan: PlanAnswer, sql: SqlWriter) -> Condition:
@@ -481,24 +448,26 @@ def _search_field_lines(plan: PlanAnswer, resolved: CodesByField,
     return lines, left
 
 
-_PARTICIPANT_WORDS = frozenset({"adult", "adults", "male", "female", "males", "females", "men", "women"})
-_NOT_HEALTHY_WORDS = frozenset({"typical", "developing", "control"})
-
-
 def _bare_words(phrase: str) -> List[Tuple[str, str]]:
     """(word, its lower-case form without punctuation) for each content word."""
     return [(word, word.lower().strip(".,;:()'\"")) for word in _content_words(phrase).split()]
 
 
+def _healthy_word(bare: str) -> bool:
+    """A word that only says healthy (backend/vocabulary/describing_words.yaml)."""
+    listed = _describing_words()
+    return bare in listed.healthy and bare not in listed.healthy_kept_in_text
+
+
 def _says_healthy(phrase: str) -> bool:
-    return any(bare in _HEALTHY_WORDS and bare not in _NOT_HEALTHY_WORDS for _, bare in _bare_words(phrase))
+    return any(_healthy_word(bare) for _, bare in _bare_words(phrase))
 
 
 def _searched_words(phrase: str, has_participant_lines: bool) -> str:
     """*phrase* without the words the participant lines decide."""
     return " ".join(word for word, bare in _bare_words(phrase)
-                    if not (bare in _HEALTHY_WORDS and bare not in _NOT_HEALTHY_WORDS)
-                    and not (has_participant_lines and bare in _PARTICIPANT_WORDS))
+                    if not _healthy_word(bare)
+                    and not (has_participant_lines and bare in _describing_words().participant_line_words))
 
 
 def _description_lines(plan: PlanAnswer, conditions: _DatasetConditions, sql: SqlWriter,
@@ -514,7 +483,7 @@ def _description_lines(plan: PlanAnswer, conditions: _DatasetConditions, sql: Sq
     description_search = plan.description_search or ""
     if conditions.design and _names_only_a_design(description_search):
         description_search = ""  # already the study-design filter, which also reads the label
-    if _SPECIES_ONLY_RE.fullmatch(description_search):
+    if _names_only_species(description_search):
         # The SQL stage filters d.species (with a title fallback); a README
         # match on top dropped mouse datasets whose README says "C57BL/6".
         description_search = ""
