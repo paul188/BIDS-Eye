@@ -107,7 +107,7 @@ def test_compiled_recording_settings_read_the_table(stored) -> None:
     plan = PlanAnswer(natural_language_summary="demo", metadata_filters=[
         MetadataFilter(json_field="RecordingDuration", operator=">", value=3600),
         MetadataFilter(json_field="PlasmaAvail", operator="=", value="true")])
-    sql = _executed(pqc.compile_plan(plan, []).sql.replace("{{COLS}}", "d.id"))
+    sql = _executed(pqc.compile_plan(plan, {}).sql.replace("{{COLS}}", "d.id"))
     assert sql.count("FROM bids_sidecar_values AS sc WHERE sc.key = ") == 2
 
 

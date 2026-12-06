@@ -28,14 +28,14 @@ import place_index
 from institution_index import text_alternatives
 from text_terms import MODE_SHORT
 
-from ..plan import PlanAnswer, RAGField
+from ..plan import PlanAnswer, CatalogueField
 from ..sql_writer import SqlWriter
 from .base import SearchField
 
 
 class Institutions(SearchField):
     label = "institution"
-    rag_field = RAGField.INSTITUTION
+    rag_field = CatalogueField.INSTITUTION
 
     def asked(self, plan: PlanAnswer) -> List[str]:
         return list(plan.institution_terms)
@@ -46,14 +46,14 @@ class Institutions(SearchField):
     @staticmethod
     def _stored_names(stored: List[str], sql: SqlWriter) -> List[str]:
         """The resolved names, if the database has the column."""
-        if not sql.has(RAGField.INSTITUTION.stored.column):
+        if not sql.has(CatalogueField.INSTITUTION.stored.column):
             return []
         return list(dict.fromkeys(stored))
 
     def excluded_condition(self, term: str, stored: List[str], sql: SqlWriter) -> Optional[str]:
         names = self._stored_names(stored, sql)
         if names:
-            return sql.not_true(sql.overlaps(RAGField.INSTITUTION.stored.ref, names))
+            return sql.not_true(sql.overlaps(CatalogueField.INSTITUTION.stored.ref, names))
         return sql.negate(sql.text(text_alternatives(term) or [term], MODE_SHORT))
 
     def condition(self, term: str, stored: List[str], sql: SqlWriter) -> Optional[str]:
@@ -65,7 +65,7 @@ class Institutions(SearchField):
         if not names and not ror_names:
             return sql.text(alternatives or [term])
         return sql.any_of([
-            sql.overlaps(RAGField.INSTITUTION.stored.ref, names) if names else None,
+            sql.overlaps(CatalogueField.INSTITUTION.stored.ref, names) if names else None,
             sql.at_place(sql.equals_any("sp.institution", ror_names)) if ror_names else None,
             sql.text(alternatives, MODE_SHORT),
         ])
