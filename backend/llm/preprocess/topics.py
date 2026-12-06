@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import logging
 import os
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 from text_terms import (
     MODE_NEAR as _MODE_NEAR,
     MODE_SHORT as _MODE_SHORT,
@@ -149,6 +149,52 @@ def _unknown_shorthand(term: str) -> bool:
     return bool(term) and _is_shorthand(term) and not _shorthand_meanings(term)
 
 
+def _filter_alternatives(alternatives: List[str], own: Set[frozenset], exempt: Set[str],
+                         count_matches: Any,
+                         rule: Optional[Callable[[str, frozenset], Optional[str]]] = None,
+                         ) -> Tuple[List[str], Dict[str, str]]:
+    """The *alternatives* worth searching, and the dropped ones with the reason.
+
+    Skipped: repeats, and the user's own words (*own*, word sets). Dropped:
+    what *rule* gives a reason for, alternatives the search cuts to one word,
+    those no dataset uses, and those too many datasets use to say anything
+    (_topic_max_matches). *exempt* (listed or curated) are never cut or too
+    common. Without counts (outside the backend) they are kept unchecked.
+    """
+    dropped: Dict[str, str] = {}
+    kept: List[str] = []
+    seen: set = set()
+    for alternative in alternatives:
+        words = _word_set(alternative)
+        if not words or words in seen or words in own:
+            continue
+        seen.add(words)
+        reason = rule(alternative, words) if rule else None
+        if reason:
+            dropped[alternative] = reason
+        elif alternative not in exempt and len(_searched_words(alternative)) < 2 <= len(_split_words(alternative)):
+            # "after seizure" for "postictal state" is searched as "seizure":
+            # 25 epilepsy datasets, none about the postictal state (live,
+            # 2026-11-23).
+            dropped[alternative] = "one word is left once the search drops its stop words"
+        else:
+            kept.append(alternative)
+
+    counts = count_matches(kept) if (kept and count_matches) else None
+    if counts is not None and len(counts) == len(kept):
+        limit = _topic_max_matches()
+        checked = []
+        for alternative, count in zip(kept, counts):
+            if count == 0:
+                dropped[alternative] = "no dataset uses it"
+            elif count > limit and alternative not in exempt:
+                dropped[alternative] = f"too common ({count} datasets)"
+            else:
+                checked.append(alternative)
+        kept = checked
+    return kept, dropped
+
+
 def _checked_alternatives(own_text: str, alternatives: List[str],
                           count_matches: Any) -> "tuple[List[str], Dict[str, str]]":
     """The alternatives worth searching for *own_text*, and the dropped ones with the reason.
@@ -171,32 +217,9 @@ def _checked_alternatives(own_text: str, alternatives: List[str],
     own = _word_set(own_text or "")
     if not own:
         return [], dropped
-    kept: List[str] = []
-    seen: set = set()
-    for alternative in alternatives[:_DESCRIPTION_MAX_ALTERNATIVES]:
-        words = _word_set(alternative)
-        if not words or words in seen or words == own:
-            continue
-        seen.add(words)
-        if alternative not in listed and len(_searched_words(alternative)) < 2 <= len(_split_words(alternative)):
-            # As for a topic (resolve_topic): "after seizure" for "postictal"
-            # is searched as "seizure".
-            dropped[alternative] = "one word is left once the search drops its stop words"
-            continue
-        kept.append(alternative)
-    counts = count_matches(kept) if (kept and count_matches) else None
-    if counts is not None and len(counts) == len(kept):
-        limit = _topic_max_matches()
-        checked = []
-        for alternative, count in zip(kept, counts):
-            if count == 0:
-                dropped[alternative] = "no dataset uses it"
-            elif count > limit and alternative not in listed:
-                dropped[alternative] = f"too common ({count} datasets)"
-            else:
-                checked.append(alternative)
-        kept = checked
-    return kept, dropped
+    kept, gone = _filter_alternatives(alternatives[:_DESCRIPTION_MAX_ALTERNATIVES], {own}, set(listed),
+                                      count_matches)
+    return kept, {**dropped, **gone}
 
 
 def check_description_alternatives(plan: QueryPlan,
@@ -385,42 +408,20 @@ def resolve_topic(
         base |= _word_set(qualifier)
     own = {_word_set(t) for t in _topic_phrase_terms(topic)}
 
-    dropped: Dict[str, str] = {}
-    kept: List[tuple] = []          # (alternative, curated)
-    seen: set = set()
-    candidates = [(a, True) for a in (pick.alternatives if pick else [])]
-    candidates += [(a, False) for a in topic.alternatives[:_TOPIC_MAX_LLM_ALTERNATIVES]]
-    for alternative, curated in candidates:
-        words = _word_set(alternative)
-        if not words or words in seen or words in own:
-            continue
-        seen.add(words)
+    curated = list(pick.alternatives) if pick else []
+    head = _word_set(topic.head)
+
+    def topic_rule(alternative: str, words: frozenset) -> Optional[str]:
         # Never the head word alone; a qualifier alone ("social") only when
         # senses.yaml lists it as a phrase of the sense ("GABA").
-        if words <= base and (not curated or words <= _word_set(topic.head)):
-            dropped[alternative] = "only the head word or a qualifier"
-        elif any(n <= words for n in not_meant_sets):
-            dropped[alternative] = "names a meaning the search excludes"
-        elif not curated and len(_searched_words(alternative)) < 2 <= len(_split_words(alternative)):
-            # "after seizure" for "postictal state" is searched as "seizure":
-            # 25 epilepsy datasets, none about the postictal state (live,
-            # 2026-11-23).
-            dropped[alternative] = "one word is left once the search drops its stop words"
-        else:
-            kept.append((alternative, curated))
+        if words <= base and (alternative not in curated or words <= head):
+            return "only the head word or a qualifier"
+        if any(n <= words for n in not_meant_sets):
+            return "names a meaning the search excludes"
+        return None
 
-    counts = count_matches([a for a, _ in kept]) if (kept and count_matches) else None
-    if counts is not None and len(counts) == len(kept):
-        limit = _topic_max_matches()
-        checked = []
-        for (alternative, curated), count in zip(kept, counts):
-            if count == 0:
-                dropped[alternative] = "no dataset uses it"
-            elif count > limit and not curated:
-                dropped[alternative] = f"too common ({count} datasets)"
-            else:
-                checked.append((alternative, curated))
-        kept = checked
+    kept, dropped = _filter_alternatives(curated + topic.alternatives[:_TOPIC_MAX_LLM_ALTERNATIVES],
+                                         own, set(curated), count_matches, topic_rule)
 
     codes = _topic_codes(topic, pick, not_meant, retriever)
     resolved = ResolvedTopic(
@@ -428,7 +429,7 @@ def resolve_topic(
         sense=pick.sense.name if (pick and pick.sense) else None,
         codes=list(codes),
         scores=codes,
-        alternatives=[a for a, _ in kept][:_TOPIC_MAX_ALTERNATIVES],
+        alternatives=kept[:_TOPIC_MAX_ALTERNATIVES],
         dropped=dropped,
         not_meant=not_meant,
     )
