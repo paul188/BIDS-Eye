@@ -8,27 +8,23 @@ from join_registry import (
     build_join_context_block as _build_join_context_block,
     check_contradictions as _check_contradictions,
 )
-from retriever import is_listed as _is_listed
 from text_terms import (
     MODE_ALL as _MODE_ALL,
     MODE_ALSO as _MODE_ALSO,
     MODE_LOOSE as _MODE_LOOSE,
-    MODE_SHORT as _MODE_SHORT,
     format_text_match as _format_text_match,
-    format_task_text_match as _format_task_text_match,
 )
 from cohort_count import placeholder as _participants_placeholder
 import text_formula as _text_formula
 from sql_text import contains_pattern as _contains_pattern
-from bids_entities import entity_condition as _entity_condition, \
-    file_ending_condition as _file_ending_condition
 from criteria import species_condition as _species_condition
 from criteria import normalise_age_groups as _normalise_age_groups, age_condition as _age_condition, \
     age_group_label as _age_group_label
 
 from . import catalogue as _catalogue
-from .fields import ALL_FIELDS, DIAGNOSES, OWN_LINE_RAG_FIELDS, SEARCH_FIELDS
-from .fields.base import exists as _exists, term_key as _term_key
+from .fields import ALL_FIELDS, DIAGNOSES, OWN_LINE_RAG_FIELDS, SCANS, SEARCH_FIELDS
+from .fields.scans import SCAN_FIELD_NAMES as _SCAN_FIELD_NAMES
+from .fields.base import term_key as _term_key
 from .cohorts import counted_cohort, counts_person_criteria, sex_of
 from .plan import AugmentedQueryPlan, ParticipantAttribute, QueryPlan, RAGField, ResolvedTerms, ResolvedTopic, ScoredFilter
 from .rag import _HEALTHY_WORDS, _build_scored_filters, _is_healthy_term, _participant_conditions
@@ -82,7 +78,7 @@ def augment_with_rag(
 
     topics = list(topics or [])
     # An excluded scan must not move datasets up.
-    excluded_scans = _excluded_scan_keys(plan)
+    excluded_scans = SCANS.excluded_keys(plan)
     scored_filters = _build_scored_filters(
         {field: {term: codes for term, codes in term_map.items()
                  if field not in _SCAN_FIELD_NAMES or _term_key(term) not in excluded_scans}
@@ -168,17 +164,6 @@ _REQUEST_PHRASES_RE = re.compile(
 
 
 _FUNCTION_WORDS = frozenset("a an and as at by for from in of on or the to".split())
-
-
-# Words that name a kind of recording, and filler that may accompany them.
-_MODALITY_WORDS = frozenset("""
-    fmri mri smri dmri eeg meg ieeg seeg ecog pet ct bold dwi dti asl fnirs nirs t1 t1w t2 t2w
-    flair swi mra tof anatomical structural functional diffusion perfusion
-    electroencephalography magnetoencephalography neuroimaging imaging
-""".split())
-
-
-_SCAN_FILLER_WORDS = frozenset("task based data scan scans images image recordings recording dataset datasets weighted".split())
 
 
 def _without_phrases(text: str, phrases: Sequence[str]) -> str:
@@ -339,107 +324,6 @@ def _excluded_group_lines(plan: QueryPlan) -> List[str]:
     return lines
 
 
-_SCAN_FIELD_NAMES = frozenset(f.value for f in RAGField.SCAN.fields)
-
-
-def _excluded_scan_keys(plan: QueryPlan) -> set:
-    """The scan terms the dataset must not have, as _term_key. A term another
-    requirement asks for stays asked, as with Diagnoses.excluded_keys."""
-    asked = {_term_key(t) for r in plan.scan_requirements if r.required for t in r.scan_terms}
-    return {_term_key(t) for r in plan.scan_requirements if not r.required
-            for t in r.scan_terms if t and t.strip()} - asked
-
-
-def _names_only_recordings(term: str) -> bool:
-    """True for a term made only of modality words ("fMRI", "task fMRI", "EEG data")."""
-    words = [w for w in re.findall(r"[a-z0-9*]+", term.lower()) if w not in _SCAN_FILLER_WORDS]
-    return bool(words) and all(w in _MODALITY_WORDS for w in words)
-
-
-def _excluded_codes(term: str, field_codes: Dict[RAGField, List[str]]) -> Dict[RAGField, List[str]]:
-    """The codes that state an excluded scan term: its tasks, else its suffixes, else its datatypes.
-
-    "MP2RAGE" resolves to its suffix and to the anatomical datatype it belongs
-    to. Excluding the datatype would remove every anatomical scan ("MPRAGE,
-    not MP2RAGE" found nothing), so a datatype counts only without a suffix.
-    Empty for a term that may be a file type or a task ("attention" is the
-    suffix att and tasks, "physio" a suffix and meditation tasks): a request
-    for it accepts either, but excluding both would remove too much. Also
-    empty for a suffix or datatype the vocabulary does not list the term under:
-    "structural scan" is the anatomical datatype and only similar to T2w.
-    """
-    if (field_codes.get(RAGField.SUFFIX) and field_codes.get(RAGField.TASK)
-            and not field_codes.get(RAGField.DATATYPE) and not _names_only_recordings(term)):
-        return {}
-    fields = [RAGField.SUFFIX, RAGField.DATATYPE]
-    fields.insert(len(fields) if _names_only_recordings(term) else 0, RAGField.TASK)
-    for field in fields:
-        if field_codes.get(field):
-            return {field: field_codes[field]} if field == RAGField.TASK or _names_codes(term, field) else {}
-    return {}
-
-
-def _names_codes(term: str, field: RAGField) -> bool:
-    """True when the vocabulary lists the term in *field*, as typed or without filler ("T1w images")."""
-    bare = " ".join(w for w in term.split() if w.lower() not in _SCAN_FILLER_WORDS)
-    return any(_is_listed(field.value, form) for form in (term, bare) if form)
-
-
-def _excluded_scan_lines(plan: QueryPlan, excluded: Dict[str, Dict[RAGField, List[str]]],
-                         asked: Dict[str, Dict[RAGField, List[str]]],
-                         unresolved: Sequence[str]) -> List[str]:
-    """One line per scan the dataset must not have (ScanRequirement.required = False).
-
-    A task is stated by its codes or by its words in the name, description or
-    study fields; a README mention alone does not exclude (as for
-    Diagnoses.excluded_lines). Terms the vocabulary does not know are
-    excluded by those words. Terms of one kind are excluded one by one ("no
-    EEG or MEG"); a recording with its task ("no resting-state fMRI") only
-    where the dataset has both.
-
-    No line, so that the compiler leaves the plan to the SQL model: "not both
-    in one subject", an exclusion whose codes a required term has too, and a
-    term without codes to exclude (_excluded_codes).
-    """
-    excluded_codes = {_term_key(t): _excluded_codes(t, codes) for t, codes in excluded.items()}
-    unknown = {_term_key(t) for t in unresolved}
-    # A required sequence does not ask for the whole datatype either.
-    asked_codes = {(field, code) for term, field_codes in asked.items()
-                   for field, codes in _excluded_codes(term, field_codes).items() for code in codes}
-
-    def stated(term: str) -> Optional[str]:
-        field_codes = excluded_codes.get(_term_key(term), {})
-        if not field_codes:
-            return _format_text_match([term], _MODE_SHORT) if _term_key(term) in unknown else None
-        (field, codes), = field_codes.items()
-        if any((field, code) in asked_codes for code in codes):
-            log.info("Excluded scan %r shares codes with a required one: no filter line", term)
-            return None
-        values = ", ".join(f"'{c}'" for c in codes)
-        match = f"= {values}" if len(codes) == 1 else f"IN ({values})"
-        condition = _exists([field], f"{field.stored.ref} {match}")
-        text = _format_task_text_match([term]) if field == RAGField.TASK else None
-        return f"({condition} OR {text})" if text else condition
-
-    keys = _excluded_scan_keys(plan)
-    lines: List[str] = []
-    for requirement in plan.scan_requirements:
-        if requirement.required or requirement.same_subject:
-            continue
-        terms = [t for t in dict.fromkeys(requirement.scan_terms) if _term_key(t) in keys]
-        recordings = [t for t in terms if _term_key(t) not in unknown
-                      and RAGField.TASK not in excluded_codes.get(_term_key(t), {})]
-        together = not requirement.any_of and 0 < len(recordings) < len(terms)
-        for group in ([terms] if together else [[t] for t in terms]):
-            found = [c for c in map(stated, group) if c]
-            if len(found) < len(group):
-                continue
-            names = ", ".join('"' + t.replace('"', "'") + '"' for t in group)
-            label = "complete, only together" if len(group) > 1 else "complete"
-            lines.append(f"  not scan {names} ({label}): NOT ({' AND '.join(found)})")
-    return list(dict.fromkeys(lines))
-
-
 def _build_augmented_question(
     plan: QueryPlan,
     resolved: List[ResolvedTerms],
@@ -507,16 +391,10 @@ def _build_augmented_question(
             and not any(t.condition for t in topics)):
         return plan.natural_language_summary
 
-    field_order = RAGField.SCAN.fields
-    scan_fields = set(field_order)
-
-    # Group scan codes by source term: term → {RAGField: [codes]}
-    scan_by_term: Dict[str, Dict[RAGField, List[str]]] = {}
     non_scan_lines: List[str] = []
     context_lines: List[str] = []
 
     excluded_diagnoses = DIAGNOSES.excluded_keys(plan)
-    excluded_scans = _excluded_scan_keys(plan)
 
     label_map = {
         RAGField.DIAGNOSIS: "diagnosis codes",
@@ -525,10 +403,8 @@ def _build_augmented_question(
     }
 
     for r in resolved:
-        if r.field in scan_fields:
-            for term, codes in r.term_to_codes.items():
-                if codes:
-                    scan_by_term.setdefault(term, {})[r.field] = codes
+        if r.field.value in _SCAN_FIELD_NAMES:
+            continue  # written by SCANS (fields/scans.py)
         elif r.field == DIAGNOSES.rag_field:
             # Excluded diagnoses have lines of their own, further down.
             context_lines.extend(DIAGNOSES.asked_lines(plan, [r], [], available_columns))
@@ -539,32 +415,17 @@ def _build_augmented_question(
                 label = label_map.get(r.field, r.field.value)
                 non_scan_lines.append(f"  {label}: {', '.join(r.all_codes)}")
 
-    # Excluded scans have lines of their own (_excluded_scan_lines), and are
-    # not searched for by the VOCABULARY MISS block.
-    excluded_by_term = {t: scan_by_term.pop(t) for t in list(scan_by_term) if _term_key(t) in excluded_scans}
-    unresolved_terms = {field: list(terms) for field, terms in (unresolved_terms or {}).items()}
-    unknown_scans = unresolved_terms.pop(RAGField.SCAN.value, [])
-    excluded_unknown = [t for t in unknown_scans if _term_key(t) in excluded_scans]
-    if len(unknown_scans) > len(excluded_unknown):
-        unresolved_terms[RAGField.SCAN.value] = [t for t in unknown_scans if t not in excluded_unknown]
-
-    # Other words for a scan term (scan_term_alternatives, checked against the
-    # catalogue by check_scan_term_alternatives): an ERP study that says only
-    # "oddball" or "P300". Searched next to the term's own text search; a
-    # dataset that has only them ranks after those with the user's words.
-    term_alternatives = {_term_key(e.term): e.alternatives
-                         for e in getattr(plan, "scan_term_alternatives", []) or [] if e.alternatives}
+    # Scans (fields/scans.py): their lines, and every field's unresolved
+    # terms that are left for the VOCABULARY MISS block.
+    scan_lines = SCANS.lines(plan, resolved, unresolved_terms or {}, _OWN_LINE_FIELD_NAMES)
+    unresolved_terms = scan_lines.unresolved
 
     def with_alternatives(term: str, text: Optional[str]) -> Optional[str]:
-        alternatives = term_alternatives.get(_term_key(term))
-        other = _format_text_match(alternatives, _MODE_ALSO) if alternatives else None
-        if not other:
-            return text
-        return f"({text} OR {other})" if text else other
+        return SCANS.with_alternatives(plan, term, text)
 
     # Contradiction detection: build flat {field_name: [codes]} from all resolved data.
     _flat: Dict[str, List[str]] = {}
-    for _term_field_codes in scan_by_term.values():
+    for _term_field_codes in SCANS.asked_codes(plan, resolved).values():
         for _rag_field, _codes in _term_field_codes.items():
             _flat.setdefault(_rag_field.value, []).extend(_codes)
     for _r in resolved:
@@ -585,165 +446,8 @@ def _build_augmented_question(
             _parts.append("WARNING — " + " | ".join(_soft))
         context_lines.append("[Query note: " + " ".join(_parts) + "]")
 
-    # Alternatives ("X, Y or Z", ScanRequirement.any_of): the conditions of
-    # the listed terms become ONE line joined with OR, so the SQL model copies
-    # the "or" instead of deciding between AND and OR itself. A negated list
-    # has its own lines (_excluded_scan_lines).
-    any_of_lists: List[List[str]] = [
-        list(dict.fromkeys(t for t in req.scan_terms if t and t.strip()))
-        for req in plan.scan_requirements
-        if req.any_of and req.required and not req.same_subject
-    ]
-    # "EEG during sleep or anesthesia" sometimes comes back as one list of
-    # EEG, sleep and anesthesia (1 of 3 runs, 2026-11-15). Read as written,
-    # that returns every EEG dataset. One modality next to two or more tasks
-    # is the modality the tasks belong to: it leaves the list and is required.
-    # (Two modalities, "EEG or MEG", and one of each, "EEG or sleep", stay.)
-    _task_terms = {_term_key(t) for t, codes in scan_by_term.items() if RAGField.TASK in codes}
-    _resolved_terms = {_term_key(t) for t in scan_by_term}
-    for terms in any_of_lists:
-        modalities = [t for t in terms
-                      if _term_key(t) in _resolved_terms and _term_key(t) not in _task_terms]
-        if len(modalities) == 1 and len(terms) - 1 >= 2:
-            terms.remove(modalities[0])
-    any_of_lists = [terms for terms in any_of_lists if len(terms) > 1]
-    any_of_index = {_term_key(term): i for i, terms in enumerate(any_of_lists) for term in terms}
-    any_of_conditions: Dict[int, Dict[str, str]] = {}
-
-    def add_scan_line(term: str, condition: str) -> None:
-        index = any_of_index.get(_term_key(term))
-        if index is None:
-            context_lines.append(f'  scan "{term}": {condition}')
-            return
-        held = any_of_conditions.setdefault(index, {})
-        key = _term_key(term)
-        # A term with a modality and a task condition matches on either.
-        held[key] = f"({held[key]} OR {condition})" if key in held else condition
-
-    # A scan term that is a BIDS filename entity ("dir-AP", "acq-highres") or a
-    # file-name ending ("_desc-preproc_bold.nii.gz") is a property of the files
-    # (backend/vocabulary/bids_entities.py), not a word of the README: as text,
-    # "dir-AP and dir-PA" found 1 of 58 datasets.
-    unknown_scans = unresolved_terms.get(RAGField.SCAN.value, [])
-    objects_table = RAGField.SUFFIX.stored.table
-    entity_terms = {t: c for t in unknown_scans
-                    if (c := _entity_condition(t, objects_table) or _file_ending_condition(t, objects_table))}
-    for term, condition in entity_terms.items():
-        add_scan_line(term, condition)
-    if entity_terms:
-        unresolved_terms[RAGField.SCAN.value] = [t for t in unknown_scans if t not in entity_terms]
-        if not unresolved_terms[RAGField.SCAN.value]:
-            del unresolved_terms[RAGField.SCAN.value]
-
-    # Build EXISTS hints per source term.
-    # Modality (datatype + suffix) uses OR — a file qualifies if it matches
-    # the modality by EITHER its folder (datatype) OR its file suffix.
-    # Task gets a separate EXISTS so compound terms like "resting state fMRI"
-    # correctly emit both a modality filter and a task filter.
-    # datatype, suffix and task are columns of one table, so the codes of one
-    # term can share an EXISTS (_exists checks that their .stored agree).
-    for term, field_codes in scan_by_term.items():
-        modality_conds: List[str] = []   # datatype + suffix codes
-        task_conds: List[str] = []       # task codes
-
-        for field in field_order:
-            if field not in field_codes:
-                continue
-            codes = field_codes[field]
-            col   = field.stored.ref
-            if len(codes) == 1:
-                cond = f"{col} = '{codes[0]}'"
-            else:
-                vals = ", ".join(f"'{c}'" for c in codes)
-                cond = f"{col} IN ({vals})"
-            if field == RAGField.TASK:
-                task_conds.append(cond)
-            else:
-                modality_conds.append(cond)
-
-        # If a term resolves to BOTH modality codes AND task codes, combine
-        # everything into one OR EXISTS — matching any of the codes increases
-        # confidence that the term is present, so OR is correct within a term.
-        # Example: "attention" → (suffix='att' OR task IN (attention_tasks))
-        #
-        # If the term resolved to ONLY modality codes (e.g. "fMRI", "EEG"),
-        # emit a single modality EXISTS with OR between datatype and suffix.
-        # If the term resolved to ONLY task codes (e.g. "resting state",
-        # "working memory"), emit a separate task EXISTS.
-        # A term that names a task ("resting state") must not be satisfied by
-        # a data type it merely resembles: "resting state" fuzzy-matches the
-        # datatype synonyms "resting state fMRI" / "resting-state EEG", and
-        # (datatype IN (fMRI, EEG) OR task IN (rest ...)) is true for every
-        # fMRI and EEG dataset. With task codes present, datatype codes are
-        # dropped; suffix codes stay only when no datatype matched (the
-        # "attention" -> suffix 'att' OR attention tasks case).
-        # A term made only of modality words ("fMRI", "task fMRI", "EEG data")
-        # is the opposite case: it names a data type, and the generic task
-        # code it also matches ('bold_acquisition_general') must not replace it.
-        if task_conds and RAGField.DATATYPE in field_codes:
-            if _names_only_recordings(term):
-                task_conds = []
-            else:
-                modality_conds = []
-        all_conds = modality_conds + task_conds
-        if modality_conds and task_conds:
-            # Single OR EXISTS across all fields for this term
-            or_part = " OR ".join(all_conds)
-            if len(all_conds) > 1:
-                or_part = f"({or_part})"
-            condition = _exists(field_order, or_part)
-            text_fallback = with_alternatives(term, _format_task_text_match([term]))
-            if text_fallback:
-                condition = f"({condition} OR {text_fallback})"
-            add_scan_line(term, condition)
-        else:
-            # Modality EXISTS: OR between datatype and suffix so partially-annotated
-            # files still match (e.g. file has suffix=fmri_bold but no explicit datatype).
-            if modality_conds:
-                or_part = " OR ".join(modality_conds)
-                if len(modality_conds) > 1:
-                    or_part = f"({or_part})"
-                add_scan_line(
-                    term,
-                    _exists(field_order, or_part),
-                )
-
-            # Task EXISTS: separate from modality so both constraints apply independently.
-            # e.g. "resting state fMRI" → fMRI modality EXISTS AND resting_state task EXISTS
-            if task_conds:
-                where_part = " OR ".join(task_conds)
-                if len(task_conds) > 1:
-                    where_part = f"({where_part})"
-                condition = _exists([RAGField.TASK], where_part)
-                text_fallback = with_alternatives(term, _format_task_text_match([term]))
-                if text_fallback:
-                    condition = f"({condition} OR {text_fallback})"
-                add_scan_line(term, condition)
-
-    # One line per list of alternatives. A listed term the vocabulary does not
-    # know joins the OR as a text search and leaves the VOCABULARY MISS note,
-    # whose text filters are required one by one.
-    for index, terms in enumerate(any_of_lists):
-        held = any_of_conditions.get(index, {})
-        for term in terms:
-            if _term_key(term) in held:
-                continue
-            for field_name, missed in unresolved_terms.items():
-                if field_name not in _OWN_LINE_FIELD_NAMES and any(_term_key(m) == _term_key(term) for m in missed):
-                    text_only = with_alternatives(term, _format_text_match([term], _MODE_LOOSE))
-                    if text_only:
-                        held[_term_key(term)] = text_only
-                        unresolved_terms[field_name] = [m for m in missed if _term_key(m) != _term_key(term)]
-                    break
-        listed = [term for term in terms if _term_key(term) in held]
-        if len(listed) > 1:
-            names = ", ".join(f'"{term}"' for term in listed)
-            joined = " OR ".join(held[_term_key(term)] for term in listed)
-            context_lines.append(f"  scan any of {names} (alternatives, one is enough): ({joined})")
-        elif listed:
-            context_lines.append(f'  scan "{listed[0]}": {held[_term_key(listed[0])]}')
-    unresolved_terms = {field: terms for field, terms in unresolved_terms.items() if terms}
-    context_lines.extend(_excluded_scan_lines(plan, excluded_by_term, scan_by_term, excluded_unknown))
+    context_lines.extend(scan_lines.asked)
+    context_lines.extend(scan_lines.excluded)
 
     # Topics: the qualified subject as one condition (see _topic_condition).
     for topic in topics:

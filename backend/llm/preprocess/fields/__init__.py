@@ -8,8 +8,11 @@ from .base import SearchField
 from .diagnoses import Diagnoses
 from .institutions import Institutions
 from .locations import Locations
+from .scans import Scans, ScanLines
 
 DIAGNOSES = Diagnoses()
+# Not a SearchField: its lines are written by Scans.lines() (scans.py).
+SCANS = Scans()
 
 # Their lines are written together, in this order. The diagnoses are written
 # in two places: asked ones first in the block, excluded ones after these.
@@ -23,4 +26,4 @@ ALL_FIELDS: Tuple[SearchField, ...] = (DIAGNOSES,) + SEARCH_FIELDS
 OWN_LINE_RAG_FIELDS: FrozenSet[RAGField] = frozenset(
     f.rag_field for f in SEARCH_FIELDS if f.rag_field is not None)
 
-__all__ = ["ALL_FIELDS", "DIAGNOSES", "SEARCH_FIELDS", "OWN_LINE_RAG_FIELDS", "SearchField"]
+__all__ = ["ALL_FIELDS", "DIAGNOSES", "SCANS", "SEARCH_FIELDS", "OWN_LINE_RAG_FIELDS", "ScanLines", "SearchField"]
