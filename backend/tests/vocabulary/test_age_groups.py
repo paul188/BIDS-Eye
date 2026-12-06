@@ -21,7 +21,7 @@ def _plan(**fields):
 def _augmented(available=("species",), **fields) -> str:
     from preprocess.augment import _build_augmented_question
 
-    return _build_augmented_question(_plan(**fields), [], available_columns=set(available))
+    return _build_augmented_question(_plan(**fields), [], available_columns=set(available)).text
 
 
 def _expanded(condition: str) -> str:

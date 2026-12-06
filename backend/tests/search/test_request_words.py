@@ -127,7 +127,7 @@ def test_sex_and_age_are_written_by_preprocessing():
         "AND p2.age >= 18) OR d.age_max >= 18 OR (d.age_min IS NULL AND d.age_max IS NULL AND NOT "
         "EXISTS (SELECT 1 FROM bids_participants p2 WHERE p2.dataset_id = d.id AND p2.age IS NOT NULL)))",
     ]
-    question = preprocess.augment._build_augmented_question(plan, [])
+    question = preprocess.augment._build_augmented_question(plan, []).text
     assert "text_match" not in question and "participant sex:" in question
     assert "not searchable (add NO condition for these): healthy" in question
     children = preprocess.PlanAnswer.model_validate({
@@ -196,6 +196,6 @@ def test_an_excluded_group_beyond_a_diagnosis_is_described_not_resolved():
     assert plan.excluded_diagnosis_terms == [] and plan.cohorts == []
     assert not [r for r in preprocess.build_rag_requests(plan) if r.field == preprocess.RAGField.DIAGNOSIS]
     assert preprocess.rag._participant_conditions(plan) == []
-    question = preprocess.augment._build_augmented_question(plan, [])
+    question = preprocess.augment._build_augmented_question(plan, []).text
     assert ("  no participant (write this condition: no row of bids_participants of the dataset "
             "has all of these): diagnosis 'epilepsy'; age >= 60") in question

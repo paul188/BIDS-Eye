@@ -160,7 +160,7 @@ def test_possible_needs_ages_unrecorded_or_in_range():
 # ── the filter line ─────────────────────────────────────────────────────────────
 
 def test_the_filter_line_counts_patients_and_not_all_subjects():
-    augmented = _build_augmented_question(_plan(), [PD])
+    augmented = _build_augmented_question(_plan(), [PD]).text
     line = next(ln for ln in augmented.splitlines() if ln.startswith("  participants ("))
     assert line.endswith(NEW_PLACEHOLDER)
     assert "add no other count" in line
@@ -171,7 +171,7 @@ def test_a_minimum_without_a_diagnosis_is_still_the_size_of_the_dataset():
     plan = PlanAnswer(natural_language_summary="Summary.",
                      groups=[ParticipantGroup(group_name="all", min_subjects=50)],
                      description_search="memory")
-    augmented = _build_augmented_question(plan, [])
+    augmented = _build_augmented_question(plan, []).text
     assert "HAVING COUNT(DISTINCT o.subject) >= 50" in augmented
     assert "participants_with" not in augmented
 
@@ -181,7 +181,7 @@ def test_healthy_controls_are_not_counted_as_a_diagnosis():
         natural_language_summary="Summary.",
         groups=[participant_group(name="hc", diagnosis=["healthy controls"], min_subjects=20)])
     resolved = [ResolvedTerms(field=RAGField.DIAGNOSIS, term_to_codes={"healthy controls": ["healthy_control"]})]
-    augmented = _build_augmented_question(plan, resolved)
+    augmented = _build_augmented_question(plan, resolved).text
     assert "participants_with" not in augmented
     assert "HAVING COUNT(DISTINCT o.subject) >= 20" in augmented
 
@@ -201,7 +201,7 @@ MODEL_SQL = (
 
 def _final_sql(monkeypatch, tier: bool) -> str:
     monkeypatch.setattr(settings_obj.switches, "UNCERTAIN_TIER", tier)
-    augmented = _build_augmented_question(_plan(), [PD])
+    augmented = _build_augmented_question(_plan(), [PD]).text
     return " ".join(rewrite_generated_sql(MODEL_SQL, augmented).sql.split())
 
 
@@ -255,7 +255,7 @@ def test_the_tier_reads_the_stored_subject_count():
 def test_the_filter_chips_can_read_the_query(monkeypatch):
     from services.results.display.chips import describe
     monkeypatch.setattr(settings_obj.switches, "UNCERTAIN_TIER", False)
-    augmented = _build_augmented_question(_plan(), [PD])
+    augmented = _build_augmented_question(_plan(), [PD]).text
     rewritten = rewrite_generated_sql(MODEL_SQL, augmented)
     chips = describe(rewritten.filter_sql or rewritten.sql)
     assert chips, "no chips for a diagnosis with a patient count"
@@ -299,7 +299,7 @@ _OWN_HAVING = (" HAVING (SELECT COUNT(*) FROM bids_participants p WHERE p.datase
 @pytest.mark.parametrize("having", ["", _OWN_HAVING])
 def test_the_models_own_count_is_replaced(monkeypatch, having):
     monkeypatch.setattr(settings_obj.switches, "UNCERTAIN_TIER", False)
-    augmented = _build_augmented_question(_plan(), [PD])
+    augmented = _build_augmented_question(_plan(), [PD]).text
     sql = " ".join(rewrite_generated_sql(OWN_COUNT_SQL % having, augmented).sql.split())
     assert sql.count("cohort_n.diagnosis IN") == 1
     assert "COUNT(DISTINCT p.participant_id)" not in sql and "HAVING" not in sql.upper()
@@ -309,7 +309,7 @@ def test_the_models_own_count_is_replaced(monkeypatch, having):
 
 def test_the_count_is_added_when_the_model_wrote_none(monkeypatch):
     monkeypatch.setattr(settings_obj.switches, "UNCERTAIN_TIER", False)
-    augmented = _build_augmented_question(_plan(), [PD])
+    augmented = _build_augmented_question(_plan(), [PD]).text
     plain = MODEL_SQL.replace(f" AND {NEW_PLACEHOLDER}", "")
     assert "participants_with" not in plain
     sql = rewrite_generated_sql(plain, augmented).sql
@@ -318,7 +318,7 @@ def test_the_count_is_added_when_the_model_wrote_none(monkeypatch):
 
 def test_a_copied_count_is_not_added_twice(monkeypatch):
     monkeypatch.setattr(settings_obj.switches, "UNCERTAIN_TIER", False)
-    augmented = _build_augmented_question(_plan(), [PD])
+    augmented = _build_augmented_question(_plan(), [PD]).text
     assert rewrite_generated_sql(MODEL_SQL, augmented).sql.count("cohort_n.diagnosis IN") == 1
 
 

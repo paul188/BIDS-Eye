@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import logging
 import re
-from typing import Collection, Dict, List, Optional, Sequence
+from dataclasses import dataclass
+from typing import Collection, Dict, List, NamedTuple, Optional, Sequence, Tuple
 from join_registry import (
     build_join_context_block as _build_join_context_block,
     check_contradictions as _check_contradictions,
@@ -93,19 +94,16 @@ def augment_with_rag(
                 scored_filters.append(
                     ScoredFilter(field="task", code=code, score=topic.scores.get(code, 1.0)))
 
-    unmatched_text: List[str] = []
-    aug = AugmentedQueryPlan(
+    question = _build_augmented_question(
+        plan, resolved, unresolved_terms, db_miss_terms, available_columns, topics)
+    return AugmentedQueryPlan(
         plan=plan,
         resolved=resolved,
         scored_filters=scored_filters,
         topics=topics,
-        augmented_question=_build_augmented_question(
-            plan, resolved, unresolved_terms or {}, db_miss_terms or {},
-            available_columns, topics, unmatched_text,
-        ),
-        unmatched_text=unmatched_text,
+        augmented_question=question.text,
+        unmatched_text=question.unmatched_text,
     )
-    return aug
 
 
 _BYTES_PER_GB = 1024 ** 3
@@ -347,6 +345,344 @@ def _excluded_group_lines(plan: PlanAnswer) -> List[str]:
     return lines
 
 
+class AugmentedQuestion(NamedTuple):
+    """What _build_augmented_question writes."""
+    text: str
+    # The description phrases left out because too few datasets say them
+    # (AugmentedQueryPlan.unmatched_text).
+    unmatched_text: List[str]
+
+
+@dataclass(frozen=True)
+class _DatasetConditions:
+    """The conditions on the dataset row and on who the participants are."""
+    name: Optional[str]
+    size: List[str]
+    publish: Optional[str]
+    design: Optional[str]
+    species: Optional[str]
+    age: Optional[str]
+    age_codes: List[str]
+    # Age groups the planner left in description_search ("children").
+    description_age_groups: Optional[List[str]]
+    participant_lines: List[str]
+
+
+def _dataset_conditions(plan: PlanAnswer, sql: SqlWriter) -> _DatasetConditions:
+    """The dataset and participant conditions of *plan*; a column the
+    database does not fill gets no condition."""
+    participant_lines = _participant_conditions(plan)
+    species = _species_condition(plan.species, sql.has("species"))
+    counted_sex = any(sex_of(g) for g in plan.groups if counts_person_criteria(g))
+    if not plan.species and (counted_sex or any(line.lstrip().startswith("participant sex")
+                                                for line in participant_lines)):
+        # Participants of a sex are people unless the plan names a species:
+        # "only female participants" returned female mice, rats, sheep and
+        # macaques (gold request qx09: 5 of 41 results).
+        species = _species_condition(["human"], sql.has("species"))
+    # An age group the planner left in description_search ("children") is the
+    # age filter too, not the word "children" in the text.
+    description_age_groups = _age_groups_only(plan.description_search)
+    age_codes = _normalise_age_groups(list(plan.age_groups) + (description_age_groups or []))
+    age = _age_condition(age_codes, sql.has("species"))
+    if age:
+        # The age-group line is the complete age condition (backend/vocabulary/criteria.py).
+        participant_lines = [line for line in participant_lines
+                             if not line.lstrip().startswith("participant age:")]
+    return _DatasetConditions(
+        name=sql.contains(sql.column("name"), plan.name_search),
+        size=_size_conditions(plan, sql),
+        publish=_publish_condition(plan, sql),
+        design=_study_structure_condition(plan, sql),
+        species=species,
+        age=age,
+        age_codes=age_codes,
+        description_age_groups=description_age_groups,
+        participant_lines=participant_lines,
+    )
+
+
+def _dataset_lines(conditions: _DatasetConditions) -> List[str]:
+    """The lines of the conditions on the dataset row."""
+    lines = []
+    if conditions.name:
+        lines.append(f"  dataset name: {conditions.name}")
+    # Dataset size limit — a plain condition on bids_datasets, no EXISTS needed.
+    if conditions.size:
+        lines.append("  dataset size: " + " AND ".join(conditions.size))
+    if conditions.publish:
+        lines.append(f"  publish date: {conditions.publish}")
+    if conditions.design:
+        lines.append(f"  study design: {conditions.design}")
+    if conditions.species:
+        lines.append(f"  species (complete, no other species condition): {conditions.species}")
+    if conditions.age:
+        lines.append(f"  age group {_age_group_label(conditions.age_codes)} "
+                     f"(complete, no other age condition): {conditions.age}")
+    return lines
+
+
+def _asked_diagnosis_lines(plan: PlanAnswer, resolved: List[ResolvedTerms], sql: SqlWriter) -> List[str]:
+    """The asked diagnoses; excluded ones have lines of their own (_search_field_lines)."""
+    return [line for r in resolved if r.field == DIAGNOSES.rag_field
+            for line in DIAGNOSES.asked_lines(plan, [r], [], sql)]
+
+
+_CODE_LABELS = {
+    RAGField.DIAGNOSIS: "diagnosis codes",
+    RAGField.AUTHOR:    "author names (exact DB strings)",
+    RAGField.FUNDING:   "funding sources (exact DB strings)",
+}
+
+
+def _code_lines(resolved: List[ResolvedTerms]) -> List[str]:
+    """The codes of the fields no search field writes (author, funding)."""
+    return [f"  {_CODE_LABELS.get(r.field, r.field.value)}: {', '.join(r.all_codes)}"
+            for r in resolved
+            if r.field.value not in _SCAN_FIELD_NAMES   # written by SCANS (fields/scans.py)
+            and r.field != DIAGNOSES.rag_field          # _asked_diagnosis_lines
+            and r.field not in OWN_LINE_RAG_FIELDS      # written by its search field (fields/)
+            and r.all_codes]
+
+
+def _contradiction_lines(plan: PlanAnswer, resolved: List[ResolvedTerms]) -> List[str]:
+    """A note on asked scan and diagnosis codes that cannot occur together."""
+    codes_by_field: Dict[str, List[str]] = {}
+    for field_codes in SCANS.asked_codes(plan, resolved).values():
+        for field, codes in field_codes.items():
+            codes_by_field.setdefault(field.value, []).extend(codes)
+    excluded_diagnoses = DIAGNOSES.excluded_keys(plan)
+    for r in resolved:
+        if r.field == RAGField.DIAGNOSIS:
+            asked = [code for term, codes in r.term_to_codes.items()
+                     if _term_key(term) not in excluded_diagnoses for code in codes]
+            if asked:
+                codes_by_field.setdefault(r.field.value, []).extend(asked)
+    contradictions = _check_contradictions(codes_by_field)
+    if not contradictions:
+        return []
+    hard = [w.message for w in contradictions if w.severity == "hard"]
+    soft = [w.message for w in contradictions if w.severity == "soft"]
+    parts = (["HARD CONTRADICTION — " + " | ".join(hard)] if hard else []) + (
+        ["WARNING — " + " | ".join(soft)] if soft else [])
+    return ["[Query note: " + " ".join(parts) + "]"]
+
+
+def _topic_lines(topics: Sequence[ResolvedTopic]) -> List[str]:
+    """Topics: the qualified subject as one condition (see _topic_condition)."""
+    lines = []
+    for topic in topics:
+        if topic.condition:
+            label = (topic.topic.phrase or topic.topic.typed).replace('"', "").replace("'", "")
+            lines.append(f'  topic "{label}": {topic.condition}')
+    return lines
+
+
+def _search_field_lines(plan: PlanAnswer, resolved: List[ResolvedTerms],
+                        unresolved: Dict[str, List[str]],
+                        sql: SqlWriter) -> Tuple[List[str], Dict[str, List[str]]]:
+    """The lines of institutions, locations (fields/) and excluded diagnoses,
+    and the unresolved terms left for the VOCABULARY MISS note.
+
+    Institutions and locations are a filter on the stored names, or a text
+    search where none is stored: their unresolved terms are handled there.
+    Excluded diagnoses the vocabulary does not know are excluded by their
+    words, not searched for.
+    """
+    lines: List[str] = []
+    handled = set()
+    for search_field in SEARCH_FIELDS:
+        field = search_field.rag_field
+        missed = unresolved.get(field.value, []) if field is not None and field.value not in handled else []
+        if field is not None:
+            handled.add(field.value)
+        lines.extend(search_field.lines(plan, resolved, missed, sql))
+    unknown_diagnoses = unresolved.get(RAGField.DIAGNOSIS.value, [])
+    lines.extend(DIAGNOSES.excluded_lines(plan, resolved, unknown_diagnoses, sql))
+    left = {field: terms for field, terms in unresolved.items()
+            if field not in handled and field != RAGField.DIAGNOSIS.value}
+    still_unknown = DIAGNOSES.unresolved_left(plan, unknown_diagnoses)
+    if still_unknown:
+        left[RAGField.DIAGNOSIS.value] = still_unknown
+    return lines, left
+
+
+_PARTICIPANT_WORDS = frozenset({"adult", "adults", "male", "female", "males", "females", "men", "women"})
+_NOT_HEALTHY_WORDS = frozenset({"typical", "developing", "control"})
+
+
+def _bare_words(phrase: str) -> List[Tuple[str, str]]:
+    """(word, its lower-case form without punctuation) for each content word."""
+    return [(word, word.lower().strip(".,;:()'\"")) for word in _content_words(phrase).split()]
+
+
+def _says_healthy(phrase: str) -> bool:
+    return any(bare in _HEALTHY_WORDS and bare not in _NOT_HEALTHY_WORDS for _, bare in _bare_words(phrase))
+
+
+def _searched_words(phrase: str, has_participant_lines: bool) -> str:
+    """*phrase* without the words the participant lines decide."""
+    return " ".join(word for word, bare in _bare_words(phrase)
+                    if not (bare in _HEALTHY_WORDS and bare not in _NOT_HEALTHY_WORDS)
+                    and not (has_participant_lines and bare in _PARTICIPANT_WORDS))
+
+
+def _description_lines(plan: PlanAnswer, conditions: _DatasetConditions, sql: SqlWriter,
+                       filters_besides_text: bool) -> Tuple[List[str], List[str]]:
+    """The dataset text line and the not-searchable line, and the phrases
+    left out because too few datasets say them.
+
+    description_search holds the qualitative words the planner could not
+    resolve to a code ("complex", "pediatric", "demanding"); it covers name,
+    description, study fields and README. *filters_besides_text*: the
+    question has other conditions.
+    """
+    description_search = plan.description_search or ""
+    if conditions.design and _names_only_a_design(description_search):
+        description_search = ""  # already the study-design filter, which also reads the label
+    if _SPECIES_ONLY_RE.fullmatch(description_search):
+        # The SQL stage filters d.species (with a title fallback); a README
+        # match on top dropped mouse datasets whose README says "C57BL/6".
+        description_search = ""
+    if conditions.description_age_groups:
+        description_search = ""  # the age-group line (backend/vocabulary/criteria.py)
+    # description_search is a small formula ("drawings or art", "memory but
+    # not sleep"; backend/vocabulary/text_formula.py): its phrases are cleaned one by one and
+    # the operators survive, instead of "or" and "not" being dropped as words.
+    formula = _text_formula.parse_formula(_without_phrases(description_search, plan.request_wishes))
+    not_searched = [w for w in plan.request_wishes if w.strip()]
+    # Who the participants are is decided by the participant lines, never by
+    # a text search for "healthy", "adult" or "male".
+    said_healthy = (any(is_healthy_term(t) for g in plan.groups
+                                       for t in g.terms(ParticipantAttribute.DIAGNOSIS))
+                    or any(_says_healthy(phrase) for phrase in
+                           _text_formula.phrases(formula) + _text_formula.phrases(formula, positive=False)))
+    has_participant_lines = bool(conditions.participant_lines)
+    formula = _text_formula.map_phrases(formula, lambda phrase: _searched_words(phrase, has_participant_lines))
+    if said_healthy:
+        not_searched.append("healthy (most datasets include healthy participants and few record it)")
+    # The words dataset authors use for the same thing ("post-mortem" for
+    # "dead people"), already checked against the catalogue
+    # (check_description_alternatives). With them the user's own words stay a
+    # filter even when no dataset text says them. They stand for the whole
+    # search, so they are used only when it is one text search: a phrase or
+    # phrases joined by OR, not "memory AND NOT sleep".
+    single_search = formula is not None and _text_formula.placeholder(formula) is not None
+    other_words = (sql.text(plan.description_alternatives, _MODE_ALSO)
+                   if single_search else None)
+    unmatched: List[str] = []
+    if formula is not None and not other_words and filters_besides_text:
+        # A part no dataset text says would only empty the result as a filter.
+        # A NOT part never empties it and stays. Not when the description is
+        # the whole question ("bonn", "datasets with astronauts", "drawings or
+        # art"): without it there is no condition left and the answer is the
+        # entire catalogue; searched, it gives the few datasets that say it, or
+        # an honest empty page.
+        kept_parts = []
+        for part in _text_formula.conjuncts(formula):
+            if not isinstance(part, _text_formula.Not) and _formula_matches_too_few(part):
+                unmatched.append(_text_formula.render(part))
+                continue
+            kept_parts.append(part)
+        not_searched.extend(unmatched)
+        formula = _text_formula.And(tuple(kept_parts)) if len(kept_parts) > 1 else (
+            kept_parts[0] if kept_parts else None)
+    lines = []
+    description_match = _text_formula.compile_formula(formula)
+    if description_match:
+        description_match = sql.widen(description_match, other_words)
+        lines.append(f"  dataset text: {description_match}")
+    if not_searched:
+        lines.append(
+            "  not searchable (add NO condition for these): " + "; ".join(dict.fromkeys(not_searched))
+        )
+    return lines, unmatched
+
+
+def _count_lines(plan: PlanAnswer, resolved: List[ResolvedTerms]) -> List[str]:
+    """One line per group with a minimum number of participants.
+
+    "At least N participants who are X": count the participants who meet
+    every criterion of the group at once (backend/vocabulary/cohort_count.py,
+    cohorts.py). The backend expands the placeholder; a dataset that does not
+    record enough to count them goes to the uncertain tier instead of
+    counting all its subjects. A minimum without anyone named is the size of
+    the dataset: a HAVING hint on the total subject count ("datasets with at
+    least 50 participants").
+    """
+    diagnosis_codes = {
+        _term_key(term): codes
+        for r in resolved if r.field == RAGField.DIAGNOSIS
+        for term, codes in r.term_to_codes.items()
+    }
+    lines = []
+    uncounted_minimums = []
+    for group in plan.groups:
+        codes = [code for term in group.terms(ParticipantAttribute.DIAGNOSIS)
+                 if not is_healthy_term(term)
+                 for code in diagnosis_codes.get(_term_key(term), [])]
+        cohort = counted_cohort(group, codes)
+        count = _participants_placeholder(cohort) if cohort else None
+        if count:
+            lines.append(
+                f"  participants (at least {group.min_subjects} participants who meet all criteria of "
+                f"the group; complete, add no other count of participants or subjects): {count}"
+            )
+        elif group.min_subjects is not None:
+            uncounted_minimums.append(group.min_subjects)
+    if uncounted_minimums:
+        lines.append(
+            f"  subject count: HAVING COUNT(DISTINCT o.subject) >= {max(uncounted_minimums)}"
+            " [apply this HAVING clause on the outer query, not in a subquery]"
+        )
+    return lines
+
+
+def _vocabulary_miss_note(plan: PlanAnswer, unresolved: Dict[str, List[str]], sql: SqlWriter) -> Optional[str]:
+    """A note on the terms RAG could not map, so the SQL model writes no
+    broken text filter on a canonical-code column (diagnosis, task, datatype,
+    suffix)."""
+    if not unresolved:
+        return None
+    missing_parts = [f"{field_name}: {', '.join(repr(t) for t in terms)}"
+                     for field_name, terms in unresolved.items()]
+    # One 'loose' text_match() per term: the dataset must contain the
+    # term's most distinctive word anywhere in its text (README included);
+    # the other words only move it up in the ranking.
+    text_suggestions: List[str] = []
+    for terms in unresolved.values():
+        for term in terms:
+            suggestion = SCANS.with_alternatives(plan, term, sql.text([term], _MODE_LOOSE), sql)
+            if suggestion and suggestion not in text_suggestions:
+                text_suggestions.append(suggestion)
+    ilike_hint = " For free-text search use: " + " AND ".join(text_suggestions) if text_suggestions else ""
+    return (
+        "[VOCABULARY MISS — these terms are not in the known concept vocabulary: "
+        + "; ".join(missing_parts)
+        + ". Do NOT filter bids_participants.diagnosis or bids_objects.task/datatype/suffix "
+        "for these terms — those columns store canonical codes, not free text."
+        + ilike_hint + "]"
+    )
+
+
+def _db_miss_note(db_miss_terms: Dict[str, List[str]]) -> Optional[str]:
+    """A note on codes that resolved in the vocabulary but have zero rows in
+    the database: an EXISTS filter on them always returns nothing."""
+    if not db_miss_terms:
+        return None
+    miss_parts = [f"{field_name}: {', '.join(repr(c) for c in dict.fromkeys(codes))}"
+                  for field_name, codes in db_miss_terms.items()]
+    return (
+        "[DB MISS — resolved codes with zero rows in the database: "
+        + "; ".join(miss_parts)
+        + ". These terms resolve in the vocabulary but have no patient/scan data yet. "
+        "Omit these codes from EXISTS filters entirely — do not include them in "
+        "IN (...) lists or = comparisons. If a broader parent code is available "
+        "(e.g. 'anxiety_disorder' when children like 'panic_disorder' are missing), "
+        "use the parent code instead.]"
+    )
+
+
 def _build_augmented_question(
     plan: CheckedPlan,
     resolved: List[ResolvedTerms],
@@ -354,13 +690,9 @@ def _build_augmented_question(
     db_miss_terms: Optional[Dict[str, List[str]]] = None,
     available_columns: Collection[str] = (),
     topics: Sequence[ResolvedTopic] = (),
-    unmatched_text: Optional[List[str]] = None,
-) -> str:
+) -> AugmentedQuestion:
     """
     Inject resolved canonical codes into the natural-language summary.
-
-    *unmatched_text*, when given, receives the description phrases left out
-    because too few datasets say them (AugmentedQueryPlan.unmatched_text).
 
     *available_columns* names the optional bids_datasets columns the database
     has populated (backend/services/database_stats/database_stats.py). A filter on a
@@ -381,312 +713,41 @@ def _build_augmented_question(
     Author and funding are listed as exact DB strings.
     """
     sql = SqlWriter(available_columns)
-    name_cond = sql.contains(sql.column("name"), plan.name_search)
-    size_conds = _size_conditions(plan, sql)
-    publish_cond = _publish_condition(plan, sql)
-    participant_lines = _participant_conditions(plan)
-    design_cond = _study_structure_condition(plan, sql)
-    species_cond = _species_condition(plan.species, sql.has("species"))
-    counted_sex = any(sex_of(g) for g in plan.groups if counts_person_criteria(g))
-    if not plan.species and (counted_sex or any(line.lstrip().startswith("participant sex")
-                                                for line in participant_lines)):
-        # Participants of a sex are people unless the plan names a species:
-        # "only female participants" returned female mice, rats, sheep and
-        # macaques (gold request qx09: 5 of 41 results).
-        species_cond = _species_condition(["human"], sql.has("species"))
-    # An age group the planner left in description_search ("children") is the
-    # age filter too, not the word "children" in the text.
-    description_age_groups = _age_groups_only(plan.description_search)
-    age_codes = _normalise_age_groups(list(plan.age_groups) + (description_age_groups or []))
-    age_cond = _age_condition(age_codes, sql.has("species"))
-    if age_cond:
-        # The age-group line is the complete age condition (backend/vocabulary/criteria.py).
-        participant_lines = [line for line in participant_lines
-                             if not line.lstrip().startswith("participant age:")]
+    conditions = _dataset_conditions(plan, sql)
+    # Scans (fields/scans.py) take every field's unresolved terms a list of
+    # alternatives names; the search fields take their own.
+    scans = SCANS.lines(plan, resolved, unresolved_terms or {}, sql, _OWN_LINE_FIELD_NAMES)
+    field_lines, unresolved = _search_field_lines(plan, resolved, scans.unresolved, sql)
+    before_text = (
+        _asked_diagnosis_lines(plan, resolved, sql)
+        + _contradiction_lines(plan, resolved)
+        + scans.asked + scans.excluded
+        + _topic_lines(topics)
+        + _code_lines(resolved)
+        + field_lines
+        + _excluded_group_lines(plan)
+        + conditions.participant_lines
+    )
+    after_text = _dataset_lines(conditions) + _count_lines(plan, resolved)
     # Unresolved terms count too: their text filter is the only thing that
     # keeps a question like "eye tracking datasets" from returning everything.
-    if (not resolved and not plan.description_search and not name_cond
-            and not size_conds and not publish_cond and not participant_lines
-            and not any(counts_person_criteria(g) for g in plan.groups)
-            and not design_cond and not species_cond and not age_cond
-            and not plan.excluded_groups()
-            and not any(f.has_terms(plan) for f in ALL_FIELDS)
-            and not unresolved_terms and not db_miss_terms
-            and not any(t.condition for t in topics)):
-        return plan.natural_language_summary
-
-    non_scan_lines: List[str] = []
-    context_lines: List[str] = []
-
-    excluded_diagnoses = DIAGNOSES.excluded_keys(plan)
-
-    label_map = {
-        RAGField.DIAGNOSIS: "diagnosis codes",
-        RAGField.AUTHOR:    "author names (exact DB strings)",
-        RAGField.FUNDING:   "funding sources (exact DB strings)",
-    }
-
-    for r in resolved:
-        if r.field.value in _SCAN_FIELD_NAMES:
-            continue  # written by SCANS (fields/scans.py)
-        elif r.field == DIAGNOSES.rag_field:
-            # Excluded diagnoses have lines of their own, further down.
-            context_lines.extend(DIAGNOSES.asked_lines(plan, [r], [], sql))
-        elif r.field in OWN_LINE_RAG_FIELDS:
-            continue  # written by its search field (fields/)
-        else:
-            if r.all_codes:
-                label = label_map.get(r.field, r.field.value)
-                non_scan_lines.append(f"  {label}: {', '.join(r.all_codes)}")
-
-    # Scans (fields/scans.py): their lines, and every field's unresolved
-    # terms that are left for the VOCABULARY MISS block.
-    scan_lines = SCANS.lines(plan, resolved, unresolved_terms or {}, sql, _OWN_LINE_FIELD_NAMES)
-    unresolved_terms = scan_lines.unresolved
-
-    def with_alternatives(term: str, text: Optional[str]) -> Optional[str]:
-        return SCANS.with_alternatives(plan, term, text, sql)
-
-    # Contradiction detection: build flat {field_name: [codes]} from all resolved data.
-    _flat: Dict[str, List[str]] = {}
-    for _term_field_codes in SCANS.asked_codes(plan, resolved).values():
-        for _rag_field, _codes in _term_field_codes.items():
-            _flat.setdefault(_rag_field.value, []).extend(_codes)
-    for _r in resolved:
-        if _r.field == RAGField.DIAGNOSIS:
-            _asked_codes = [c for t, cs in _r.term_to_codes.items()
-                            if _term_key(t) not in excluded_diagnoses for c in cs]
-            if _asked_codes:
-                _flat.setdefault(_r.field.value, []).extend(_asked_codes)
-
-    _contradictions = _check_contradictions(_flat)
-    if _contradictions:
-        _hard = [w.message for w in _contradictions if w.severity == "hard"]
-        _soft = [w.message for w in _contradictions if w.severity == "soft"]
-        _parts: List[str] = []
-        if _hard:
-            _parts.append("HARD CONTRADICTION — " + " | ".join(_hard))
-        if _soft:
-            _parts.append("WARNING — " + " | ".join(_soft))
-        context_lines.append("[Query note: " + " ".join(_parts) + "]")
-
-    context_lines.extend(scan_lines.asked)
-    context_lines.extend(scan_lines.excluded)
-
-    # Topics: the qualified subject as one condition (see _topic_condition).
-    for topic in topics:
-        if topic.condition:
-            label = (topic.topic.phrase or topic.topic.typed).replace('"', "").replace("'", "")
-            context_lines.append(f'  topic "{label}": {topic.condition}')
-
-    context_lines.extend(non_scan_lines)
-
-    # Institutions, locations (fields/): a filter on the stored names, or a
-    # text search where none is stored. Their unresolved terms are handled
-    # there, not in the VOCABULARY MISS block below.
-    unresolved_terms = dict(unresolved_terms or {})
-    for search_field in SEARCH_FIELDS:
-        missed = (unresolved_terms.pop(search_field.rag_field.value, [])
-                  if search_field.rag_field is not None else [])
-        context_lines.extend(search_field.lines(plan, resolved, missed, sql))
-    # Excluded diagnoses the vocabulary does not know are excluded by their
-    # words, not searched for by the VOCABULARY MISS block below.
-    _unknown_diagnoses = unresolved_terms.pop(RAGField.DIAGNOSIS.value, [])
-    context_lines.extend(DIAGNOSES.excluded_lines(plan, resolved, _unknown_diagnoses, sql))
-    context_lines.extend(_excluded_group_lines(plan))
-    _unknown_diagnoses = DIAGNOSES.unresolved_left(plan, _unknown_diagnoses)
-    if _unknown_diagnoses:
-        unresolved_terms[RAGField.DIAGNOSIS.value] = _unknown_diagnoses
-
-    # Inject free-text hints for qualitative/adjectival terms that the
-    # preprocessing LLM routed to description_search / name_search because they
-    # can't be resolved to a DB code (e.g. "complex", "pediatric", "demanding").
-    # description_search covers name, description, study fields and README.
-    description_search = plan.description_search or ""
-    if design_cond and _names_only_a_design(description_search):
-        description_search = ""  # already the study-design filter, which also reads the label
-    if _SPECIES_ONLY_RE.fullmatch(description_search):
-        # The SQL stage filters d.species (with a title fallback); a README
-        # match on top dropped mouse datasets whose README says "C57BL/6".
-        description_search = ""
-    if description_age_groups:
-        description_search = ""  # the age-group line below (backend/vocabulary/criteria.py)
-    # description_search is a small formula ("drawings or art", "memory but
-    # not sleep"; backend/vocabulary/text_formula.py): its phrases are cleaned one by one and
-    # the operators survive, instead of "or" and "not" being dropped as words.
-    formula = _text_formula.parse_formula(_without_phrases(description_search, plan.request_wishes))
-    not_searched = [w for w in plan.request_wishes if w.strip()]
-    # Who the participants are is decided by the participant lines, never by
-    # a text search for "healthy", "adult" or "male".
-    said_healthy = any(is_healthy_term(t) for g in plan.groups for t in g.terms(ParticipantAttribute.DIAGNOSIS))
-
-    def searched_words(phrase: str) -> str:
-        nonlocal said_healthy
-        kept_words = []
-        for word in _content_words(phrase).split():
-            bare = word.lower().strip(".,;:()'\"")
-            if bare in _HEALTHY_WORDS and bare not in ("typical", "developing", "control"):
-                said_healthy = True
-            elif not (participant_lines and bare in ("adult", "adults", "male", "female", "males", "females", "men", "women")):
-                kept_words.append(word)
-        return " ".join(kept_words)
-
-    formula = _text_formula.map_phrases(formula, searched_words)
-    if said_healthy:
-        not_searched.append("healthy (most datasets include healthy participants and few record it)")
-    context_lines.extend(participant_lines)
-    # The words dataset authors use for the same thing ("post-mortem" for
-    # "dead people"), already checked against the catalogue
-    # (check_description_alternatives). With them the user's own words stay a
-    # filter even when no dataset text says them. They stand for the whole
-    # search, so they are used only when it is one text search: a phrase or
-    # phrases joined by OR, not "memory AND NOT sleep".
-    single_search = formula is not None and _text_formula.placeholder(formula) is not None
-    other_words = (sql.text(plan.description_alternatives, _MODE_ALSO)
-                   if single_search else None)
-    # Other conditions of the question; "[...]" lines are notes, not filters.
-    filters_besides_text = bool(
-        any(line.startswith("  ") for line in context_lines)
-        or name_cond or size_conds or publish_cond or design_cond or species_cond or age_cond
-        or unresolved_terms
-        or any(g.min_subjects is not None for g in plan.groups)
-    )
-    if formula is not None and not other_words and filters_besides_text:
-        # A part no dataset text says would only empty the result as a filter.
-        # A NOT part never empties it and stays. Not when the description is
-        # the whole question ("bonn", "datasets with astronauts", "drawings or
-        # art"): without it there is no condition left and the answer is the
-        # entire catalogue; searched, it gives the few datasets that say it, or
-        # an honest empty page.
-        kept_parts = []
-        for part in _text_formula.conjuncts(formula):
-            if not isinstance(part, _text_formula.Not) and _formula_matches_too_few(part):
-                not_searched.append(_text_formula.render(part))
-                if unmatched_text is not None:
-                    unmatched_text.append(_text_formula.render(part))
-                continue
-            kept_parts.append(part)
-        formula = _text_formula.And(tuple(kept_parts)) if len(kept_parts) > 1 else (
-            kept_parts[0] if kept_parts else None)
-    description_match = _text_formula.compile_formula(formula)
-    if description_match:
-        description_match = sql.widen(description_match, other_words)
-        context_lines.append(f"  dataset text: {description_match}")
-    if not_searched:
-        context_lines.append(
-            "  not searchable (add NO condition for these): " + "; ".join(dict.fromkeys(not_searched))
-        )
-    if name_cond:
-        context_lines.append(f"  dataset name: {name_cond}")
-
-    # Dataset size limit — a plain condition on bids_datasets, no EXISTS needed.
-    if size_conds:
-        context_lines.append("  dataset size: " + " AND ".join(size_conds))
-
-    if publish_cond:
-        context_lines.append(f"  publish date: {publish_cond}")
-
-    if design_cond:
-        context_lines.append(f"  study design: {design_cond}")
-
-    if species_cond:
-        context_lines.append(f"  species (complete, no other species condition): {species_cond}")
-
-    if age_cond:
-        context_lines.append(f"  age group {_age_group_label(age_codes)} "
-                             f"(complete, no other age condition): {age_cond}")
-
-    # "At least N participants who are X": count the participants who meet
-    # every criterion of the group at once (backend/vocabulary/cohort_count.py,
-    # cohorts.py), one line per group. The backend expands the placeholder; a
-    # dataset that does not record enough to count them goes to the uncertain
-    # tier instead of counting all its subjects.
-    diagnosis_codes = {
-        _term_key(term): codes
-        for r in resolved if r.field == RAGField.DIAGNOSIS
-        for term, codes in r.term_to_codes.items()
-    }
-    counted_groups = set()
-    for index, group in enumerate(plan.groups):
-        codes = [code for term in group.terms(ParticipantAttribute.DIAGNOSIS)
-                 if not is_healthy_term(term)
-                 for code in diagnosis_codes.get(_term_key(term), [])]
-        cohort = counted_cohort(group, codes)
-        count = _participants_placeholder(cohort) if cohort else None
-        if count:
-            counted_groups.add(index)
-            context_lines.append(
-                f"  participants (at least {group.min_subjects} participants who meet all criteria of "
-                f"the group; complete, add no other count of participants or subjects): {count}"
-            )
-
-    # A minimum without a diagnosis is the size of the dataset: a HAVING hint
-    # on the total subject count ("datasets with at least 50 participants").
-    min_subjects_values = [
-        g.min_subjects for i, g in enumerate(plan.groups)
-        if g.min_subjects is not None and i not in counted_groups
-    ]
-    if min_subjects_values:
-        n = max(min_subjects_values)
-        context_lines.append(
-            f"  subject count: HAVING COUNT(DISTINCT o.subject) >= {n}"
-            " [apply this HAVING clause on the outer query, not in a subquery]"
-        )
-
-    # Warn about terms that RAG could not map — prevent SQL model from generating
-    # broken text filters on canonical-code columns (diagnosis, task, datatype, suffix).
-    if unresolved_terms:
-        missing_parts = []
-        for field_name, terms in unresolved_terms.items():
-            missing_parts.append(f"{field_name}: {', '.join(repr(t) for t in terms)}")
-        # One 'loose' text_match() per term: the dataset must contain the
-        # term's most distinctive word anywhere in its text (README included);
-        # the other words only move it up in the ranking.
-        text_suggestions = []
-        for terms in unresolved_terms.values():
-            for term in terms:
-                suggestion = with_alternatives(term, sql.text([term], _MODE_LOOSE))
-                if suggestion and suggestion not in text_suggestions:
-                    text_suggestions.append(suggestion)
-        ilike_hint = ""
-        if text_suggestions:
-            ilike_hint = (
-                " For free-text search use: "
-                + " AND ".join(text_suggestions)
-            )
-        context_lines.append(
-            "[VOCABULARY MISS — these terms are not in the known concept vocabulary: "
-            + "; ".join(missing_parts)
-            + ". Do NOT filter bids_participants.diagnosis or bids_objects.task/datatype/suffix "
-            "for these terms — those columns store canonical codes, not free text."
-            + ilike_hint + "]"
-        )
-
-    # Warn about codes that resolved in the vocabulary but have zero DB rows.
-    # The SQL model must omit these from EXISTS filters (they always return empty).
-    if db_miss_terms:
-        miss_parts = []
-        for field_name, codes in db_miss_terms.items():
-            unique_codes = list(dict.fromkeys(codes))  # deduplicate
-            miss_parts.append(
-                f"{field_name}: {', '.join(repr(c) for c in unique_codes)}"
-            )
-        context_lines.append(
-            "[DB MISS — resolved codes with zero rows in the database: "
-            + "; ".join(miss_parts)
-            + ". These terms resolve in the vocabulary but have no patient/scan data yet. "
-            "Omit these codes from EXISTS filters entirely — do not include them in "
-            "IN (...) lists or = comparisons. If a broader parent code is available "
-            "(e.g. 'anxiety_disorder' when children like 'panic_disorder' are missing), "
-            "use the parent code instead.]"
-        )
-
-    if not context_lines:
-        return plan.natural_language_summary
+    # "[...]" lines are notes, not filters.
+    filters_besides_text = bool(unresolved) or any(
+        line.startswith("  ") for line in before_text + after_text)
+    # A field term that writes no line ("no healthy controls") still asks something.
+    if not (filters_besides_text or plan.description_search or db_miss_terms
+            or any(f.has_terms(plan) for f in ALL_FIELDS)):
+        return AugmentedQuestion(plan.natural_language_summary, [])
+    text_lines, unmatched = _description_lines(plan, conditions, sql, filters_besides_text)
+    notes = [note for note in (_vocabulary_miss_note(plan, unresolved, sql), _db_miss_note(db_miss_terms or {}))
+             if note]
+    lines = before_text + text_lines + after_text + notes
+    if not lines:
+        return AugmentedQuestion(plan.natural_language_summary, unmatched)
 
     header = (
         "[Resolved DB filters — copy each filter expression verbatim into the SQL WHERE clause]"
     )
     join_block = _build_join_context_block()
-    context = join_block + "\n\n" + header + "\n" + "\n".join(context_lines)
-    return f"{context}\n\n{plan.natural_language_summary}"
+    context = join_block + "\n\n" + header + "\n" + "\n".join(lines)
+    return AugmentedQuestion(f"{context}\n\n{plan.natural_language_summary}", unmatched)

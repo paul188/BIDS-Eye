@@ -90,7 +90,7 @@ def test_what_the_model_proposes_for_an_unexplained_shorthand_is_dropped() -> No
 def test_a_resolved_task_term_searches_its_alternatives_too() -> None:
     plan = _plan(["ERP"], {"ERP": ["oddball", "P300"]})
     tasks = ResolvedTerms(field=RAGField.TASK, term_to_codes={"ERP": ["erp_task"]})
-    augmented = pp.augment._build_augmented_question(plan, [tasks])
+    augmented = pp.augment._build_augmented_question(plan, [tasks]).text
     line = next(line for line in augmented.splitlines() if line.startswith('  scan "ERP"'))
     assert "EXISTS" in line and "task = 'erp_task'" in line
     assert "text_match('oddball | p300', 'also')" in line
@@ -98,14 +98,14 @@ def test_a_resolved_task_term_searches_its_alternatives_too() -> None:
 
 def test_an_unknown_term_searches_its_alternatives_too() -> None:
     plan = _plan(["isolated words"], {"isolated words": ["single words", "lexical decision"]})
-    augmented = pp.augment._build_augmented_question(plan, [], unresolved_terms={"scan": ["isolated words"]})
+    augmented = pp.augment._build_augmented_question(plan, [], unresolved_terms={"scan": ["isolated words"]}).text
     assert ("(text_match('isolated words', 'loose') OR "
             "text_match('single words | lexical decision', 'also'))") in augmented
 
 
 def test_terms_without_alternatives_are_written_as_before() -> None:
     plan = _plan(["isolated words"], {})
-    augmented = pp.augment._build_augmented_question(plan, [], unresolved_terms={"scan": ["isolated words"]})
+    augmented = pp.augment._build_augmented_question(plan, [], unresolved_terms={"scan": ["isolated words"]}).text
     assert "text_match('isolated words', 'loose')" in augmented and "'also'" not in augmented
 
 
