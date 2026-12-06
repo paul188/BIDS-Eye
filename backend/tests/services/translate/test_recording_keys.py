@@ -12,7 +12,7 @@ from __future__ import annotations
 import pytest
 from bidsschematools import schema
 
-from preprocess import MetadataFilter, PlanAnswer, RAGField, ResolvedTerms, ScanRequirement
+from preprocess import MetadataFilter, PlanAnswer, ScanRequirement
 from preprocess.prompt import _SYSTEM_PROMPT
 from services.results.display.chips import describe
 from services.results.display.values import Measured
@@ -21,6 +21,7 @@ from services.schema.value_types import SidecarValue
 from services.sql_tree import Bounds
 from services.translate import participant_query_compiler as pqc
 from services.translate.sql_rewriter import sql_rewrite_service
+from services.schema.fields import CatalogueField
 
 EEG_LINE = "EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.datatype = 'electroencephalography')"
 MEG_LINE = "EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.datatype = 'magnetoencephalography')"
@@ -35,14 +36,14 @@ def _augmented(*lines: str) -> str:
 def _compiled(scan: str, datatype: str, line: str, *filters: MetadataFilter) -> str:
     plan = PlanAnswer(natural_language_summary="demo", metadata_filters=list(filters),
                      scan_requirements=[ScanRequirement(scan_terms=[scan])])
-    resolved = [ResolvedTerms(field=RAGField("datatype"), term_to_codes={scan: [datatype]})]
+    resolved = {CatalogueField("datatype"): {scan: [datatype]}}
     sql = pqc.compile_plan(plan, resolved, _augmented(f'  scan "{scan}": {line}')).sql
     assert sql is not None
     return sql
 
 
 def _without_scan(*filters: MetadataFilter):
-    return pqc.compile_plan(PlanAnswer(natural_language_summary="demo", metadata_filters=list(filters)), []).sql
+    return pqc.compile_plan(PlanAnswer(natural_language_summary="demo", metadata_filters=list(filters)), {}).sql
 
 
 def _filter(key: str, operator: str, value) -> MetadataFilter:
