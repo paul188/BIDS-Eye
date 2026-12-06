@@ -31,7 +31,7 @@ def _get(obj: Any, name: str, default: Any = None) -> Any:
 
 
 def _names_pipeline(terms: Iterable[str]) -> bool:
-    return any(derivatives_condition(term) for term in terms if term)
+    return any(derivatives_condition(term) is not None for term in terms if term)
 
 
 def plan_families(plan: Any) -> List[str]:
@@ -88,7 +88,7 @@ def plan_families(plan: Any) -> List[str]:
     if _get(plan, "doi_required") is not None:
         add("doi_query")
     description = _get(plan, "description_search", "")
-    if (description and not derivatives_condition(description)) or _get(plan, "name_search") \
+    if (description and derivatives_condition(description) is None) or _get(plan, "name_search") \
             or _get(plan, "topics", []):
         # A description that only names a pipeline ("fMRIPrep") is the derivatives lookup.
         add("description_search")
