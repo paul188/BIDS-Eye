@@ -23,7 +23,7 @@ hook). They are in the private archive described in [section 10](#10-moving-to-a
   trials of #142/#143 ran with gemini-2.5-flash). Anthropic was not re-checked since it
   refused for billing on 2026-11-27.
 - **Server flags (from the notes):** uncertain tier, paper search, exact word-form search
-  and interpretation cache on; re-ranker off on purpose (it sends dataset text to an
+  and saved SQL (SAVED_SQL) on; re-ranker off on purpose (it sends dataset text to an
   external model and needs Paul's OK); `SQL_EXAMPLES` unset, so the SQL model gets no
   example queries (#143). Model choice, timeouts and fallbacks live in
   `backend/llm/llm_config.yaml`; the old `GEMINI_*` variables in the server's `.env` do

@@ -41,7 +41,7 @@ LOGIN_REFUSED = "refused"
 
 
 def _github_redirect_uri(request: Request) -> str:
-    return settings_obj.sign_in().GITHUB_REDIRECT_URI or str(request.url_for("github_callback"))
+    return settings_obj.sign_in.checked().GITHUB_REDIRECT_URI or str(request.url_for("github_callback"))
 
 
 @auth_router.get("/github", dependencies=[rate_limit(Category.LOGIN)])
@@ -64,7 +64,7 @@ async def github_login(request: Request):
     state = secrets.token_urlsafe(32)
     request.session["oauth_state"] = {"value": state, "exp": time.time() + _OAUTH_STATE_SECONDS}
 
-    return RedirectResponse(github_oauth.authorize_url(settings_obj.sign_in(), redirect_uri, state))
+    return RedirectResponse(github_oauth.authorize_url(settings_obj.sign_in.checked(), redirect_uri, state))
 
 
 def _take_oauth_state(request: Request, returned: str) -> bool:
@@ -85,7 +85,7 @@ def _take_oauth_state(request: Request, returned: str) -> bool:
 
 @auth_router.get("/github/callback", name="github_callback", dependencies=[rate_limit(Category.LOGIN)])
 async def github_callback(request: Request):
-    settings = settings_obj.sign_in()
+    settings = settings_obj.sign_in.checked()
     params = request.query_params
     state_ok = _take_oauth_state(request, params.get("state", ""))
 

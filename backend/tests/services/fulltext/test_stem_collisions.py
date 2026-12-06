@@ -159,7 +159,7 @@ def test_the_shipped_list_is_consistent() -> None:
 @pytest.fixture
 def word_forms_table(monkeypatch):
     # Words are looked up only while exact search is on (it needs the table).
-    monkeypatch.setattr(settings_obj, vectors.EXACT_ENV, True)
+    monkeypatch.setattr(settings_obj.switches, vectors.EXACT_ENV, True)
     yield
     store.reset_lookup()
 
@@ -189,7 +189,7 @@ def test_lookup_never_breaks_a_search(word_forms_table, monkeypatch) -> None:
     store.set_lookup(None)
     assert store.lookup(["ageing"]) == {}
     # With exact search off nothing is asked at all.
-    monkeypatch.setattr(settings_obj, vectors.EXACT_ENV, False)
+    monkeypatch.setattr(settings_obj.switches, vectors.EXACT_ENV, False)
     store.set_lookup(lambda words: pytest.fail("looked up with exact search off"))
     assert store.lookup(["ageing"]) == {}
 
@@ -371,7 +371,7 @@ def test_the_guard_of_a_reviewed_word_lists_its_stem_minus_the_excluded(
         reviewed_list, word_forms_table, monkeypatch) -> None:
     from services.fulltext import tsquery, vectors
 
-    monkeypatch.setattr(settings_obj, vectors.EXACT_ENV, True)
+    monkeypatch.setattr(settings_obj.switches, vectors.EXACT_ENV, True)
     reviewed_list({"exact": [{"forms": ["weight", "weights"], "excludes": ["weighted", "weighting"],
                               "why": "x"}]})
     store.set_lookup(lambda words: [("weight", "weight", 1400,

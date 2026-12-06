@@ -136,7 +136,7 @@ def test_field_strength_with_a_file_part_keeps_it():
 
 
 def test_known_is_every_candidate_with_a_possible_level(monkeypatch):
-    monkeypatch.setattr(settings_obj, "UNCERTAIN_POSSIBLE", True)
+    monkeypatch.setattr(settings_obj.switches, "UNCERTAIN_POSSIBLE", True)
     assert _classify(STRENGTH_7T).known.startswith("EXISTS(SELECT 1 FROM bids_objects AS uk")
 
 

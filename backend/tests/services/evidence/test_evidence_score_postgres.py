@@ -69,11 +69,11 @@ async def _scores(condition: str, hoist: bool, possible: bool = False) -> dict:
                 for n, age in enumerate(ages):
                     await conn.execute(text("INSERT INTO bids_participants VALUES (:id, :p, :age)"),
                                        {"id": ids[key], "p": f"sub-{n}", "age": age})
-        settings_obj.UNCERTAIN_POSSIBLE = possible
+        settings_obj.switches.UNCERTAIN_POSSIBLE = possible
         try:
             sql = ut.apply(_HEAD + condition, papers=True, hoist_terms=hoist)
         finally:
-            settings_obj.UNCERTAIN_POSSIBLE = False
+            settings_obj.switches.UNCERTAIN_POSSIBLE = False
         async with AsyncSession(engine) as session:
             rows = (await session.execute(text(sql))).mappings().all()
         by_id = {value: key for key, value in ids.items()}

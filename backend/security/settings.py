@@ -1,7 +1,7 @@
 """
 security/settings.py
 --------------------
-The sign-in settings, checked: what config.settings.Settings.sign_in()
+The sign-in settings, checked: what config.settings.SignInSettings.checked()
 returns. security/middleware.py checks them once at startup, so a missing or
 contradictory value stops the app from starting; routers/auth.py asks again at
 each sign-in.

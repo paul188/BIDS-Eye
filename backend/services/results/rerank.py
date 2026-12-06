@@ -161,14 +161,14 @@ class RerankResult:
 def settings() -> Dict[str, Any]:
     # Models, thinking level and per-call timeouts are in profile rerank of
     # llm_config.yaml; RERANK_MODEL / RERANK_THINKING override them.
-    models = settings_obj.RERANK_MODEL
+    models = settings_obj.rerank.RERANK_MODEL
     return {
         "enabled": Switch.RERANK_ENABLED.is_on(),
         "models": [m.strip() for m in models.split(",") if m.strip()],
-        "thinking": settings_obj.RERANK_THINKING,
-        "candidates": max(2, settings_obj.RERANK_CANDIDATES),
-        "batch": max(1, settings_obj.RERANK_BATCH),
-        "timeout": settings_obj.RERANK_TIMEOUT_SECONDS,
+        "thinking": settings_obj.rerank.RERANK_THINKING,
+        "candidates": max(2, settings_obj.rerank.RERANK_CANDIDATES),
+        "batch": max(1, settings_obj.rerank.RERANK_BATCH),
+        "timeout": settings_obj.rerank.RERANK_TIMEOUT_SECONDS,
     }
 
 

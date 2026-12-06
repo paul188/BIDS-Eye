@@ -127,9 +127,15 @@ def set_setting(name: str, value: str) -> None:
     """Set a backend setting while the harness runs, e.g. set_setting("TEXT_SEARCH_EXACT", "true").
 
     An older backend reads the environment at every call. A current one reads
-    it once at import into config.settings.settings_obj, which is changed here.
+    it once at import into config.settings.settings_obj, which is changed here
+    (in the group that holds it, e.g. settings_obj.switches, if it has groups).
     """
     os.environ[name] = value
     settings = sys.modules.get("config.settings")
     if settings is not None:
-        setattr(settings.settings_obj, name, getattr(settings.Settings(), name))
+        held, fresh = settings.settings_obj, settings.Settings()
+        if name not in type(held).model_fields:
+            group = next(g for g in type(held).model_fields
+                         if name in type(getattr(held, g)).model_fields)
+            held, fresh = getattr(held, group), getattr(fresh, group)
+        setattr(held, name, getattr(fresh, name))

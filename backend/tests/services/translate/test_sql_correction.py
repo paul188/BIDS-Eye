@@ -35,7 +35,7 @@ QUESTION = "resting-state fMRI in adults with ADHD"
 
 @pytest.fixture
 def tiered_sql(monkeypatch) -> str:
-    monkeypatch.setattr(settings_obj, "UNCERTAIN_TIER", True)
+    monkeypatch.setattr(settings_obj.switches, "UNCERTAIN_TIER", True)
     sql = rewrite_generated_sql(MODEL_SQL, QUESTION).sql
     assert uncertain_tier.LEVEL_COLUMN in sql
     return sql
@@ -82,7 +82,7 @@ def test_an_answer_without_sql_is_the_fallback(tiered_sql):
 
 
 def test_an_untiered_query_is_repaired_the_same_way(monkeypatch):
-    monkeypatch.setattr(settings_obj, "UNCERTAIN_TIER", False)
+    monkeypatch.setattr(settings_obj.switches, "UNCERTAIN_TIER", False)
     sql = rewrite_generated_sql(MODEL_SQL, QUESTION).sql
     repaired = finish_corrected_sql(f"```sql\n{_repair(sql)}\n```", sql)
     assert "'anatomical_mri'" in repaired
@@ -121,7 +121,7 @@ def _runs_cleanly(sql: str) -> None:
 
 
 def test_a_repair_with_the_placeholder_keeps_the_failed_columns(monkeypatch):
-    monkeypatch.setattr(settings_obj, "UNCERTAIN_TIER", False)
+    monkeypatch.setattr(settings_obj.switches, "UNCERTAIN_TIER", False)
     sql = rewrite_generated_sql(MODEL_SQL, QUESTION).sql
     repaired = finish_corrected_sql(_repair(MODEL_SQL), sql)
     _runs_cleanly(repaired)

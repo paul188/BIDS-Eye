@@ -312,7 +312,7 @@ def full_text(monkeypatch):
 
 def _rewrite(monkeypatch, description: str, model_where: Optional[str] = None, tier: bool = True):
     from services.results.display.chips import describe
-    monkeypatch.setattr(settings_obj, "UNCERTAIN_TIER", tier)
+    monkeypatch.setattr(settings_obj.switches, "UNCERTAIN_TIER", tier)
     question = _question(description_search=description)
     line = next(ln for ln in question.splitlines() if "dataset text:" in ln)
     where = model_where if model_where is not None else line.split("dataset text: ", 1)[1]
