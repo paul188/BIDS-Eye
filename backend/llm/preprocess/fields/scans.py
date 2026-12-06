@@ -17,7 +17,7 @@ from __future__ import annotations
 import logging
 import re
 from dataclasses import dataclass
-from typing import Collection, Dict, List, Optional, Sequence, Set
+from typing import Collection, Dict, List, Optional, Sequence, Set, Tuple
 
 from bids_entities import entity_condition, file_ending_condition
 from retriever import is_listed
@@ -80,6 +80,25 @@ def _names_codes(term: str, field: RAGField) -> bool:
     return any(is_listed(field.value, form) for form in (term, bare) if form)
 
 
+def _place_in_lists(term_conditions: List[Tuple[str, str]], any_of_lists: List[List[str]],
+                    ) -> Tuple[List[str], Dict[int, Dict[str, str]]]:
+    """The scan lines of the terms in no list of alternatives, and per list
+    the condition of each listed term (term_key → condition)."""
+    any_of_index = {term_key(term): i for i, terms in enumerate(any_of_lists) for term in terms}
+    lines: List[str] = []
+    held_by_list: Dict[int, Dict[str, str]] = {}
+    for term, condition in term_conditions:
+        index = any_of_index.get(term_key(term))
+        if index is None:
+            lines.append(f'  scan "{term}": {condition}')
+            continue
+        held = held_by_list.setdefault(index, {})
+        key = term_key(term)
+        # A term with a modality and a task condition matches on either.
+        held[key] = f"({held[key]} OR {condition})" if key in held else condition
+    return lines, held_by_list
+
+
 @dataclass
 class ScanLines:
     """What lines() writes."""
@@ -126,8 +145,7 @@ class Scans:
         with the user's words.
         """
         alternatives = {term_key(e.term): e.alternatives
-                        for e in getattr(plan, "scan_term_alternatives", []) or []
-                        if e.alternatives}.get(term_key(term))
+                        for e in plan.scan_term_alternatives if e.alternatives}.get(term_key(term))
         other = format_text_match(alternatives, MODE_ALSO) if alternatives else None
         if not other:
             return text
@@ -154,8 +172,6 @@ class Scans:
         def with_alternatives(term: str, text: Optional[str]) -> Optional[str]:
             return self.with_alternatives(plan, term, text)
 
-        lines: List[str] = []
-
         # Alternatives ("X, Y or Z", ScanRequirement.any_of): the conditions of
         # the listed terms become ONE line joined with OR, so the SQL model copies
         # the "or" instead of deciding between AND and OR itself. A negated list
@@ -178,18 +194,6 @@ class Scans:
             if len(modalities) == 1 and len(terms) - 1 >= 2:
                 terms.remove(modalities[0])
         any_of_lists = [terms for terms in any_of_lists if len(terms) > 1]
-        any_of_index = {term_key(term): i for i, terms in enumerate(any_of_lists) for term in terms}
-        any_of_conditions: Dict[int, Dict[str, str]] = {}
-
-        def add_scan_line(term: str, condition: str) -> None:
-            index = any_of_index.get(term_key(term))
-            if index is None:
-                lines.append(f'  scan "{term}": {condition}')
-                return
-            held = any_of_conditions.setdefault(index, {})
-            key = term_key(term)
-            # A term with a modality and a task condition matches on either.
-            held[key] = f"({held[key]} OR {condition})" if key in held else condition
 
         # A scan term that is a BIDS filename entity ("dir-AP", "acq-highres") or a
         # file-name ending ("_desc-preproc_bold.nii.gz") is a property of the files
@@ -199,16 +203,15 @@ class Scans:
         objects_table = RAGField.SUFFIX.stored.table
         entity_terms = {t: c for t in unknown_scans
                         if (c := entity_condition(t, objects_table) or file_ending_condition(t, objects_table))}
-        for term, condition in entity_terms.items():
-            add_scan_line(term, condition)
         if entity_terms:
             unresolved[RAGField.SCAN.value] = [t for t in unknown_scans if t not in entity_terms]
             if not unresolved[RAGField.SCAN.value]:
                 del unresolved[RAGField.SCAN.value]
 
-        for term, field_codes in scan_by_term.items():
-            for condition in self._term_conditions(term, field_codes, with_alternatives):
-                add_scan_line(term, condition)
+        term_conditions = list(entity_terms.items()) + [
+            (term, condition) for term, field_codes in scan_by_term.items()
+            for condition in self._term_conditions(term, field_codes, with_alternatives)]
+        lines, any_of_conditions = _place_in_lists(term_conditions, any_of_lists)
 
         # One line per list of alternatives. A listed term the vocabulary does not
         # know joins the OR as a text search and leaves the VOCABULARY MISS note,
