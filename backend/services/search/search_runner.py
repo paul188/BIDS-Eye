@@ -24,13 +24,14 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from contracts.rerank import RerankOrder
 from contracts.results import ChipKind, DatasetSchema
 from services.results.display import chips, dataset_cards, highlights, match_reasons, readme_snippets
 from services import query_guard
 from services.switches import Switch
 from services.stores.open_searches import MAX_RELAXED_RESULTS, MIN_RESULTS, OpenSearch, open_search_store
 from services.results.rerank import (
-    CHIP_VALUES, Context, rerank_candidates, settings as rerank_settings, should_rerank,
+    CHIP_VALUES, Context, page_order, rerank_candidates, settings as rerank_settings, should_rerank,
 )
 from services.results.page_sql import build_page_sql
 from services.translate.sql_rewriter import FALLBACK_SQL as _FALLBACK_SQL, build_count_sql
@@ -186,7 +187,7 @@ async def rerank_once(
     """Let an LLM judge the first candidates and store the new order (once per query).
 
     Returns the total, less the results it hid (RERANK_HIDE_UNSURE)."""
-    cached.rerank_done = True
+    cached.rerank = RerankOrder()
     if not question or not should_rerank(
         cached.apply_relevance, total, cached.base_sql == _FALLBACK_SQL
     ):
@@ -216,13 +217,9 @@ async def rerank_once(
     result = await rerank_candidates(session, candidate_ids, question, cached.explanation,
                                      rerank_context(rows, cached))
     if result is not None:
-        cached.rerank_ordered = result.ordered_ids
-        cached.rerank_demoted = result.demoted_ids
-        if Switch.RERANK_HIDE_UNSURE.is_on() and result.unsure_rejected:
-            hidden = set(result.unsure_rejected)
-            cached.rerank_hidden = result.unsure_rejected
-            cached.rerank_demoted = [cid for cid in result.demoted_ids if cid not in hidden]
-            total = max(total - len(hidden), 0)
+        cached.rerank = page_order(result)
+        if cached.rerank.hidden:
+            total = max(total - len(cached.rerank.hidden), 0)
             if cached.total is not None:
                 cached.total = total
     open_search_store.update(query_id, cached)
@@ -266,7 +263,7 @@ async def _run_page_unguarded(
     else:
         total = cached.total
 
-    if not cached.rerank_done:
+    if cached.rerank is None:
         total = await rerank_once(session, query_id, cached, question, total)
 
     offset = (page - 1) * page_size
@@ -279,9 +276,7 @@ async def _run_page_unguarded(
             page_size,
             offset,
             rank_query=cached.rank_query if ranked else None,
-            rerank_ordered=cached.rerank_ordered,
-            rerank_demoted=cached.rerank_demoted,
-            rerank_hidden=cached.rerank_hidden,
+            rerank=cached.rerank,
         )
         return page_sql, {**cached.params, **extra_params}
 

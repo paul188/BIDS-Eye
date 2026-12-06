@@ -11,6 +11,7 @@ import pytest
 
 from llm_client import LLMAllFailedError
 from config.settings import settings_obj
+from contracts.rerank import RerankOrder
 from services.results import rerank
 from services.database_stats.database_stats import database_stats
 from tests.helpers import full_coverage
@@ -142,14 +143,14 @@ def test_rerank_gives_up_quietly_on_errors_and_timeouts(monkeypatch) -> None:
 def test_page_sql_applies_the_reranked_order_after_sqlglot() -> None:
     base = SqlRewriteService().rewrite_generated_sql(BASE, "q").sql
     sql, params = build_page_sql(base, [], True, 20, 0, rank_query=RankQuery("bipolar"),
-                                 rerank_ordered=[IDS[2], IDS[0]], rerank_demoted=[IDS[1]])
+                                 rerank=RerankOrder(ordered=[IDS[2], IDS[0]], demoted=[IDS[1]]))
     assert params["_rr_top"] == [IDS[2], IDS[0]] and params["_rr_low"] == [IDS[1]]
     assert ":_rr_top" in sql and "%(" not in sql
     assert re.search(r"ORDER BY CASE WHEN page_result.id = ANY", sql)
     assert "page_result.relevance_score + page_result.text_rank DESC" in sql
 
     # Without relevance columns the order falls back to subject count.
-    plain, _ = build_page_sql(base, [], True, 20, 0, rerank_ordered=[IDS[0]])
+    plain, _ = build_page_sql(base, [], True, 20, 0, rerank=RerankOrder(ordered=[IDS[0]]))
     assert "relevance_score" not in plain and "subject_count DESC" in plain
     # No re-ranking: no ORDER BY added.
     untouched, params = build_page_sql(base, [], True, 20, 0)
@@ -266,11 +267,11 @@ def test_no_context_no_extra_reads(monkeypatch) -> None:
 
 def test_page_sql_leaves_out_hidden_rows() -> None:
     base = SqlRewriteService().rewrite_generated_sql(BASE, "q").sql
-    sql, params = build_page_sql(base, [], True, 20, 0, rerank_ordered=[IDS[0]], rerank_hidden=[IDS[3]])
+    sql, params = build_page_sql(base, [], True, 20, 0, rerank=RerankOrder(ordered=[IDS[0]], hidden=[IDS[3]]))
     assert params["_rr_hide"] == [IDS[3]]
     assert "WHERE NOT page_result.id = ANY(CAST(:_rr_hide AS uuid[]))" in sql
     assert sql.index(":_rr_hide") < sql.index("ORDER BY")
-    _, params = build_page_sql(base, [], True, 20, 0, rerank_ordered=[IDS[0]])
+    _, params = build_page_sql(base, [], True, 20, 0, rerank=RerankOrder(ordered=[IDS[0]]))
     assert "_rr_hide" not in params
 
 
@@ -299,10 +300,10 @@ def test_rerank_once_hides_rejected_uncertain_rows_only_when_switched_on(monkeyp
     total = asyncio.run(search_runner.rerank_once(_Candidates(), "qid", cached, "q", 6))
     if hide:
         assert total == 5 and cached.total == 5
-        assert cached.rerank_hidden == [IDS[1]] and cached.rerank_demoted == [IDS[0]]
+        assert cached.rerank.hidden == [IDS[1]] and cached.rerank.demoted == [IDS[0]]
     else:
-        assert total == 6 and cached.rerank_hidden == []
-        assert cached.rerank_demoted == [IDS[0], IDS[1]]
+        assert total == 6 and cached.rerank.hidden == []
+        assert cached.rerank.demoted == [IDS[0], IDS[1]]
 
 
 def test_context_names_the_conditions_settings_and_unsure_rows() -> None:
@@ -361,7 +362,7 @@ def test_rerank_once_judges_only_uncertain_rows_by_default(monkeypatch, unsure) 
 
     total = asyncio.run(search_runner.rerank_once(_Candidates(), "qid", cached, "q", 6))
     if not unsure:   # nothing to judge: no call
-        assert asked == [] and total == 6 and cached.rerank_ordered == []
+        assert asked == [] and total == 6 and cached.rerank == RerankOrder()
     else:
         assert asked == [unsure] and total == 5
-        assert cached.rerank_hidden == [IDS[1]] and cached.rerank_ordered == [IDS[3]]
+        assert cached.rerank.hidden == [IDS[1]] and cached.rerank.ordered == [IDS[3]]

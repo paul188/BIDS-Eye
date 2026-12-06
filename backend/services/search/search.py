@@ -97,7 +97,7 @@ async def answer_question(session: AsyncSession, question: str) -> QueryResponse
         session, query_id, cached, question, page, page_size
     )
     # run_page may have repaired or relaxed the SQL and re-ranked the results.
-    reranked = len(cached.rerank_ordered) + len(cached.rerank_demoted)
+    reranked = cached.rerank.judged if cached.rerank else 0
     translation = translation.model_copy(
         update={
             "sql": cached.base_sql,
