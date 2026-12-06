@@ -3,7 +3,7 @@ confirmed results (services/evidence/SCORING.md)."""
 
 from __future__ import annotations
 
-from services.fulltext.ranking import RankQuery
+from contracts.rank_query import RankQuery
 from services.results.rankers import DEFAULT_RANKER, EvidenceFirst
 from services.results.page_sql import build_page_sql
 from services.uncertain import tier

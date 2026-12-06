@@ -221,7 +221,7 @@ def test_a_stored_payload_that_is_not_a_translation_translates_anew(monkeypatch,
 
 
 def test_a_translation_reads_back_as_it_was_written():
-    from services.fulltext.ranking import RankQuery
+    from contracts.rank_query import RankQuery
 
     written = store.SavedSql(
         sql="SELECT 1", params={"n": 3}, apply_relevance=True,

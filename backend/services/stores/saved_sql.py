@@ -38,7 +38,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from config.settings import settings_obj
 from contracts.resolve import ScoredFilter
-from services.fulltext.ranking import RankQuery, rank_from_json
+from contracts.rank_query import RankQuery, rank_from_json
 from services.stores.open_searches import MIN_RESULTS, OpenSearch
 from services.switches import Switch
 from services.translate.sql_rewriter import FALLBACK_SQL
@@ -59,7 +59,7 @@ _VERSION_DIRS = (_BACKEND / "llm", _BACKEND / "llm" / "preprocess", _BACKEND / "
 _VERSION_SUFFIXES = (".py", ".yaml", ".yml", ".json")
 # The backend modules the translation imports (text_to_sql.py and everything
 # it reaches; test_saved_sql.py checks this list against the
-# imports), and the few-shot examples. database/tables/, routers/schemas.py and contracts/ are left out:
+# imports), and the few-shot examples. database/tables/, routers/schemas.py and contracts/ (but rank_query.py) are left out:
 # they define the shape of rows and responses, not the translation; so is
 # exceptions/domain.py (query_guard's SearchBusyError), which only sets HTTP answers.
 _VERSION_FILES = (
@@ -81,6 +81,8 @@ _VERSION_FILES = (
     _BACKEND / "services" / "fulltext" / "text_search.py",
     _BACKEND / "services" / "fulltext" / "tsquery.py",
     _BACKEND / "services" / "fulltext" / "ranking.py",
+    # Which tsqueries are safe to inline (is_safe_tsquery).
+    _BACKEND / "contracts" / "rank_query.py",
     _BACKEND / "services" / "fulltext" / "vectors.py",
     _BACKEND / "services" / "fulltext" / "word_frequencies.py",
     _BACKEND / "services" / "results" / "rankers.py",

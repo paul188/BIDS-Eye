@@ -17,6 +17,7 @@ import yaml
 import preprocess as pp
 import stem_collisions
 from config.settings import settings_obj
+from contracts import rank_query
 from services.results.display import highlights
 from services.results.display.chips import describe
 from services.database_stats.database_stats import database_stats
@@ -26,7 +27,7 @@ from services.uncertain import text as tier_text, tier as ut
 from services.fulltext import word_form_counts
 from services.translate.sql_rewriter import SqlRewriteService
 from services.results.page_sql import build_page_sql
-from services.fulltext.ranking import RankQuery
+from contracts.rank_query import RankQuery
 from stem_collisions import StemCounts
 
 SERVICE = SqlRewriteService()
@@ -250,9 +251,9 @@ def test_exact_words_rank_on_the_unstemmed_vector(exact, monkeypatch) -> None:
     # Next to other words the term still ranks where all of them meet.
     assert mixed.rank_query == RankQuery("quantitative & mri & ageing", "(ageing | aging)")
     # Stored with a translation as JSON; a part that is not a safe tsquery is dropped.
-    assert ranking.rank_from_json(ranking.rank_to_json(mixed.rank_query)) == mixed.rank_query
-    assert ranking.rank_from_json({"stemmed": "memory", "exact": "x'; DROP"}) == RankQuery("memory")
-    assert ranking.rank_from_json("memory#(ageing | aging)") is None
+    assert rank_query.rank_from_json(rank_query.rank_to_json(mixed.rank_query)) == mixed.rank_query
+    assert rank_query.rank_from_json({"stemmed": "memory", "exact": "x'; DROP"}) == RankQuery("memory")
+    assert rank_query.rank_from_json("memory#(ageing | aging)") is None
 
     assert ranking.rank_expression("ft", RankQuery("memory")) == ranking.ts_rank_cd_expression(
         "ft", "memory")

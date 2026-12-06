@@ -79,10 +79,7 @@ forbidden_modules = ["routers"]
 name = "Contracts import no stage"
 type = "forbidden"
 source_modules = ["contracts"]
-forbidden_modules = [
-    "routers", "preprocess", "services.search", "services.stores", "services.results",
-    "services.translate", "services.uncertain", "services.evidence",
-]
+forbidden_modules = ["routers", "preprocess", "services"]
 
 [[tool.importlinter.contracts]]
 name = "Search stages import only the stages below them"

@@ -12,7 +12,7 @@ from services.fulltext import tsquery, word_frequencies  # noqa: E402
 from services.fulltext.text_search import read_clauses  # noqa: E402
 from services.uncertain import text as tier_text, tier as ut  # noqa: E402
 from services.uncertain.fields.age import patterns as tier_age  # noqa: E402
-from services.fulltext.ranking import RankQuery  # noqa: E402
+from contracts.rank_query import RankQuery  # noqa: E402
 
 BASE = (
     "SELECT d.id, d.name, d.accession_id, COUNT(DISTINCT o.subject) AS subject_count "

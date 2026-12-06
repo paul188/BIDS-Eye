@@ -239,7 +239,7 @@ def keyword_fallback(question: str, explanation: str) -> TextToSQLResult:
     the bounded sample as before.
     """
     from services.fulltext import tsquery
-    from services.fulltext.ranking import RankQuery
+    from contracts.rank_query import RankQuery
     from services.fulltext.text_search import stemmed_match
     from services.translate.sql_rewriter import DEFAULT_DATASET_PROJECTION
 

@@ -11,7 +11,7 @@ checks the order in CI.
 |---|---|---|---|
 | understand | the question | `CheckedPlan` (`preprocess/plan.py`) | `llm/preprocess`: initial_plan, plan, query_string_processing, topics, describing, wording |
 | resolve | `CheckedPlan` | `AugmentedQueryPlan` (`preprocess/plan.py`), `ScoredFilter` (`contracts/resolve.py`) | `llm/preprocess`: pipeline, rag, augment, related, catalogue, fields; `vocabulary/retriever.py` |
-| compile | `AugmentedQueryPlan` | `TextToSQLResult` (`contracts/translation.py`) | `services/translate`, `services/uncertain` |
+| compile | `AugmentedQueryPlan` | `TextToSQLResult` (`contracts/translation.py`), with its `RankQuery` (`contracts/rank_query.py`) | `services/translate`, `services/uncertain` |
 | retrieve | `TextToSQLResult` | `OpenSearch` (`services/stores/open_searches.py`) | `services/search`, `services/stores`, `services/query_guard.py` |
 | rank, rerank | `OpenSearch` | `RerankOrder` (`contracts/rerank.py`), kept in `OpenSearch.rerank` | `services/results/rankers.py`, `services/results/page_sql.py`, `services/results/rerank.py`, `services/evidence` |
 | present | rows | `QueryResponse`, `DatasetSchema` (`contracts/results.py`) | `services/results/display`, `routers` |
@@ -24,7 +24,7 @@ Underneath every stage, imported by any of them: `contracts/`,
 Rules (`backend/pyproject.toml`, `[tool.importlinter]`):
 
 - `services/` never imports `routers/`. A model a service builds goes into `contracts/`.
-- `contracts/` imports no stage.
+- `contracts/` imports nothing of `services/`, `routers/` or `preprocess/`.
 - In the order routers → search → stores → results → translate → preprocess →
   uncertain → evidence → contracts, a package imports only packages after it.
 
@@ -38,7 +38,3 @@ Not checked yet. The steps and their order are in `ingest/openneuro-crawler/post
 | normalize | `BIDS-SQL` (rules, participant_columns), `remote/` (file_codes, participant_codes, participant_groups), `services/schema` (sidecar_values, subject_recordings) |
 | enrich | `remote/` (paper_*, dataset_links, site_places), `ingest/backfill`, `services/indexing` |
 | index | `remote/dataset_facets`, `services/schema/precomputed.py`, `services/fulltext/vectors.py`, `services/indexing/text_embeddings.py`, `vocabulary` indexes |
-
-## Open
-
-- `contracts/translation.py` imports `RankQuery` from `services/fulltext/ranking.py`.

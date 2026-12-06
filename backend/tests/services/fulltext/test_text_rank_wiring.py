@@ -18,7 +18,7 @@ from tests.helpers import full_coverage
 from services.fulltext import word_frequencies
 from services.translate import text_to_sql
 from services.results.page_sql import build_page_sql
-from services.fulltext.ranking import RankQuery
+from contracts.rank_query import RankQuery
 
 BASE = (
     "SELECT {{COLS}} FROM bids_datasets d "

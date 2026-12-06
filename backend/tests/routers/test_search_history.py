@@ -28,7 +28,7 @@ from database.tables.search_history import SearchHistoryConsent, SearchHistoryEn
 from contracts.rerank import RerankOrder
 from routers.schemas import QueryRequest, QueryResponse
 from services.search import search
-from services.fulltext.ranking import RankQuery
+from contracts.rank_query import RankQuery
 from services.stores import search_history
 from services.stores.open_searches import OpenSearch, SavedQuery, open_search_store
 

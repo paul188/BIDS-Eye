@@ -19,7 +19,7 @@ from database import worker as worker_db  # noqa: E402
 from database.worker import WorkerDbError  # noqa: E402
 from services.translate.sql_rewriter import SqlRewriteService, build_count_sql  # noqa: E402
 from services.results.page_sql import build_page_sql  # noqa: E402
-from services.fulltext.ranking import RankQuery  # noqa: E402
+from contracts.rank_query import RankQuery  # noqa: E402
 
 SERVICE = SqlRewriteService()
 BASE = (

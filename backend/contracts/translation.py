@@ -7,7 +7,7 @@ from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
 
 from contracts.resolve import ScoredFilter
-from services.fulltext.ranking import RankQuery
+from contracts.rank_query import RankQuery
 
 
 class TextToSQLResult(BaseModel):
