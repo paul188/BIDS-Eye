@@ -97,6 +97,19 @@ def searched_words(term: str) -> List[str]:
     return [part for word in split_words(term) for part in word if part not in POSTGRES_STOPWORDS]
 
 
+def unknown_term_alternatives(term: str) -> List[str]:
+    """What to search for a term the vocabulary has no code for.
+
+    The term itself and, for a shorthand typed with capitals, its written-out
+    forms from shorthands.yaml: "ALL" → "acute lymphoblastic leukemia". In
+    small letters it is the word ("all"). A form made only of stop words is
+    left out: PostgreSQL drops it, and the search would match no dataset.
+    """
+    from shorthands import written_out   # backend/vocabulary/shorthands.py
+    forms = [term] + (written_out(term) if term != term.lower() else [])
+    return [form for form in forms if searched_words(form)]
+
+
 # Words that qualify the thing searched for rather than name it. Never kept
 # alone when a longer term is shortened.
 MODIFIER_WORDS = frozenset({

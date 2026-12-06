@@ -186,6 +186,15 @@ def test_an_unknown_term_with_nothing_searchable_is_left_out() -> None:
     assert pqc.compile_plan(_plan(["-"]), RESOLVED).sql is None
 
 
+def test_an_unknown_shorthand_is_searched_by_what_it_stands_for() -> None:
+    # "ALL" has no code; searched as typed it was the stop word "all" and
+    # matched no dataset.
+    sql = pqc.compile_plan(_plan(["ALL", "schizophrenia"]), RESOLVED).sql
+    assert "text_match('acute lymphoblastic leukemia | acute lymphoblastic leukaemia', 'short')" in sql
+    assert "text_match('all'" not in sql
+    assert pqc.compile_plan(_plan(["all"]), RESOLVED).sql is None
+
+
 def test_recorded_facts_replace_their_words() -> None:
     plan = _plan(description_search="fMRIPrep", doi_required=True, min_sessions=3)
     sql = pqc.compile_plan(plan, [], _augmented("  dataset text: text_match('fmriprep')")).sql
