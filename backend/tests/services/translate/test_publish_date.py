@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import pytest
 
-from preprocess import PlanAnswer, _build_augmented_question
+from preprocess import PlanAnswer
+from preprocess.augment import _build_augmented_question
 from services.translate import participant_query_compiler as pqc
 
 

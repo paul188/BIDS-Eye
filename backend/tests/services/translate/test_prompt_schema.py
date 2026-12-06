@@ -137,7 +137,8 @@ def test_full_sql_prompt_budget_drops_only_whole_lower_ranked_examples(monkeypat
 
 
 def test_size_limit_becomes_a_filter_only_when_the_column_is_available() -> None:
-    from preprocess import PlanAnswer, _build_augmented_question
+    from preprocess import PlanAnswer
+    from preprocess.augment import _build_augmented_question
 
     plan = PlanAnswer(
         natural_language_summary="Find fMRI datasets.",

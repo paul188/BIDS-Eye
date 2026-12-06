@@ -13,7 +13,8 @@ SERVICE = SqlRewriteService()
 # ── study design ──────────────────────────────────────────────────────────────
 
 def _augmented(structure, available=("study_longitudinal",), description_search=None) -> str:
-    from preprocess import PlanAnswer, _build_augmented_question
+    from preprocess import PlanAnswer
+    from preprocess.augment import _build_augmented_question
 
     plan = PlanAnswer(
         natural_language_summary="Find datasets with the given study design.",

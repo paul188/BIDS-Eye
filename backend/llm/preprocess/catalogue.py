@@ -1,22 +1,15 @@
 """The backend's catalogue lookups that preprocessing uses.
 
-The only place this package reaches into backend/services (and into
-backend/vocabulary for stem_collisions). Each accessor
-raises ImportError outside the backend (no services/ on the path), as the
-import itself did before, so the callers' fallbacks are unchanged. tables()
-has no fallback: the SQL this package writes needs the table names.
-verify_codes() falls back by itself.
+Every lookup of the catalogue's data goes through here. Other modules
+import only definitions from backend/services: field and comparison types
+(plan.py, rag.py, pipeline.py, cohorts.py) and the sidecar fields (prompt.py).
+Each accessor raises ImportError outside the backend (no services/ on the
+path), so the callers' fallbacks work. verify_codes() falls back by itself.
 """
 
 from __future__ import annotations
 
 from typing import Any
-
-
-def tables():
-    """backend/services/schema/tables: the catalogue's tables, for their names."""
-    from services.schema import tables
-    return tables
 
 
 def sources():

@@ -31,7 +31,7 @@ _PERSON_WORDS = frozenset("""
 """.split())
 
 
-def _is_healthy_term(term: str) -> bool:
+def is_healthy_term(term: str) -> bool:
     """True for a participant term that only says "healthy" ("healthy controls", "normal adults")."""
     words = re.findall(r"[a-z-]+", (term or "").lower())
     return (any(w in _HEALTHY_WORDS for w in words)
@@ -174,8 +174,8 @@ def build_rag_requests(plan: PlanAnswer) -> List[RAGRequest]:
     RAGRequest with field=RAGField.SCAN.  The retriever handles multi-field
     lookup (datatype + suffix + task) for these terms.
 
-    All other terms (diagnosis, participant task, author, funding) get
-    per-field RAGRequests as before.
+    Diagnosis, author, funding and institution terms get one RAGRequest
+    per field.
     """
     requests: Dict[RAGField, RAGRequest] = {}
 
@@ -207,7 +207,7 @@ def build_rag_requests(plan: PlanAnswer) -> List[RAGRequest]:
     }
     def real_diagnoses(terms: List[str]) -> List[str]:
         return [t for t in terms if t and t.strip() and t.lower().strip() not in generic_words
-                and not _is_healthy_term(t)]
+                and not is_healthy_term(t)]
 
     for grp in plan.cohorts:
         _merge(RAGField.DIAGNOSIS, real_diagnoses(grp.diagnosis_terms))

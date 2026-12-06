@@ -144,7 +144,7 @@ def test_scan_terms_inside_a_topic_are_removed() -> None:
                            pp.ScanRequirement(scan_terms=["fMRI"])],
         description_search="social conflicts",
     )
-    plan = pp._detach_topic_terms(plan)
+    plan = pp.topics._detach_topic_terms(plan)
     assert [r.scan_terms for r in plan.scan_requirements] == [["fMRI"]]
     assert plan.description_search is None
 
@@ -270,6 +270,6 @@ def test_only_ambiguous_or_abbreviated_topics_stay_topics() -> None:
                 pp.Topic(phrase="sign language processing", typed="sign language processing",
                          head="language", qualifiers=["sign"], not_meant=["spoken language"])],
     )
-    plan = pp._keep_ambiguity_topics(plan)
+    plan = pp.topics._keep_ambiguity_topics(plan)
     assert [t.phrase for t in plan.topics] == ["social conflict", "emotion"]
     assert [r.scan_terms for r in plan.scan_requirements] == [["sign language processing"]]
