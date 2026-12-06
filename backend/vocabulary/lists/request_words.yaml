@@ -118,13 +118,3 @@ around_age_group: [participants, participant, people, population, populations,
 # Words around a species only: "mouse models", "datasets that contain monkeys".
 around_species: [experiment, experiments, model, models, contain, contains, containing,
   species]
-
-# Words that name a kind of recording ("fMRI", "task fMRI", "EEG data").
-recording_kinds: [fmri, mri, smri, dmri, eeg, meg, ieeg, seeg, ecog, pet, ct, bold, dwi,
-  dti, asl, fnirs, nirs, t1, t1w, t2, t2w, flair, swi, mra, tof, anatomical, structural,
-  functional, diffusion, perfusion, electroencephalography, magnetoencephalography,
-  neuroimaging, imaging]
-
-# Words around a kind of recording or a scan term: "task based fMRI", "T1w images".
-around_recording: [task, based, data, scan, scans, images, image, recordings, recording,
-  dataset, datasets, weighted]
