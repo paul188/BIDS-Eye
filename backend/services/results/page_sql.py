@@ -8,7 +8,7 @@ The SQL of one result page: the cached base query of a search, ranked
 from __future__ import annotations
 
 import re
-from typing import Any, Optional, Sequence
+from typing import Any, Optional
 
 try:  # pragma: no cover - exercised in environments that have sqlglot installed
     from sqlglot import exp, parse_one
@@ -18,6 +18,7 @@ except ImportError:  # pragma: no cover - keep the page usable when the dep is a
     parse_one = None  # type: ignore[assignment]
     SqlglotError = ()  # type: ignore[assignment,misc]  # nothing is parsed, so nothing to catch
 
+from contracts.rerank import RerankOrder
 from sql_text import sql_string
 from services.fulltext import ranking
 from services.fulltext.ranking import other_words_only_expression as _other_words_only
@@ -39,10 +40,8 @@ def build_page_sql(
     limit: int,
     offset: int,
     rank_query: Optional[ranking.RankQuery] = None,
-    rerank_ordered: Optional[Sequence[str]] = None,
-    rerank_demoted: Optional[Sequence[str]] = None,
+    rerank: Optional[RerankOrder] = None,
     ranker: Ranker = DEFAULT_RANKER,
-    rerank_hidden: Optional[Sequence[str]] = None,
 ) -> tuple[str, dict[str, Any]]:
     """Wrap a cached base query for one page of results.
 
@@ -52,10 +51,9 @@ def build_page_sql(
     Relevance ordering is layered on only when requested so the cached base
     query can be reused across pages without rebaking the sort order.
 
-    *rerank_ordered* / *rerank_demoted* are dataset ids from the LLM
-    re-ranker (services/results/rerank.py): the first come first in that order,
-    the second last, everything else keeps the relevance order between.
-    *rerank_hidden* are left out (rerank.py, RERANK_HIDE_UNSURE).
+    *rerank* is the LLM re-ranker's order (services/results/rerank.py): its
+    ordered ids come first in that order, its demoted ones last, everything
+    else keeps the relevance order between; its hidden ones are left out.
     Their parameters are added after the last sqlglot pass, which would
     otherwise re-render them.
     """
@@ -66,13 +64,13 @@ def build_page_sql(
     ranked = ordered != base_sql
     ordered = _sql_rewriter.executed_sql(ordered)
     params: dict[str, Any] = {"_limit": limit, "_offset": offset}
-    judged = bool(rerank_ordered or rerank_demoted)
-    if judged:
-        params["_rr_top"] = [str(i) for i in (rerank_ordered or [])]
-        params["_rr_low"] = [str(i) for i in (rerank_demoted or [])]
+    judged = bool(rerank and rerank.judged)
+    if rerank and judged:
+        params["_rr_top"] = [str(i) for i in rerank.ordered]
+        params["_rr_low"] = [str(i) for i in rerank.demoted]
     hide = ""
-    if rerank_hidden:
-        params["_rr_hide"] = [str(i) for i in rerank_hidden]
+    if rerank and rerank.hidden:
+        params["_rr_hide"] = [str(i) for i in rerank.hidden]
         hide = "WHERE NOT page_result.id = ANY(CAST(:_rr_hide AS uuid[]))\n"
     # Confirmed results first, then the uncertain tier (services/uncertain/tier.py).
     tiered = _uncertain_tier.LEVEL_COLUMN in base_sql

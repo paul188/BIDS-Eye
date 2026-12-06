@@ -5,7 +5,7 @@
                                     (codes and scores: contracts.resolve)
   compile     AugmentedQueryPlan  → contracts.translation.TextToSQLResult
   retrieve    TextToSQLResult     → services.stores.open_searches.OpenSearch
-  rank/rerank OpenSearch          → ordered rows (services.results.rerank.RerankResult)
+  rank/rerank OpenSearch          → contracts.rerank.RerankOrder (in OpenSearch.rerank)
   present     rows                → contracts.results.QueryResponse
 
 A module here imports no stage, so every stage can import it.
