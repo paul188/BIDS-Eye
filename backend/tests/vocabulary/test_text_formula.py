@@ -111,7 +111,7 @@ def test_alternatives_join_an_or_but_not_a_negation() -> None:
 
 
 def test_rare_parts_are_not_searched_but_a_negation_stays(monkeypatch) -> None:
-    monkeypatch.setattr(pp.augment, "_matches_too_few", lambda text: text == "zyx")
+    monkeypatch.setattr(pp.resolve.augment, "_matches_too_few", lambda text: text == "zyx")
     # Next to another filter; alone the parts stay searched
     # (test_description_alternatives.py, words no dataset says).
     question = _question(description_search="zyx and not sleep", name_search="connectome")
@@ -125,7 +125,7 @@ def test_a_part_left_out_is_named_in_the_explanation(monkeypatch) -> None:
     import retriever
     from search_pipeline.compile import text_to_sql
 
-    monkeypatch.setattr(pp.augment, "_matches_too_few", lambda text: text == "postictal")
+    monkeypatch.setattr(pp.resolve.augment, "_matches_too_few", lambda text: text == "postictal")
     plan = pp.CheckedPlan(natural_language_summary="Epilepsy datasets about the postictal state.",
                         description_search="postictal", name_search="epilepsy")
     augmented = pp.augment_with_rag(plan)
@@ -239,7 +239,7 @@ def test_more_phrasings(text, sql) -> None:
 def test_without_or_and_not_the_search_is_what_it_always_was(text) -> None:
     """The old line was format_text_match([text]) with "and" dropped as a stopword."""
     assert not tf.has_operators(tf.parse_formula(text))
-    assert sql_of(tf.compile_formula(tf.parse_formula(text))) == pp.augment._format_text_match([text])
+    assert sql_of(tf.compile_formula(tf.parse_formula(text))) == pp.resolve.augment._format_text_match([text])
 
 
 @pytest.mark.parametrize("text", [
@@ -266,11 +266,11 @@ def test_render_shows_the_grouping() -> None:
 
 def test_formula_counts_without_a_database_keep_the_part(monkeypatch) -> None:
     monkeypatch.setattr(tsquery, "count_matches", lambda alternatives, mode="near": None)
-    assert not pp.augment._formula_matches_too_few(tf.parse_formula("drawings or art"))
+    assert not pp.resolve.augment._formula_matches_too_few(tf.parse_formula("drawings or art"))
     monkeypatch.setattr(tsquery, "count_matches", lambda alternatives, mode="near": [None, 4])
-    assert not pp.augment._formula_matches_too_few(tf.parse_formula("drawings or art"))
+    assert not pp.resolve.augment._formula_matches_too_few(tf.parse_formula("drawings or art"))
     # A part with a NOT inside is no plain text search and is never too few.
-    assert not pp.augment._formula_matches_too_few(tf.parse_formula("dreams or not sleep"))
+    assert not pp.resolve.augment._formula_matches_too_few(tf.parse_formula("dreams or not sleep"))
 
 
 def test_request_wishes_are_cut_out_of_a_formula() -> None:

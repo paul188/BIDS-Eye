@@ -8,7 +8,7 @@ value_mappings.yaml.
 The language model also proposes other words per search word, but not every
 time: "spine fMRI" got none and "spine fmri" got "spinal cord" (live,
 2026-12-03). The listed ones are searched every time
-(backend/llm/preprocess/topics.py).
+(backend/llm/preprocess/understand/topics.py).
 """
 
 from __future__ import annotations

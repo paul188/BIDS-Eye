@@ -82,7 +82,7 @@ def _augmented(term: str, codes: list) -> str:
     plan = p.PlanAnswer(natural_language_summary=term,
                        groups=[participant_group(name="g", diagnosis=[term])])
     resolved = {CatalogueField.DIAGNOSIS: {term: codes}}
-    return p.augment._build_augmented_question(plan, resolved).text
+    return p.resolve.augment._build_augmented_question(plan, resolved).text
 
 
 def test_ftd_line_searches_no_alzheimer_or_parkinson_words() -> None:

@@ -13,7 +13,7 @@ from llm_client import llm_generate
 
 from . import query_string_processing as _query_string
 from . import wording as _wording
-from .plan import PlanAnswer
+from ..plan import PlanAnswer
 from .prompt import _SYSTEM_PROMPT
 
 

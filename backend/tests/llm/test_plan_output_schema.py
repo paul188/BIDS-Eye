@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import json
 
-from preprocess import initial_plan
+from preprocess.understand import initial_plan
 
 
 def test_the_schema_has_no_titles_or_class_docstrings() -> None:

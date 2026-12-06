@@ -14,9 +14,9 @@ for _p in ("backend/llm", "backend/vocabulary"):
 
 from preprocess import PlanAnswer, ScanRequirement  # noqa: E402
 from services.schema.fields import CatalogueField  # noqa: E402
-from preprocess.prompt import _SYSTEM_PROMPT  # noqa: E402
-from preprocess.augment import _build_augmented_question, _build_filters  # noqa: E402
-from preprocess.initial_plan import _plan_output_schema  # noqa: E402
+from preprocess.understand.prompt import _SYSTEM_PROMPT  # noqa: E402
+from preprocess.resolve.augment import _build_augmented_question, _build_filters  # noqa: E402
+from preprocess.understand.initial_plan import _plan_output_schema  # noqa: E402
 from tests.helpers import codes_by_field, participant_group  # noqa: E402
 
 EEG = {CatalogueField.DATATYPE: {"EEG": ["electroencephalography"]}}

@@ -27,7 +27,7 @@ from typing import Any, ClassVar, Dict, List, Tuple, Type
 
 from pydantic import BaseModel, ValidationError, create_model
 
-from . import service_layer_imports as _services
+from .. import service_layer_imports as _services
 
 log = logging.getLogger("preprocess")
 

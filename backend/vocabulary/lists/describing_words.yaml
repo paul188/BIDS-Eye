@@ -50,7 +50,7 @@ dangling:
 
 # Words that say the participants are healthy. Never searched: most datasets
 # include healthy participants and few record it ("healthy controls",
-# "normal adults" is no diagnosis; llm/preprocess/rag.py is_healthy_term).
+# "normal adults" is no diagnosis; llm/preprocess/resolve/rag.py is_healthy_term).
 healthy: [healthy, normal, control, controls, neurotypical, typical, typically, developing,
   unaffected, nonclinical, non-clinical, hc, td]
 

@@ -21,16 +21,16 @@ from request_words import words as _request_words
 from text_evidence import study_designs as _study_designs
 from criteria import normalise_age_groups as _normalise_age_groups, age_condition as _age_condition, \
     age_group_label as _age_group_label
-from .plan import CatalogueField
+from ..plan import CatalogueField
 
-from . import service_layer_imports as _services
+from .. import service_layer_imports as _services
 from .fields import ALL_FIELDS, DIAGNOSES, OWN_LINE_RAG_FIELDS, SCANS, SEARCH_FIELDS
 from .fields.scans import SCAN_FIELD_NAMES as _SCAN_FIELD_NAMES
 from .fields.base import term_key as _term_key
 from .cohorts import counted_cohort, counts_person_criteria, sex_of
-from .filters import (all_of, ContradictionNote, DbMissNote, Entry, FilterKind, FilterLine, Filters, MissedTerm,
+from ..filters import (all_of, ContradictionNote, DbMissNote, Entry, FilterKind, FilterLine, Filters, MissedTerm,
                       VocabularyMissNote)
-from .plan import AugmentedQueryPlan, CheckedPlan, ParticipantAttribute, CodesByField, PlanAnswer, RagResults, ResolvedTopic, ScoredFilter
+from ..plan import AugmentedQueryPlan, CheckedPlan, ParticipantAttribute, CodesByField, PlanAnswer, RagResults, ResolvedTopic, ScoredFilter
 from .rag import _build_scored_filters, is_healthy_term, _participant_conditions
 from .sql_writer import Condition, SqlWriter
 

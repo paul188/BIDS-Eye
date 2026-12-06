@@ -70680,7 +70680,7 @@ participant_extra_fields:
 # Other words for a search word that is neither a code nor a shorthand. Every
 # listed word is searched with the user's word, whatever the language model
 # proposes, and is never dropped as too common (backend/vocabulary/other_words.py,
-# backend/llm/preprocess/topics.py). The model listed "spinal cord" for
+# backend/llm/preprocess/understand/topics.py). The model listed "spinal cord" for
 # "spine fmri" but nothing for "spine fMRI" (live, 2026-12-03): 15 results
 # against 2. Keep entries to domain knowledge.
 other_words:

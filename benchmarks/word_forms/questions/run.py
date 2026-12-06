@@ -162,7 +162,10 @@ def model_choices(item: dict, q_evidence: Mapping[str, wf.StemCounts],
         return [tuple(c) for c in hit["choices"]]
     if not call:
         return None
-    from preprocess.initial_plan import preprocess_query
+    try:
+        from preprocess.understand.initial_plan import preprocess_query
+    except ImportError:  # before preprocess/understand/ and resolve/
+        from preprocess.initial_plan import preprocess_query
     choices: List[Tuple[str, List[str]]] = []
     plan = preprocess_query(item["question"], evidence=dict(q_evidence), word_choices=choices)
     cache[item["question"]] = {"choices": choices,

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from preprocess.fields.scans import FIELD_ORDER
+from preprocess.resolve.fields.scans import FIELD_ORDER
 from services.schema.fields import FILE_FIELDS, CatalogueField
 
 

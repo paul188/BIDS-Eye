@@ -429,7 +429,7 @@ def _model(monkeypatch, answer: dict, schemas: list | None = None) -> list:
             schemas.append(kwargs.get("json_schema"))
         return json.dumps(answer)
 
-    monkeypatch.setattr(pp.initial_plan, "llm_generate", call)
+    monkeypatch.setattr(pp.understand.initial_plan, "llm_generate", call)
     return prompts
 
 

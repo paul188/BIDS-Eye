@@ -26,8 +26,8 @@ from criteria import without_diagnosis
 from sqlglot import exp
 from text_terms import MODE_ALL, MODE_SHORT, diagnosis_alternatives, diagnosis_qualifier
 
-from ..filters import FilterKind, FilterLine
-from ..plan import ParticipantAttribute, PlanAnswer, CatalogueField, CodesByField
+from ...filters import FilterKind, FilterLine
+from ...plan import ParticipantAttribute, PlanAnswer, CatalogueField, CodesByField
 from ..rag import is_healthy_term
 from ..sql_writer import Condition, SqlWriter
 from .base import SearchField, term_key

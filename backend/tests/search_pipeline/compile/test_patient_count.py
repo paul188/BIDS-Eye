@@ -21,7 +21,7 @@ import group_labels  # noqa: E402
 import sqlglot  # noqa: E402
 from preprocess import ParticipantGroup, PlanAnswer, ScanRequirement  # noqa: E402
 from services.schema.fields import CatalogueField  # noqa: E402
-from preprocess.augment import _build_augmented_question, _build_filters  # noqa: E402
+from preprocess.resolve.augment import _build_augmented_question, _build_filters  # noqa: E402
 from config.settings import settings_obj  # noqa: E402
 from services.fulltext.text_search import Clause  # noqa: E402
 from services.uncertain import classify as tier_classify, tier as uncertain_tier  # noqa: E402

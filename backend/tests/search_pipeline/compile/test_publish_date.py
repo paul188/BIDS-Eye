@@ -10,7 +10,7 @@ from __future__ import annotations
 import pytest
 
 from preprocess import PlanAnswer
-from preprocess.augment import _build_augmented_question, _build_filters
+from preprocess.resolve.augment import _build_augmented_question, _build_filters
 from search_pipeline.compile import participant_query_compiler as pqc
 
 
@@ -40,6 +40,6 @@ def test_without_the_column_there_is_no_date_line() -> None:
 
 
 def test_the_planner_is_told_where_dates_go() -> None:
-    from preprocess.prompt import _SYSTEM_PROMPT
+    from preprocess.understand.prompt import _SYSTEM_PROMPT
     assert "published_within_months" in _SYSTEM_PROMPT
     assert "the SQL stage filters" not in _SYSTEM_PROMPT

@@ -23,4 +23,4 @@ dependencies = [
 
 [tool.setuptools]
 py-modules = ["llm_client"]
-packages = ["preprocess", "preprocess.fields", "llm_providers"]
+packages = ["preprocess", "preprocess.understand", "preprocess.resolve", "preprocess.resolve.fields", "llm_providers"]

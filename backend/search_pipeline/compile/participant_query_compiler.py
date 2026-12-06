@@ -269,8 +269,8 @@ def _typed_group(group: Any) -> Any:
 
 
 def _count(group: Any, codes: List[str]) -> Optional[exp.Expr]:
-    """The placeholder of the group's count (preprocess/cohorts.py), or None."""
-    from preprocess.cohorts import counted_cohort
+    """The placeholder of the group's count (preprocess/resolve/cohorts.py), or None."""
+    from preprocess.resolve.cohorts import counted_cohort
     if not isinstance(_value(group, "min_subjects"), int):
         return None
     cohort = counted_cohort(_typed_group(group), codes)
@@ -278,7 +278,7 @@ def _count(group: Any, codes: List[str]) -> Optional[exp.Expr]:
 
 
 def _counts_person_criteria(group: Any) -> bool:
-    from preprocess.cohorts import counts_person_criteria
+    from preprocess.resolve.cohorts import counts_person_criteria
     return counts_person_criteria(_typed_group(group))
 
 
@@ -366,7 +366,7 @@ def _has_unwritten_exclusion(scans: Iterable[Any], filters: Filters) -> bool:
     """True when a negated scan requirement has no "not scan" line.
 
     preprocess/ leaves the line out when it cannot state the exclusion
-    (preprocess.fields.scans, Scans.excluded_lines), and drops a term that is also required.
+    (preprocess.resolve.fields.scans, Scans.excluded_lines), and drops a term that is also required.
     """
     def key(term: str) -> str:
         return " ".join(str(term).replace('"', "'").lower().split())

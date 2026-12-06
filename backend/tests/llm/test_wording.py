@@ -4,7 +4,7 @@ from __future__ import annotations
 import pytest
 
 from preprocess import PlanAnswer, ScanRequirement
-from preprocess import wording
+from preprocess.understand import wording
 from tests.helpers import participant_group
 
 

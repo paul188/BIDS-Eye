@@ -10,7 +10,7 @@ import re
 
 from age_groups import ADULT_AGE
 
-from .plan import ParticipantAttribute, ParticipantCriterion, ParticipantGroup, PlanAnswer
+from ..plan import ParticipantAttribute, ParticipantCriterion, ParticipantGroup, PlanAnswer
 
 # "adults", but not "older adults" or "young adults": those name an age group
 # or a range the model writes itself.

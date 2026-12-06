@@ -17,9 +17,9 @@ import senses as _senses
 import shorthands as _shorthands
 from retriever import is_shorthand as _is_shorthand, shorthand_meanings as _shorthand_meanings
 
-from . import service_layer_imports as _services
-from .settings import settings_obj
-from .plan import CheckedPlan, PlanAnswer, ScanRequirement, TermAlternatives, Topic
+from .. import service_layer_imports as _services
+from ..settings import settings_obj
+from ..plan import CheckedPlan, PlanAnswer, ScanRequirement, TermAlternatives, Topic
 
 log = logging.getLogger("preprocess")
 

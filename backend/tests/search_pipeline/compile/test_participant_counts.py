@@ -1,5 +1,5 @@
 """"At least 40 participants over 50": the count and the age hold for the same
-participants (backend/vocabulary/cohort_count.py, llm/preprocess/cohorts.py).
+participants (backend/vocabulary/cohort_count.py, llm/preprocess/resolve/cohorts.py).
 
 Before 2026-12-04 the count was the dataset's subject count and the age any
 one participant's: "at least 40 patients over 50" gave 129 datasets, of
@@ -11,7 +11,7 @@ from __future__ import annotations
 import pytest
 
 from preprocess import ParticipantGroup, PlanAnswer
-from preprocess.augment import _build_augmented_question, _build_filters
+from preprocess.resolve.augment import _build_augmented_question, _build_filters
 from search_pipeline.compile import participant_query_compiler as pqc
 from services.schema.fields import CatalogueField
 

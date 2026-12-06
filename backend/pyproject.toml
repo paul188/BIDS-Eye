@@ -103,10 +103,8 @@ name = "Preprocessing: resolve imports understand, never the reverse"
 type = "layers"
 layers = [
     "preprocess.pipeline",
-    # resolve: the plan's terms looked up in the vocabulary, written as filter lines
-    "preprocess.augment : preprocess.fields : preprocess.rag : preprocess.cohorts : preprocess.related : preprocess.sql_writer : preprocess.topic_lookup",
-    # understand: the question read into a checked plan
-    "preprocess.initial_plan : preprocess.prompt : preprocess.query_string_processing : preprocess.wording : preprocess.describing : preprocess.topics",
+    "preprocess.resolve",      # the plan's terms looked up in the vocabulary, written as filter lines
+    "preprocess.understand",   # the question read into a checked plan
     # what both stages pass on and read
     "preprocess.plan : preprocess.filters : preprocess.settings : preprocess.service_layer_imports",
 ]

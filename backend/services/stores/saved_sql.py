@@ -51,7 +51,8 @@ _BACKEND = Path(__file__).resolve().parents[2]
 # missed the compiler, criteria.py, cohort_count.py, senses.yaml and
 # stem_collisions.yaml). Not recursive: __pycache__ stays out.
 _FIELDS = _BACKEND / "services" / "uncertain" / "fields"
-_VERSION_DIRS = (_BACKEND / "llm", _BACKEND / "llm" / "preprocess", _BACKEND / "llm" / "preprocess" / "fields",
+_VERSION_DIRS = (_BACKEND / "llm", _BACKEND / "llm" / "preprocess", _BACKEND / "llm" / "preprocess" / "understand",
+                 _BACKEND / "llm" / "preprocess" / "resolve", _BACKEND / "llm" / "preprocess" / "resolve" / "fields",
                  _BACKEND / "llm" / "llm_providers",
                  _BACKEND / "services" / "sources",
                  _FIELDS, _FIELDS / "age", _FIELDS / "scanner", _FIELDS / "sex",

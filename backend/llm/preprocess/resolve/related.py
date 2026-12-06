@@ -13,7 +13,7 @@ from typing import Dict, List, Optional, Set, Tuple
 
 from related_terms import relatives, rewrite_terms, same_words, strip_relation_text
 
-from .plan import ParticipantAttribute, PlanAnswer
+from ..plan import ParticipantAttribute, PlanAnswer
 
 log = logging.getLogger("preprocess")
 

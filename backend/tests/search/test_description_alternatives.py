@@ -104,7 +104,7 @@ def test_filter_line_adds_the_alternatives_to_the_users_words() -> None:
 
 
 def test_words_no_dataset_says_stay_a_filter_when_they_have_alternatives(monkeypatch) -> None:
-    monkeypatch.setattr(pp.augment, "_matches_too_few", lambda text: True)
+    monkeypatch.setattr(pp.resolve.augment, "_matches_too_few", lambda text: True)
     plan = _plan(description_search="dead people",
                  description_alternatives=["post-mortem", "ex vivo", "deceased"])
     assert f"dataset text: {CONDITION}" in pp.augment_with_rag(plan).augmented_question
@@ -117,7 +117,7 @@ def test_words_no_dataset_says_stay_a_filter_when_they_have_alternatives(monkeyp
 def test_words_no_dataset_says_stay_when_they_are_the_whole_question(monkeypatch) -> None:
     # "bonn" (2026-11-18) answered with all 1,721 datasets: its only condition
     # was dropped as matching too few, which left no condition at all.
-    monkeypatch.setattr(pp.augment, "_matches_too_few", lambda text: True)
+    monkeypatch.setattr(pp.resolve.augment, "_matches_too_few", lambda text: True)
     question = pp.augment_with_rag(_plan(description_search="Bonn")).augmented_question
     assert "dataset text: text_match('bonn')" in question and "not searchable" not in question
 
@@ -162,7 +162,7 @@ def test_rewriter_restores_alternatives_the_model_left_out() -> None:
 # ── Words no dataset says ─────────────────────────────────────────────────────
 
 def _question(monkeypatch, **fields) -> str:
-    monkeypatch.setattr(pp.augment, "_matches_too_few", lambda text: True)
+    monkeypatch.setattr(pp.resolve.augment, "_matches_too_few", lambda text: True)
     return pp.augment_with_rag(_plan(**fields)).augmented_question
 
 

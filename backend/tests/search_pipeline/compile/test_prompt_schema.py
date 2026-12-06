@@ -139,7 +139,7 @@ def test_full_sql_prompt_budget_drops_only_whole_lower_ranked_examples(monkeypat
 
 def test_size_limit_becomes_a_filter_only_when_the_column_is_available() -> None:
     from preprocess import PlanAnswer
-    from preprocess.augment import _build_augmented_question
+    from preprocess.resolve.augment import _build_augmented_question
 
     plan = PlanAnswer(
         natural_language_summary="Find fMRI datasets.",
@@ -161,7 +161,7 @@ def test_a_question_with_only_unsearchable_words_passes_through() -> None:
     """Words that are no condition ("good quality", "healthy") write no filter
     block on their own; next to a text search they are listed as not searchable."""
     from preprocess import ParticipantGroup, PlanAnswer
-    from preprocess.augment import _build_augmented_question
+    from preprocess.resolve.augment import _build_augmented_question
 
     wishes = PlanAnswer(natural_language_summary="S.", request_wishes=["good quality"])
     assert _build_augmented_question(wishes, {}).text == "S."

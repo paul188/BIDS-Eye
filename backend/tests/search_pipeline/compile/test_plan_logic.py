@@ -12,7 +12,7 @@ import pytest
 
 import preprocess as pp
 from preprocess import CheckedPlan, ScanRequirement, Topic
-from preprocess.topics import _detach_topic_terms
+from preprocess.understand.topics import _detach_topic_terms
 from search_pipeline.compile import participant_query_compiler as pqc
 from services.schema.fields import CatalogueField
 
@@ -51,7 +51,7 @@ def _resolved(plan: CheckedPlan) -> dict:
 
 
 def _augmented(plan: CheckedPlan, unresolved=()) -> str:
-    return pp.augment._build_augmented_question(
+    return pp.resolve.augment._build_augmented_question(
         plan, _resolved(plan), unresolved_terms={"scan": list(unresolved)} if unresolved else None).text
 
 
@@ -63,7 +63,7 @@ def _scan_lines(augmented: str) -> dict:
 
 
 def _sql(plan: CheckedPlan, unresolved=()) -> pqc.Compiled:
-    filters = pp.augment._build_filters(
+    filters = pp.resolve.augment._build_filters(
         plan, _resolved(plan), unresolved_terms={"scan": list(unresolved)} if unresolved else None)
     return pqc.compile_plan(plan, _resolved(plan), filters)
 
