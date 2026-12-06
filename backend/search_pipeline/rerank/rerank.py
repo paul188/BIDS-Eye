@@ -1,6 +1,6 @@
 """
-services/results/rerank.py
---------------------------
+search_pipeline/rerank/rerank.py
+--------------------------------
 LLM re-ranking of the first result candidates.
 
 The SQL search finds candidates; this step reads them. For a new question the

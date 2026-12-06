@@ -30,7 +30,7 @@ from search_pipeline.present import chips, dataset_cards, highlights, match_reas
 from services import query_guard
 from services.switches import Switch
 from services.stores.open_searches import MAX_RELAXED_RESULTS, MIN_RESULTS, OpenSearch, open_search_store
-from services.results.rerank import (
+from search_pipeline.rerank.rerank import (
     CHIP_VALUES, Context, page_order, rerank_candidates, settings as rerank_settings, should_rerank,
 )
 from services.results.page_sql import build_page_sql

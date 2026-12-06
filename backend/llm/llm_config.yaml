@@ -108,7 +108,7 @@ profiles:
     # uses its own limit (Haiku: its 4,096 above).
     tiers: *search_tiers
 
-  # ── re-ranking the results (services/results/rerank.py) ──
+  # ── re-ranking the results (search_pipeline/rerank/rerank.py) ──
   # Dataset descriptions go to Gemini only. RERANK_MODEL and RERANK_THINKING
   # still override the models and the thinking level.
   rerank:

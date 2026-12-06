@@ -26,7 +26,7 @@ What a row carries (ResultColumns):
                      confirm its conditions than the one each needs
                      (uncertain/conditions.QueryEvidence)
   judged_order       where the language model's judgment of the first
-                     candidates put it (services/results/rerank.py)
+                     candidates put it (search_pipeline/rerank/rerank.py)
   other_words_only   it matches only the words a search was widened with,
                      not the user's own (services/fulltext/ranking.py)
   score              the matched vocabulary codes plus the text rank

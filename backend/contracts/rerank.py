@@ -8,7 +8,7 @@ from pydantic import BaseModel
 
 
 class RerankOrder(BaseModel):
-    """The re-ranker's verdict on the first candidates (services/results/rerank.py),
+    """The re-ranker's verdict on the first candidates (search_pipeline/rerank/rerank.py),
     applied by every page (services/results/page_sql.py). Empty: nothing judged."""
     ordered: List[str] = []   # judged 3, 2, 1: first, in this order
     demoted: List[str] = []   # judged 0: last

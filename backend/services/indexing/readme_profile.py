@@ -24,7 +24,7 @@ What search uses:
                                  "bipolar electrodes" or "excluded: bipolar"
   bids_datasets.llm_profile      the profile, indexed below the short fields
                                  and above the README; also what the re-ranker
-                                 reads (services/results/rerank.py)
+                                 reads (search_pipeline/rerank/rerank.py)
   bids_dataset_facts             every fact with role, evidence and its
                                  vocabulary codes: diagnosis codes for studied
                                  conditions, task codes for paradigms, the
