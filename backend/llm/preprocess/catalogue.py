@@ -1,6 +1,7 @@
 """The backend's catalogue lookups that preprocessing uses.
 
-The only place this package reaches into backend/services. Each accessor
+The only place this package reaches into backend/services (and into
+backend/vocabulary for stem_collisions). Each accessor
 raises ImportError outside the backend (no services/ on the path), as the
 import itself did before, so the callers' fallbacks are unchanged. tables()
 has no fallback: the SQL this package writes needs the table names.
@@ -41,6 +42,12 @@ def word_form_counts():
     """backend/services/fulltext/word_form_counts: the catalogue's word forms."""
     from services.fulltext import word_form_counts
     return word_form_counts
+
+
+def stem_collisions():
+    """backend/vocabulary/stem_collisions: which colliding word forms a search keeps."""
+    import stem_collisions
+    return stem_collisions
 
 
 def value_counts():
