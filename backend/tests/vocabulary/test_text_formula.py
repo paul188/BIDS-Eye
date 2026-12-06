@@ -21,6 +21,9 @@ from services.fulltext import text_search, tsquery, vectors, word_frequencies  #
 from services import sql_tree  # noqa: E402
 from services.uncertain import text as tier_text  # noqa: E402
 from services.translate import sql_rewriter  # noqa: E402
+from preprocess import FilterKind  # noqa: E402
+from tests.filter_helpers import line, lines  # noqa: E402
+from tests.filter_helpers import sql_of  # noqa: E402
 
 
 @pytest.mark.parametrize("text, sql", [
@@ -58,7 +61,7 @@ from services.translate import sql_rewriter  # noqa: E402
     ("", None),
 ])
 def test_formula_to_sql(text, sql) -> None:
-    assert tf.compile_formula(tf.parse_formula(text)) == sql
+    assert sql_of(tf.compile_formula(tf.parse_formula(text))) == sql
 
 
 def test_operators_are_only_or_and_not() -> None:
@@ -71,7 +74,7 @@ def test_phrases_are_cleaned_one_by_one() -> None:
     node = tf.parse_formula("healthy adults or children and not autism")
     cleaned = tf.map_phrases(node, lambda p: p.replace("healthy", "").replace("adults", ""))
     # The emptied phrase drops out of its OR; the rest stays as written.
-    assert tf.compile_formula(cleaned) == "text_match('children') AND NOT text_match('autism')"
+    assert sql_of(tf.compile_formula(cleaned)) == "text_match('children') AND NOT text_match('autism')"
     assert tf.phrases(node, positive=False) == ["autism"]
 
 
@@ -84,7 +87,7 @@ def _no_database(monkeypatch):
 
 def _question(**fields) -> str:
     plan = pp.CheckedPlan(natural_language_summary="test", **fields)
-    return pp.augment_with_rag(plan, {}).augmented_question
+    return pp.augment_with_rag(plan).augmented_question
 
 
 def test_or_reaches_the_filter_line() -> None:
@@ -125,12 +128,12 @@ def test_a_part_left_out_is_named_in_the_explanation(monkeypatch) -> None:
     monkeypatch.setattr(pp.augment, "_matches_too_few", lambda text: text == "postictal")
     plan = pp.CheckedPlan(natural_language_summary="Epilepsy datasets about the postictal state.",
                         description_search="postictal", name_search="epilepsy")
-    augmented = pp.augment_with_rag(plan, {})
+    augmented = pp.augment_with_rag(plan)
     assert augmented.unmatched_text == ["postictal"]
     # A request wish is not searchable either, but that is no news to the user.
     wish = pp.CheckedPlan(natural_language_summary="test",
                         name_search="epilepsy", request_wishes=["for machine learning"])
-    assert pp.augment_with_rag(wish, {}).unmatched_text == []
+    assert pp.augment_with_rag(wish).unmatched_text == []
 
     monkeypatch.setattr(pp, "run_pipeline", lambda *args, **kwargs: augmented)
     monkeypatch.setattr(retriever, "MetadataRetriever", lambda *args, **kwargs: None)
@@ -171,8 +174,7 @@ def test_an_or_has_no_weaker_form_in_the_tier() -> None:
 
 def test_rewriter_adds_a_left_out_negation() -> None:
     service = sql_rewriter.sql_rewrite_service
-    question = ("[Resolved DB filters]\n"
-                "  dataset text: text_match('memory') AND NOT text_match('sleep')\n\nsummary")
+    question = lines(line(FilterKind.DATASET_TEXT, "text_match('memory') AND NOT text_match('sleep')"))
     left_out = "SELECT d.id FROM bids_datasets AS d WHERE text_match('memory') GROUP BY d.id"
     restored = service._restore_description_formula(left_out, question).lower()
     assert "not text_match('sleep')" in restored and "text_match('memory')" in restored
@@ -188,20 +190,13 @@ def test_rewriter_adds_a_left_out_negation() -> None:
     table = ("SELECT d.id FROM bids_datasets AS d WHERE NOT text_match('sleep') AND EXISTS "
              "(SELECT 1 FROM bids_derivatives x WHERE x.dataset_id = d.id) GROUP BY d.id")
     assert service._restore_description_formula(table, question) == table
-    single = "[Resolved DB filters]\n  dataset text: text_match('drawings | art')\n\nsummary"
+    single = lines(line(FilterKind.DATASET_TEXT, "text_match('drawings | art')"))
     assert service._restore_description_formula(left_out, single) == left_out
     # A line of exclusions only: each missing one comes back.
-    neither = ("[Resolved DB filters]\n  dataset text: NOT text_match('sleep') AND "
-               "NOT text_match('dreams')\n\nsummary")
+    neither = lines(line(FilterKind.DATASET_TEXT, "NOT text_match('sleep') AND NOT text_match('dreams')"))
     restored = service._restore_description_formula(
         "SELECT d.id FROM bids_datasets AS d WHERE NOT text_match('sleep') GROUP BY d.id", neither).lower()
     assert "not text_match('dreams')" in restored and restored.count("text_match('sleep')") == 1
-
-
-def test_top_level_and_parts() -> None:
-    assert sql_rewriter._top_level_and_parts(
-        "text_match('a') AND NOT text_match('b | c') AND (text_match('d') AND text_match('e'))"
-    ) == ["text_match('a')", "NOT text_match('b | c')", "(text_match('d') AND text_match('e'))"]
 
 
 # ── More phrasings ───────────────────────────────────────────────────────────
@@ -233,7 +228,7 @@ def test_top_level_and_parts() -> None:
     ("not not", None),
 ])
 def test_more_phrasings(text, sql) -> None:
-    assert tf.compile_formula(tf.parse_formula(text)) == sql
+    assert sql_of(tf.compile_formula(tf.parse_formula(text))) == sql
 
 
 @pytest.mark.parametrize("text", [
@@ -244,7 +239,7 @@ def test_more_phrasings(text, sql) -> None:
 def test_without_or_and_not_the_search_is_what_it_always_was(text) -> None:
     """The old line was format_text_match([text]) with "and" dropped as a stopword."""
     assert not tf.has_operators(tf.parse_formula(text))
-    assert tf.compile_formula(tf.parse_formula(text)) == pp.augment._format_text_match([text])
+    assert sql_of(tf.compile_formula(tf.parse_formula(text))) == pp.augment._format_text_match([text])
 
 
 @pytest.mark.parametrize("text", [
@@ -254,7 +249,7 @@ def test_without_or_and_not_the_search_is_what_it_always_was(text) -> None:
 def test_nothing_but_words_reaches_the_placeholder(text) -> None:
     """Whatever the model writes, the SQL holds only text_match() calls over [a-z0-9 |-]."""
     import re
-    sql = tf.compile_formula(tf.parse_formula(text)) or ""
+    sql = sql_of(tf.compile_formula(tf.parse_formula(text))) or ""
     calls = re.findall(r"text_match\('([^']*)'\)", sql)
     for argument in calls:
         assert set(argument) <= set("abcdefghijklmnopqrstuvwxyz0123456789 |-")
@@ -287,7 +282,7 @@ def test_request_wishes_are_cut_out_of_a_formula() -> None:
 def test_adults_inside_a_formula_go_to_the_participant_lines() -> None:
     plan = pp.CheckedPlan(natural_language_summary="t",
                         description_search="adults and (drawings or art)")
-    question = pp.augment_with_rag(plan, {}).augmented_question
+    question = pp.augment_with_rag(plan).augmented_question
     assert "participant age" in question
     assert "dataset text: text_match('drawings | art')" in question
 
@@ -295,8 +290,8 @@ def test_adults_inside_a_formula_go_to_the_participant_lines() -> None:
 def test_a_formula_line_is_not_taken_for_alternatives() -> None:
     """_restore_description_alternatives reads '(own OR other words)'; a formula is not that."""
     service = sql_rewriter.sql_rewrite_service
-    question = ("[Resolved DB filters]\n  dataset text: (text_match('dreams') OR "
-                "(text_match('memory') AND NOT text_match('sleep')))\n\nsummary")
+    question = lines(line(FilterKind.DATASET_TEXT, "(text_match('dreams') OR "
+                          "(text_match('memory') AND NOT text_match('sleep')))"))
     copied = ("SELECT d.id FROM bids_datasets AS d WHERE (text_match('dreams') OR "
               "(text_match('memory') AND NOT text_match('sleep'))) GROUP BY d.id")
     assert service._restore_description_alternatives(copied, question) == copied
@@ -313,12 +308,13 @@ def full_text(monkeypatch):
 def _rewrite(monkeypatch, description: str, model_where: Optional[str] = None, tier: bool = True):
     from services.results.display.chips import describe
     monkeypatch.setattr(settings_obj.switches, "UNCERTAIN_TIER", tier)
-    question = _question(description_search=description)
-    line = next(ln for ln in question.splitlines() if "dataset text:" in ln)
-    where = model_where if model_where is not None else line.split("dataset text: ", 1)[1]
+    filters = pp.augment_with_rag(pp.CheckedPlan(natural_language_summary="test",
+                                                description_search=description), {}).filters
+    text_line, = filters.of(FilterKind.DATASET_TEXT)
+    where = model_where if model_where is not None else text_line.sql()
     model_sql = ("SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id "
                  f"WHERE {where} GROUP BY d.id")
-    result = sql_rewriter.rewrite_generated_sql(model_sql, question)
+    result = sql_rewriter.rewrite_generated_sql(model_sql, filters)
     chips = describe(result.filter_sql or result.sql)
     return " ".join(result.sql.split()), result, chips
 

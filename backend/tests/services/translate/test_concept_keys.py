@@ -53,7 +53,7 @@ def test_rewriter_applies_the_expansion() -> None:
         "WHERE EXISTS (SELECT 1 FROM bids_participants p WHERE p.dataset_id = d.id "
         "AND p.diagnosis = 'mood_disorders') GROUP BY d.id"
     )
-    rewritten = SqlRewriteService().rewrite_generated_sql(raw, "Datasets with mood disorder patients")
+    rewritten = SqlRewriteService().rewrite_generated_sql(raw)
     assert "mood_disorders" not in rewritten.sql
     assert "'major_depressive_disorder'" in rewritten.sql
 

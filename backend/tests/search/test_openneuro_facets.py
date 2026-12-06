@@ -21,7 +21,7 @@ def _augmented(structure, available=("study_longitudinal",), description_search=
         study_structure=structure,
         description_search=description_search,
     )
-    return _build_augmented_question(plan, [], available_columns=set(available))
+    return _build_augmented_question(plan, {}, available_columns=set(available)).text
 
 
 LABEL = "COALESCE(d.study_longitudinal, '') ILIKE"
@@ -122,7 +122,7 @@ def test_full_rewrite_keeps_counting_comparison() -> None:
         "WHERE EXISTS (SELECT 1 FROM bids_participants p WHERE p.dataset_id = d.id AND p.sex = 'Female') "
         "GROUP BY d.id"
     )
-    rewritten = SERVICE.rewrite_generated_sql(raw_sql, "datasets with female participants").sql
+    rewritten = SERVICE.rewrite_generated_sql(raw_sql).sql
     assert "p.sex = 'female'" in rewritten
 
 
@@ -212,7 +212,7 @@ def test_participants_join_without_files_join_left_alone() -> None:
 
 def test_full_rewrite_of_children_question() -> None:
     raw = _CHILDREN_100.replace("SELECT d.id, COUNT(DISTINCT o.subject) AS subject_count", "SELECT {{COLS}}")
-    rewritten = SERVICE.rewrite_generated_sql(raw, "datasets with at least 100 children").sql
+    rewritten = SERVICE.rewrite_generated_sql(raw).sql
     assert "JOIN bids_participants" not in rewritten
 
 

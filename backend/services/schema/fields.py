@@ -70,6 +70,9 @@ class CatalogueField(str, Enum):
         # The value, on every Python version (format() of a str enum changed in 3.11).
         return self.value
 
+    # Hashed as its value (Enum hashes the name): "task" and TASK are one dict key.
+    __hash__ = str.__hash__
+
     @classmethod
     def named(cls, name: str) -> Optional["CatalogueField"]:
         """The field called *name*, or None."""
