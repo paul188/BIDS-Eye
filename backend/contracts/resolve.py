@@ -6,8 +6,8 @@ from pydantic import BaseModel
 
 
 class ScoredFilter(BaseModel):
-    """A code the question asks for and how well it matched (0..1); datasets
-    that have the code rank higher (page_sql._inject_relevance_cte)."""
-    field: str
+    """A code the question asks for and how well it matched (0..1), made by
+    preprocess/rag.py; datasets that have the code rank higher (page_sql._inject_relevance_cte)."""
+    field: str   # a CatalogueField value
     code: str
     score: float
