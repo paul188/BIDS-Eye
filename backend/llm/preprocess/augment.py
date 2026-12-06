@@ -12,24 +12,24 @@ from text_terms import (
     MODE_ALL as _MODE_ALL,
     MODE_ALSO as _MODE_ALSO,
     MODE_LOOSE as _MODE_LOOSE,
-    format_text_match as _format_text_match,
+    format_text_match as _format_text_match,  # noqa: F401  (tests reach it here)
 )
 from cohort_count import placeholder as _participants_placeholder
 import text_formula as _text_formula
-from sql_text import contains_pattern as _contains_pattern
 from criteria import species_condition as _species_condition, species_words as _species_words
 from request_words import words as _request_words
 from text_evidence import study_designs as _study_designs
 from criteria import normalise_age_groups as _normalise_age_groups, age_condition as _age_condition, \
     age_group_label as _age_group_label
 
-from . import catalogue as _catalogue
+from . import service_layer_imports as _services
 from .fields import ALL_FIELDS, DIAGNOSES, OWN_LINE_RAG_FIELDS, SCANS, SEARCH_FIELDS
 from .fields.scans import SCAN_FIELD_NAMES as _SCAN_FIELD_NAMES
 from .fields.base import term_key as _term_key
 from .cohorts import counted_cohort, counts_person_criteria, sex_of
 from .plan import AugmentedQueryPlan, CheckedPlan, ParticipantAttribute, PlanAnswer, RAGField, ResolvedTerms, ResolvedTopic, ScoredFilter
 from .rag import _HEALTHY_WORDS, _build_scored_filters, is_healthy_term, _participant_conditions
+from .sql_writer import SqlWriter
 
 log = logging.getLogger("preprocess")
 
@@ -112,23 +112,27 @@ def augment_with_rag(
 _BYTES_PER_GB = 1024 ** 3
 
 
-def _publish_condition(plan: PlanAnswer, available_columns: Collection[str]) -> Optional[str]:
+def _publish_condition(plan: PlanAnswer, sql: SqlWriter) -> Optional[str]:
     """SQL condition on d.publish_date for the plan's publication dates; None
     without one, or when the database does not fill the column."""
-    if "publish_date" not in available_columns:
+    if not sql.has("publish_date"):
         return None
-    return _catalogue.sources().dataset_columns.published_text(
+    return _services.sources().dataset_columns.published_text(
         within_months=plan.published_within_months, from_year=plan.published_from_year,
         to_year=plan.published_to_year)
 
 
-def _size_conditions(plan: PlanAnswer) -> List[str]:
-    """SQL conditions on d.size_bytes for the size limits in the plan."""
+def _size_conditions(plan: PlanAnswer, sql: SqlWriter) -> List[str]:
+    """SQL conditions on d.size_bytes for the size limits in the plan; none
+    when the database does not fill the column."""
+    if not sql.has("size_bytes"):
+        return []
+    column = sql.column("size_bytes")
     conds: List[str] = []
     if plan.max_size_gb is not None and plan.max_size_gb > 0:
-        conds.append(f"d.size_bytes <= {int(plan.max_size_gb * _BYTES_PER_GB)}")
+        conds.append(sql.compare(column, "<=", int(plan.max_size_gb * _BYTES_PER_GB)))
     if plan.min_size_gb is not None and plan.min_size_gb > 0:
-        conds.append(f"d.size_bytes >= {int(plan.min_size_gb * _BYTES_PER_GB)}")
+        conds.append(sql.compare(column, ">=", int(plan.min_size_gb * _BYTES_PER_GB)))
     return conds
 
 
@@ -149,7 +153,7 @@ def _matches_too_few(text: str) -> bool:
     then kept, as before.
     """
     try:
-        tsquery = _catalogue.tsquery()
+        tsquery = _services.tsquery()
     except ImportError:
         return False
     counts = tsquery.count_matches([text], _MODE_ALL)
@@ -169,7 +173,7 @@ def _formula_matches_too_few(part: "_text_formula.Node") -> bool:
     if len(alternatives) == 1:
         return _matches_too_few(alternatives[0])
     try:
-        tsquery = _catalogue.tsquery()
+        tsquery = _services.tsquery()
     except ImportError:
         return False
     counts = tsquery.count_matches(alternatives, _MODE_ALL)
@@ -235,7 +239,7 @@ def _names_only_species(text: str) -> bool:
     return True
 
 
-def _study_structure_condition(plan: PlanAnswer, available_columns: Collection[str]) -> Optional[str]:
+def _study_structure_condition(plan: PlanAnswer, sql: SqlWriter) -> Optional[str]:
     """The study-design filter: the uploader's choice on OpenNeuro first.
 
     d.study_longitudinal holds what the uploader picked ('Longitudinal',
@@ -259,21 +263,22 @@ def _study_structure_condition(plan: PlanAnswer, available_columns: Collection[s
     if design is None:
         log.warning("Study design %r not in the vocabulary: no design filter", plan.study_structure)
         return None
-    text = _format_text_match(list(design.text_words))
-    if "study_longitudinal" not in available_columns:
+    text = sql.text(list(design.text_words))
+    if not sql.has("study_longitudinal"):
         return text
-    own = _label_names(design.label_words)
+    own = _label_names(sql, design.label_words)
     others = [word for name, other in designs.items() if name != plan.study_structure
               for word in other.label_words]
+    named = sql.any_of([own, text])
     if not others:
-        return f"({own} OR {text})"
-    return f"(NOT ({_label_names(others)} AND NOT {own}) AND ({own} OR {text}))"
+        return named
+    return sql.all_of([sql.not_all_of([_label_names(sql, others), sql.negate(own)]), named])
 
 
-def _label_names(words: Sequence[str]) -> str:
+def _label_names(sql: SqlWriter, words: Sequence[str]) -> Optional[str]:
     """The uploader's design label contains one of *words*."""
-    parts = [f"COALESCE(d.study_longitudinal, '') ILIKE {_contains_pattern(word)}" for word in words]
-    return parts[0] if len(parts) == 1 else "(" + " OR ".join(parts) + ")"
+    label = sql.or_empty(sql.column("study_longitudinal"))
+    return sql.any_of(sql.contains(label, word) for word in words)
 
 
 def _names_only_a_design(text: str) -> bool:
@@ -341,31 +346,32 @@ def _build_augmented_question(
 
     Author and funding are listed as exact DB strings.
     """
-    name_pattern = _contains_pattern(plan.name_search)
-    size_conds = _size_conditions(plan) if "size_bytes" in available_columns else []
-    publish_cond = _publish_condition(plan, available_columns)
+    sql = SqlWriter(available_columns)
+    name_cond = sql.contains(sql.column("name"), plan.name_search)
+    size_conds = _size_conditions(plan, sql)
+    publish_cond = _publish_condition(plan, sql)
     participant_lines = _participant_conditions(plan)
-    design_cond = _study_structure_condition(plan, available_columns)
-    species_cond = _species_condition(plan.species, "species" in available_columns)
+    design_cond = _study_structure_condition(plan, sql)
+    species_cond = _species_condition(plan.species, sql.has("species"))
     counted_sex = any(sex_of(g) for g in plan.groups if counts_person_criteria(g))
     if not plan.species and (counted_sex or any(line.lstrip().startswith("participant sex")
                                                 for line in participant_lines)):
         # Participants of a sex are people unless the plan names a species:
         # "only female participants" returned female mice, rats, sheep and
         # macaques (gold request qx09: 5 of 41 results).
-        species_cond = _species_condition(["human"], "species" in available_columns)
+        species_cond = _species_condition(["human"], sql.has("species"))
     # An age group the planner left in description_search ("children") is the
     # age filter too, not the word "children" in the text.
     description_age_groups = _age_groups_only(plan.description_search)
     age_codes = _normalise_age_groups(list(plan.age_groups) + (description_age_groups or []))
-    age_cond = _age_condition(age_codes, "species" in available_columns)
+    age_cond = _age_condition(age_codes, sql.has("species"))
     if age_cond:
         # The age-group line is the complete age condition (backend/vocabulary/criteria.py).
         participant_lines = [line for line in participant_lines
                              if not line.lstrip().startswith("participant age:")]
     # Unresolved terms count too: their text filter is the only thing that
     # keeps a question like "eye tracking datasets" from returning everything.
-    if (not resolved and not plan.description_search and not name_pattern
+    if (not resolved and not plan.description_search and not name_cond
             and not size_conds and not publish_cond and not participant_lines
             and not any(counts_person_criteria(g) for g in plan.groups)
             and not design_cond and not species_cond and not age_cond
@@ -391,7 +397,7 @@ def _build_augmented_question(
             continue  # written by SCANS (fields/scans.py)
         elif r.field == DIAGNOSES.rag_field:
             # Excluded diagnoses have lines of their own, further down.
-            context_lines.extend(DIAGNOSES.asked_lines(plan, [r], [], available_columns))
+            context_lines.extend(DIAGNOSES.asked_lines(plan, [r], [], sql))
         elif r.field in OWN_LINE_RAG_FIELDS:
             continue  # written by its search field (fields/)
         else:
@@ -401,11 +407,11 @@ def _build_augmented_question(
 
     # Scans (fields/scans.py): their lines, and every field's unresolved
     # terms that are left for the VOCABULARY MISS block.
-    scan_lines = SCANS.lines(plan, resolved, unresolved_terms or {}, _OWN_LINE_FIELD_NAMES)
+    scan_lines = SCANS.lines(plan, resolved, unresolved_terms or {}, sql, _OWN_LINE_FIELD_NAMES)
     unresolved_terms = scan_lines.unresolved
 
     def with_alternatives(term: str, text: Optional[str]) -> Optional[str]:
-        return SCANS.with_alternatives(plan, term, text)
+        return SCANS.with_alternatives(plan, term, text, sql)
 
     # Contradiction detection: build flat {field_name: [codes]} from all resolved data.
     _flat: Dict[str, List[str]] = {}
@@ -448,11 +454,11 @@ def _build_augmented_question(
     for search_field in SEARCH_FIELDS:
         missed = (unresolved_terms.pop(search_field.rag_field.value, [])
                   if search_field.rag_field is not None else [])
-        context_lines.extend(search_field.lines(plan, resolved, missed, available_columns))
+        context_lines.extend(search_field.lines(plan, resolved, missed, sql))
     # Excluded diagnoses the vocabulary does not know are excluded by their
     # words, not searched for by the VOCABULARY MISS block below.
     _unknown_diagnoses = unresolved_terms.pop(RAGField.DIAGNOSIS.value, [])
-    context_lines.extend(DIAGNOSES.excluded_lines(plan, resolved, _unknown_diagnoses, available_columns))
+    context_lines.extend(DIAGNOSES.excluded_lines(plan, resolved, _unknown_diagnoses, sql))
     context_lines.extend(_excluded_group_lines(plan))
     _unknown_diagnoses = DIAGNOSES.unresolved_left(plan, _unknown_diagnoses)
     if _unknown_diagnoses:
@@ -502,12 +508,12 @@ def _build_augmented_question(
     # search, so they are used only when it is one text search: a phrase or
     # phrases joined by OR, not "memory AND NOT sleep".
     single_search = formula is not None and _text_formula.placeholder(formula) is not None
-    other_words = (_format_text_match(plan.description_alternatives, _MODE_ALSO)
+    other_words = (sql.text(plan.description_alternatives, _MODE_ALSO)
                    if single_search else None)
     # Other conditions of the question; "[...]" lines are notes, not filters.
     filters_besides_text = bool(
         any(line.startswith("  ") for line in context_lines)
-        or name_pattern or size_conds or publish_cond or design_cond or species_cond or age_cond
+        or name_cond or size_conds or publish_cond or design_cond or species_cond or age_cond
         or unresolved_terms
         or any(g.min_subjects is not None for g in plan.groups)
     )
@@ -530,15 +536,14 @@ def _build_augmented_question(
             kept_parts[0] if kept_parts else None)
     description_match = _text_formula.compile_formula(formula)
     if description_match:
-        if other_words:
-            description_match = f"({description_match} OR {other_words})"
+        description_match = sql.widen(description_match, other_words)
         context_lines.append(f"  dataset text: {description_match}")
     if not_searched:
         context_lines.append(
             "  not searchable (add NO condition for these): " + "; ".join(dict.fromkeys(not_searched))
         )
-    if name_pattern:
-        context_lines.append(f"  dataset name: d.name ILIKE {name_pattern}")
+    if name_cond:
+        context_lines.append(f"  dataset name: {name_cond}")
 
     # Dataset size limit — a plain condition on bids_datasets, no EXISTS needed.
     if size_conds:
@@ -606,7 +611,7 @@ def _build_augmented_question(
         text_suggestions = []
         for terms in unresolved_terms.values():
             for term in terms:
-                suggestion = with_alternatives(term, _format_text_match([term], _MODE_LOOSE))
+                suggestion = with_alternatives(term, sql.text([term], _MODE_LOOSE))
                 if suggestion and suggestion not in text_suggestions:
                     text_suggestions.append(suggestion)
         ilike_hint = ""

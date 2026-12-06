@@ -11,19 +11,22 @@ from typing import Optional, Sequence, Tuple
 
 from cohort_count import Cohort, LowerBound, UpperBound
 from participant_codes import sex_code
-from services.sources.comparisons import Above, AtLeast, AtMost, Below
 
+from . import service_layer_imports as _services
 from .plan import ParticipantGroup
 
 
 def age_bounds(group: ParticipantGroup) -> Tuple[Optional[LowerBound], Optional[UpperBound]]:
     """(lower, upper) age bound of the group as comparisons; None for no bound."""
+    comparisons = _services.sources().comparisons
     low: Optional[LowerBound] = None
     high: Optional[UpperBound] = None
     if group.age_min is not None:
-        low = Above(group.age_min) if group.age_min_exclusive else AtLeast(group.age_min)
+        low = (comparisons.Above(group.age_min) if group.age_min_exclusive
+               else comparisons.AtLeast(group.age_min))
     if group.age_max is not None:
-        high = Below(group.age_max) if group.age_max_exclusive else AtMost(group.age_max)
+        high = (comparisons.Below(group.age_max) if group.age_max_exclusive
+                else comparisons.AtMost(group.age_max))
     return low, high
 
 
