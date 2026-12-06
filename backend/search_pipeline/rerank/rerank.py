@@ -74,7 +74,7 @@ from services.schema.tables import datasets as _datasets
 from services.sources import dataset_text, file_metadata, papers, participants
 from services.sources.dataset_text import Part
 from services.switches import Switch
-from services.translate import optional_columns
+from search_pipeline.compile import optional_columns
 
 log = logging.getLogger(__name__)
 

@@ -4,8 +4,7 @@
     ambiguous         "deep", "training": dropped unless a neighbour is content
     wish_phrases      "machine learning", "publicly available": cut out whole
     joining           "a", "of", "for"
-    around_*          filler around an age group, a species or a recording kind
-    recording_kinds   "fmri", "eeg", "t1w"
+    around_*          filler around an age group or a species
 
 Without the file every list is empty: all words are then searched.
 """
@@ -34,8 +33,6 @@ class RequestWords:
     joining: frozenset
     around_age_group: frozenset
     around_species: frozenset
-    recording_kinds: frozenset
-    around_recording: frozenset
 
 
 def _words(values: Optional[Sequence[str]]) -> frozenset:
@@ -67,6 +64,4 @@ def words() -> RequestWords:
         joining=_words(data.get("joining")),
         around_age_group=around | _words(data.get("around_age_group")),
         around_species=around | _words(data.get("around_species")),
-        recording_kinds=_words(data.get("recording_kinds")),
-        around_recording=_words(data.get("around_recording")),
     )

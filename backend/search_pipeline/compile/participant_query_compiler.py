@@ -1,0 +1,705 @@
+"""Deterministic SQL compilation: the model reads the question, code writes the SQL.
+
+The language model extracts the intent into a plan (preprocess.CheckedPlan), RAG resolves its
+terms to codes, and preprocess/ writes most conditions as complete SQL
+filter lines (preprocess/filters.py: "scan", "species", "participant age",
+"dataset text", ...). Asking a second model to AND those lines together added
+variation without adding information: the same request came back as 0, 23 or
+177 datasets in three runs. This module builds the query itself:
+
+  - diagnosis groups from the typed plan (AND or OR between groups, the
+    diagnoses of a group are alternatives, "at least N patients with X");
+  - every filter line that is a complete condition, ANDed (an excluded
+    diagnosis or scan is one: "not diagnosis", "not scan");
+  - fixed conditions for plan fields that have no line: a primary paper
+    (doi_required), sessions per subject (min_sessions), a named
+    preprocessing pipeline (fMRIPrep, MRIQC, ... from bids_derivatives);
+  - sidecar values (metadata_filters): field strength, scanner, tracer,
+    repetition time, sampling rate (_sidecar_conditions).
+
+Anything that needs interpretation declines with a reason and goes through
+the SQL model: comparisons, institutions, authors, licences, per-subject
+scan requirements, contradictions. The check
+is a whitelist: a plan field this module does not know must hold its default,
+so a field added later never compiles by accident.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
+
+from cohort_count import Quantifier, placeholder as participants_placeholder
+from preprocess.filters import FilterKind, Filters
+from text_terms import MODE_ALL, MODE_SHORT, diagnosis_alternatives, diagnosis_qualifier, text_match_condition
+
+from services.schema.tables import datasets as _datasets, objects as _objects
+from sqlglot import exp
+
+from services.sources import derivatives, file_metadata, papers, participants, query
+from services.schema import sidecar_fields
+from services.schema.value_types import FIELD_STRENGTH, SidecarField, SidecarKey, SidecarValue
+from services.sources.comparisons import (RECORDED, Above, AtLeast, AtMost, Below, Comparison, Contains,
+                                          OneOf, compare, compare_columns)
+
+
+_CODE_RE = re.compile(r"^[a-z0-9_]+$")
+
+
+def _is_healthy_term(term: str) -> bool:
+    try:
+        from preprocess import is_healthy_term as check
+    except ImportError:  # pragma: no cover - outside the backend
+        return False
+    return check(term)
+
+# Plan fields the compiler reads, or that do not change the SQL.
+_KNOWN_PLAN_FIELDS = frozenset({
+    "natural_language_summary",
+    "groups", "group_operator", "scan_requirements",
+    "ordering",   # ORDER BY / LIMIT (order_clause)
+    # Written by preprocess/ as complete filter lines, read from there:
+    "age_groups", "description_search", "description_alternatives", "request_wishes",
+    "scan_term_alternatives",
+    "species", "study_structure", "max_size_gb", "min_size_gb", "topics", "name_search",
+    "published_within_months", "published_from_year", "published_to_year",
+    "location_terms",
+    "dropped_alternatives",   # not searched
+    # Built here (_fixed_conditions, _sidecar_conditions):
+    "doi_required", "min_sessions", "metadata_filters",
+})
+
+# For plans that are not pydantic models (tests, dicts): the fields that must be empty.
+_UNSUPPORTED_PLAN_FIELDS = (
+    "author_names",
+    "license_search",
+    "funding_terms",
+    "institution_terms",
+    "excluded_institution_terms",
+    "count_comparison",
+)
+
+# Participant criteria with a filter line or a condition built here: the
+# diagnosis (here), sex and age (preprocess/ "participant ..." lines).
+_COMPILED_ATTRIBUTES = frozenset({"diagnosis", "sex", "age"})
+
+# Filter lines that are complete conditions: ANDed as they are. A list of
+# alternatives ("scan any of") is already one condition joined with OR.
+_COMPLETE_KINDS = frozenset({
+    FilterKind.SCAN, FilterKind.SCAN_ANY_OF, FilterKind.NOT_SCAN,
+    FilterKind.PARTICIPANT_SEX, FilterKind.PARTICIPANT_AGE, FilterKind.PARTICIPANT_SEX_AND_AGE,
+    FilterKind.SPECIES, FilterKind.NOT_DIAGNOSIS, FilterKind.STUDY_DESIGN, FilterKind.AGE_GROUP,
+    FilterKind.TOPIC, FilterKind.LOCATION, FilterKind.DATASET_TEXT, FilterKind.DATASET_NAME,
+    FilterKind.DATASET_SIZE, FilterKind.PUBLISH_DATE,
+})
+# Lines the compiler builds from the typed plan itself (the diagnosis of a
+# group and, with a minimum, the count of its participants), and the words
+# that are not searched.
+_SKIPPED_KINDS = frozenset({FilterKind.DIAGNOSIS, FilterKind.PARTICIPANT_COUNT, FilterKind.NOT_SEARCHABLE})
+
+
+@dataclass(frozen=True)
+class Compiled:
+    """The compiled SQL, or why this plan goes to the SQL model instead."""
+    sql: Optional[str]
+    reason: str = ""
+
+
+def _decline(reason: str) -> Compiled:
+    return Compiled(sql=None, reason=reason)
+
+
+def _value(obj: Any, key: str, default: Any = None) -> Any:
+    if isinstance(obj, dict):
+        return obj.get(key, default)
+    return getattr(obj, key, default)
+
+
+def _empty(value: Any) -> bool:
+    return value is None or value is False or value == "" or value == [] or value == {}
+
+
+def _unsupported_field(plan: Any) -> Optional[str]:
+    """The first plan field that asks for something the compiler cannot build."""
+    fields = getattr(type(plan), "model_fields", None)
+    if fields:
+        for name, info in fields.items():
+            if name in _KNOWN_PLAN_FIELDS:
+                continue
+            value = getattr(plan, name, None)
+            default = info.get_default(call_default_factory=True)
+            if value != default and not (_empty(value) and _empty(default)):
+                return name
+        return None
+    for name in _UNSUPPORTED_PLAN_FIELDS:
+        if not _empty(_value(plan, name)):
+            return name
+    return None
+
+
+def _quantifier(group: Any) -> Quantifier:
+    return Quantifier(_value(group, "quantifier", None) or Quantifier.SOME)
+
+
+def _group_attributes(group: Any) -> set:
+    return {getattr(c.attribute, "value", c.attribute) for c in group.criteria}
+
+
+def _unsupported_group(group: Any) -> Optional[str]:
+    """Why a participant group cannot be compiled, or None."""
+    attributes = _group_attributes(group)
+    for attribute in sorted(attributes - _COMPILED_ATTRIBUTES):
+        return f"group criterion {attribute}"
+    quantifier = _quantifier(group)
+    if quantifier is Quantifier.NONE and attributes != {"diagnosis"}:
+        # Only a plain excluded diagnosis has a line ("not diagnosis ...").
+        return "excluded group beyond a diagnosis"
+    if quantifier is Quantifier.ALL and "diagnosis" in attributes:
+        # Every participant has the diagnosis: no line says so.
+        return "every participant has a diagnosis"
+    return None
+
+
+def _resolved_diagnoses(resolved: Mapping[str, Mapping[str, List[str]]]) -> Dict[str, List[str]]:
+    terms: Dict[str, List[str]] = {}
+    for term, codes in ((resolved or {}).get("diagnosis") or {}).items():
+        key = str(term).strip().casefold()
+        bucket = terms.setdefault(key, [])
+        for code in codes or []:
+            code = str(code).strip().lower()
+            if code not in bucket:
+                bucket.append(code)
+    return terms
+
+
+def _diagnosis_terms(group: Any) -> List[str]:
+    from preprocess import ParticipantAttribute
+    return group.terms(ParticipantAttribute.DIAGNOSIS)
+
+
+class UnresolvedDiagnosisError(Exception):
+    """A diagnosis of a group the compiler cannot write a condition for."""
+
+
+def _group_condition(group: Any, resolved: Dict[str, List[str]]) -> Optional[exp.Expr]:
+    """The group's diagnosis condition; None when it needs none (healthy controls only).
+    Raises UnresolvedDiagnosisError when a term cannot be written."""
+    raw_terms = [str(term).strip() for term in _diagnosis_terms(group)]
+    if not raw_terms or any(not term for term in raw_terms):
+        raise UnresolvedDiagnosisError()
+    # "Healthy controls" is not searched and not filtered (preprocess/,
+    # _is_healthy_term): most datasets include healthy people, few record it.
+    raw_terms = [term for term in raw_terms if not _is_healthy_term(term)]
+    if not raw_terms:
+        return None
+
+    codes: List[str] = []
+    term_map: Dict[str, List[str]] = {}
+    unknown: List[str] = []
+    for term in raw_terms:
+        matched = resolved.get(term.casefold())
+        if not matched:
+            # Not in the vocabulary ("bipolar syndrome", "Covid-19"): the
+            # dataset's title and description name it, or nothing does.
+            if not re.fullmatch(r"[\w' -]+", term):
+                raise UnresolvedDiagnosisError()
+            unknown.append(term)
+            continue
+        valid = [code for code in matched if _CODE_RE.fullmatch(code)]
+        if len(valid) != len(matched):
+            raise UnresolvedDiagnosisError()
+        term_map[term] = valid
+        for code in valid:
+            if code not in codes:
+                codes.append(code)
+
+    parts: List[exp.Expr] = []
+    qualifiers = {term: diagnosis_qualifier(term, codes_) for term, codes_ in term_map.items()}
+    if any(qualifiers.values()):
+        # A term whose codes miss one of its disease words ("Lewy body
+        # dementia" → the dementia codes) needs those words in the dataset
+        # text: each such term is its own alternative (text_terms.diagnosis_qualifier).
+        for term, words in qualifiers.items():
+            text = text_match_condition(diagnosis_alternatives({term: term_map[term]}), MODE_SHORT)
+            part: exp.Expr = _parenthesised_or([_coded_participant(term_map[term]), text])
+            qualifier = text_match_condition([" ".join(words)], MODE_ALL) if words else None
+            if qualifier is not None:
+                part = exp.paren(exp.and_(part, qualifier, copy=False), copy=False)
+            parts.append(part)
+    elif codes:
+        parts.append(_coded_participant(codes))
+        text = text_match_condition(diagnosis_alternatives(term_map), MODE_SHORT)
+        if text is not None:
+            parts.append(text)
+    for term in unknown:
+        unknown_text = text_match_condition([term.lower()], MODE_SHORT)
+        if unknown_text is not None:  # None when nothing searchable is left
+            parts.append(unknown_text)
+    if not parts:
+        raise UnresolvedDiagnosisError()
+    condition = _parenthesised_or(parts)
+    minimum = _value(group, "min_subjects")
+    if minimum is None:
+        return condition
+    if not codes:
+        raise UnresolvedDiagnosisError()  # a patient count needs coded diagnoses
+    # "At least N patients with X (over 50)": the dataset is about X, and N of
+    # its participants are known to meet all criteria (backend/vocabulary/cohort_count.py;
+    # a dataset that does not record enough goes to the uncertain tier).
+    count = _count(group, codes)
+    if count is None:
+        raise UnresolvedDiagnosisError()
+    return exp.paren(exp.and_(condition, count, copy=False), copy=False)
+
+
+def _parenthesised_or(parts: Sequence[Optional[exp.Expr]]) -> exp.Expr:
+    """(a OR b ...), parenthesised also for one part."""
+    kept = [p for p in parts if p is not None]
+    return exp.paren(exp.or_(*kept, copy=False), copy=False)
+
+
+def _typed_group(group: Any) -> Any:
+    """*group* as a ParticipantGroup (a plan may come as a dict)."""
+    from preprocess import ParticipantGroup
+    if isinstance(group, ParticipantGroup):
+        return group
+    return ParticipantGroup.model_validate({"group_name": "group", **dict(group)})
+
+
+def _count(group: Any, codes: List[str]) -> Optional[exp.Expr]:
+    """The placeholder of the group's count (preprocess/cohorts.py), or None."""
+    from preprocess.cohorts import counted_cohort
+    if not isinstance(_value(group, "min_subjects"), int):
+        return None
+    cohort = counted_cohort(_typed_group(group), codes)
+    return participants_placeholder(cohort) if cohort else None
+
+
+def _counts_person_criteria(group: Any) -> bool:
+    from preprocess.cohorts import counts_person_criteria
+    return counts_person_criteria(_typed_group(group))
+
+
+# Named preprocessing outputs (bids_derivatives.pipeline: OpenNeuro
+# Derivatives and the dataset's own derivatives/ folder). A request for
+# "fMRIPrep" was searched as the README word: 53 of 365 correct answers.
+_PIPELINES = {
+    "fmriprep": ("fmriprep",), "mriqc": ("mriqc",), "xcpd": ("xcpd",), "xcp-d": ("xcpd",),
+    "freesurfer": ("freesurfer",), "fitlins": ("fitlins",), "eeglab": ("eeglab",),
+}
+_PREPROCESSED_WORDS = frozenset({"preprocessed", "pre-processed", "preprocessing", "preproc"})
+_PREPROCESSED_PIPELINES = ("fmriprep", "xcpd", "preprocessed", "preprocessed-data",
+                           "preprocessing", "preproc")
+_PIPELINE_FILLER = frozenset({"data", "dataset", "datasets", "with", "by", "using", "already",
+                              "outputs", "output", "derivatives", "processed", "and", "or",
+                              "available", "fmri"})
+
+
+def _coded_participant(codes) -> exp.Expr:
+    """A participant of the dataset is coded with one of *codes*."""
+    coded = compare_columns("p_cohort", diagnosis=OneOf(tuple(codes)))
+    return participants.has_row(coded, row="p_cohort")
+
+
+def derivatives_condition(description: Optional[str]) -> Optional[exp.Expr]:
+    """bids_derivatives for a description that only names preprocessing ("fMRIPrep", "preprocessed")."""
+    words = [w for w in re.findall(r"[a-z][a-z0-9-]*", (description or "").lower())
+             if w not in _PIPELINE_FILLER]
+    if not words:
+        return None
+    pipelines: List[str] = []
+    for word in words:
+        if word in _PIPELINES:
+            pipelines += _PIPELINES[word]
+        elif word in _PREPROCESSED_WORDS:
+            pipelines += _PREPROCESSED_PIPELINES
+        else:
+            return None
+    return derivatives.any_derivative(pipeline=OneOf(tuple(dict.fromkeys(pipelines))))
+
+
+def _filter_conditions(filters: Filters, plan: Any) -> Tuple[Optional[List[exp.Expr]], List[exp.Expr], str]:
+    """(WHERE conditions, HAVING conditions, reason) from the filter lines; None when declined."""
+    if filters.db_miss:
+        return None, [], "augmented question has DB MISS"
+    contradiction = filters.contradiction
+    if contradiction and contradiction.hard:
+        return None, [], "augmented question has a contradiction"
+    where: List[exp.Expr] = []
+    having: List[exp.Expr] = []
+    derivatives = derivatives_condition(_value(plan, "description_search"))
+    for line in filters.lines:
+        if line.kind in _SKIPPED_KINDS:
+            continue
+        if line.kind is FilterKind.SUBJECT_COUNT:
+            if line.condition is not None:
+                having.append(line.condition)
+            continue
+        if line.kind not in _COMPLETE_KINDS:
+            # Named by its kind only: the query log must not hold what people searched for.
+            return None, [], f"filter line not supported: {line.kind.value}"
+        condition = line.condition
+        if derivatives is not None and line.kind is FilterKind.DATASET_TEXT:
+            condition = derivatives  # the pipeline is a recorded fact, not a README word
+            derivatives = None
+        if condition is not None:
+            where.append(condition)
+    if derivatives is not None:
+        where.append(derivatives)
+    # Words the vocabulary does not know: the text search the note names for
+    # each. Diagnoses are part of their group's condition (_group_condition).
+    miss = filters.vocabulary_miss
+    for missed in miss.missed if miss else []:
+        if missed.search is None:
+            return None, [], "vocabulary miss without a text search per term"
+        if missed.field == "diagnosis":
+            continue
+        pipeline = derivatives_condition(missed.term)
+        if pipeline is not None:
+            where.append(pipeline)
+        elif re.search(r"[_.]|\b(?:nii|gz|tsv|json|edf|bdf|set)\b", missed.term):
+            return None, [], "vocabulary miss names a file"
+        else:
+            where.append(missed.search)
+    return where, having, ""
+
+
+def _reads_scans(condition: exp.Expr) -> bool:
+    """True when *condition* asks for recordings (bids_objects), not for their absence."""
+    return not isinstance(condition, exp.Not) and any(
+        table.name == _objects.name for table in condition.find_all(exp.Table))
+
+
+def _has_unwritten_exclusion(scans: Iterable[Any], filters: Filters) -> bool:
+    """True when a negated scan requirement has no "not scan" line.
+
+    preprocess/ leaves the line out when it cannot state the exclusion
+    (preprocess.fields.scans, Scans.excluded_lines), and drops a term that is also required.
+    """
+    def key(term: str) -> str:
+        return " ".join(str(term).replace('"', "'").lower().split())
+
+    written = {key(term) for line in filters.of(FilterKind.NOT_SCAN) for term in line.terms}
+    scans = list(scans)
+    asked = {key(t) for scan in scans if _value(scan, "required", True) is True
+             for t in _value(scan, "scan_terms", []) or []}
+    for scan in scans:
+        if _value(scan, "required", True) is True:
+            continue
+        terms = {key(t) for t in _value(scan, "scan_terms", []) or []} - asked
+        if not terms or not terms <= written:
+            return True
+    return False
+
+
+def _fixed_conditions(plan: Any) -> List[exp.Expr]:
+    """Conditions for plan fields that have no filter line."""
+    conditions: List[exp.Expr] = []
+    if _value(plan, "doi_required"):
+        # The dataset's own paper (bids_dataset_papers, role 'primary'), not d.doi:
+        # that is the DOI of the dataset itself.
+        conditions.append(papers.has_primary_paper())
+    sessions = _value(plan, "min_sessions")
+    if isinstance(sessions, int) and sessions > 1:
+        # Every subject has at least N sessions, and some subject is named.
+        fewer = exp.column("id", table="d").isin(query=file_metadata.subjects_with_fewer_sessions(sessions))
+        conditions.append(exp.not_(fewer))
+        conditions.append(file_metadata.any_file(compare_columns("s2", subject=RECORDED), row="s2"))
+    return conditions
+
+
+# ── Sidecar values (metadata_filters) ────────────────────────────────────────
+
+_SIDECAR_ROW = "sc"   # the file row of a sidecar condition
+_BOUNDS: Dict[str, Callable[[float], Comparison]] = {">": Above, ">=": AtLeast, "<": Below, "<=": AtMost}
+_RADIONUCLIDE_RE = re.compile(r"^\[?(?:(?P<el1>[a-z]{1,2})-?(?P<mass1>\d+)|(?P<mass2>\d+)-?(?P<el2>[a-z]{1,2}))\]?$",
+                              re.IGNORECASE)
+
+
+def _number(value: Any) -> Optional[float]:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return float(value)
+
+
+_TRUE_WORDS = frozenset({"true", "yes", "1", "1.0"})
+_FALSE_WORDS = frozenset({"false", "no", "0", "0.0"})
+
+
+def _flag(value: Any) -> Optional[bool]:
+    """True or False for a true/false value as the model writes it; None for anything else."""
+    word = str(value).strip().lower()
+    return True if word in _TRUE_WORDS else False if word in _FALSE_WORDS else None
+
+
+def _number_comparisons(field: SidecarField, operator: str, value: float) -> List[Comparison]:
+    """The comparisons of a number; a nominal field strength as the range vendors record for it."""
+    strength = FIELD_STRENGTH.recorded_range(value) if field is SidecarKey.MAGNETIC_FIELD_STRENGTH.value else None
+    if strength is None:
+        return [value] if operator == "=" else [_BOUNDS[operator](value)]
+    low, high = strength
+    ranges: Dict[str, List[Comparison]] = {"=": [AtLeast(low), AtMost(high)], ">=": [AtLeast(low)],
+                                           ">": [Above(high)], "<": [Below(low)], "<=": [AtMost(high)]}
+    return ranges[operator]
+
+
+def _sidecar_file_conditions(field: SidecarField, asked: List[Tuple[str, Any]]
+                             ) -> Tuple[Optional[List[exp.Expr]], str]:
+    """The file conditions for the comparisons *asked* of one sidecar key: each
+    one a file the dataset must have. Several '=' are alternatives ("GE or
+    Philips"); a lower and an upper bound that leave values between them hold
+    for one file, other bounds each for a file of their own ("below 1 T and at
+    least 3 T": two scans)."""
+    spec = field
+    row = _SIDECAR_ROW
+    operators = {operator for operator, _ in asked}
+    if not operators <= {"=", *_BOUNDS}:
+        return None, f"sidecar operator {sorted(operators - {'=', *_BOUNDS})[0]}"
+    if spec.value is SidecarValue.FLAG:
+        flags = {_flag(value) for _, value in asked}
+        if operators != {"="} or None in flags or len(flags) != 1:
+            return None, f"sidecar {spec.keys[0]} is true or false"
+        # JSON true reads 'true'; a few sidecars write the string "True".
+        flag = exp.Lower(this=file_metadata.sidecar_text(row, spec.keys))
+        return [compare(flag, "true" if flags.pop() else "false")], ""
+    if spec.value is SidecarValue.CHOICE:
+        if operators != {"="} or not all(isinstance(value, str) and value.strip() for _, value in asked):
+            return None, f"sidecar {spec.keys[0]} is one of its listed values"
+        listed = exp.Lower(this=file_metadata.sidecar_text(row, spec.keys))
+        return [compare(listed, OneOf(tuple(dict.fromkeys(value.strip().lower() for _, value in asked))))], ""
+    if spec.value is not SidecarValue.NUMBER:
+        if operators != {"="} or not all(isinstance(value, str) and value.strip() for _, value in asked):
+            return None, f"sidecar {spec.keys[0]} compared as a number"
+        text = file_metadata.sidecar_text(row, spec.keys)
+        if spec.value is SidecarValue.TEXT:
+            return [exp.or_(*(compare(text.copy(), Contains(value.strip())) for _, value in asked))], ""
+        isotopes = []
+        for _, value in asked:
+            found = _RADIONUCLIDE_RE.match(value.strip())
+            if not found:
+                return None, "radionuclide not understood"
+            element, mass = found.group("el1") or found.group("el2"), found.group("mass1") or found.group("mass2")
+            isotopes.append(file_metadata.radionuclide_is(text.copy(), element, int(mass)))
+        return [exp.or_(*isotopes)], ""
+    numbers: List[Tuple[str, float]] = []
+    for operator, raw in asked:
+        number = _number(raw)
+        if number is None:
+            return None, f"sidecar {spec.keys[0]} compared with a text"
+        numbers.append((operator, number))
+    value = file_metadata.sidecar_number(row, spec.keys[0])
+
+    def condition(comparisons: List[Comparison]) -> exp.Expr:
+        return exp.and_(*(compare(value.copy(), c) for c in comparisons))
+
+    equal = [n for operator, n in numbers if operator == "="]
+    bounds = [(operator, n) for operator, n in numbers if operator != "="]
+    if equal and bounds:
+        return None, f"sidecar {spec.keys[0]} both equal and bounded"
+    if equal:
+        return [exp.or_(*(exp.Paren(this=condition(_number_comparisons(field, "=", n))) for n in equal))], ""
+    lower = [(o, n) for o, n in bounds if o in (">", ">=")]
+    upper = [(o, n) for o, n in bounds if o in ("<", "<=")]
+    if len(lower) == 1 and len(upper) == 1 and lower[0][1] < upper[0][1]:
+        return [condition(_number_comparisons(field, *lower[0]) + _number_comparisons(field, *upper[0]))], ""
+    return [condition(_number_comparisons(field, o, n)) for o, n in bounds], ""
+
+
+def _recording_files(plan: Any, resolved_terms: Mapping[str, Mapping[str, List[str]]]) -> Optional[exp.Expr]:
+    """The files of the one recording the plan asks for (datatype, suffix or
+    task codes of its terms); None when it asks for none or several."""
+    required = [s for s in _value(plan, "scan_requirements", []) or [] if _value(s, "required", True) is True]
+    if len(required) != 1:
+        return None
+    terms = {str(t).strip().casefold() for t in _value(required[0], "scan_terms", []) or []}
+    codes: Dict[str, List[str]] = {}
+    for field, term_to_codes in (resolved_terms or {}).items():
+        column = getattr(field, "value", field)
+        if column not in ("datatype", "suffix", "task"):
+            continue
+        for term, found in (term_to_codes or {}).items():
+            if str(term).strip().casefold() in terms:
+                codes.setdefault(column, []).extend(c for c in found or [] if c not in codes.get(column, []))
+    if not codes:
+        return None
+    return exp.or_(*(compare_columns(_SIDECAR_ROW, **{column: OneOf(tuple(found))})
+                     for column, found in codes.items()))
+
+
+def _sidecar_conditions(plan: Any, resolved_terms: Mapping[str, Mapping[str, List[str]]]
+                        ) -> Tuple[Optional[List[exp.Expr]], str]:
+    """(conditions, reason) for the plan's sidecar values; None when declined.
+
+    A setting of one kind of recording (repetition time, sampling rate) is
+    compared on the files of the recording the plan asks for, and declined
+    when it asks for none or several: field maps have short repetition times
+    too. The scanner and the field strength hold for any file. Which keys are
+    known, and how they compare: services/schema/sidecar_fields.py.
+    """
+    asked: Dict[SidecarField, List[Tuple[str, Any]]] = {}
+    conditions: List[exp.Expr] = []
+    for item in _value(plan, "metadata_filters", []) or []:
+        key = str(_value(item, "json_field", "") or "").strip()
+        operator = _value(item, "operator")
+        field = sidecar_fields.field(key)
+        if operator in ("exists", "not_exists"):
+            recorded = file_metadata.key_recorded(*(field.keys if field else (key,)))
+            conditions.append(recorded if operator == "exists" else exp.not_(recorded))
+            continue
+        if field is None:
+            return None, f"sidecar key {key} not known"
+        asked.setdefault(field, []).append((str(operator), _value(item, "value")))
+    for field, comparisons in asked.items():
+        files = None
+        if field.per_recording:
+            files = _recording_files(plan, resolved_terms)
+            if files is None:
+                return None, f"sidecar {field.keys[0]} without one resolved recording"
+        file_conditions, reason = _sidecar_file_conditions(field, comparisons)
+        if file_conditions is None:
+            return None, reason
+        for condition in file_conditions:
+            where = exp.and_(files.copy(), exp.Paren(this=condition)) if files is not None else condition
+            conditions.append(file_metadata.any_file(where, row=_SIDECAR_ROW))
+    return conditions, ""
+
+
+# The column of each SortKey (llm/preprocess/plan.py). Every one exists for
+# every dataset; NULLS LAST keeps datasets without the value at the end in
+# both directions.
+ORDER_COLUMNS: Dict[str, str] = {
+    "subjects": "subject_count",
+    "size": "d.size_bytes",
+    "published": "d.publish_date",
+    "downloads": "d.downloads",
+    "views": "d.views",
+    "name": "d.name",
+}
+
+
+def order_clause(ordering: Any) -> str:
+    """ORDER BY (and LIMIT) for the plan's ordering; "" when it names no sort key.
+
+    A limit without a sort key is left out: the page orders by relevance,
+    and a LIMIT here would cut the result before that ranking.
+    The search keeps a base query's own ORDER BY and LIMIT
+    (page_sql._has_top_level_order; the uncertain tier leaves it alone).
+    """
+    key = _value(ordering, "sort_key")
+    key = getattr(key, "value", key)
+    column = ORDER_COLUMNS.get(key) if key else None
+    if column is None:
+        return ""
+    direction = "ASC" if _value(ordering, "direction", "DESC") == "ASC" else "DESC"
+    clause = f"\nORDER BY {column} {direction} NULLS LAST, d.id"
+    limit = _value(ordering, "limit")
+    if isinstance(limit, int) and not isinstance(limit, bool) and limit > 0:
+        clause += f"\nLIMIT {limit}"
+    return clause
+
+
+def _all_of(conditions: List[exp.Expr]) -> exp.Expr:
+    """a AND b AND ...: one flat chain. A condition that is itself an AND (a
+    "dataset text" line) joins the chain; an OR is parenthesised."""
+    parts: List[exp.Expr] = []
+    for condition in conditions:
+        if isinstance(condition, exp.And):
+            parts.extend(part.copy() for part in condition.flatten())
+        else:
+            parts.append(exp.paren(condition.copy(), copy=False) if isinstance(condition, exp.Or)
+                         else condition.copy())
+    chain = parts[0]
+    for part in parts[1:]:
+        chain = exp.And(this=chain, expression=part)
+    return chain
+
+
+def compile_plan(plan: Any, resolved_terms: Optional[Mapping[str, Mapping[str, List[str]]]],
+                 filters: Optional[Filters] = None) -> Compiled:
+    """Compile the plan into SQL, or decline with the reason.
+
+    Diagnosis groups are independent requirements; ``group_operator`` sets AND
+    versus OR between them, the diagnoses within one group are alternatives.
+    Everything else is ANDed.
+    """
+    resolved_terms = resolved_terms or {}
+    filters = filters or Filters()
+    groups = [_typed_group(g) for g in _value(plan, "groups", []) or []]
+    operator = _value(plan, "group_operator", "AND")
+    if operator not in {"AND", "OR"}:
+        return _decline("unknown group operator")
+    field = _unsupported_field(plan)
+    if field:
+        return _decline(f"plan field {field}")
+    for group in groups:
+        reason = _unsupported_group(group)
+        if reason:
+            return _decline(reason)
+    cohorts = [g for g in groups if _quantifier(g) is not Quantifier.NONE]
+
+    scans = _value(plan, "scan_requirements", []) or []
+    for scan in scans:
+        if _value(scan, "same_subject", False):
+            # The scan lines do not say which requirement must hold per subject.
+            return _decline("scan requirement is per subject")
+    if _has_unwritten_exclusion(scans, filters):
+        return _decline("negated scan without a filter line")
+
+    where, having, reason = _filter_conditions(filters, plan)
+    if where is None:
+        return _decline(reason)
+    miss = filters.vocabulary_miss
+    vocabulary_scans = miss is not None and any(m.field == "scan" for m in miss.missed)
+    required_scans = [s for s in scans if _value(s, "required", True) is True]
+    if required_scans and not vocabulary_scans and not any(map(_reads_scans, filters.conditions())):
+        return _decline("scan requirement without a resolved condition")
+
+    resolved = _resolved_diagnoses(resolved_terms)
+    cohort_conditions: List[exp.Expr] = []
+    for group in cohorts:
+        if not _diagnosis_terms(group):
+            # "At least 40 participants over 50": the count; "all participants": no condition.
+            count = _count(group, []) if _counts_person_criteria(group) else None
+            if count is not None:
+                cohort_conditions.append(count)
+            continue
+        try:
+            condition = _group_condition(group, resolved)
+        except UnresolvedDiagnosisError:
+            return _decline("diagnosis term not resolved")
+        if condition is not None:
+            cohort_conditions.append(condition)
+    if operator == "OR" and cohort_conditions and len(cohort_conditions) < len(cohorts):
+        # "patients or anyone": an alternative without a condition admits every dataset.
+        return _decline("an alternative group has no condition")
+    if cohort_conditions:
+        join = exp.or_ if operator == "OR" else exp.and_
+        joined = join(*cohort_conditions)
+        where.append(exp.paren(joined, copy=False) if len(cohort_conditions) > 1 else joined)
+
+    where.extend(_fixed_conditions(plan))
+    sidecar, reason = _sidecar_conditions(plan, resolved_terms)
+    if sidecar is None:
+        return _decline(reason)
+    where.extend(sidecar)
+    # The same condition twice (a line and a fixed condition) is written once.
+    where = list({query.sql(condition): condition for condition in where}.values())
+    order = order_clause(_value(plan, "ordering"))
+    if not where and not having and not order:
+        # Only an order may list every dataset ("the 10 largest datasets").
+        return _decline("nothing to filter")
+    sql = ("SELECT {{COLS}}\n"
+           f"FROM {_datasets.name} d\n"
+           f"{query.sql(file_metadata.files_join())}\n"
+           + (f"WHERE {query.written(_all_of(where))}\n" if where else "")
+           + "GROUP BY d.id"
+           + (f"\nHAVING {query.written(_all_of(having))}" if having else "")
+           + order)
+    return Compiled(sql=sql)
+
+
+def compile_participant_groups(plan: Any, resolved_terms: Optional[Mapping[str, Mapping[str, List[str]]]],
+                               filters: Optional[Filters] = None) -> Optional[str]:
+    """compile_plan(...).sql: the SQL, or ``None`` when the plan is declined."""
+    return compile_plan(plan, resolved_terms, filters).sql

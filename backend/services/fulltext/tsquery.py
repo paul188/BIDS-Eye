@@ -317,7 +317,7 @@ _QUESTION_NOISE = frozenset({
 def keyword_query(question: str) -> Optional[str]:
     """A tsquery that matches any content word of *question*, or None.
 
-    Used when no language model is reachable (services/translate/text_to_sql.py): a
+    Used when no language model is reachable (search_pipeline/compile/text_to_sql.py): a
     plain keyword search ranked by full-text rank beats an arbitrary sample.
     """
     words = [word for word in split_words(question)

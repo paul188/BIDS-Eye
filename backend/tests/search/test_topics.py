@@ -233,7 +233,7 @@ def test_topic_gives_a_topic_chip_and_an_exclusion_chip() -> None:
 # ── SQL rewriting ─────────────────────────────────────────────────────────────
 
 def test_rewriter_adds_a_topic_the_model_left_out() -> None:
-    from services.translate import sql_rewriter
+    from search_pipeline.compile import sql_rewriter
 
     condition = written(pp.resolve_topic(SOCIAL, None, _counts({})).condition)
     question = lines(line(FilterKind.TOPIC, condition, "social conflict"))

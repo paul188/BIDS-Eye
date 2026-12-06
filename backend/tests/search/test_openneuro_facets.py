@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from services.translate.sql_rewriter import SqlRewriteService
+from search_pipeline.compile.sql_rewriter import SqlRewriteService
 
 SERVICE = SqlRewriteService()
 

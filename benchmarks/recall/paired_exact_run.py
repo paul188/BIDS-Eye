@@ -53,18 +53,27 @@ async def _run(questions: List[dict], out_dir: Path, backend_dir: str, label: st
     from db.db import async_session_maker, engine
     try:
         try:
-            from services.search.search_runner import count_with_base_correction
-        except ImportError:  # before services/search/ was a folder
-            from services.search_runner import count_with_base_correction
+            from search_pipeline.retrieve.search_runner import count_with_base_correction
+        except ImportError:  # before search_pipeline/retrieve/
+            try:
+                from services.search.search_runner import count_with_base_correction
+            except ImportError:  # before services/search/ was a folder
+                from services.search_runner import count_with_base_correction
     except ImportError:
         # Search code before the router split: these lived in routers/query.py.
         from routers.query import _count_with_base_correction as count_with_base_correction
     from services.fulltext import word_frequencies
-    from services.translate import text_to_sql as translator
+    try:
+        from search_pipeline.compile import text_to_sql as translator
+    except ImportError:  # before search_pipeline/compile/
+        from services.translate import text_to_sql as translator
     from services_layout import open_search_parts
     open_search_type, open_search_store = open_search_parts()
     from backend_capabilities import has_exact_fts, has_fts, has_word_forms, start
-    from services.translate.sql_rewriter import FALLBACK_SQL
+    try:
+        from search_pipeline.compile.sql_rewriter import FALLBACK_SQL
+    except ImportError:  # before search_pipeline/compile/
+        from services.translate.sql_rewriter import FALLBACK_SQL
     from rank_compat import page_sql_builder
     build_page_sql = page_sql_builder()
     database = f"{settings_obj.METADATA_DB_HOST}:{settings_obj.METADATA_DB_PORT}/{settings_obj.METADATA_DB_NAME}"

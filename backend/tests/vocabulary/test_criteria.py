@@ -224,7 +224,7 @@ def test_excluding_healthy_people_is_no_condition() -> None:
 
 
 def test_an_excluded_diagnosis_compiles() -> None:
-    from services.translate import participant_query_compiler as pqc
+    from search_pipeline.compile import participant_query_compiler as pqc
 
     from preprocess.augment import _build_filters
 

@@ -20,7 +20,7 @@ from config.settings import settings_obj  # noqa: E402
 from services.fulltext import text_search, tsquery, vectors, word_frequencies  # noqa: E402
 from services import sql_tree  # noqa: E402
 from services.uncertain import text as tier_text  # noqa: E402
-from services.translate import sql_rewriter  # noqa: E402
+from search_pipeline.compile import sql_rewriter  # noqa: E402
 from preprocess import FilterKind  # noqa: E402
 from tests.filter_helpers import line, lines  # noqa: E402
 from tests.filter_helpers import sql_of  # noqa: E402
@@ -123,7 +123,7 @@ def test_a_part_left_out_is_named_in_the_explanation(monkeypatch) -> None:
     """"epilepsy ONLY postictal" listed every epilepsy dataset and said nothing
     about "postictal", which no dataset mentions (live, 2026-11-23)."""
     import retriever
-    from services.translate import text_to_sql
+    from search_pipeline.compile import text_to_sql
 
     monkeypatch.setattr(pp.augment, "_matches_too_few", lambda text: text == "postictal")
     plan = pp.CheckedPlan(natural_language_summary="Epilepsy datasets about the postictal state.",

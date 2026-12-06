@@ -76,7 +76,7 @@ def test_version_covers_every_backend_module_the_translation_imports():
     """A module the translation reaches but the version ignores would let a
     deploy keep serving translations made by the old code."""
     listed = set(store.version_paths())
-    todo = [_BACKEND / "services" / "translate" / "text_to_sql.py"] + [
+    todo = [_BACKEND / "search_pipeline" / "compile" / "text_to_sql.py"] + [
         p for p in store.version_paths() if p.suffix == ".py"]
     reached: set = set()
     while todo:
@@ -91,7 +91,7 @@ def test_version_covers_every_backend_module_the_translation_imports():
 
 def test_version_reads_the_files_the_old_list_missed():
     names = {f"{p.parent.name}/{p.name}" for p in store.version_paths()}
-    assert {"translate/participant_query_compiler.py", "vocabulary/criteria.py",
+    assert {"compile/participant_query_compiler.py", "vocabulary/criteria.py",
             "vocabulary/cohort_count.py", "lists/senses.yaml", "lists/stem_collisions.yaml"} <= names
     assert not any("__pycache__" in str(p) for p in store.version_paths())
 
@@ -129,7 +129,7 @@ def test_a_new_vocabulary_file_changes_the_version(monkeypatch, tmp_path):
 ])
 def test_only_a_translation_that_ran_as_written_is_stored(total, fallback, self_corrected,
                                                           relaxed, expected):
-    from services.translate.sql_rewriter import FALLBACK_SQL
+    from search_pipeline.compile.sql_rewriter import FALLBACK_SQL
 
     cached = OpenSearch(base_sql=FALLBACK_SQL if fallback else "SELECT 1",
                          params={}, scored_filters=[], apply_relevance=False)

@@ -44,7 +44,7 @@ from services.schema import tables as _tables
 from services.schema.tables import About
 from services.schema import sidecar_fields
 from services.schema.value_types import FIELD_STRENGTH
-from services.translate.sql_rewriter import FALLBACK_SQL
+from search_pipeline.compile.sql_rewriter import FALLBACK_SQL
 
 
 log = logging.getLogger(__name__)

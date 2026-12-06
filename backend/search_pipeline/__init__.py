@@ -1,6 +1,8 @@
 """The stages of one search, one subpackage each (STAGES.md).
 
-present/, rerank/ and rank/ are here; the others still live in llm/preprocess
-(understand, resolve), services/translate (compile), services/search and
-services/stores (retrieve).
+compile/, retrieve/, rank/, rerank/ and present/ are here; understand and
+resolve still live in llm/preprocess. services/stores (the records a search
+keeps), services/query_guard.py (the check every SQL passes) and
+services/uncertain (how sure a match is) stay in services/: more than one
+stage uses them.
 """

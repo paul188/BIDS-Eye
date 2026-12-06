@@ -237,7 +237,7 @@ class TermAlternatives(BaseModel):
 
 class SortKey(str, Enum):
     """What the user can order datasets by. Each key is a column the search
-    has for every dataset (services/translate/participant_query_compiler.py
+    has for every dataset (search_pipeline/compile/participant_query_compiler.py
     ORDER_COLUMNS)."""
     SUBJECTS  = "subjects"    # number of subjects: "largest", "most participants"
     SIZE      = "size"        # download size: "biggest in GB"

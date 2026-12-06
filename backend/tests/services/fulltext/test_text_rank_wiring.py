@@ -18,7 +18,7 @@ import retriever
 from services.database_stats.database_stats import database_stats
 from tests.helpers import full_coverage
 from services.fulltext import word_frequencies
-from services.translate import text_to_sql
+from search_pipeline.compile import text_to_sql
 from search_pipeline.rank.page_sql import build_page_sql
 from contracts.rank_query import RankQuery
 

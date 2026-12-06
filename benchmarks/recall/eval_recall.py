@@ -135,10 +135,16 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str,
     from db.db import async_session_maker, engine
     from services_layout import open_search_parts
     open_search_type, open_search_store = open_search_parts()
-    from services.translate.sql_rewriter import FALLBACK_SQL
+    try:
+        from search_pipeline.compile.sql_rewriter import FALLBACK_SQL
+    except ImportError:  # before search_pipeline/compile/
+        from services.translate.sql_rewriter import FALLBACK_SQL
     from rank_compat import page_sql_builder, rerank_kwargs, reranked
     build_page_sql = page_sql_builder()
-    from services.translate.text_to_sql import text_to_sql
+    try:
+        from search_pipeline.compile.text_to_sql import text_to_sql
+    except ImportError:  # before search_pipeline/compile/
+        from services.translate.text_to_sql import text_to_sql
     try:
         from services.database_stats.database_stats import database_stats
         start_catalogue = database_stats.start
@@ -165,9 +171,12 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str,
         institution_index = None
     try:
         try:
-            from services.search import search_runner as runner
-        except ImportError:  # before services/search/ was a folder
-            from services import search_runner as runner
+            from search_pipeline.retrieve import search_runner as runner
+        except ImportError:  # before search_pipeline/retrieve/
+            try:
+                from services.search import search_runner as runner
+            except ImportError:  # before services/search/ was a folder
+                from services import search_runner as runner  # type: ignore[no-redef]
         count_with_base_correction = runner.count_with_base_correction
         rerank_once = runner.rerank_once
     except ImportError:

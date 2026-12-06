@@ -46,9 +46,11 @@ import logging
 import re
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
+import yaml
 from rapidfuzz.distance import OSA
 
 from text_fold import fold
+from vocabulary_lists import LISTS_DIR
 
 log = logging.getLogger(__name__)
 
@@ -71,130 +73,23 @@ SCORE_PHRASE_FUZZY = 0.9
 ALIAS_FACTOR = 0.95
 SCORE_TOKENS = 0.8
 
-_UMLAUT_SPELLINGS = (("ae", "a"), ("oe", "o"), ("ue", "u"))
+# The words and names of lists/institutions.yaml.
+with (LISTS_DIR / "institutions.yaml").open(encoding="utf-8") as _handle:
+    _LISTED = yaml.safe_load(_handle)
 
-# Dropped on both sides, so 'Max Planck Institute in Leipzig' can match
-# 'Max Planck Institute, Leipzig' and 'University of Texas at Austin' still
-# matches 'Univ of Texas Austin'.
-_PLACE_CONNECTORS = frozenset({"in", "at"})
-
+_UMLAUT_SPELLINGS = tuple((str(spelled), str(plain)) for spelled, plain in _LISTED["spelling_folds"].items())
+# Dropped on both sides ("Max Planck Institute in Leipzig").
+_PLACE_CONNECTORS = frozenset(str(w) for w in _LISTED["place_connectors"])
 # Words that say what kind of place it is, not which one.
-_GENERIC_TOKENS = frozenset("""
-    a an and at de del della der des di du el en et for fur in la le of on the und von zu
-    univ uni university universitat universite universidad universita universidade
-    universitetet universiteit universitatsklinikum universitatsspital
-    institute institut instituto istituto institution institutes
-    hospital hospitals hosp clinic clinics clinical klinik klinikum clinica
-    center centre centrum centro ctr college school faculty campus department dept
-    medical medicine med research lab labs laboratory laboratories unit facility group
-    imaging brain neuroimaging neuroscience neurosciences science sciences health
-    national state city foundation fundacion technology technical
-    mri fmri meg eeg pet scanner
-""".split())
-
-# Each line is one institution under several names. A user term equal to one
-# entry is searched under all of them. Entries are normalised like the data.
-# Keep entries unambiguous: 'penn' (Penn State?), 'uva' (Virginia or
-# Amsterdam?) and 'ntu' (Nanyang or Taiwan?) are left out on purpose.
-_ALIAS_GROUPS: Sequence[Sequence[str]] = (
-    ("mit", "massachusetts institute of technology", "mcgovern institute"),
-    ("nih", "national institutes of health"),
-    ("nimh", "national institute of mental health"),
-    ("ninds", "national institute of neurological disorders and stroke"),
-    ("niaaa", "national institute on alcohol abuse and alcoholism"),
-    ("nyu", "new york university"),
-    ("ucl", "university college london", "wellcome centre for human neuroimaging",
-     "wellcome trust centre for neuroimaging", "wtcn"),
-    ("ucla", "university of california los angeles"),
-    ("ucsd", "uc san diego", "university of california san diego"),
-    ("ucsb", "uc santa barbara", "university of california santa barbara"),
-    ("uc berkeley", "university of california berkeley"),
-    ("ucsf", "uc san francisco", "university of california san francisco"),
-    ("uci", "uc irvine", "university of california irvine"),
-    ("usc", "university of southern california"),
-    ("caltech", "california institute of technology"),
-    ("mgh", "massachusetts general hospital", "mass general hospital", "martinos center"),
-    ("washu", "wustl", "wash u", "washington university in st louis", "washington university"),
-    ("upenn", "university of pennsylvania", "hospital univ of pennsylvania", "hup"),
-    ("unc", "unc chapel hill", "university of north carolina", "univ of north carolina"),
-    ("ut austin", "university of texas at austin", "univ of texas at austin"),
-    ("utsw", "ut southwestern"),
-    ("kcl", "kings college london"),
-    ("mpi", "max planck institute", "max planck institut"),
-    ("mpi cbs", "mpi leipzig", "max planck institute leipzig", "max planck leipzig",
-     "max planck institute for human cognitive and brain sciences",
-     "max planck institut fuer kognitions und neurowissenschaften"),
-    ("mrc cbu", "mrc cognition and brain sciences unit", "mrc cognition brain sciences unit"),
-    ("ohsu", "o h s u", "oregon health and science university"),
-    ("ku leuven", "kuleuven", "kul", "leuven"),
-    ("ghent", "gent", "ghent university", "ugent", "uz gent"),
-    ("tum", "technical university of munich", "technische universitat munchen",
-     "klinikum rechts der isar"),
-    ("epfl", "ecole polytechnique federale de lausanne"),
-    ("eth", "eth zurich"),
-    ("uzh", "university of zurich", "universitat zurich"),
-    ("bnu", "beijing normal university"),
-    ("pku", "peking university"),
-    ("skku", "sungkyunkwan university"),
-    ("cmu", "carnegie mellon university"),
-    ("donders", "donders institute", "radboud university", "radboudumc"),
-    ("chuv", "lausanne university hospital", "centre hospitalier universitaire vaudois"),
-    ("cubric", "cardiff university"),
-    ("uiowa", "university of iowa", "uihc", "ui hospitals and clinics", "iowa mrrf"),
-    ("uw madison", "university of wisconsin madison", "waisman"),
-    ("umich", "university of michigan", "u of m"),
-    ("cimcyc", "university of granada"),
-    ("cmrr", "center for magnetic resonance research", "university of minnesota"),
-    ("mcgill", "mc gill", "mcgill university", "mcconnell brain imaging centre",
-     "mc connell brain imaging centre", "montreal neurological institute"),
-    ("ubc", "university of british columbia"),
-    ("ucdenver", "cu denver", "university of colorado denver"),
-    ("cuny", "city college of new york", "city university of new york"),
-    ("jhu", "johns hopkins", "johns hopkins university"),
-    ("polyu", "hong kong polytechnic university"),
-    ("uq", "university of queensland", "queensland brain institute"),
-    ("oxford", "oxford university", "university of oxford", "john radcliffe hospital",
-     "warneford hospital"),
-    ("neurospin", "cea neurospin"),
-    ("mount sinai", "mt sinai", "icahn school of medicine at mount sinai"),
-    ("musc", "medical university of south carolina"),
-    ("unm", "university of new mexico"),
-    ("byu", "brigham young university"),
-    ("usf", "university of south florida"),
-    ("osu", "ohio state university", "ohio state univ"),
-    ("psu", "penn state", "pennsylvania state university"),
-    ("fiu", "florida international university"),
-    ("umd", "university of maryland"),
-    ("uoft", "university of toronto"),
-    ("tau", "tel aviv university"),
-    ("huji", "hebrew university"),
-    ("weizmann", "weizmann institute", "weizmann institute of science"),
-    ("snu", "seoul national university", "snubic"),
-    ("bcbl", "basque center on cognition brain and language"),
-    ("umc utrecht", "university medical center utrecht"),
-    ("umcg", "university medical center groningen"),
-    ("fu berlin", "freie universitat berlin"),
-    ("tu berlin", "technische universitat berlin"),
-)
-
-# One-way aliases: a parent institution that scans under the names of its
-# hospitals and centres. Scanner headers almost never say "Harvard"; they say
-# 'MGH 7T', 'Martinos Center Bay 4 Prisma' or 'McLean Hospital BIC'. A user
-# term equal to a key is searched under all its members, but a member does
-# not pull in the others: "MGH" must not match McLean Hospital.
+_GENERIC_TOKENS = frozenset(str(w) for w in _LISTED["generic_words"])
+# Each group is one institution under several names.
+_ALIAS_GROUPS: Sequence[Sequence[str]] = tuple(tuple(str(n) for n in group)
+                                               for group in _LISTED["same_institution"])
+# One-way: a parent name → the names of its hospitals and centres.
 _UMBRELLAS: Dict[str, Sequence[str]] = {
-    "harvard": (
-        "harvard medical school", "harvard university",
-        "massachusetts general hospital", "mass general hospital", "mgh",
-        "martinos center", "mclean hospital",
-        "mass general brigham", "mgb", "brigham and womens hospital", "bwh",
-        "boston childrens hospital", "beth israel deaconess medical center", "bidmc",
-        "dana farber cancer institute", "spaulding rehabilitation hospital",
-        "massachusetts eye and ear", "joslin diabetes center",
-    ),
+    str(parent): tuple(str(m) for m in umbrella["members"])
+    for umbrella in _LISTED["umbrellas"] for parent in umbrella["parents"]
 }
-for _alias in ("harvard university", "harvard medical school", "hms"):
-    _UMBRELLAS[_alias] = _UMBRELLAS["harvard"]
 
 
 # ── Normalisation ─────────────────────────────────────────────────────────────

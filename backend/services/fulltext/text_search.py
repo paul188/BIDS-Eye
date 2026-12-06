@@ -15,7 +15,7 @@ word_frequencies.py.
 
 Queries are inlined as literals, not bound as parameters. They consist of
 [a-z0-9] words and tsquery operators only, and a literal survives the sqlglot
-round trips in services/translate/sql_rewriter.py unchanged, which a `:name` parameter
+round trips in search_pipeline/compile/sql_rewriter.py unchanged, which a `:name` parameter
 does not in every sqlglot version.
 
 Paper text (TEXT_SEARCH_PAPERS=true). search_tsv_papers is search_tsv plus,

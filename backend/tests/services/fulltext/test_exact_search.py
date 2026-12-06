@@ -25,7 +25,7 @@ from tests.helpers import full_coverage
 from services.fulltext import ranking, text_search as ts, tsquery, vectors, word_frequencies
 from services.uncertain import text as tier_text, tier as ut
 from services.fulltext import word_form_counts
-from services.translate.sql_rewriter import SqlRewriteService
+from search_pipeline.compile.sql_rewriter import SqlRewriteService
 from search_pipeline.rank.page_sql import build_page_sql
 from contracts.rank_query import RankQuery
 from stem_collisions import StemCounts
