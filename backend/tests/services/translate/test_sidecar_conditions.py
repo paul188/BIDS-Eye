@@ -10,12 +10,13 @@ from __future__ import annotations
 import pytest
 from sqlglot import parse_one
 
-from preprocess import MetadataFilter, PlanAnswer, RAGField, ResolvedTerms, ScanRequirement
+from preprocess import MetadataFilter, PlanAnswer, ResolvedTerms, ScanRequirement
 from services import asked
 from services.schema import sidecar_fields
 from services.schema.value_types import FIELD_STRENGTH, SidecarKey
 from services.translate import participant_query_compiler as pqc
 from services.translate.sql_rewriter import sql_rewrite_service
+from services.schema.fields import CatalogueField
 
 FMRI_LINE = ("EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id "
              "AND (o2.datatype = 'functional_mri' OR o2.suffix = 'fmri_bold'))")
@@ -28,7 +29,7 @@ def _augmented(*lines: str) -> str:
 
 
 def _scan(term: str, **codes) -> list:
-    return [ResolvedTerms(field=RAGField(field), term_to_codes={term: found}) for field, found in codes.items()]
+    return [ResolvedTerms(field=CatalogueField(field), term_to_codes={term: found}) for field, found in codes.items()]
 
 
 def _plan(*filters: MetadataFilter, scans=()) -> PlanAnswer:

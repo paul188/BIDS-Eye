@@ -10,12 +10,13 @@ from __future__ import annotations
 
 import pytest
 
-from preprocess import ParticipantGroup, PlanAnswer, RAGField, ResolvedTerms, _build_augmented_question
+from preprocess import ParticipantGroup, PlanAnswer, ResolvedTerms, _build_augmented_question
 from services.translate import participant_query_compiler as pqc
+from services.schema.fields import CatalogueField
 
 PATIENT_CODES = ["parkinsons_disease", "alzheimers_disease", "schizophrenia"]
-PATIENTS = ResolvedTerms(field=RAGField.DIAGNOSIS, term_to_codes={"patients": PATIENT_CODES})
-PD = ResolvedTerms(field=RAGField.DIAGNOSIS, term_to_codes={"Parkinson's disease": ["parkinsons_disease"]})
+PATIENTS = ResolvedTerms(field=CatalogueField.DIAGNOSIS, term_to_codes={"patients": PATIENT_CODES})
+PD = ResolvedTerms(field=CatalogueField.DIAGNOSIS, term_to_codes={"Parkinson's disease": ["parkinsons_disease"]})
 
 
 def _group(minimum=None, diagnosis=(), low=None, high=None, low_out=False, high_out=False, sex=(),

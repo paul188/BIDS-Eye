@@ -5,8 +5,9 @@ import pytest
 
 import preprocess
 from preprocess.fields.diagnoses import line_groups
-from preprocess import Ordering, ParticipantCriterion, ParticipantGroup, CheckedPlan, RAGField, ResolvedTerms, ScanRequirement
+from preprocess import Ordering, ParticipantCriterion, ParticipantGroup, CheckedPlan, ResolvedTerms, ScanRequirement
 from services.translate import participant_query_compiler as pqc
+from services.schema.fields import CatalogueField
 
 SCZ = ["schizophrenia", "schizophrenia_with_avh"]
 HC = ["healthy_control", "healthy_volunteer"]
@@ -25,7 +26,7 @@ def _plan(*groups, operator="AND", **fields) -> CheckedPlan:
 
 
 def _resolved(**term_to_codes) -> list:
-    return [ResolvedTerms(field=RAGField.DIAGNOSIS,
+    return [ResolvedTerms(field=CatalogueField.DIAGNOSIS,
                           term_to_codes={k.replace("_", " "): v for k, v in term_to_codes.items()})]
 
 
@@ -273,7 +274,7 @@ def test_one_line_when_the_groups_are_alternatives_or_one_group() -> None:
 
 def test_augmented_question_has_a_line_per_required_group() -> None:
     plan = _plan(["schizophrenia"], ["healthy controls"])
-    resolved = [ResolvedTerms(field=RAGField.DIAGNOSIS, term_to_codes=TERMS)]
+    resolved = [ResolvedTerms(field=CatalogueField.DIAGNOSIS, term_to_codes=TERMS)]
     text = preprocess._build_augmented_question(plan, resolved)
     assert text.count("  diagnosis (participant group") == 2
     assert "IN ('schizophrenia', 'schizophrenia_with_avh'))" in text

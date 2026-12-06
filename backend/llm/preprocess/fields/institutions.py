@@ -28,9 +28,10 @@ import place_index
 from institution_index import text_alternatives
 from sql_text import sql_string
 from text_terms import MODE_SHORT, format_text_match
+from services.schema.fields import CatalogueField
 
 from .. import catalogue
-from ..plan import PlanAnswer, RAGField
+from ..plan import PlanAnswer
 from .base import SearchField
 
 
@@ -40,7 +41,7 @@ def _array(names: List[str]) -> str:
 
 class Institutions(SearchField):
     label = "institution"
-    rag_field = RAGField.INSTITUTION
+    rag_field = CatalogueField.INSTITUTION
 
     def asked(self, plan: PlanAnswer) -> List[str]:
         return list(plan.institution_terms)
@@ -51,7 +52,7 @@ class Institutions(SearchField):
     @staticmethod
     def _stored_names(stored: List[str], available_columns: Collection[str]) -> List[str]:
         """The resolved names, if the database has the column."""
-        if RAGField.INSTITUTION.stored.column not in available_columns:
+        if CatalogueField.INSTITUTION.stored.column not in available_columns:
             return []
         return list(dict.fromkeys(stored))
 
@@ -59,7 +60,7 @@ class Institutions(SearchField):
                            available_columns: Collection[str]) -> Optional[str]:
         names = self._stored_names(stored, available_columns)
         if names:
-            return f"NOT COALESCE({RAGField.INSTITUTION.stored.ref} && {_array(names)}, false)"
+            return f"NOT COALESCE({CatalogueField.INSTITUTION.stored.ref} && {_array(names)}, false)"
         text_part = format_text_match(text_alternatives(term) or [term], MODE_SHORT)
         return f"NOT {text_part}" if text_part else None
 
@@ -74,7 +75,7 @@ class Institutions(SearchField):
             return format_text_match(alternatives or [term])
         parts = []
         if names:
-            parts.append(f"{RAGField.INSTITUTION.stored.ref} && {_array(names)}")
+            parts.append(f"{CatalogueField.INSTITUTION.stored.ref} && {_array(names)}")
         if ror_names:
             parts.append(catalogue.sources().sites.at_place_text(
                 "d", f"sp.institution = ANY({_array(ror_names)})"))

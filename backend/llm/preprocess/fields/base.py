@@ -11,9 +11,10 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from typing import ClassVar, Collection, Dict, Iterable, List, Optional
+from services.schema.fields import CatalogueField
 
 from .. import catalogue
-from ..plan import PlanAnswer, RAGField, ResolvedTerms
+from ..plan import PlanAnswer, ResolvedTerms
 
 
 def present(terms: Iterable[str]) -> List[str]:
@@ -26,8 +27,8 @@ def term_key(term: str) -> str:
     return " ".join((term or "").lower().split())
 
 
-def exists(fields: Collection[RAGField], where: str) -> str:
-    """EXISTS over the rows that store *fields* (RAGField.stored), for dataset d.
+def exists(fields: Collection[CatalogueField], where: str) -> str:
+    """EXISTS over the rows that store *fields* (CatalogueField.stored), for dataset d.
 
     All the fields must live in the same table: one EXISTS is one row.
     Columns of the dataset row itself (authors, funding) need no EXISTS.
@@ -53,7 +54,7 @@ class SearchField(ABC):
     label: ClassVar[str]
     # The retriever resolves the terms to stored values; None: the field
     # resolves them itself in condition().
-    rag_field: ClassVar[Optional[RAGField]] = None
+    rag_field: ClassVar[Optional[CatalogueField]] = None
 
     @abstractmethod
     def asked(self, plan: PlanAnswer) -> List[str]:

@@ -7,11 +7,12 @@ from __future__ import annotations
 
 import pytest
 
-from preprocess import Ordering, ParticipantGroup, PlanAnswer, RAGField, ResolvedTerms, SortKey
+from preprocess import Ordering, ParticipantGroup, PlanAnswer, ResolvedTerms, SortKey
 from services.translate import participant_query_compiler as pqc
 from services.translate import sql_rewriter
+from services.schema.fields import CatalogueField
 
-RESOLVED = [ResolvedTerms(field=RAGField.DIAGNOSIS, term_to_codes={"schizophrenia": ["schizophrenia"]})]
+RESOLVED = [ResolvedTerms(field=CatalogueField.DIAGNOSIS, term_to_codes={"schizophrenia": ["schizophrenia"]})]
 
 
 def _plan(*diagnoses: str, **ordering) -> PlanAnswer:

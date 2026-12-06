@@ -13,13 +13,14 @@ for _p in ("backend/llm", "backend/vocabulary"):
         sys.path.insert(0, str(_ROOT / _p))
 
 from preprocess import (  # noqa: E402
-    PlanAnswer, RAGField, ResolvedTerms, ScanRequirement, _SYSTEM_PROMPT,
+    PlanAnswer, ResolvedTerms, ScanRequirement, _SYSTEM_PROMPT,
     _build_augmented_question, _plan_output_schema,
 )
+from services.schema.fields import CatalogueField  # noqa: E402
 
-EEG = ResolvedTerms(field=RAGField.DATATYPE, term_to_codes={"EEG": ["electroencephalography"]})
-MEG = ResolvedTerms(field=RAGField.DATATYPE, term_to_codes={"MEG": ["magnetoencephalography"]})
-TASKS = ResolvedTerms(field=RAGField.TASK, term_to_codes={
+EEG = ResolvedTerms(field=CatalogueField.DATATYPE, term_to_codes={"EEG": ["electroencephalography"]})
+MEG = ResolvedTerms(field=CatalogueField.DATATYPE, term_to_codes={"MEG": ["magnetoencephalography"]})
+TASKS = ResolvedTerms(field=CatalogueField.TASK, term_to_codes={
     "grasping": ["grasping_task"], "reaching": ["reaching_task", "reach_to_target"]})
 
 
@@ -58,7 +59,7 @@ def test_without_the_flag_every_term_keeps_its_own_required_line():
 
 def test_two_modalities_as_alternatives():
     plan = _plan(ScanRequirement(scan_terms=["EEG", "MEG"], any_of=True))
-    both = ResolvedTerms(field=RAGField.DATATYPE, term_to_codes={
+    both = ResolvedTerms(field=CatalogueField.DATATYPE, term_to_codes={
         "EEG": ["electroencephalography"], "MEG": ["magnetoencephalography"]})
     lines = _scan_lines(_build_augmented_question(plan, [both]))
     assert len(lines) == 1
@@ -69,7 +70,7 @@ def test_two_modalities_as_alternatives():
 def test_an_alternative_the_vocabulary_does_not_know_joins_the_or_as_text():
     plan = _plan(ScanRequirement(scan_terms=["EEG"]),
                  ScanRequirement(scan_terms=["grasping", "juggling"], any_of=True))
-    grasping = ResolvedTerms(field=RAGField.TASK, term_to_codes={"grasping": ["grasping_task"]})
+    grasping = ResolvedTerms(field=CatalogueField.TASK, term_to_codes={"grasping": ["grasping_task"]})
     augmented = _build_augmented_question(plan, [EEG, grasping], unresolved_terms={"scan": ["juggling"]})
     lines = _scan_lines(augmented)
 
@@ -88,7 +89,7 @@ def test_a_miss_outside_the_list_stays_required():
 
 def test_one_resolved_alternative_is_a_plain_line():
     plan = _plan(ScanRequirement(scan_terms=["grasping", "juggling"], any_of=True))
-    only = ResolvedTerms(field=RAGField.TASK, term_to_codes={"grasping": ["grasping_task"]})
+    only = ResolvedTerms(field=CatalogueField.TASK, term_to_codes={"grasping": ["grasping_task"]})
     lines = _scan_lines(_build_augmented_question(plan, [only]))
     assert len(lines) == 1 and lines[0].startswith('scan "grasping": ')
 
@@ -151,7 +152,7 @@ def test_the_compiler_takes_the_or_line_as_one_condition():
     plan = _plan(ScanRequirement(scan_terms=["EEG"]),
                  ScanRequirement(scan_terms=["grasping", "reaching"], any_of=True))
     plan.groups = [ParticipantGroup(group_name="patients", diagnosis_terms=["schizophrenia"])]
-    diagnosis = ResolvedTerms(field=RAGField.DIAGNOSIS, term_to_codes={"schizophrenia": ["schizophrenia"]})
+    diagnosis = ResolvedTerms(field=CatalogueField.DIAGNOSIS, term_to_codes={"schizophrenia": ["schizophrenia"]})
     resolved = [EEG, TASKS, diagnosis]
     compiled = compile_plan(plan, resolved, _build_augmented_question(plan, resolved))
 
@@ -176,7 +177,7 @@ def test_with_full_text_search_a_short_term_is_matched_as_a_word():
     # query, not a substring search.
     from services.translate.sql_rewriter import rewrite_generated_sql
     plan = _plan(ScanRequirement(scan_terms=["grasping", "ERP"], any_of=True))
-    grasping = ResolvedTerms(field=RAGField.TASK, term_to_codes={"grasping": ["grasping_task"]})
+    grasping = ResolvedTerms(field=CatalogueField.TASK, term_to_codes={"grasping": ["grasping_task"]})
     augmented = _build_augmented_question(plan, [grasping], unresolved_terms={"scan": ["ERP"]})
     condition = _scan_lines(augmented)[0].split(": ", 1)[1]
     sql = ("SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id "
@@ -212,7 +213,7 @@ def test_a_modality_listed_with_its_tasks_is_required_not_an_alternative():
 
 def test_a_modality_and_one_task_stay_alternatives():
     plan = _plan(ScanRequirement(scan_terms=["EEG", "grasping"], any_of=True))
-    grasping = ResolvedTerms(field=RAGField.TASK, term_to_codes={"grasping": ["grasping_task"]})
+    grasping = ResolvedTerms(field=CatalogueField.TASK, term_to_codes={"grasping": ["grasping_task"]})
     lines = _scan_lines(_build_augmented_question(plan, [EEG, grasping]))
     assert len(lines) == 1 and lines[0].startswith('scan any of "EEG", "grasping"')
 

@@ -19,6 +19,7 @@ from database import worker as worker_db  # noqa: E402
 from database.worker import WorkerDbError  # noqa: E402
 from services.translate.sql_rewriter import SqlRewriteService, build_count_sql, build_page_sql  # noqa: E402
 from services.fulltext.ranking import RankQuery  # noqa: E402
+from services.schema.fields import CatalogueField  # noqa: E402
 
 SERVICE = SqlRewriteService()
 BASE = (
@@ -395,7 +396,7 @@ def test_augmented_question_hands_the_model_text_match_placeholders(monkeypatch)
         description_search="bilingual",
     )
     resolved = [preprocess.ResolvedTerms(
-        field=preprocess.RAGField.DIAGNOSIS, term_to_codes={"epilepsy": ["epilepsy"]}
+        field=CatalogueField.DIAGNOSIS, term_to_codes={"epilepsy": ["epilepsy"]}
     )]
     question = preprocess._build_augmented_question(
         plan, resolved, unresolved_terms={"scan": ["eye tracking"]}
@@ -426,7 +427,7 @@ def test_resolved_task_filter_keeps_a_readme_text_fallback(monkeypatch) -> None:
         natural_language_summary="Assessments related to memory",
     )
     resolved = [preprocess.ResolvedTerms(
-        field=preprocess.RAGField.TASK,
+        field=CatalogueField.TASK,
         term_to_codes={"assessments related to memory": ["memory_task"]},
     )]
     question = preprocess._build_augmented_question(plan, resolved)

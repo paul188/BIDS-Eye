@@ -11,21 +11,22 @@ from __future__ import annotations
 import pytest
 
 import preprocess as pp
-from preprocess import CheckedPlan, RAGField, ResolvedTerms, ScanRequirement, Topic
+from preprocess import CheckedPlan, ResolvedTerms, ScanRequirement, Topic
 from preprocess.topics import _detach_topic_terms
 from services.translate import participant_query_compiler as pqc
+from services.schema.fields import CatalogueField
 
 CODES = {
-    RAGField.DATATYPE: {"EEG": ["electroencephalography"], "MEG": ["magnetoencephalography"],
+    CatalogueField.DATATYPE: {"EEG": ["electroencephalography"], "MEG": ["magnetoencephalography"],
                         "fMRI": ["functional_mri"], "MPRAGE": ["anatomical_mri"],
                         "MP2RAGE": ["anatomical_mri"], "DTI": ["diffusion_mri"],
                         "structural scan": ["anatomical_mri"], "T1w images": ["anatomical_mri"],
                         "T1 weighted images": ["anatomical_mri"]},
-    RAGField.SUFFIX: {"EEG": ["eeg"], "MEG": ["meg"], "fMRI": ["fmri_bold"],
+    CatalogueField.SUFFIX: {"EEG": ["eeg"], "MEG": ["meg"], "fMRI": ["fmri_bold"],
                       "MPRAGE": ["t1_weighted_mri"], "MP2RAGE": ["mp2rage"],
                       "task fMRI": ["fmri_bold", "bold_map"], "attention": ["att"],
                       "structural scan": ["t2_weighted_mri"], "T1w images": ["t1_weighted_mri"]},
-    RAGField.TASK: {"grasping": ["grasping_task"], "reaching": ["reaching_task"],
+    CatalogueField.TASK: {"grasping": ["grasping_task"], "reaching": ["reaching_task"],
                     "pointing": ["pointing_task"], "resting state": ["resting_state"], "attention": ["attention_task"]},
 }
 

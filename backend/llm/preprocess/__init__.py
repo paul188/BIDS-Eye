@@ -63,7 +63,6 @@ from .plan import (  # noqa: F401
     ParticipantCriterion,
     ParticipantGroup,
     PlanAnswer,
-    RAGField,
     RAGRequest,
     RagResults,
     ResolvedTerms,

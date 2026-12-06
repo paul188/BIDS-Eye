@@ -20,13 +20,14 @@ from sql_text import contains_pattern as _contains_pattern
 from criteria import species_condition as _species_condition
 from criteria import normalise_age_groups as _normalise_age_groups, age_condition as _age_condition, \
     age_group_label as _age_group_label
+from services.schema.fields import CatalogueField
 
 from . import catalogue as _catalogue
 from .fields import ALL_FIELDS, DIAGNOSES, OWN_LINE_RAG_FIELDS, SCANS, SEARCH_FIELDS
 from .fields.scans import SCAN_FIELD_NAMES as _SCAN_FIELD_NAMES
 from .fields.base import term_key as _term_key
 from .cohorts import counted_cohort, counts_person_criteria, sex_of
-from .plan import AugmentedQueryPlan, CheckedPlan, ParticipantAttribute, PlanAnswer, RAGField, RagResults, ResolvedTerms, ResolvedTopic, ScoredFilter
+from .plan import AugmentedQueryPlan, CheckedPlan, ParticipantAttribute, PlanAnswer, RagResults, ResolvedTerms, ResolvedTopic, ScoredFilter
 from .rag import _HEALTHY_WORDS, _build_scored_filters, _is_healthy_term, _participant_conditions
 
 log = logging.getLogger("preprocess")
@@ -56,13 +57,7 @@ def augment_with_rag(
     """
     rag = rag or RagResults()
     resolved: List[ResolvedTerms] = []
-    for field_str, term_map in rag.codes.items():
-        try:
-            field = RAGField(field_str)
-        except ValueError:
-            continue
-        if field == RAGField.SCAN:
-            continue  # SCAN is internal; resolved results use specific field names
+    for field, term_map in rag.codes.items():
         resolved.append(ResolvedTerms(field=field, term_to_codes=term_map))
 
     topics = list(topics or [])
@@ -76,10 +71,10 @@ def augment_with_rag(
     seen = {(f.field, f.code) for f in scored_filters}
     for topic in topics:
         for code in topic.codes:
-            if ("task", code) not in seen:
-                seen.add(("task", code))
+            if (CatalogueField.TASK, code) not in seen:
+                seen.add((CatalogueField.TASK, code))
                 scored_filters.append(
-                    ScoredFilter(field="task", code=code, score=topic.scores.get(code, 1.0)))
+                    ScoredFilter(field=CatalogueField.TASK, code=code, score=topic.scores.get(code, 1.0)))
 
     unmatched_text: List[str] = []
     aug = AugmentedQueryPlan(
@@ -317,7 +312,7 @@ def _build_augmented_question(
     plan: CheckedPlan,
     resolved: List[ResolvedTerms],
     unresolved_terms: Optional[Dict[str, List[str]]] = None,
-    db_miss_terms: Optional[Dict[str, List[str]]] = None,
+    db_miss_terms: Optional[Dict[CatalogueField, List[str]]] = None,
     available_columns: Collection[str] = (),
     topics: Sequence[ResolvedTopic] = (),
     unmatched_text: Optional[List[str]] = None,
@@ -386,9 +381,9 @@ def _build_augmented_question(
     excluded_diagnoses = DIAGNOSES.excluded_keys(plan)
 
     label_map = {
-        RAGField.DIAGNOSIS: "diagnosis codes",
-        RAGField.AUTHOR:    "author names (exact DB strings)",
-        RAGField.FUNDING:   "funding sources (exact DB strings)",
+        CatalogueField.DIAGNOSIS: "diagnosis codes",
+        CatalogueField.AUTHOR:    "author names (exact DB strings)",
+        CatalogueField.FUNDING:   "funding sources (exact DB strings)",
     }
 
     for r in resolved:
@@ -418,7 +413,7 @@ def _build_augmented_question(
         for _rag_field, _codes in _term_field_codes.items():
             _flat.setdefault(_rag_field.value, []).extend(_codes)
     for _r in resolved:
-        if _r.field == RAGField.DIAGNOSIS:
+        if _r.field == CatalogueField.DIAGNOSIS:
             _asked_codes = [c for t, cs in _r.term_to_codes.items()
                             if _term_key(t) not in excluded_diagnoses for c in cs]
             if _asked_codes:
@@ -456,12 +451,12 @@ def _build_augmented_question(
         context_lines.extend(search_field.lines(plan, resolved, missed, available_columns))
     # Excluded diagnoses the vocabulary does not know are excluded by their
     # words, not searched for by the VOCABULARY MISS block below.
-    _unknown_diagnoses = unresolved_terms.pop(RAGField.DIAGNOSIS.value, [])
+    _unknown_diagnoses = unresolved_terms.pop(CatalogueField.DIAGNOSIS.value, [])
     context_lines.extend(DIAGNOSES.excluded_lines(plan, resolved, _unknown_diagnoses, available_columns))
     context_lines.extend(_excluded_group_lines(plan))
     _unknown_diagnoses = DIAGNOSES.unresolved_left(plan, _unknown_diagnoses)
     if _unknown_diagnoses:
-        unresolved_terms[RAGField.DIAGNOSIS.value] = _unknown_diagnoses
+        unresolved_terms[CatalogueField.DIAGNOSIS.value] = _unknown_diagnoses
 
     # Inject free-text hints for qualitative/adjectival terms that the
     # preprocessing LLM routed to description_search / name_search because they
@@ -570,7 +565,7 @@ def _build_augmented_question(
     # tier instead of counting all its subjects.
     diagnosis_codes = {
         _term_key(term): codes
-        for r in resolved if r.field == RAGField.DIAGNOSIS
+        for r in resolved if r.field == CatalogueField.DIAGNOSIS
         for term, codes in r.term_to_codes.items()
     }
     counted_groups = set()

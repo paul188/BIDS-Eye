@@ -25,8 +25,9 @@ from typing import Collection, Dict, List, Optional, Set, Tuple
 from criteria import without_diagnosis
 from text_terms import (MODE_ALL, MODE_SHORT, diagnosis_alternatives, diagnosis_qualifier,
                         format_text_match)
+from services.schema.fields import CatalogueField
 
-from ..plan import PlanAnswer, RAGField, ResolvedTerms
+from ..plan import PlanAnswer, ResolvedTerms
 from ..rag import _is_healthy_term
 from .base import SearchField, exists, quoted, term_key
 
@@ -69,7 +70,7 @@ def codes_condition(term_to_codes: Dict[str, List[str]], qualifier: List[str]) -
     if not codes:
         return None
     vals = ", ".join(f"'{c}'" for c in codes)
-    condition = exists([RAGField.DIAGNOSIS], f"{RAGField.DIAGNOSIS.stored.ref} IN ({vals})")
+    condition = exists([CatalogueField.DIAGNOSIS], f"{CatalogueField.DIAGNOSIS.stored.ref} IN ({vals})")
     # Structured diagnosis rows are sparse: back them up with the user's words
     # and the vocabulary synonyms in name, description and study fields.
     text_fallback = format_text_match(diagnosis_alternatives(term_to_codes), MODE_SHORT)
@@ -81,7 +82,7 @@ def codes_condition(term_to_codes: Dict[str, List[str]], qualifier: List[str]) -
 
 class Diagnoses(SearchField):
     label = "diagnosis"
-    rag_field = RAGField.DIAGNOSIS
+    rag_field = CatalogueField.DIAGNOSIS
 
     def asked(self, plan: PlanAnswer) -> List[str]:
         """None: an asked diagnosis has a line only through its codes."""

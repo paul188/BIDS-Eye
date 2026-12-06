@@ -3,7 +3,8 @@ from __future__ import annotations
 
 from typing import FrozenSet, Tuple
 
-from ..plan import RAGField
+from services.schema.fields import CatalogueField
+
 from .base import SearchField
 from .diagnoses import Diagnoses
 from .institutions import Institutions
@@ -23,7 +24,7 @@ ALL_FIELDS: Tuple[SearchField, ...] = (DIAGNOSES,) + SEARCH_FIELDS
 # Resolved by the retriever but written only by their field: the generic
 # code lines and the VOCABULARY MISS block leave them out. Not diagnosis:
 # the block searches its unresolved asked terms (Diagnoses.unresolved_left).
-OWN_LINE_RAG_FIELDS: FrozenSet[RAGField] = frozenset(
+OWN_LINE_RAG_FIELDS: FrozenSet[CatalogueField] = frozenset(
     f.rag_field for f in SEARCH_FIELDS if f.rag_field is not None)
 
 __all__ = ["ALL_FIELDS", "DIAGNOSES", "SCANS", "SEARCH_FIELDS", "OWN_LINE_RAG_FIELDS", "ScanLines", "SearchField"]

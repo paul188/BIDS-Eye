@@ -14,8 +14,9 @@ import pytest
 sqlglot = pytest.importorskip("sqlglot")
 
 import preprocess as pp  # noqa: E402
-from preprocess import RAGField, ResolvedTerms, ScanRequirement, TermAlternatives  # noqa: E402
+from preprocess import ResolvedTerms, ScanRequirement, TermAlternatives  # noqa: E402
 from services.fulltext import text_search, word_frequencies  # noqa: E402
+from services.schema.fields import CatalogueField  # noqa: E402
 
 
 def _plan(terms, alternatives) -> pp.CheckedPlan:
@@ -89,7 +90,7 @@ def test_what_the_model_proposes_for_an_unexplained_shorthand_is_dropped() -> No
 
 def test_a_resolved_task_term_searches_its_alternatives_too() -> None:
     plan = _plan(["ERP"], {"ERP": ["oddball", "P300"]})
-    tasks = ResolvedTerms(field=RAGField.TASK, term_to_codes={"ERP": ["erp_task"]})
+    tasks = ResolvedTerms(field=CatalogueField.TASK, term_to_codes={"ERP": ["erp_task"]})
     augmented = pp._build_augmented_question(plan, [tasks])
     line = next(line for line in augmented.splitlines() if line.startswith('  scan "ERP"'))
     assert "EXISTS" in line and "task = 'erp_task'" in line

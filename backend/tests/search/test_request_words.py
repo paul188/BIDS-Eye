@@ -1,6 +1,7 @@
 """Fixes from the 70-request gold set (benchmarks/demand/results/2026-11-15_failure_causes_5f91230.md)."""
 import preprocess
 from services.uncertain import text as tier_text
+from services.schema.fields import CatalogueField
 
 
 def test_request_words_are_not_searched_as_text():
@@ -109,7 +110,7 @@ def test_healthy_terms_are_not_looked_up_as_a_diagnosis():
     plan = preprocess.PlanAnswer.model_validate({
         "natural_language_summary": "x", "groups": [{"group_name": "a", "diagnosis_terms": ["healthy controls", "epilepsy"]}],
     })
-    diagnosis = [r for r in preprocess.build_rag_requests(plan) if r.field == preprocess.RAGField.DIAGNOSIS]
+    diagnosis = [r for r in preprocess.build_rag_requests(plan) if r.field == CatalogueField.DIAGNOSIS]
     assert [r.terms for r in diagnosis] == [["epilepsy"]]
 
 
@@ -193,7 +194,7 @@ def test_an_excluded_group_beyond_a_diagnosis_is_described_not_resolved():
             {"attribute": "diagnosis", "terms": ["epilepsy"]}, {"attribute": "age", "min": 60}]}],
     })
     assert plan.excluded_diagnosis_terms == [] and plan.cohorts == []
-    assert not [r for r in preprocess.build_rag_requests(plan) if r.field == preprocess.RAGField.DIAGNOSIS]
+    assert not [r for r in preprocess.build_rag_requests(plan) if r.field == CatalogueField.DIAGNOSIS]
     assert preprocess._participant_conditions(plan) == []
     question = preprocess._build_augmented_question(plan, [])
     assert ("  no participant (write this condition: no row of bids_participants of the dataset "

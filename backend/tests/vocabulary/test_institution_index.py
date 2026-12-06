@@ -6,6 +6,7 @@ import pytest
 
 import institution_index as ii
 from institution_index import InstitutionIndex, text_alternatives, tokens
+from services.schema.fields import CatalogueField
 
 # A slice of the real bids_datasets.institutions values (production, Nov 2026).
 NAMES = [
@@ -115,13 +116,13 @@ def test_text_alternatives_drop_short_acronyms_and_keep_spelling() -> None:
 # ── Pipeline integration ──────────────────────────────────────────────────────
 
 def _augmented(term_to_names: dict, available=("institutions",), unresolved=()) -> str:
-    from preprocess import PlanAnswer, RAGField, ResolvedTerms, _build_augmented_question
+    from preprocess import PlanAnswer, ResolvedTerms, _build_augmented_question
 
     plan = PlanAnswer(
         natural_language_summary="Find datasets from the given institution.",
         institution_terms=list(term_to_names) + list(unresolved),
     )
-    resolved = [ResolvedTerms(field=RAGField.INSTITUTION, term_to_codes=term_to_names)] if term_to_names else []
+    resolved = [ResolvedTerms(field=CatalogueField.INSTITUTION, term_to_codes=term_to_names)] if term_to_names else []
     return _build_augmented_question(
         plan, resolved,
         unresolved_terms={"institution": list(unresolved)} if unresolved else {},
@@ -189,14 +190,14 @@ def test_retriever_resolves_institutions_from_shared_index(tmp_path) -> None:
 
 
 def test_excluded_institution_keeps_datasets_without_recorded_institution() -> None:
-    from preprocess import PlanAnswer, RAGField, ResolvedTerms, _build_augmented_question, build_rag_requests
+    from preprocess import PlanAnswer, ResolvedTerms, _build_augmented_question, build_rag_requests
 
     plan = PlanAnswer(
         natural_language_summary="Find fMRI datasets not collected at Stanford.",
         excluded_institution_terms=["Stanford"],
     )
-    assert [r.terms for r in build_rag_requests(plan) if r.field == RAGField.INSTITUTION] == [["Stanford"]]
-    resolved = [ResolvedTerms(field=RAGField.INSTITUTION, term_to_codes={"Stanford": ["Stanford University"]})]
+    assert [r.terms for r in build_rag_requests(plan) if r.field == CatalogueField.INSTITUTION] == [["Stanford"]]
+    resolved = [ResolvedTerms(field=CatalogueField.INSTITUTION, term_to_codes={"Stanford": ["Stanford University"]})]
     augmented = _build_augmented_question(plan, resolved, available_columns={"institutions"})
     assert (
         "not institution \"Stanford\": NOT COALESCE(d.institutions && "
