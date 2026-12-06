@@ -28,7 +28,7 @@ from typing import List, Optional
 log = logging.getLogger(__name__)
 
 from config.settings import settings_obj  # noqa: E402
-from routers.schemas import ScoredFilter, TextToSQLResult  # noqa: E402
+from contracts.translation import TextToSQLResult  # noqa: E402
 from llm_client import llm_generate, profile_available, LLMAllFailedError  # noqa: E402
 from services.translate.sql_rewriter import FALLBACK_SQL as _FALLBACK_SQL  # noqa: E402
 from services.translate.sql_rewriter import extract_sql as _extract_sql  # noqa: E402
@@ -173,7 +173,7 @@ def _run_local(question: str) -> TextToSQLResult:
         getattr(augmented_plan, "allowed_forms", None) or None,
     )
 
-    # Relevance ranking is applied later by services.translate.sql_rewriter.build_page_sql
+    # Relevance ranking is applied later by services.results.page_sql.build_page_sql
     # so the cached base SELECT can be reused across pages without rebaking the
     # order clause. We still decide *whether* to rank: skip for explicit top-N
     # / user-ordered queries so we don't override the order the user asked for.
@@ -188,10 +188,7 @@ def _run_local(question: str) -> TextToSQLResult:
         return keyword_fallback(
             question, ((explanation or "").rstrip()
                        + " No search condition could be taken from the question.").strip())
-    scored_filters = [
-        ScoredFilter(field=f.field, code=f.code, score=f.score)
-        for f in augmented_plan.scored_filters
-    ]
+    scored_filters = list(augmented_plan.scored_filters)
 
     return TextToSQLResult(
         sql=rewritten.sql,
@@ -242,7 +239,7 @@ def keyword_fallback(question: str, explanation: str) -> TextToSQLResult:
     the bounded sample as before.
     """
     from services.fulltext import tsquery
-    from services.fulltext.ranking import RankQuery
+    from contracts.rank_query import RankQuery
     from services.fulltext.text_search import stemmed_match
     from services.translate.sql_rewriter import DEFAULT_DATASET_PROJECTION
 

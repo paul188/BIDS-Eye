@@ -1,4 +1,4 @@
-"""Why a result matched: the venues of each chip (services/results/display/match_reasons.py)."""
+"""Why a result matched: the venues of each chip (search_pipeline/present/match_reasons.py)."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from services.evidence.confirmed import (ConfirmedByDefaultEvidence, ConfirmedEv
 from services.evidence.base import Source
 from services.evidence import branches
 from services.fulltext.tsquery import short_fields_only
-from services.results.display import match_reasons as mr
+from search_pipeline.present import match_reasons as mr
 from tests.filter_helpers import sql_of  # noqa: E402
 
 # What a card says for a text match (backend/vocabulary/text_sources.py):

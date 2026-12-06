@@ -12,8 +12,10 @@ import pytest
 sqlglot = pytest.importorskip("sqlglot")
 
 import preprocess as pp  # noqa: E402
-from services.results.display.chips import describe  # noqa: E402
+from search_pipeline.present.chips import describe  # noqa: E402
 from services.translate import sql_rewriter  # noqa: E402
+from services.results import page_sql  # noqa: E402
+from contracts.rank_query import RankQuery  # noqa: E402
 from services.fulltext import ranking, text_search, word_frequencies  # noqa: E402
 from services import sql_tree  # noqa: E402
 from services.fulltext.text_search import Clause  # noqa: E402
@@ -193,7 +195,7 @@ def test_rare_words_next_to_another_filter_are_still_not_searched(monkeypatch) -
 
 # ── Ranking: the user's own words first ───────────────────────────────────────
 
-def _rank(condition: str) -> ranking.RankQuery:
+def _rank(condition: str) -> RankQuery:
     return text_search.expand_text_search(
         f"SELECT d.id FROM bids_datasets AS d WHERE {condition} GROUP BY d.id",
         papers=False).rank_query
@@ -210,7 +212,7 @@ def test_a_match_on_the_alternatives_only_ranks_below_the_users_words() -> None:
     assert "reliability')) IS" not in ranking.rank_expression("ft", rank)
     # Without the alternative part every match ranks alike, as a 'near' search does.
     flat = rank.without_alternative()
-    assert flat == ranking.RankQuery(rank.stemmed)
+    assert flat == RankQuery(rank.stemmed)
     assert ranking.other_words_only_expression("ft", flat) is None
     assert ranking.rank_expression("ft", flat) == ranking.rank_expression("ft", rank)
 
@@ -225,14 +227,12 @@ def test_other_searches_rank_as_before() -> None:
 
 
 def test_the_page_puts_the_users_words_before_the_other_words() -> None:
-    from services.translate import sql_rewriter
-
     expanded = text_search.expand_text_search(
         "SELECT d.id, d.name, COUNT(DISTINCT o.subject) AS subject_count FROM bids_datasets AS d "
         "LEFT JOIN bids_objects AS o ON o.dataset_id = d.id WHERE "
         "(text_match('dead people') OR text_match('ex vivo', 'also')) GROUP BY d.id",
         papers=False)
-    page, _ = sql_rewriter.build_page_sql(
+    page, _ = page_sql.build_page_sql(
         base_sql=expanded.sql, scored_filters=[], apply_relevance=True, limit=20, offset=0,
         rank_query=expanded.rank_query)
     assert "AS text_rank" in page and "AS other_words_only" in page

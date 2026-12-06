@@ -1,7 +1,7 @@
-"""The parts of backend/services that preprocessing uses.
+"""The parts of the backend that preprocessing uses.
 
-The only place this package imports from backend/services (and from
-backend/vocabulary for stem_collisions). Each accessor raises ImportError
+The only place this package imports from backend/services and backend/contracts
+(and from backend/vocabulary for stem_collisions). Each accessor raises ImportError
 outside the backend (no services/ on the path), so the callers' fallbacks
 work. fields() has no fallback: plan.py needs the field names when it is
 imported. verify_codes() falls back by itself.
@@ -16,6 +16,12 @@ def fields():
     """backend/services/schema/fields: the catalogue's searchable fields and their columns."""
     from services.schema import fields
     return fields
+
+
+def resolve_contract():
+    """backend/contracts/resolve: what the resolve stage passes on (ScoredFilter)."""
+    from contracts import resolve
+    return resolve
 
 
 def sidecar_fields():

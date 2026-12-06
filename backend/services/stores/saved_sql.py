@@ -37,10 +37,9 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from config.settings import settings_obj
-from routers.schemas import ScoredFilter
-from services.fulltext.ranking import RankQuery, rank_from_json
-from services.search import search_runner
-from services.stores.open_searches import OpenSearch
+from contracts.resolve import ScoredFilter
+from contracts.rank_query import RankQuery, rank_from_json
+from services.stores.open_searches import MIN_RESULTS, OpenSearch
 from services.switches import Switch
 from services.translate.sql_rewriter import FALLBACK_SQL
 
@@ -60,7 +59,7 @@ _VERSION_DIRS = (_BACKEND / "llm", _BACKEND / "llm" / "preprocess", _BACKEND / "
 _VERSION_SUFFIXES = (".py", ".yaml", ".yml", ".json")
 # The backend modules the translation imports (text_to_sql.py and everything
 # it reaches; test_saved_sql.py checks this list against the
-# imports), and the few-shot examples. database/tables/ and routers/schemas.py are left out:
+# imports), and the few-shot examples. database/tables/, routers/schemas.py and contracts/ (but rank_query.py) are left out:
 # they define the shape of rows and responses, not the translation; so is
 # exceptions/domain.py (query_guard's SearchBusyError), which only sets HTTP answers.
 _VERSION_FILES = (
@@ -82,6 +81,8 @@ _VERSION_FILES = (
     _BACKEND / "services" / "fulltext" / "text_search.py",
     _BACKEND / "services" / "fulltext" / "tsquery.py",
     _BACKEND / "services" / "fulltext" / "ranking.py",
+    # Which tsqueries are safe to inline (is_safe_tsquery).
+    _BACKEND / "contracts" / "rank_query.py",
     _BACKEND / "services" / "fulltext" / "vectors.py",
     _BACKEND / "services" / "fulltext" / "word_frequencies.py",
     _BACKEND / "services" / "results" / "rankers.py",
@@ -251,9 +252,9 @@ def worth_storing(cached: OpenSearch, total: int) -> bool:
     - an emergency fallback or a model-repaired SQL (self_corrected);
     - a relaxed re-run: it depends on how many datasets matched that day, and
       stored it would never again try the full conditions;
-    - fewer than search_runner.MIN_RESULTS results, the case the relaxed re-run is for.
+    - fewer than MIN_RESULTS results, the case the relaxed re-run is for.
     """
-    return (total >= search_runner.MIN_RESULTS
+    return (total >= MIN_RESULTS
             and cached.base_sql != FALLBACK_SQL
             and not cached.self_corrected
             and not cached.relaxed)

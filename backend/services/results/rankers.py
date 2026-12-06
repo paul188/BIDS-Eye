@@ -2,8 +2,8 @@
 services/results/rankers.py
 ---------------------------
 The order of the results. A Ranker turns what a result row carries into the
-sort key of the page; services/translate/sql_rewriter.build_page_sql writes
-that key as the ORDER BY. The rewriter decides nothing about the order
+sort key of the page; services/results/page_sql.build_page_sql writes
+that key as the ORDER BY. page_sql decides nothing about the order
 itself, so another ranker is one class here and one argument there
 (build_page_sql(..., ranker=...), or DEFAULT_RANKER for every search).
 

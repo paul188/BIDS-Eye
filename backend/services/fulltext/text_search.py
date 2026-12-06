@@ -77,7 +77,8 @@ from text_terms import (
 )
 
 from services import sql_tree
-from services.fulltext import ranking, tsquery, vectors
+from contracts.rank_query import RankQuery
+from services.fulltext import tsquery, vectors
 from services.sources import search_index
 from services.fulltext.vectors import (
     EXACT_FTS_COLUMN,
@@ -111,7 +112,7 @@ _URL_FRAGMENT_RE = re.compile(r"[./:@]")
 class ExpandedSearch:
     sql: str
     # What ranks the result by its text; None without text terms.
-    rank_query: Optional[ranking.RankQuery]
+    rank_query: Optional[RankQuery]
 
 
 def _dataset_alias(sql: str) -> str:
@@ -528,4 +529,4 @@ def expand_text_search(
     if not (rank_stemmed or rank_exact):
         return ExpandedSearch(sql=expanded, rank_query=None)
     own = tsquery.any_of(list(dict.fromkeys(own_parts))) if own_parts else None
-    return ExpandedSearch(sql=expanded, rank_query=ranking.RankQuery(rank_stemmed, rank_exact, own))
+    return ExpandedSearch(sql=expanded, rank_query=RankQuery(rank_stemmed, rank_exact, own))

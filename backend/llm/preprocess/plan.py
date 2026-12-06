@@ -13,10 +13,12 @@ from criteria import AGE_GROUP_CODES as _AGE_GROUP_CODES, \
 
 from . import service_layer_imports as _services
 
-if TYPE_CHECKING:  # mypy reads the class; at run time it comes through service_layer_imports
+if TYPE_CHECKING:  # mypy reads the classes; at run time they come through service_layer_imports
+    from contracts.resolve import ScoredFilter
     from services.schema.fields import CatalogueField
 else:
     CatalogueField = _services.fields().CatalogueField
+    ScoredFilter = _services.resolve_contract().ScoredFilter
 
 
 log = logging.getLogger("preprocess")
@@ -556,19 +558,6 @@ class RagResults(BaseModel):
     scores: Dict[CatalogueField, Dict[str, float]] = Field(default_factory=dict)     # code → best score
     unresolved: Dict[str, List[str]] = Field(default_factory=dict)  # field name or SCAN → terms without a code
     db_misses: Dict[CatalogueField, List[str]] = Field(default_factory=dict)         # codes no dataset has
-
-
-class ScoredFilter(BaseModel):
-    """A resolved canonical code with its RAG match score (0.0–1.0).
-
-    Used downstream to rank result datasets by how well they match the query:
-    text_to_sql injects these as a `matched_codes` CTE so each dataset gets a
-    relevance_score. Only fields that map to a DB column (diagnosis, task,
-    datatype, suffix) are included — see _build_scored_filters().
-    """
-    field: CatalogueField
-    code: str
-    score: float
 
 
 class ResolvedTopic(BaseModel):
