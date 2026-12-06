@@ -329,7 +329,7 @@ def _excluded_group_lines(plan: PlanAnswer) -> List[str]:
     complete condition).
     """
     lines = []
-    for group in plan.excluded_groups():
+    for group in plan.other_excluded_groups:
         parts = []
         for c in group.criteria:
             if c.attribute == ParticipantAttribute.AGE:

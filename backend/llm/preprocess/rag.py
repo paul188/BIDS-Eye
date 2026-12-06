@@ -4,6 +4,7 @@ from __future__ import annotations
 import logging
 import re
 from typing import Dict, List, Optional
+from cohort_count import Quantifier
 from participant_codes import sex_code
 
 from . import service_layer_imports as _services
@@ -105,12 +106,12 @@ def _participant_conditions(plan: PlanAnswer) -> List[str]:
     if len(all_sexes) == 1:
         values = next(iter(all_sexes))
         condition = p2(f"p2.sex = {values}")
-        if any(g.quantifier == "all" and sex_values(g) == values for g in cohorts):
+        if any(g.quantifier is Quantifier.ALL and sex_values(g) == values for g in cohorts):
             # "Only female participants": every participant row says so. A sex
             # recorded for part of the participants is no evidence.
             condition += f" AND NOT {rows.any_row_text('d', f'(p3.sex IS NULL OR p3.sex <> {values})', 'p3')}"
         lines.append(f"  participant sex: {condition}")
-    every = [g for g in cohorts if g.quantifier == "all" and g.age() is not None]
+    every = [g for g in cohorts if g.quantifier is Quantifier.ALL and g.age() is not None]
     if every:
         # "All participants over 60": no recorded age outside the range, and
         # some recorded age inside it (a dataset without ages is no evidence).
@@ -217,7 +218,7 @@ def build_rag_requests(plan: PlanAnswer) -> List[RAGRequest]:
     # A group with quantifier none and more than a diagnosis ("no epilepsy
     # patients over 60") is not resolved: the SQL model writes it from words
     # (augment._excluded_group_lines).
-    _merge(RAGField.DIAGNOSIS, real_diagnoses(plan.excluded_diagnosis_terms))
+    _merge(RAGField.DIAGNOSIS, real_diagnoses(plan.plain_excluded_diagnoses))
 
     # Dataset-level text fields
     _merge(RAGField.AUTHOR,  plan.author_names)

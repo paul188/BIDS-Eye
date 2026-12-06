@@ -138,7 +138,7 @@ def test_an_excluded_diagnosis_is_no_alternative_of_the_cohorts() -> None:
     # its own line and does not count as an alternative without a condition.
     plan = _plan(["schizophrenia"], ["ADHD"], operator="OR")
     plan.groups.append(_group("none", dx=["epilepsy"]))
-    assert plan.excluded_diagnosis_terms == ["epilepsy"]
+    assert plan.plain_excluded_diagnoses == ["epilepsy"]
     sql = pqc.compile_plan(plan, RESOLVED).sql
     assert sql is not None and ") OR (" in sql
 

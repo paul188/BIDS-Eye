@@ -86,14 +86,14 @@ class Diagnoses(SearchField):
         return []
 
     def excluded(self, plan: PlanAnswer) -> List[str]:
-        return list(plan.excluded_diagnosis_terms)
+        return list(plan.plain_excluded_diagnoses)
 
     def excluded_keys(self, plan: PlanAnswer) -> Set[str]:
         """The excluded diagnosis terms, as term_key. A term a group also asks
         for stays asked: the planner contradicted itself, and a search that
         excludes what it looks for finds nothing."""
         asked = {term_key(t) for g in plan.cohorts for t in g.terms(ParticipantAttribute.DIAGNOSIS)}
-        return {term_key(t) for t in plan.excluded_diagnosis_terms
+        return {term_key(t) for t in plan.plain_excluded_diagnoses
                 if t and t.strip() and not is_healthy_term(t)} - asked
 
     def condition(self, term: str, stored: List[str], sql: SqlWriter) -> Optional[str]:

@@ -193,7 +193,7 @@ def test_an_excluded_group_beyond_a_diagnosis_is_described_not_resolved():
         "natural_language_summary": "EEG without epilepsy patients over 60",        "groups": [{"group_name": "x", "quantifier": "none", "criteria": [
             {"attribute": "diagnosis", "terms": ["epilepsy"]}, {"attribute": "age", "min": 60}]}],
     })
-    assert plan.excluded_diagnosis_terms == [] and plan.cohorts == []
+    assert plan.plain_excluded_diagnoses == [] and plan.cohorts == []
     assert not [r for r in preprocess.build_rag_requests(plan) if r.field == preprocess.RAGField.DIAGNOSIS]
     assert preprocess.rag._participant_conditions(plan) == []
     question = preprocess.augment._build_augmented_question(plan, []).text

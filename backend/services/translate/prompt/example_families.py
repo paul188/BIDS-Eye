@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from typing import Any, Iterable, List
 
+from cohort_count import Quantifier
 from services.translate.participant_query_compiler import derivatives_condition
 
 # A family that several of the others combine into.
@@ -45,7 +46,7 @@ def plan_families(plan: Any) -> List[str]:
 
     # Groups with quantifier none are exclusions (absence_query below), not cohorts.
     every_group = _get(plan, "groups", [])
-    groups = [g for g in every_group if _get(g, "quantifier", "some") != "none"]
+    groups = [g for g in every_group if Quantifier(_get(g, "quantifier", Quantifier.SOME)) is not Quantifier.NONE]
     excluded = len(groups) < len(every_group)
     diagnosed = [g for g in groups if g.terms(ParticipantAttribute.DIAGNOSIS)]
     if diagnosed:
