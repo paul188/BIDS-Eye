@@ -93,6 +93,7 @@ import institution_index as _institution_index
 import reference_vocabulary as _reference
 import shorthands as _shorthands
 from recording_terms import terms as recording_terms
+from task_words import TASK_WORDS
 from services.schema.fields import CODED_FIELDS, FILE_FIELDS, CatalogueField  # backend/ is on the path wherever RAG runs
 
 log = logging.getLogger(__name__)
@@ -340,10 +341,9 @@ def _without_filler(term: str) -> str:
     return " ".join(w for w in term.split() if w not in _FILLER_WORDS)
 
 
-# Words that say a term is a task without naming which one. In the task field
-# "decision making", "decision making task" and "decision making tasks" are one
-# request and must resolve identically; see _match_task_term.
-_TASK_SCAFFOLD_WORDS = ("task", "paradigm", "assessment")
+# Words that say a term is a task without naming which one (lists/task_words.yaml);
+# see _match_task_term.
+_TASK_SCAFFOLD_WORDS = TASK_WORDS.request_scaffold
 _TASK_SCAFFOLD_FORMS = frozenset(
     form for word in _TASK_SCAFFOLD_WORDS for form in (word, word + "s")
 )

@@ -24,6 +24,7 @@ from typing import Dict, List, Optional, Tuple
 
 import yaml
 
+from task_words import TASK_WORDS
 from text_fold import fold
 from vocabulary_lists import LISTS_DIR
 
@@ -34,8 +35,8 @@ PATH = LISTS_DIR / "reference_vocabulary.yaml"
 # A surname may be followed by one of these and still mean the same disease:
 # "rasmussen", "rasmussen's", "rasmussen disease".
 _EPONYM_TAILS = ("", " disease", " syndrome")
-# Words around a task name that do not change which task it is.
-_TASK_SCAFFOLD = re.compile(r"\b(?:task|tasks|paradigm|paradigms|test|tests|game)\b")
+# Words around a task name that do not change which task it is (lists/task_words.yaml).
+_TASK_SCAFFOLD = re.compile(r"\b(?:" + "|".join(map(re.escape, TASK_WORDS.reference_scaffold)) + r")\b")
 
 
 def normalize(text: str) -> str:
