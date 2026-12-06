@@ -11,7 +11,7 @@ import pytest
 import yaml
 
 from vocabulary.concepts.file_formats import all_extensions, file_formats, format_of_extension, members
-from vocabulary_lists import LISTS_DIR
+from vocabulary.vocabulary_lists import LISTS_DIR
 
 
 def _datatype_codes() -> set:
