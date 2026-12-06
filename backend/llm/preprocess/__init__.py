@@ -50,6 +50,7 @@ Modules, in import order (each uses only those before it):
   augment.py   The plan with RAG results: filter lines and the augmented question (augment_with_rag).
   pipeline.py  The full pipeline: question → PlanAnswer → CheckedPlan → RAG → AugmentedQueryPlan (run_pipeline).
   catalogue.py the backend lookups (full-text counts, word forms); ImportError outside the backend
+  settings.py  the environment variables it reads (settings_obj), typed
 """
 from __future__ import annotations
 

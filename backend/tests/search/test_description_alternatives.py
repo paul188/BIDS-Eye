@@ -43,6 +43,27 @@ def test_alternatives_are_checked_against_the_catalogue() -> None:
     assert checked.dropped_alternatives == {"cadaver": "no dataset uses it", "brain": "too common (900 datasets)"}
 
 
+def test_the_too_common_limit_is_the_setting(monkeypatch) -> None:
+    from preprocess.settings import PreprocessSettings, settings_obj
+
+    monkeypatch.setenv("TOPIC_MAX_ALTERNATIVE_MATCHES", "40")
+    assert PreprocessSettings().TOPIC_MAX_ALTERNATIVE_MATCHES == 40
+    monkeypatch.setattr(settings_obj, "TOPIC_MAX_ALTERNATIVE_MATCHES", 40)
+    plan = _plan(description_search="dead people", description_alternatives=["post-mortem", "cadaver"])
+    checked = pp.check_plan(plan, _counts({"post-mortem": 41, "cadaver": 40}))
+    assert checked.description_alternatives == ["cadaver"]
+    assert checked.dropped_alternatives == {"post-mortem": "too common (41 datasets)"}
+
+
+def test_a_wrong_limit_stops_the_import(monkeypatch) -> None:
+    from pydantic import ValidationError
+    from preprocess.settings import PreprocessSettings
+
+    monkeypatch.setenv("TOPIC_MAX_ALTERNATIVE_MATCHES", "many")
+    with pytest.raises(ValidationError):
+        PreprocessSettings()
+
+
 def test_an_alternative_the_search_cuts_to_one_word_is_dropped() -> None:
     # "epilepsy ONLY postictal": "after seizure" is searched as "seizure" and
     # gave 25 epilepsy datasets (live, 2026-11-23).
