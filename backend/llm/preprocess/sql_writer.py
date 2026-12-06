@@ -19,7 +19,7 @@ import sql_text
 from sql_text import contains_pattern, sql_string
 from text_terms import MODE_ALL, format_task_text_match, format_text_match
 
-from . import catalogue as _catalogue
+from . import service_layer_imports as _services
 from .plan import RAGField
 
 Condition = Optional[str]
@@ -146,17 +146,17 @@ class SqlWriter:
         if not all(f.stored.needs_exists for f in fields):
             raise ValueError(f"{sorted(f.value for f in fields)} are columns of the dataset row: no EXISTS")
         (table, row), = tables
-        return _catalogue.sources().rows.exists(table, row, self.dataset, where)
+        return _services.sources().rows.exists(table, row, self.dataset, where)
 
     def any_file(self, where: str, row: str) -> str:
         """EXISTS over the dataset's files (bids_objects as *row*) for which *where* holds."""
-        return _catalogue.sources().file_metadata.any_file_text(self.dataset, where, row)
+        return _services.sources().file_metadata.any_file_text(self.dataset, where, row)
 
     def at_place(self, where: Condition) -> str:
         """EXISTS over the dataset's sites; *where* reads the place row as sp."""
         if not where:
             raise ValueError("EXISTS without a condition")
-        return _catalogue.sources().sites.at_place_text(self.dataset, where)
+        return _services.sources().sites.at_place_text(self.dataset, where)
 
     # ── Text search ──────────────────────────────────────────────────────────
 
