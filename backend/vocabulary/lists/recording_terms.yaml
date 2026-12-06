@@ -14,6 +14,12 @@ around_recording:
   [task, based, data, scan, scans, images, image, recordings, recording, dataset, datasets,
     weighted]
 
+# Words around the name of a file format: "edf files", "files with a .bvec
+# ending" (backend/vocabulary/file_formats.py, formats_named).
+around_file_format:
+  [file, files, format, formats, ending, endings, extension, extensions, type, types, with, a,
+    an, the, in, as]
+
 # Whole terms that only name a modality. The retriever skips the task field for
 # them: fuzzy task matches were spurious ("fMRI" -> bold_acquisition_general,
 # "DTI" -> dual_task). The shorthand listing leaves them out of the prompt

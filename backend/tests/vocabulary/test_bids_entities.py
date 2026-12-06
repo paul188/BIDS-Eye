@@ -114,3 +114,53 @@ def test_a_file_ending_scan_term_gets_a_filter_line_and_no_text_search() -> None
     augmented = _build_augmented_question(plan, {}, unresolved_terms={"scan": [term]}).text
     assert f"  scan \"{term}\": {sql_of(file_ending_condition(term))}" in augmented
     assert "VOCABULARY MISS" not in augmented
+
+
+# ── File formats ──────────────────────────────────────────────────────────────
+
+def test_a_file_format_is_a_condition_on_the_extension() -> None:
+    # Live 2026-12-06: ".bvec ending" searched the word 'bvec' (10 of 169 datasets).
+    from bids_entities import file_format_condition
+    assert sql_of(file_format_condition(".bvec")) == (
+        "EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id "
+        "AND o2.extension = '.bvec')")
+    assert "o2.extension IN ('.nii.gz', '.nii')" in sql_of(file_format_condition("NIfTI files"))
+
+
+def test_edf_counts_in_eeg_and_ieeg_files_only() -> None:
+    # EyeLink eye trackers write .edf files too (ds002312).
+    from bids_entities import file_format_condition
+    assert sql_of(file_format_condition("EDF")).endswith(
+        "AND o2.extension = '.edf' AND o2.datatype IN ('electroencephalography', 'intracranial_eeg'))")
+
+
+def test_a_format_ending_and_entity_are_all_file_conditions() -> None:
+    from bids_entities import file_condition
+    assert "o2.extension = '.snirf'" in sql_of(file_condition("snirf files"))
+    assert "= '_eeg.edf'" in sql_of(file_condition("_eeg.edf"))
+    assert "'direction'" in sql_of(file_condition("dir-AP"))
+    assert file_condition("EEG") is None and file_condition("resting state") is None
+
+
+def test_a_file_format_scan_term_is_not_looked_up_and_gets_a_filter_line() -> None:
+    from bids_entities import file_condition
+    from preprocess import ScanRequirement, build_rag_requests
+    from preprocess.resolve.augment import _build_augmented_question
+
+    plan = _plan(natural_language_summary="Datasets with .bvec files and EEG.",
+                 scan_requirements=[ScanRequirement(scan_terms=[".bvec", "_eeg.edf", "EEG"])])
+    assert [r.terms for r in build_rag_requests(plan) if r.field is None] == [["EEG"]]
+    augmented = _build_augmented_question(plan, {}, unresolved_terms={}).text
+    assert f'  scan ".bvec": {sql_of(file_condition(".bvec"))}' in augmented
+    assert f'  scan "_eeg.edf": {sql_of(file_condition("_eeg.edf"))}' in augmented
+
+
+def test_an_excluded_file_format_gets_a_not_line() -> None:
+    from preprocess import ScanRequirement
+    from preprocess.resolve.augment import _build_augmented_question
+
+    plan = _plan(natural_language_summary="EEG datasets without EDF files.",
+                 scan_requirements=[ScanRequirement(scan_terms=["EDF files"], required=False)])
+    augmented = _build_augmented_question(plan, {}, unresolved_terms={}).text
+    assert "not scan \"EDF files\" (complete): NOT (EXISTS (SELECT 1 FROM bids_objects o2" in augmented
+    assert "o2.extension = '.edf'" in augmented
