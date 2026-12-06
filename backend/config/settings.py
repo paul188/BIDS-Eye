@@ -96,7 +96,7 @@ class SwitchSettings(BaseSettings):
 
 
 class RerankSettings(BaseSettings):
-    """services/results/rerank.py; RERANK_ENABLED is a switch."""
+    """search_pipeline/rerank/rerank.py; RERANK_ENABLED is a switch."""
     model_config = _FROM_ENV
 
     # Comma-separated, tried in order; empty: the profile in llm_config.yaml.

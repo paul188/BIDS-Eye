@@ -1,1 +1,1 @@
-"""The results of a search: their order (rankers.py, page_sql.py, rerank.py)."""
+"""The order of a search's results (rankers.py) and the SQL of one page (page_sql.py)."""

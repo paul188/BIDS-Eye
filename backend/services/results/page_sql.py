@@ -2,7 +2,7 @@
 page_sql.py
 -----------
 The SQL of one result page: the cached base query of a search, ranked
-(services/results/rankers.py), re-ranked (rerank.py) and cut to a page.
+(services/results/rankers.py), re-ranked (search_pipeline/rerank/) and cut to a page.
 """
 
 from __future__ import annotations
@@ -52,7 +52,7 @@ def build_page_sql(
     Relevance ordering is layered on only when requested so the cached base
     query can be reused across pages without rebaking the sort order.
 
-    *rerank* is the LLM re-ranker's order (services/results/rerank.py): its
+    *rerank* is the LLM re-ranker's order (search_pipeline/rerank/rerank.py): its
     ordered ids come first in that order, its demoted ones last, everything
     else keeps the relevance order between; its hidden ones are left out.
     Their parameters are added after the last sqlglot pass, which would

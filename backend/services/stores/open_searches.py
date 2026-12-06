@@ -51,7 +51,7 @@ class OpenSearch:
     apply_relevance: bool
     rank_query: Optional[RankQuery] = None
     explanation: Optional[str] = None
-    # LLM re-ranking (services/results/rerank.py), done once on the first page;
+    # LLM re-ranking (search_pipeline/rerank/rerank.py), done once on the first page;
     # None until then.
     rerank: Optional[RerankOrder] = None
     self_corrected: bool = False
