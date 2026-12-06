@@ -154,7 +154,7 @@ def test_topic_becomes_a_filter_line_and_ranks_its_codes() -> None:
                         topics=[SOCIAL])
     retriever = _Retriever({"social conflict": [("competition_task", 0.8)]})
     topics = pp.resolve_topics(plan, retriever, _counts({}))
-    augmented = pp.augment_with_rag(plan, {}, topics=topics)
+    augmented = pp.augment_with_rag(plan, topics=topics)
     assert '  topic "social conflict": (EXISTS' in augmented.augmented_question
     assert [(f.field, f.code, f.score) for f in augmented.scored_filters] == [
         ("task", "competition_task", 0.8)]
