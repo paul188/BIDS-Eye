@@ -72,7 +72,7 @@ def test_logged_request_finds_left_handed_participants() -> None:
         "AND NOT o.subject IS NULL GROUP BY d.id HAVING (SELECT COUNT(DISTINCT p2.participant_id) "
         "FROM bids_participants AS p2 WHERE p2.dataset_id = d.id AND p2.handedness = 'left') >= 20"
     )
-    rewritten = SERVICE.rewrite_generated_sql(raw_sql, "Dataset with at least 20 patients all left handed").sql
+    rewritten = SERVICE.rewrite_generated_sql(raw_sql).sql
     assert "p2.handedness = 'left_handed'" in rewritten
     assert "handedness = 'left'" not in rewritten
 

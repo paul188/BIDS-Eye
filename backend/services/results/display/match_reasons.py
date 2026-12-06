@@ -85,8 +85,9 @@ def _assumed_absent(chip, alias: str) -> Optional[ChipPlan]:
         from criteria import diagnosis_unknown
     except ImportError:  # the RAG package is not on the path
         return None
+    from services.sources.query import written
     return ChipPlan(field=f"No {chip.label}", kind=chip.kind,
-                    branches=[ConfirmedByDefaultEvidence(diagnosis_unknown(alias), source=Source.ASSUMED_ABSENT)])
+                    branches=[ConfirmedByDefaultEvidence(written(diagnosis_unknown(alias)), source=Source.ASSUMED_ABSENT)])
 
 
 def plan(sql: Optional[str]) -> Tuple[Optional[str], List[ChipPlan]]:

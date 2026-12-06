@@ -34,9 +34,9 @@ NAMES = [
 def _sql(name: str) -> str:
     plan = pp.CheckedPlan(natural_language_summary="test", name_search=name)
     augmented = pp.augment_with_rag(plan)
-    compiled = compile_plan(plan, augmented.resolved, augmented.augmented_question)
+    compiled = compile_plan(plan, augmented.resolved, augmented.filters)
     assert compiled.sql, compiled.reason
-    return sql_rewriter.rewrite_generated_sql(compiled.sql, augmented.augmented_question).sql
+    return sql_rewriter.rewrite_generated_sql(compiled.sql, augmented.filters).sql
 
 
 @pytest.mark.parametrize("name", NAMES)

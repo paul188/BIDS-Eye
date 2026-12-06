@@ -12,8 +12,13 @@ from __future__ import annotations
 import re
 from typing import Optional
 
-from sql_text import sql_string
+from sqlglot import exp
+
 from services.sources import rows  # backend/ is on the path wherever the vocabulary runs
+from services.sources.expressions import json_text
+
+# The file row of the filter lines' EXISTS (CatalogueField .stored.alias).
+_FILE_ROW = "o2"
 
 # BIDS key in the filename -> pybids name in other_entities. Only names that
 # occur in the catalogue (checked on the live database, 2026-11-27).
@@ -54,7 +59,7 @@ _LABELS = {
 _ENTITY_RE = re.compile(r"_?(?P<key>[a-z]+)-(?P<label>[A-Za-z0-9]+)", re.IGNORECASE)
 
 
-def entity_condition(term: str, objects_table: str = "bids_objects") -> Optional[str]:
+def entity_condition(term: str, objects_table: str = "bids_objects") -> Optional[exp.Exists]:
     """An EXISTS on the files that carry the entity *term* names, or None.
 
     The label is compared without case: users write "dir-ap" for files named
@@ -70,7 +75,8 @@ def entity_condition(term: str, objects_table: str = "bids_objects") -> Optional
     if key in _LABELS and not re.fullmatch(_LABELS[key], match.group("label"), re.IGNORECASE):
         return None
     label = match.group("label").lower()
-    return rows.exists(objects_table, "o2", "d", f"LOWER(o2.other_entities->>{sql_string(name)}) = {sql_string(label)}")
+    value = exp.Lower(this=json_text(exp.column("other_entities", table=_FILE_ROW), name))
+    return rows.has_row(objects_table, value.eq(exp.Literal.string(label)), row=_FILE_ROW, alias="d")
 
 
 # File types a term can end in to name files ("_desc-preproc_bold.nii.gz").
@@ -79,7 +85,7 @@ _EXTENSIONS = (".nii.gz", ".nii", ".tsv.gz", ".tsv", ".json", ".edf", ".bdf", ".
 _FILE_NAME_RE = re.compile(r"[A-Za-z0-9_.-]+")
 
 
-def file_ending_condition(term: str, objects_table: str = "bids_objects") -> Optional[str]:
+def file_ending_condition(term: str, objects_table: str = "bids_objects") -> Optional[exp.Exists]:
     """An EXISTS on the files whose name ends in *term*, or None.
 
     "datasets containing files that end in _desc-preproc_bold.nii.gz" was
@@ -95,5 +101,6 @@ def file_ending_condition(term: str, objects_table: str = "bids_objects") -> Opt
     extension = next((e for e in _EXTENSIONS if lower.endswith(e)), None)
     if extension is None or len(lower) == len(extension):
         return None
-    return rows.exists(objects_table, "o2", "d",
-                       f"LOWER(RIGHT(o2.path, {len(lower)})) = {sql_string(lower)}")
+    ending_of_path = exp.Lower(this=exp.Right(this=exp.column("path", table=_FILE_ROW),
+                                              expression=exp.Literal.number(len(lower))))
+    return rows.has_row(objects_table, ending_of_path.eq(exp.Literal.string(lower)), row=_FILE_ROW, alias="d")
