@@ -5,7 +5,7 @@ import logging
 from enum import Enum
 from typing import Any, Dict, List, Literal, Optional, Union
 from pydantic import BaseModel, Field, field_validator, model_validator
-from services.schema.fields import CatalogueField, Stored
+from services.schema.fields import CatalogueField, FileField, Stored
 from criteria import SPECIES_CODES as _SPECIES_CODES, normalise_species as _normalise_species
 from criteria import AGE_GROUP_CODES as _AGE_GROUP_CODES, \
     normalise_age_groups as _normalise_age_groups
@@ -48,6 +48,13 @@ class RAGField(str, Enum):
         if self is RAGField.SCAN:
             raise ValueError("scan is datatype, suffix and task together: it has no column")
         return CatalogueField(self.value).stored
+
+    @property
+    def fields(self) -> tuple[RAGField, ...]:
+        """The fields this one stands for: the file fields for SCAN, else itself."""
+        if self is RAGField.SCAN:
+            return tuple(RAGField(f.value) for f in FileField)
+        return (self,)
 
 
 class RAGRequest(BaseModel):
