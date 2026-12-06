@@ -183,7 +183,7 @@ def _formula_matches_too_few(part: "_text_formula.Node") -> bool:
 
 
 def _content_words(text: str) -> str:
-    """*text* without the words that describe the request (backend/vocabulary/request_words.yaml).
+    """*text* without the words that describe the request (backend/vocabulary/lists/request_words.yaml).
 
     An ambiguous request word stays when a neighbour is content:
     "deep brain stimulation" keeps "deep", "open data, classification" is "".

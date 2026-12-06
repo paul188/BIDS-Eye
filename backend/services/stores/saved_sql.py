@@ -56,7 +56,7 @@ _VERSION_DIRS = (_BACKEND / "llm", _BACKEND / "llm" / "preprocess", _BACKEND / "
                  _BACKEND / "llm" / "llm_providers",
                  _BACKEND / "services" / "sources",
                  _FIELDS, _FIELDS / "age", _FIELDS / "scanner", _FIELDS / "sex",
-                 _BACKEND / "vocabulary")
+                 _BACKEND / "vocabulary", _BACKEND / "vocabulary" / "lists")
 _VERSION_SUFFIXES = (".py", ".yaml", ".yml", ".json")
 # The backend modules the translation imports (text_to_sql.py and everything
 # it reaches; test_saved_sql.py checks this list against the
@@ -92,7 +92,6 @@ _VERSION_FILES = (
     _BACKEND / "services" / "schema" / "value_types.py",
     # Which sidecar keys compile, and the planner prompt's list of them.
     _BACKEND / "services" / "schema" / "sidecar_fields.py",
-    _BACKEND / "services" / "schema" / "sidecar_fields.yaml",
     _BACKEND / "services" / "switches.py",
     _BACKEND / "services" / "uncertain" / "tier.py",
     _BACKEND / "services" / "uncertain" / "classify.py",

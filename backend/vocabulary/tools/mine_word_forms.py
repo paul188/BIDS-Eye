@@ -3,7 +3,7 @@
 backend/vocabulary/tools/mine_word_forms.py
 --------------------------
 List the stems under which the catalogue has several word forms, as material
-for backend/vocabulary/stem_collisions.yaml.
+for backend/vocabulary/lists/stem_collisions.yaml.
 
 The search matches a word by its stem. Where a stem merges words that mean
 different things ("severe" and "several"), a search for one returns every

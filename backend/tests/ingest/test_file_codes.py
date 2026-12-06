@@ -1,6 +1,6 @@
 """Data types, suffixes, tasks and diagnoses as standard codes (remote/file_codes.py).
 
-Uses the real vocabulary (backend/vocabulary/value_mappings.yaml).
+Uses the real vocabulary (backend/vocabulary/lists/value_mappings.yaml).
 """
 
 from __future__ import annotations

@@ -17,7 +17,7 @@ def text_words(sex: str) -> Tuple[str, ...]:
     """The words a dataset's text uses for participants of *sex*.
 
     From the vocabulary (text_words of the sex entries in
-    backend/vocabulary/value_mappings.yaml): every common English word, none left out by
+    backend/vocabulary/lists/value_mappings.yaml): every common English word, none left out by
     hand. Whether a mention is about the participants is decided by its
     grammar (_PARTICIPANT_RE), the same for every word: "22 women" counts;
     generic "man" without a count ("the brain of man", "Isle of Man") and a

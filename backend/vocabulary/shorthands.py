@@ -11,12 +11,13 @@ as its other words (backend/llm/preprocess/topics.py).
 from __future__ import annotations
 
 from functools import lru_cache
-from pathlib import Path
 from typing import Dict, List
 
 import yaml
 
-_PATH = Path(__file__).with_name("shorthands.yaml")
+from vocabulary_lists import LISTS_DIR
+
+_PATH = LISTS_DIR / "shorthands.yaml"
 
 
 @lru_cache(maxsize=1)

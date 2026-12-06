@@ -70,6 +70,7 @@ from rapidfuzz import process as _process
 from rapidfuzz.distance import Levenshtein as _Levenshtein
 
 from text_fold import fold
+from vocabulary_lists import LISTS_DIR
 
 from yaml_to_llamaindex import (
     leaf_db,
@@ -220,7 +221,7 @@ _SAPBERT_MODEL = "cambridgeltl/SapBERT-from-PubMedBERT-fulltext"
 _SAPBERT_THRESHOLD = 0.65
 
 # Path to value_mappings.yaml — used as cache key for embedding indices
-_YAML_PATH = str(_THIS_DIR / "value_mappings.yaml")
+_YAML_PATH = str(LISTS_DIR / "value_mappings.yaml")
 
 
 # ── Embedding fallback — lazy initialisation ────────────────────────────────────
@@ -506,7 +507,7 @@ def shorthand_meanings(term: str) -> List[str]:
 
     Labels of the vocabulary entries that list it, each with its kind
     ("temporal lobe epilepsy (diagnosis)", "EEG (scan type)"), then the
-    written-out forms of backend/vocabulary/shorthands.yaml. Given to the language model with
+    written-out forms of backend/vocabulary/lists/shorthands.yaml. Given to the language model with
     the question, so that it does not guess ("APT" as "Arterial Perfusion
     Tagging", 2026-11-23).
     """

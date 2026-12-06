@@ -9,7 +9,7 @@ An LLM reads the name, the uploader's study fields and the README and returns
     (patients, animal model, controls, excluded, measured, mentioned),
   - species, age groups, research topics and paradigms,
   - the stimuli shown and the design of the task runs, as codes of the
-    stimulus and design sections of backend/vocabulary/value_mappings.yaml.
+    stimulus and design sections of backend/vocabulary/lists/value_mappings.yaml.
 
 Every condition, paradigm, stimulus and design comes with a verbatim quote
 from the input. A
@@ -82,7 +82,7 @@ OWN_CODES_MAX = 3
 @lru_cache(maxsize=1)
 def coded_vocabulary() -> Dict[FactKind, Dict[str, Tuple[str, str]]]:
     """{kind: {code: (name, description)}} of the coded kinds, in file order,
-    from backend/vocabulary/value_mappings.yaml."""
+    from backend/vocabulary/lists/value_mappings.yaml."""
     from yaml_to_llamaindex import code_name_db, hierarchy_db
 
     return {kind: {code: (name, str((hierarchy_db.get(code) or {}).get("description") or ""))

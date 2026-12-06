@@ -1,4 +1,4 @@
-# backend/vocabulary/join_paths.yaml
+# backend/vocabulary/lists/join_paths.yaml
 # -------------------------------------------------------------------
 # How fields combine in EXISTS subqueries, and what combinations signal
 # a contradiction in a user query. Read by backend/vocabulary/join_registry.py.

@@ -669,7 +669,7 @@ class ScoredFilter(BaseModel):
 class ResolvedTopic(BaseModel):
     """A Topic after the sense inventory, the vocabulary and the catalogue checked it."""
     topic: Topic
-    sense: Optional[str] = None             # sense picked in backend/vocabulary/senses.yaml
+    sense: Optional[str] = None             # sense picked in backend/vocabulary/lists/senses.yaml
     codes: List[str] = Field(default_factory=list)          # task codes
     scores: Dict[str, float] = Field(default_factory=dict)  # code → match score
     alternatives: List[str] = Field(default_factory=list)   # searched, best first

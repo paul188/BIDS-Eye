@@ -1,4 +1,4 @@
-"""Diagnoses and tasks from official sources (backend/vocabulary/reference_vocabulary.yaml).
+"""Diagnoses and tasks from official sources (backend/vocabulary/lists/reference_vocabulary.yaml).
 
 The curated vocabulary (value_mappings.yaml) lists what OpenNeuro datasets
 contain. This one lists what exists: every MeSH concept under Nervous System
@@ -20,16 +20,16 @@ from __future__ import annotations
 import logging
 import re
 from functools import lru_cache
-from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 import yaml
 
 from text_fold import fold
+from vocabulary_lists import LISTS_DIR
 
 log = logging.getLogger(__name__)
 
-PATH = Path(__file__).parent / "reference_vocabulary.yaml"
+PATH = LISTS_DIR / "reference_vocabulary.yaml"
 
 # A surname may be followed by one of these and still mean the same disease:
 # "rasmussen", "rasmussen's", "rasmussen disease".

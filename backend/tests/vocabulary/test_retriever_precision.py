@@ -342,7 +342,7 @@ def test_eupd_is_borderline_personality_disorder(term: str) -> None:
     ("task", "APT", []),                   # was tactile_stimulation, through the plural "APTS"
     ("task", "ASL", []),                   # was two statistical-learning tasks
     ("diagnosis", "MRI", []),              # was two epilepsy codes
-    ("suffix", "CEST", []),                # no code; backend/vocabulary/shorthands.yaml writes it out
+    ("suffix", "CEST", []),                # no code; backend/vocabulary/lists/shorthands.yaml writes it out
     ("suffix", "apt", ["apt"]),            # typed in small letters, still the shorthand
     ("suffix", "CTs", ["ct_scan"]),        # plural of a capitalised shorthand
     ("diagnosis", "TBI", ["traumatic_brain_injury"]),

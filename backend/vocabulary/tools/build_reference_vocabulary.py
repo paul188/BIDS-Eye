@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build backend/vocabulary/reference_vocabulary.yaml: diagnoses and tasks from official sources.
+"""Build backend/vocabulary/lists/reference_vocabulary.yaml: diagnoses and tasks from official sources.
 
 The curated vocabulary (value_mappings.yaml) holds what OpenNeuro datasets
 use. A user can name a disease or a paradigm that no dataset has yet, and the
@@ -38,8 +38,8 @@ from typing import Dict, Iterable, List, Optional
 
 import yaml
 
-_THIS_DIR = Path(__file__).resolve().parents[1]  # backend/vocabulary/, where the vocabulary lives
-_OUT = _THIS_DIR / "reference_vocabulary.yaml"
+_THIS_DIR = Path(__file__).resolve().parents[1]  # backend/vocabulary/; its lists are in lists/
+_OUT = _THIS_DIR / "lists" / "reference_vocabulary.yaml"
 
 MESH_YEAR = 2025
 MESH_URL = f"https://nlmpubs.nlm.nih.gov/projects/mesh/{MESH_YEAR}/xmlmesh/desc{MESH_YEAR}.gz"

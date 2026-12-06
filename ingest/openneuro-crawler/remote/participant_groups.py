@@ -13,7 +13,7 @@ The crawler keeps such a column in bids_participants.extra and leaves
 diagnosis empty (ds004504, ds006036: 23 FTD participants each, found only by
 their titles). This module reads the group column, turns each value into its
 Levels text, and writes the diagnosis code when that text names a diagnosis
-in the vocabulary (backend/vocabulary/value_mappings.yaml) exactly.
+in the vocabulary (backend/vocabulary/lists/value_mappings.yaml) exactly.
 
 Only datasets whose participants have no diagnosis at all are touched, and
 only rows whose diagnosis is empty are written. A written row gets
@@ -96,7 +96,7 @@ def _add_rag_to_path() -> None:
     here = Path(__file__).resolve()
     for root in (here.parents[3], here.parents[2], Path("/app")):
         rag = root / "backend" / "vocabulary"
-        if (rag / "value_mappings.yaml").exists():
+        if (rag / "lists" / "value_mappings.yaml").exists():
             if str(rag) not in sys.path:
                 sys.path.insert(0, str(rag))
             return
@@ -111,7 +111,7 @@ def _vocabulary() -> Tuple[Dict[str, str], Dict[str, Tuple[str, ...]], frozenset
     from text_terms import DIAGNOSIS_COURSE_WORDS
 
     rag = Path(sys.modules["yaml_to_llamaindex"].__file__).resolve().parent
-    entries = (yaml.safe_load((rag / "value_mappings.yaml").read_text()) or {}).get("diagnosis", {})
+    entries = (yaml.safe_load((rag / "lists" / "value_mappings.yaml").read_text()) or {}).get("diagnosis", {})
     broader = {code: tuple((entry or {}).get("broader") or ()) for code, entry in entries.items()}
     return dict(leaf_db.get("diagnosis", {})), broader, frozenset(DIAGNOSIS_COURSE_WORDS)
 

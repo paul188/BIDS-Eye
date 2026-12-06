@@ -71,7 +71,7 @@ those files explained:
   catalogue. The crawler refreshes them after each crawl (`post_crawl.py`).
   `bids_sidecar_values` is empty after migration 0010 and needs one
   `python post_crawl.py --all --only sidecar_values`; again after a change of
-  the searched keys (`services/schema/sidecar_fields.yaml`).
+  the searched keys (`vocabulary/lists/sidecar_fields.yaml`).
   `bids_subject_recordings` is empty after migration 0011 and needs one
   `python post_crawl.py --all --only recordings`.
 - **Indexes on `bids_objects`** (2.7 million rows).

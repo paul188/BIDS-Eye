@@ -15,7 +15,6 @@ mention "animal studies".
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 import yaml
@@ -23,6 +22,7 @@ import yaml
 from services.schema.value_types import AGE
 from services.sources import participants  # backend/ is on the path wherever RAG runs
 from text_terms import MODE_ALL, MODE_SHORT, format_text_match
+from vocabulary_lists import LISTS_DIR
 
 
 @dataclass(frozen=True)
@@ -64,7 +64,7 @@ SPECIES = Criterion(
     default="human",
 )
 
-_SPECIES_PATH = Path(__file__).resolve().parent / "species.yaml"
+_SPECIES_PATH = LISTS_DIR / "species.yaml"
 _MODES = {"short": MODE_SHORT, "all": MODE_ALL}
 
 

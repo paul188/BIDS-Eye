@@ -69,7 +69,7 @@ def strength_tsquery(strengths: Sequence[float]) -> str:
 
 def _make_phrases(key: str, value: str) -> Tuple[str, ...]:
     """The phrases a README names a Manufacturer *value* with ('GE' → 'ge
-    healthcare', 'signa', …; backend/vocabulary/value_mappings.yaml,
+    healthcare', 'signa', …; backend/vocabulary/lists/value_mappings.yaml,
     text_evidence.scanner_makes); none for a model or an unlisted make."""
     return text_evidence.scanner_makes().get(value.lower(), ()) if key == "Manufacturer" else ()
 

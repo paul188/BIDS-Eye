@@ -9,6 +9,8 @@ from typing import Any, Dict, FrozenSet, List, Optional, Tuple
 
 import yaml
 
+from vocabulary_lists import LISTS_DIR
+
 log = logging.getLogger(__name__)
 
 try:
@@ -480,7 +482,7 @@ def build_knowledge_base(yaml_path: str, ca_constructs_path: Optional[str] = Non
     return leaf_db, display_db, group_db, group_display_db, hierarchy_db, synonym_type_db
 
 
-CONSTRUCT_PARTS_PATH = Path(__file__).parent / "construct_parts.yaml"
+CONSTRUCT_PARTS_PATH = LISTS_DIR / "construct_parts.yaml"
 
 
 def load_construct_parts(path: Path = CONSTRUCT_PARTS_PATH) -> Dict[str, List[str]]:
@@ -560,7 +562,7 @@ def _build_embedding_index(
 
     yaml_hash  = hashlib.md5(Path(yaml_path).read_bytes()).hexdigest()[:12]
     model_slug = _re.sub(r"[^a-zA-Z0-9]", "_", model_name)
-    cache_base = Path(cache_dir) if cache_dir else Path(yaml_path).parent
+    cache_base = Path(cache_dir) if cache_dir else Path(__file__).resolve().parent
     meta_path  = cache_base / f"embed_{model_slug}_{yaml_hash}.json"
     embs_path  = cache_base / f"embed_{model_slug}_{yaml_hash}.npz"
 
@@ -635,8 +637,8 @@ def _build_embedding_index(
 # Module-level initialisation (used by downstream modules)
 # ---------------------------------------------------------------------------
 
-_YAML_PATH     = str(Path(__file__).parent / "value_mappings.yaml")
-_CA_PATH       = str(Path(__file__).parent / "cognitive_atlas_constructs.yaml")
+_YAML_PATH     = str(LISTS_DIR / "value_mappings.yaml")
+_CA_PATH       = str(LISTS_DIR / "cognitive_atlas_constructs.yaml")
 
 leaf_db, display_db, group_db, group_display_db, hierarchy_db, synonym_type_db = build_knowledge_base(
     _YAML_PATH,

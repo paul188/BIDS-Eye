@@ -16,14 +16,15 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass
 from functools import lru_cache
-from pathlib import Path
 from typing import List, Optional, Sequence, Tuple
 
 import yaml
 
+from vocabulary_lists import LISTS_DIR
+
 log = logging.getLogger(__name__)
 
-_WORDS_PATH = Path(__file__).resolve().parent / "describing_words.yaml"
+_WORDS_PATH = LISTS_DIR / "describing_words.yaml"
 _PUNCT = ".,;:()'\"!?"
 
 

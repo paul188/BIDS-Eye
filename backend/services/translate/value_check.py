@@ -16,7 +16,7 @@ while none are loaded the check is off.
 
 An unknown value is
   corrected   to the stored code the vocabulary gives for it
-              (backend/vocabulary/value_mappings.yaml): a datatype or suffix by its synonym
+              (backend/vocabulary/lists/value_mappings.yaml): a datatype or suffix by its synonym
               ('bold' → 'fmri_bold'), a task by its category
               ('recognition' → the recognition tasks), else by its synonym;
               only codes that occur in some dataset;

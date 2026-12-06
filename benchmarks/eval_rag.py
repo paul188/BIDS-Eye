@@ -3,7 +3,7 @@ RAG resolver benchmark — evaluates MetadataRetriever against ground-truth term
 
 Usage:
     python benchmarks/eval_rag.py \
-        --yaml backend/vocabulary/value_mappings.yaml \
+        --yaml backend/vocabulary/lists/value_mappings.yaml \
         --name-index backend/vocabulary/name_index.json \
         --ground-truth benchmarks/ground_truth/rag_terms.jsonl \
         --out benchmarks/results/rag_metrics.json
@@ -320,7 +320,7 @@ def _print_calibration_table(calibration: dict[str, dict]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate RAG resolver against ground truth")
-    parser.add_argument("--yaml", default="backend/vocabulary/value_mappings.yaml")
+    parser.add_argument("--yaml", default="backend/vocabulary/lists/value_mappings.yaml")
     parser.add_argument("--name-index", default="backend/vocabulary/name_index.json")
     parser.add_argument("--ground-truth", default="benchmarks/ground_truth/rag_terms.jsonl")
     parser.add_argument("--out", default="benchmarks/results/rag_metrics.json")

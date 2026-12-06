@@ -25,14 +25,15 @@ import logging
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
-from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 import yaml
 
+from vocabulary_lists import LISTS_DIR
+
 log = logging.getLogger(__name__)
 
-_WORDS_PATH = Path(__file__).resolve().parent / "relation_words.yaml"
+_WORDS_PATH = LISTS_DIR / "relation_words.yaml"
 
 # The nearest parent of a code may be a broad one ("neurological" holds 56
 # diagnoses). Relatives of more than this many codes are no answer to

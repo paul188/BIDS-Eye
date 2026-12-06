@@ -22,7 +22,7 @@ from typing import Dict, List, Optional, Tuple
 import yaml
 
 HERE = Path(__file__).resolve().parents[1]
-VOCAB = HERE / "value_mappings.yaml"
+VOCAB = HERE / "lists" / "value_mappings.yaml"
 LOG = HERE / "synonym_type_decisions" / "retyped.jsonl"
 
 COLUMN_RE = re.compile(r"^([a-z_]+):\s*$")
