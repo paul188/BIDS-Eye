@@ -52,7 +52,7 @@ def test_a_recording_setting_holds_for_the_files_of_that_recording() -> None:
     resolved = _scan("fMRI", datatype=["functional_mri"], suffix=["fmri_bold"])
     sql = pqc.compile_plan(plan, resolved, _scans(fMRI=FMRI_LINE)).sql
     assert sql is not None
-    assert ("EXISTS(SELECT 1 FROM bids_objects AS sc WHERE sc.dataset_id = d.id AND "
+    assert ("EXISTS (SELECT 1 FROM bids_objects sc WHERE sc.dataset_id = d.id AND "
             "(sc.datatype IN ('functional_mri') OR sc.suffix IN ('fmri_bold')) AND "
             "CAST(sc.other_entities ->> 'RepetitionTime' AS DOUBLE PRECISION) < 1)") in sql
     # The rewriter guards the cast, in the expression the sidecar index is built on.
@@ -79,7 +79,7 @@ def test_several_scanner_names_are_alternatives() -> None:
     plan = _plan(_filter("Manufacturer", "=", "GE"), _filter("Manufacturer", "=", "Philips"))
     sql = pqc.compile_plan(plan, {}).sql
     assert _where(sql).strip().startswith(
-        "EXISTS(SELECT 1 FROM bids_objects AS sc WHERE sc.dataset_id = d.id AND "
+        "EXISTS (SELECT 1 FROM bids_objects sc WHERE sc.dataset_id = d.id AND "
         "(sc.other_entities ->> 'Manufacturer' ILIKE '%GE%' OR "
         "sc.other_entities ->> 'Manufacturer' ILIKE '%Philips%'))")
 
@@ -114,10 +114,10 @@ def test_bounds_with_room_between_them_hold_for_one_file_others_for_one_each() -
     plan = _plan(_filter("SamplingFrequency", ">=", 200), _filter("SamplingFrequency", "<", 1000), scans=["EEG"])
     resolved = _scan("EEG", datatype=["electroencephalography"])
     sql = pqc.compile_plan(plan, resolved, _scans(EEG=EEG_LINE)).sql
-    assert sql.count("bids_objects AS sc") == 1
+    assert sql.count("bids_objects sc") == 1
     # "below 1 T and at least 3 T": two scans, not one impossible file.
     plan = _plan(_filter("MagneticFieldStrength", "<", 1.0), _filter("MagneticFieldStrength", ">=", 3.0))
-    assert pqc.compile_plan(plan, {}).sql.count("bids_objects AS sc") == 2
+    assert pqc.compile_plan(plan, {}).sql.count("bids_objects sc") == 2
 
 
 @pytest.mark.parametrize("value", ["C11", "11C", "[11C]", "C-11"])
@@ -130,7 +130,7 @@ def test_a_recorded_key_is_any_file_with_a_value() -> None:
     sql = pqc.compile_plan(_plan(_filter("EffectiveEchoSpacing", "exists")), {}).sql
     assert "NULLIF(TRIM(uk.other_entities ->> 'EffectiveEchoSpacing'), '')" in sql
     sql = pqc.compile_plan(_plan(_filter("EffectiveEchoSpacing", "not_exists")), {}).sql
-    assert "WHERE NOT EXISTS(" in sql
+    assert "WHERE NOT EXISTS (" in sql
 
 
 @pytest.mark.parametrize("filters, reason", [
