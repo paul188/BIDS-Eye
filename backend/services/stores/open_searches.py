@@ -30,7 +30,7 @@ from pydantic import BaseModel, field_validator
 
 from contracts.rerank import RerankOrder
 from contracts.resolve import ScoredFilter
-from services.fulltext.ranking import RankQuery, rank_from_json
+from contracts.rank_query import RankQuery, rank_from_json
 
 # Tunables
 _TTL_SECONDS = 30 * 60  # query_ids expire 30 min after creation

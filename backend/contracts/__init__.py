@@ -8,5 +8,5 @@
   rank/rerank OpenSearch          → contracts.rerank.RerankOrder (in OpenSearch.rerank)
   present     rows                → contracts.results.QueryResponse
 
-A module here imports no stage, so every stage can import it.
+A module here imports nothing of services/, so every stage can import it.
 """

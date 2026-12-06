@@ -39,7 +39,8 @@ from text_terms import parse_alternatives as _parse_alternatives  # noqa: E402
 import cohort_count as _cohort_count  # noqa: E402
 from participant_codes import handedness_code as _handedness_code, sex_code as _sex_code  # noqa: E402
 
-from services.fulltext import ranking, text_search as _text_search  # noqa: E402
+from contracts.rank_query import RankQuery  # noqa: E402
+from services.fulltext import text_search as _text_search  # noqa: E402
 from services.uncertain import tier as _uncertain_tier  # noqa: E402
 from services.schema.fields import FILE_FIELDS  # noqa: E402
 from services.schema.tables import (  # noqa: E402
@@ -184,7 +185,7 @@ class RewriteResult:
     params: dict[str, Any]
     # What ranks the result by its text (services/fulltext/text_search.rank_expression);
     # None without text terms.
-    rank_query: Optional[ranking.RankQuery] = None
+    rank_query: Optional[RankQuery] = None
     # The query before the uncertain tier wraps it: its WHERE conditions are
     # the filter chips (services/results/display/chips.py). Equals sql without the tier.
     filter_sql: Optional[str] = None

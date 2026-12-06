@@ -20,6 +20,7 @@ except ImportError:  # pragma: no cover - keep the page usable when the dep is a
 
 from contracts.rerank import RerankOrder
 from sql_text import sql_string
+from contracts.rank_query import RankQuery
 from services.fulltext import ranking
 from services.fulltext.ranking import other_words_only_expression as _other_words_only
 from services.results.rankers import DEFAULT_RANKER, Ranker, ResultColumns, order_by
@@ -39,7 +40,7 @@ def build_page_sql(
     apply_relevance: bool,
     limit: int,
     offset: int,
-    rank_query: Optional[ranking.RankQuery] = None,
+    rank_query: Optional[RankQuery] = None,
     rerank: Optional[RerankOrder] = None,
     ranker: Ranker = DEFAULT_RANKER,
 ) -> tuple[str, dict[str, Any]]:
@@ -103,7 +104,7 @@ def build_page_sql(
 
 
 def _inject_relevance_cte(
-    sql: str, scored_filters: list, rank_query: Optional[ranking.RankQuery] = None,
+    sql: str, scored_filters: list, rank_query: Optional[RankQuery] = None,
     ranker: Ranker = DEFAULT_RANKER,
 ) -> str:
     """Wrap the base SQL so each row gets its scores, ordered as *ranker* says.

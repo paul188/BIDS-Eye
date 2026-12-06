@@ -4,7 +4,7 @@ import pytest
 
 from services.translate.sql_rewriter import FALLBACK_SQL, SqlRewriteService, build_count_sql
 from services.results.page_sql import build_page_sql
-from services.fulltext.ranking import RankQuery
+from contracts.rank_query import RankQuery
 from tests.filter_helpers import lines, missed
 
 
