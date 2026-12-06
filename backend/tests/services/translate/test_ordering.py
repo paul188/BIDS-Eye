@@ -81,7 +81,7 @@ def test_old_plan_keys_are_ignored() -> None:
 
 def test_the_rewriter_and_the_page_keep_the_order_and_the_limit() -> None:
     sql = pqc.compile_plan(_plan("schizophrenia", sort_key="size", limit=3), RESOLVED).sql
-    rewritten = sql_rewriter.rewrite_generated_sql(sql, "the 3 largest schizophrenia datasets").sql
+    rewritten = sql_rewriter.rewrite_generated_sql(sql).sql
     assert "ORDER BY d.size_bytes DESC NULLS LAST" in rewritten
     assert "LIMIT 3" in rewritten
     page, _ = sql_rewriter.build_page_sql(rewritten, [], apply_relevance=False, limit=20, offset=0)

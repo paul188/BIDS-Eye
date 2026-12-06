@@ -41,6 +41,7 @@ Models and keys: profile initial_plan in backend/llm/llm_config.yaml (llm_client
 the env var that holds each provider's key is named there.
 
 Modules, in import order (each uses only those before it):
+  filters.py   The filter lines and notes augment.py writes (Filters); the SQL model gets them as text.
   plan.py      The plan the model returns (PlanAnswer), after the checks (CheckedPlan) and after RAG (AugmentedQueryPlan).
   prompt.py    The system prompt of the planning call.
   query_string_processing.py  The question's words for the model: shorthands, stem collisions (shown, answer read, decided).
@@ -56,6 +57,15 @@ Modules, in import order (each uses only those before it):
 from __future__ import annotations
 
 # The names other code uses. Tests import private helpers from their module.
+from .filters import (  # noqa: F401
+    ContradictionNote,
+    DbMissNote,
+    FilterKind,
+    FilterLine,
+    Filters,
+    MissedTerm,
+    VocabularyMissNote,
+)
 from .plan import (  # noqa: F401
     CodesByField,
     AugmentedQueryPlan,
