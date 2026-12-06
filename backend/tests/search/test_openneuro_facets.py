@@ -21,7 +21,7 @@ def _augmented(structure, available=("study_longitudinal",), description_search=
         study_structure=structure,
         description_search=description_search,
     )
-    return _build_augmented_question(plan, [], available_columns=set(available))
+    return _build_augmented_question(plan, [], available_columns=set(available)).text
 
 
 LABEL = "COALESCE(d.study_longitudinal, '') ILIKE"

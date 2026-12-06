@@ -399,7 +399,7 @@ def test_augmented_question_hands_the_model_text_match_placeholders(monkeypatch)
     )]
     question = preprocess.augment._build_augmented_question(
         plan, resolved, unresolved_terms={"scan": ["eye tracking"]}
-    )
+    ).text
     assert (
         "diagnosis: (EXISTS (SELECT 1 FROM bids_participants p2 WHERE p2.dataset_id = d.id "
         "AND p2.diagnosis IN ('epilepsy')) OR text_match('epilepsy | seizures | epileptic', 'short'))"
@@ -413,7 +413,7 @@ def test_unresolved_term_alone_still_gets_its_text_filter() -> None:
     import preprocess
 
     plan = preprocess.PlanAnswer(natural_language_summary="Datasets with eye tracking")
-    question = preprocess.augment._build_augmented_question(plan, [], unresolved_terms={"scan": ["eye tracking"]})
+    question = preprocess.augment._build_augmented_question(plan, [], unresolved_terms={"scan": ["eye tracking"]}).text
     assert "text_match('eye tracking', 'loose')" in question
     rewritten = SERVICE.rewrite_generated_sql(BASE + "GROUP BY d.id", question)
     assert "search_tsv @@" in rewritten.sql
@@ -429,7 +429,7 @@ def test_resolved_task_filter_keeps_a_readme_text_fallback(monkeypatch) -> None:
         field=preprocess.RAGField.TASK,
         term_to_codes={"assessments related to memory": ["memory_task"]},
     )]
-    question = preprocess.augment._build_augmented_question(plan, resolved)
+    question = preprocess.augment._build_augmented_question(plan, resolved).text
     assert (
         'scan "assessments related to memory": '
         "(EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id "
