@@ -3,12 +3,18 @@ from __future__ import annotations
 
 import logging
 from enum import Enum
-from typing import Any, Dict, List, Literal, Optional, Union
+from typing import TYPE_CHECKING, Any, Dict, List, Literal, Optional, Union
 from pydantic import BaseModel, Field, field_validator, model_validator
-from services.schema.fields import CatalogueField, FileField, Stored
 from criteria import SPECIES_CODES as _SPECIES_CODES, normalise_species as _normalise_species
 from criteria import AGE_GROUP_CODES as _AGE_GROUP_CODES, \
     normalise_age_groups as _normalise_age_groups
+
+from . import service_layer_imports as _services
+
+if TYPE_CHECKING:  # for annotations only
+    from services.schema.fields import Stored
+
+CatalogueField = _services.fields().CatalogueField
 
 
 log = logging.getLogger("preprocess")
@@ -53,7 +59,7 @@ class RAGField(str, Enum):
     def fields(self) -> tuple[RAGField, ...]:
         """The fields this one stands for: the file fields for SCAN, else itself."""
         if self is RAGField.SCAN:
-            return tuple(RAGField(f.value) for f in FileField)
+            return tuple(RAGField(f.value) for f in _services.fields().FileField)
         return (self,)
 
 
