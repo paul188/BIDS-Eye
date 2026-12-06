@@ -52,7 +52,7 @@ from routers.search import search_router
 from services import in_process_crawler
 from services.database_stats.database_stats import database_stats
 from services.schema.revision import check_revision
-from services.translate import optional_columns
+from search_pipeline.compile import optional_columns
 
 log = logging.getLogger(__name__)
 # Text or JSON lines (LOG_FORMAT), each with its request's ID (request_log.py).
@@ -76,7 +76,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     # when they are 10 minutes old.
     await database_stats.start(engine)
     # Prompts mention only the columns enough datasets fill
-    # (services/translate/optional_columns.py).
+    # (search_pipeline/compile/optional_columns.py).
     optional_columns.log_changes(database_stats.coverage)
 
     # The translation worker thread asks the database for word counts

@@ -53,7 +53,10 @@ def main() -> None:
     import eval_recall
     import preprocess
     from record_run import code_commit, load_questions
-    from services.translate import text_to_sql as t2s
+    try:
+        from search_pipeline.compile import text_to_sql as t2s
+    except ImportError:  # before search_pipeline/compile/
+        from services.translate import text_to_sql as t2s
 
     recording = json.loads(args.recording.read_text())
     current: dict = {}

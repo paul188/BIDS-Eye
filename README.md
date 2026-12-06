@@ -104,7 +104,7 @@ The repository is split into two main application layers:
 - [`backend/`](./backend/) contains the FastAPI app and query service.
 - [`frontend/`](./frontend/) contains the Vue search interface.
 - [`BIDS-SQL/`](./BIDS-SQL/) contains the reusable indexing and database layer.
-- [`backend/services/translate/prompt/`](./backend/services/translate/prompt/) holds the schema and the examples shown to the SQL model, and [`backend/services/translate/sql_rewriter.py`](./backend/services/translate/sql_rewriter.py) post-processes the generated SQL.
+- [`backend/search_pipeline/compile/prompt/`](./backend/search_pipeline/compile/prompt/) holds the schema and the examples shown to the SQL model, and [`backend/search_pipeline/compile/sql_rewriter.py`](./backend/search_pipeline/compile/sql_rewriter.py) post-processes the generated SQL.
 
 One straightforward local setup is:
 

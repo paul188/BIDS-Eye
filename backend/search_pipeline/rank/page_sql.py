@@ -28,7 +28,7 @@ from services.schema.fields import CONCEPT_FIELDS, CatalogueField
 from services.schema.tables import datasets as _datasets
 from services.sources import query as source_query
 from services.sources import rows as dataset_rows
-from services.translate import sql_rewriter as _sql_rewriter
+from search_pipeline.compile import sql_rewriter as _sql_rewriter
 from services.uncertain import tier as _uncertain_tier
 
 _CODE_RE = re.compile(r"^[A-Za-z0-9_]+$")

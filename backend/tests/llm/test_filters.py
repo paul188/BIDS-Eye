@@ -9,7 +9,7 @@ from cohort_count import is_placeholder
 from preprocess import FilterKind, FilterLine
 from preprocess.filters import UnreadableConditionError, all_of, any_of, read_sql
 from services.sources.query import written
-from services.translate.prompt.examples import extract_resolved_codes
+from search_pipeline.compile.prompt.examples import extract_resolved_codes
 from tests.filter_helpers import line, lines, missed
 
 SCAN = "EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.suffix = 'bold')"

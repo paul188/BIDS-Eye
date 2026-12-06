@@ -12,7 +12,7 @@ they are, and DatabaseStats keeps that in three parts:
   coverage   ColumnCoverage: per optional bids_datasets column
              (tables.OPTIONAL_DATASET_COLUMNS), how many datasets fill it.
              Only the counts: which columns the search then uses is decided
-             in services/translate/optional_columns.py.
+             in search_pipeline/compile/optional_columns.py.
   values     ValueCounts: per coded field, each value that occurs and how many
              datasets have it. A value is known when one dataset has it.
                datatype, suffix, task         from bids_dataset_facets
@@ -77,12 +77,12 @@ class ColumnCoverage:
     """How many of the datasets fill each optional bids_datasets column.
 
     Used by:
-      services/translate/optional_columns.py   the only reader of the counts.
+      search_pipeline/compile/optional_columns.py   the only reader of the counts.
           It decides from them which columns are usable.
       Handed to it, unread, by those that apply the decision:
-      services/translate/text_to_sql.py        the SQL model's schema, the
+      search_pipeline/compile/text_to_sql.py        the SQL model's schema, the
           compiled conditions of preprocessing.
-      services/translate/prompt/examples.py    the few-shot examples a
+      search_pipeline/compile/prompt/examples.py    the few-shot examples a
           question is shown.
       search_pipeline/rerank/rerank.py         the columns a dataset is
           described with.
@@ -129,13 +129,13 @@ class ValueCounts:
     unread, they say what an empty catalogue says.
 
     Used by:
-      services/translate/value_check.py        datatype, suffix and task
+      search_pipeline/compile/value_check.py        datatype, suffix and task
           values in generated SQL are corrected or dropped when no dataset
           has them (loaded, known_values).
       backend/llm/preprocess/service_layer_imports.py verify_codes: vocabulary codes
           no dataset has are left out of the resolved filters
           (loaded, dataset_count).
-      services/translate/sql_rewriter.py       a condition on a sidecar key
+      search_pipeline/compile/sql_rewriter.py       a condition on a sidecar key
           reads bids_sidecar_values only for a key it holds (sidecar_keys).
     """
 

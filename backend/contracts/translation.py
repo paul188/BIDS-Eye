@@ -31,7 +31,7 @@ class TextToSQLResult(BaseModel):
     # The query without its free-text-only conditions (empty-result fallback).
     relaxed_sql: Optional[str] = Field(default=None, exclude=True)
     # datatype / suffix / task values no dataset has, corrected or dropped
-    # before the query ran (services/translate/value_check.py).
+    # before the query ran (search_pipeline/compile/value_check.py).
     value_fixes: List[str] = []
     # Who wrote the SQL: "compiled", "model: <why the compiler declined>" or
     # "keyword". For query_log only; holds no words of the question.

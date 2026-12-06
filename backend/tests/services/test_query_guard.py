@@ -21,7 +21,7 @@ from sqlalchemy.exc import DBAPIError
 from config.settings import settings_obj
 from services import query_guard
 from services.query_guard import QueryRefusedError, SearchBusyError, check_static, largest_step
-from services.translate.sql_rewriter import SqlRewriteService
+from search_pipeline.compile.sql_rewriter import SqlRewriteService
 
 REWRITER = SqlRewriteService()
 REAL_QUERIES = json.loads((Path(__file__).resolve().parents[1] / "data" / "real_search_sql.json").read_text())["queries"]

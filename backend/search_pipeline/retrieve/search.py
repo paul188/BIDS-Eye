@@ -6,7 +6,7 @@ A natural-language search from question to result page.
 ask() is the entry point: identical questions running at the same time share
 one search, whoever asked them. answer_question() is that one search: it reuses
 a stored translation of the question (services/stores/saved_sql.py) or has
-the Text-To-SQL layer write one (services/translate/text_to_sql.py), keeps the
+the Text-To-SQL layer write one (search_pipeline/compile/text_to_sql.py), keeps the
 translated query under an opaque ``query_id``
 (services/stores/open_searches.py), runs the first page
 (search_pipeline/retrieve/search_runner.py), logs the search, and stores a new translation when
@@ -25,9 +25,9 @@ from services.stores import query_log, saved_sql
 from search_pipeline.present import chips, result_page
 from search_pipeline.retrieve import search_runner
 from services.stores.open_searches import OpenSearch, open_search_store
-from services.translate import optional_columns
-from services.translate.sql_rewriter import FALLBACK_SQL as _FALLBACK_SQL
-from services.translate.text_to_sql import text_to_sql
+from search_pipeline.compile import optional_columns
+from search_pipeline.compile.sql_rewriter import FALLBACK_SQL as _FALLBACK_SQL
+from search_pipeline.compile.text_to_sql import text_to_sql
 
 
 # Searches running now, by normalised question. The answer does not depend on

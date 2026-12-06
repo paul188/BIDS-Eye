@@ -151,7 +151,7 @@ class Settings(BaseSettings):
     LOG_FORMAT: Literal["text", "json"] = "text"
 
     # ── Language models (which model: backend/llm/llm_config.yaml) ────────────
-    # Seconds the whole translation may take (services/translate/text_to_sql.py).
+    # Seconds the whole translation may take (search_pipeline/compile/text_to_sql.py).
     PIPELINE_DEADLINE_SECONDS: float = 80
     DATASET_DESCRIPTION_MODEL: str = "gemini-2.5-flash"
     README_PROFILE_MODEL: str = "gemini-3.8-flash"
@@ -161,11 +161,11 @@ class Settings(BaseSettings):
     # ── Search ────────────────────────────────────────────────────────────────
     # Conditions per dataset that may be unconfirmed (services/uncertain/tier.py).
     UNCERTAIN_MAX_UNSURE: int = 1
-    # Drop values the catalogue does not hold (services/translate/value_check.py).
+    # Drop values the catalogue does not hold (search_pipeline/compile/value_check.py).
     CATALOGUE_VALUE_CHECK: bool = True
 
     # ── Other ─────────────────────────────────────────────────────────────────
-    # The name index's database back-check (services/translate/text_to_sql.py).
+    # The name index's database back-check (search_pipeline/compile/text_to_sql.py).
     DATABASE_URL: Annotated[Optional[str], EmptyIsUnset] = None
     # Run the crawler in this process (services/in_process_crawler.py).
     RUN_CRAWLER_IN_PROCESS: bool = False

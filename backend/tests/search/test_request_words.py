@@ -21,7 +21,7 @@ def test_a_generic_word_is_no_weak_evidence(monkeypatch):
 
 
 def test_text_filters_the_sql_model_invented_are_dropped():
-    from services.translate.sql_rewriter import SqlRewriteService
+    from search_pipeline.compile.sql_rewriter import SqlRewriteService
     svc = SqlRewriteService.__new__(SqlRewriteService)
     augmented = lines(line(FilterKind.DATASET_TEXT, "text_match('pediatric')"))
     sql = ("SELECT {{COLS}} FROM bids_datasets AS d WHERE d.license = 'CC0' AND text_match('pediatric') "
@@ -54,7 +54,7 @@ def test_free_text_no_dataset_contains_is_not_searched(monkeypatch):
 
 
 def test_relaxed_query_drops_only_free_text_conditions():
-    from services.translate.sql_rewriter import SqlRewriteService
+    from search_pipeline.compile.sql_rewriter import SqlRewriteService
     svc = SqlRewriteService.__new__(SqlRewriteService)
     sql = ("SELECT {{COLS}} FROM bids_datasets AS d WHERE d.license = 'CC0' AND text_match('isolated words') "
            "AND (d.species ~* 'macaque' OR text_match('macaque', 'short')) GROUP BY d.id")
@@ -69,7 +69,7 @@ def test_relaxed_query_drops_only_free_text_conditions():
 # --- second round: the four regressions of the two-against-two comparison (2026-11-15) ---
 
 def _svc():
-    from services.translate.sql_rewriter import SqlRewriteService
+    from search_pipeline.compile.sql_rewriter import SqlRewriteService
     return SqlRewriteService.__new__(SqlRewriteService)
 
 

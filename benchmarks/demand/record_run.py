@@ -63,7 +63,10 @@ def main() -> None:
     import main as _app  # noqa: F401 — sets up the import paths as the app does
     import eval_recall
     import preprocess
-    from services.translate import text_to_sql as t2s
+    try:
+        from search_pipeline.compile import text_to_sql as t2s
+    except ImportError:  # before search_pipeline/compile/
+        from services.translate import text_to_sql as t2s
 
     recording: dict = {}
     current: dict = {}

@@ -17,7 +17,7 @@ sqlglot = pytest.importorskip("sqlglot")
 
 import place_index  # noqa: E402
 import preprocess as pp  # noqa: E402
-from services.translate import participant_query_compiler as pqc  # noqa: E402
+from search_pipeline.compile import participant_query_compiler as pqc  # noqa: E402
 from search_pipeline.present.chips import describe  # noqa: E402
 from services.fulltext import text_search, word_frequencies  # noqa: E402
 

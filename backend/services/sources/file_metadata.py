@@ -125,7 +125,7 @@ def datasets_with_files(row: str, conditions: Sequence[exp.Expr],
     *columns*: the file columns the conditions read. When they are all in
     the facets summary (datatype, suffix, task), it is read instead of the
     files: 20,926 rows instead of ~1M (the same summary the executed SQL
-    uses, services/translate/sql_rewriter.py).
+    uses, search_pipeline/compile/sql_rewriter.py).
     """
     where_all = exp.and_(*(exp.Paren(this=condition.copy()) for condition in conditions))
     dataset_id = exp.column("dataset_id", table=row)

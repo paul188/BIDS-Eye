@@ -25,7 +25,7 @@ Flow:
       │  returns AugmentedQueryPlan with canonical codes filled in
       │
       ▼
-  SQL generation LLM (profile sql, in backend/services/translate/text_to_sql.py)
+  SQL generation LLM (profile sql, in backend/search_pipeline/compile/text_to_sql.py)
 
 The LLM's job is STRUCTURAL ONLY:
   - Identify which terms are scan-related (put in ScanRequirement.scan_terms)
