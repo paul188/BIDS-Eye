@@ -223,7 +223,7 @@ def test_context_reaches_the_prompt_and_marks_the_unsure(monkeypatch) -> None:
 
     def judge(question, interpretation, descriptions, cfg):
         seen.append((interpretation, descriptions))
-        return {n: 0 for n in range(1, len(descriptions) + 1)}
+        return dict.fromkeys(range(1, len(descriptions) + 1), 0)
 
     class _Facts(_Session):
         async def execute(self, statement, params=None):
