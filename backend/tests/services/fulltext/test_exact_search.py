@@ -26,7 +26,7 @@ from services.fulltext import ranking, text_search as ts, tsquery, vectors, word
 from services.uncertain import text as tier_text, tier as ut
 from services.fulltext import word_form_counts
 from services.translate.sql_rewriter import SqlRewriteService
-from services.results.page_sql import build_page_sql
+from search_pipeline.rank.page_sql import build_page_sql
 from contracts.rank_query import RankQuery
 from stem_collisions import StemCounts
 

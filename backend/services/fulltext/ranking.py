@@ -40,7 +40,7 @@ TS_RANK_NORMALIZATION_RANK_PLUS_ONE = 32
 # "post-mortem | ex vivo", written text_match('post-mortem | ex vivo', 'also').
 # Whether a dataset has only those other words, not the user's own, is a
 # column of its own (other_words_only_expression), not part of its rank:
-# where such datasets go is for the ranker to say (services/results/rankers.py).
+# where such datasets go is for the ranker to say (search_pipeline/rank/rankers.py).
 OTHER_WORDS_COLUMN = "other_words_only"
 
 

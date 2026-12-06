@@ -135,7 +135,9 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str,
     from db.db import async_session_maker, engine
     from services_layout import open_search_parts
     open_search_type, open_search_store = open_search_parts()
-    from services.translate.sql_rewriter import FALLBACK_SQL, build_page_sql
+    from services.translate.sql_rewriter import FALLBACK_SQL
+    from rank_compat import page_sql_builder, rerank_kwargs, reranked
+    build_page_sql = page_sql_builder()
     from services.translate.text_to_sql import text_to_sql
     try:
         from services.database_stats.database_stats import database_stats
@@ -242,11 +244,7 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str,
                 for name in ("rank_query", "rank_tsquery"):  # rank_tsquery before RankQuery
                     if name in page_params:
                         kwargs[name] = getattr(cached, name, None)
-                if "rerank_ordered" in page_params:
-                    kwargs["rerank_ordered"] = cached.rerank_ordered
-                    kwargs["rerank_demoted"] = cached.rerank_demoted
-                if "rerank_hidden" in page_params:
-                    kwargs["rerank_hidden"] = cached.rerank_hidden
+                kwargs.update(rerank_kwargs(build_page_sql, cached))
                 page_sql, extra = build_page_sql(**kwargs)
                 # The count set the search's per-transaction limits
                 # (services/query_guard.py). This fetches the whole ranked list,
@@ -263,7 +261,7 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str,
                 fallback=cached.base_sql == FALLBACK_SQL,
                 self_corrected=bool(cached.self_corrected),
                 relaxed=bool(getattr(cached, "relaxed", False)),
-                reranked=len(getattr(cached, "rerank_ordered", None) or []) + len(getattr(cached, "rerank_demoted", None) or []),
+                reranked=reranked(cached),
                 explanation=translation.explanation,
                 sql=cached.base_sql,
             )

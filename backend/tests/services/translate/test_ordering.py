@@ -11,7 +11,7 @@ from preprocess import Ordering, PlanAnswer, SortKey
 from services.schema.fields import CatalogueField
 from services.translate import participant_query_compiler as pqc
 from services.translate import sql_rewriter
-from services.results import page_sql
+from search_pipeline.rank import page_sql
 from tests.helpers import participant_group
 
 RESOLVED = {CatalogueField.DIAGNOSIS: {"schizophrenia": ["schizophrenia"]}}

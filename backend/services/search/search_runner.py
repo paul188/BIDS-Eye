@@ -8,7 +8,7 @@ services/query_guard.py. That validates it: a query the database rejects is
 repaired once by the model (or replaced by FALLBACK_SQL), and a query that
 finds fewer than MIN_RESULTS datasets is re-run without its free-text-only
 conditions. The first page also asks the re-ranker once. Every page then
-applies ordering and LIMIT/OFFSET (services/results/page_sql.build_page_sql) and
+applies ordering and LIMIT/OFFSET (search_pipeline/rank/page_sql.build_page_sql) and
 builds the result cards (search_pipeline/present/: dataset_cards.py, readme_snippets.py).
 Changes to the query are written back to the query cache, so later pages
 reuse them.
@@ -33,7 +33,7 @@ from services.stores.open_searches import MAX_RELAXED_RESULTS, MIN_RESULTS, Open
 from search_pipeline.rerank.rerank import (
     CHIP_VALUES, Context, page_order, rerank_candidates, settings as rerank_settings, should_rerank,
 )
-from services.results.page_sql import build_page_sql
+from search_pipeline.rank.page_sql import build_page_sql
 from services.translate.sql_rewriter import FALLBACK_SQL as _FALLBACK_SQL, build_count_sql
 from llm_client import profile_available
 from services.translate.text_to_sql import _correct_sql

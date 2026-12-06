@@ -18,7 +18,7 @@ from services.fulltext import text_search, tsquery, word_frequencies  # noqa: E4
 from database import worker as worker_db  # noqa: E402
 from database.worker import WorkerDbError  # noqa: E402
 from services.translate.sql_rewriter import SqlRewriteService, build_count_sql  # noqa: E402
-from services.results.page_sql import build_page_sql  # noqa: E402
+from search_pipeline.rank.page_sql import build_page_sql  # noqa: E402
 from contracts.rank_query import RankQuery  # noqa: E402
 from services.schema.fields import CatalogueField  # noqa: E402
 from tests.filter_helpers import lines, missed  # noqa: E402

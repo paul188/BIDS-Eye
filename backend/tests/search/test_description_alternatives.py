@@ -14,7 +14,7 @@ sqlglot = pytest.importorskip("sqlglot")
 import preprocess as pp  # noqa: E402
 from search_pipeline.present.chips import describe  # noqa: E402
 from services.translate import sql_rewriter  # noqa: E402
-from services.results import page_sql  # noqa: E402
+from search_pipeline.rank import page_sql  # noqa: E402
 from contracts.rank_query import RankQuery  # noqa: E402
 from services.fulltext import ranking, text_search, word_frequencies  # noqa: E402
 from services import sql_tree  # noqa: E402

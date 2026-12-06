@@ -1,12 +1,12 @@
-"""The order of the results is a ranker's (services/results/rankers.py); the
+"""The order of the results is a ranker's (search_pipeline/rank/rankers.py); the
 page query only writes its sort key."""
 
 from __future__ import annotations
 
 from contracts.rank_query import RankQuery
-from services.results import rankers
-from services.results.rankers import ResultColumns, SortTerm
-from services.results.page_sql import build_page_sql
+from search_pipeline.rank import rankers
+from search_pipeline.rank.rankers import ResultColumns, SortTerm
+from search_pipeline.rank.page_sql import build_page_sql
 from services.uncertain import tier
 
 BASE = ("SELECT d.id, d.name, COUNT(DISTINCT o.subject) AS subject_count FROM bids_datasets AS d "
