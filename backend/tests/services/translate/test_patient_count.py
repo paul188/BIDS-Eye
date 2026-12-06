@@ -25,6 +25,7 @@ from config.settings import settings_obj  # noqa: E402
 from services.fulltext.text_search import Clause  # noqa: E402
 from services.uncertain import classify as tier_classify, tier as uncertain_tier  # noqa: E402
 from services.translate.sql_rewriter import rewrite_generated_sql  # noqa: E402
+from tests.helpers import participant_group  # noqa: E402
 
 PD = ResolvedTerms(field=RAGField.DIAGNOSIS, term_to_codes={
     "Parkinson's disease": ["parkinsons_disease", "de_novo_parkinsons"]})
@@ -34,7 +35,7 @@ EEG = ResolvedTerms(field=RAGField.DATATYPE, term_to_codes={"EEG": ["electroence
 def _plan(minimum=40, diagnosis=("Parkinson's disease",), scans=()):
     return PlanAnswer(
         natural_language_summary="Summary.",
-        groups=[ParticipantGroup(group_name="patients", diagnosis_terms=list(diagnosis),
+        groups=[participant_group(name="patients", diagnosis=list(diagnosis),
                                  min_subjects=minimum)],
         scan_requirements=[ScanRequirement(scan_terms=list(scans))] if scans else [],
     )
@@ -178,7 +179,7 @@ def test_a_minimum_without_a_diagnosis_is_still_the_size_of_the_dataset():
 def test_healthy_controls_are_not_counted_as_a_diagnosis():
     plan = PlanAnswer(
         natural_language_summary="Summary.",
-        groups=[ParticipantGroup(group_name="hc", diagnosis_terms=["healthy controls"], min_subjects=20)])
+        groups=[participant_group(name="hc", diagnosis=["healthy controls"], min_subjects=20)])
     resolved = [ResolvedTerms(field=RAGField.DIAGNOSIS, term_to_codes={"healthy controls": ["healthy_control"]})]
     augmented = _build_augmented_question(plan, resolved).text
     assert "participants_with" not in augmented

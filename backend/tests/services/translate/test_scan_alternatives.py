@@ -16,6 +16,7 @@ from preprocess import PlanAnswer, RAGField, ResolvedTerms, ScanRequirement  # n
 from preprocess.prompt import _SYSTEM_PROMPT  # noqa: E402
 from preprocess.augment import _build_augmented_question  # noqa: E402
 from preprocess.initial_plan import _plan_output_schema  # noqa: E402
+from tests.helpers import participant_group  # noqa: E402
 
 EEG = ResolvedTerms(field=RAGField.DATATYPE, term_to_codes={"EEG": ["electroencephalography"]})
 MEG = ResolvedTerms(field=RAGField.DATATYPE, term_to_codes={"MEG": ["magnetoencephalography"]})
@@ -147,10 +148,9 @@ def test_the_or_line_is_one_bracketed_unit():
 
 def test_the_compiler_takes_the_or_line_as_one_condition():
     from services.translate.participant_query_compiler import compile_plan
-    from preprocess import ParticipantGroup
     plan = _plan(ScanRequirement(scan_terms=["EEG"]),
                  ScanRequirement(scan_terms=["grasping", "reaching"], any_of=True))
-    plan.groups = [ParticipantGroup(group_name="patients", diagnosis_terms=["schizophrenia"])]
+    plan.groups = [participant_group(name="patients", diagnosis=["schizophrenia"])]
     diagnosis = ResolvedTerms(field=RAGField.DIAGNOSIS, term_to_codes={"schizophrenia": ["schizophrenia"]})
     resolved = [EEG, TASKS, diagnosis]
     compiled = compile_plan(plan, resolved, _build_augmented_question(plan, resolved).text)
