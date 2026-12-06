@@ -103,9 +103,12 @@ def main() -> None:
     # No model repairs SQL here either; the search runner holds its own reference.
     try:
         try:
-            from services.search import search_runner as runner
-        except ImportError:  # before services/search/ was a folder
-            from services import search_runner as runner
+            from search_pipeline.retrieve import search_runner as runner
+        except ImportError:  # before search_pipeline/retrieve/
+            try:
+                from services.search import search_runner as runner
+            except ImportError:  # before services/search/ was a folder
+                from services import search_runner as runner  # type: ignore[no-redef]
     except ImportError:
         # Search code before the router split: these lived in routers/query.py.
         import routers.query as runner

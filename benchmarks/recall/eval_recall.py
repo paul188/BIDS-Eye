@@ -165,9 +165,12 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str,
         institution_index = None
     try:
         try:
-            from services.search import search_runner as runner
-        except ImportError:  # before services/search/ was a folder
-            from services import search_runner as runner
+            from search_pipeline.retrieve import search_runner as runner
+        except ImportError:  # before search_pipeline/retrieve/
+            try:
+                from services.search import search_runner as runner
+            except ImportError:  # before services/search/ was a folder
+                from services import search_runner as runner  # type: ignore[no-redef]
         count_with_base_correction = runner.count_with_base_correction
         rerank_once = runner.rerank_once
     except ImportError:

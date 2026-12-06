@@ -9,7 +9,7 @@ from fastapi import Response
 import routers.search as query_router
 from routers.schemas import DatasetSchema, TextToSQLResult
 from search_pipeline.present import dataset_cards
-from services.search import search, search_runner
+from search_pipeline.retrieve import search, search_runner
 from services.stores.open_searches import open_search_store
 
 

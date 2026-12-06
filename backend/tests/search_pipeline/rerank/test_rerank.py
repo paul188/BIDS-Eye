@@ -277,7 +277,7 @@ def test_page_sql_leaves_out_hidden_rows() -> None:
 
 @pytest.mark.parametrize("hide", [False, True])
 def test_rerank_once_hides_rejected_uncertain_rows_only_when_switched_on(monkeypatch, hide) -> None:
-    from services.search import search_runner
+    from search_pipeline.retrieve import search_runner
     from services.stores.open_searches import OpenSearch
 
     monkeypatch.setattr(settings_obj.switches, "RERANK_HIDE_UNSURE", hide)
@@ -308,7 +308,7 @@ def test_rerank_once_hides_rejected_uncertain_rows_only_when_switched_on(monkeyp
 
 def test_context_names_the_conditions_settings_and_unsure_rows() -> None:
     from search_pipeline.present import chips
-    from services.search import search_runner
+    from search_pipeline.retrieve import search_runner
     from services.stores.open_searches import OpenSearch
 
     sql = ("SELECT d.id FROM bids_datasets d WHERE EXISTS (SELECT 1 FROM bids_objects o "
@@ -326,7 +326,7 @@ def test_context_names_the_conditions_settings_and_unsure_rows() -> None:
 
 def test_the_judge_sees_the_values_a_chip_label_leaves_out():
     from types import SimpleNamespace
-    from services.search.search_runner import _rest_of
+    from search_pipeline.retrieve.search_runner import _rest_of
 
     shortened = SimpleNamespace(values=["Epilepsy", "Focal epilepsy", "Absence epilepsy"], shown=1)
     assert _rest_of(shortened) == " or Focal epilepsy, Absence epilepsy"
@@ -338,7 +338,7 @@ def test_the_judge_sees_the_values_a_chip_label_leaves_out():
 
 @pytest.mark.parametrize("unsure", [[], [IDS[1], IDS[3]]])
 def test_rerank_once_judges_only_uncertain_rows_by_default(monkeypatch, unsure) -> None:
-    from services.search import search_runner
+    from search_pipeline.retrieve import search_runner
     from services.stores.open_searches import OpenSearch
 
     monkeypatch.setattr(settings_obj.switches, "RERANK_HIDE_UNSURE", True)

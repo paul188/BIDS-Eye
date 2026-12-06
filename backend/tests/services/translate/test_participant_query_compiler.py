@@ -42,7 +42,7 @@ def test_two_groups_are_two_requirements() -> None:
     sql = result.sql
     assert sql.startswith("SELECT {{COLS}}\nFROM bids_datasets d\n")
     assert sql.endswith("GROUP BY d.id")
-    assert sql.count("EXISTS(SELECT 1 FROM bids_participants AS p_cohort") == 2
+    assert sql.count("EXISTS (SELECT 1 FROM bids_participants p_cohort") == 2
     assert "p_cohort.diagnosis IN ('schizophrenia', 'schizophrenia_with_avh')" in sql
     assert "p_cohort.diagnosis IN ('adhd')" in sql
     assert ") AND (" in sql
@@ -58,13 +58,13 @@ def test_the_group_operator_is_kept() -> None:
 def test_diagnoses_within_one_group_are_alternatives() -> None:
     sql = pqc.compile_plan(_plan(["schizophrenia", "ADHD"]), RESOLVED).sql
     assert sql is not None
-    assert sql.count("bids_participants AS p_cohort") == 1
+    assert sql.count("bids_participants p_cohort") == 1
     assert "IN ('schizophrenia', 'schizophrenia_with_avh', 'adhd')" in sql
 
 
 def test_a_single_diagnosis_compiles() -> None:
     sql = pqc.compile_plan(_plan(["schizophrenia"]), RESOLVED).sql
-    assert sql is not None and sql.count("bids_participants AS p_cohort") == 1
+    assert sql is not None and sql.count("bids_participants p_cohort") == 1
 
 
 def test_terms_match_whatever_their_case() -> None:
@@ -80,7 +80,7 @@ def test_scan_conditions_come_from_the_filter_lines() -> None:
     assert sql is not None
     assert f"WHERE {FMRI_LINE} AND ((EXISTS" in sql
     # The cohorts stay two requirements next to the scan: no flattened IN list.
-    assert sql.count("bids_participants AS p_cohort") == 2
+    assert sql.count("bids_participants p_cohort") == 2
 
 
 @pytest.mark.parametrize("plan, augmented, reason", [

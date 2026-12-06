@@ -110,7 +110,7 @@ def test_the_prompt_lists_the_keys_datasets_record() -> None:
 def test_a_64_channel_system_is_one_eeg_file_in_the_range() -> None:
     sql = _compiled("EEG", "electroencephalography", EEG_LINE,
                     _filter("EEGChannelCount", ">=", 62), _filter("EEGChannelCount", "<=", 66))
-    assert sql.count("bids_objects AS sc") == 1
+    assert sql.count("bids_objects sc") == 1
     assert ("CAST(sc.other_entities ->> 'EEGChannelCount' AS DOUBLE PRECISION) >= 62 AND "
             "CAST(sc.other_entities ->> 'EEGChannelCount' AS DOUBLE PRECISION) <= 66") in sql
 

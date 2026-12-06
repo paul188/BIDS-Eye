@@ -14,7 +14,7 @@ from contracts.rerank import RerankOrder
 import routers.search as query_router
 from search_pipeline.present import dataset_cards, readme_snippets
 from services import query_guard
-from services.search import search_runner
+from search_pipeline.retrieve import search_runner
 from services.stores.open_searches import OpenSearch, open_search_store
 from services.translate.sql_rewriter import FALLBACK_SQL
 
