@@ -70696,34 +70696,6 @@ text_evidence:
   people_words: [participant, participants, subject, subjects, volunteer, volunteers,
     patient, patients, control, controls, adult, adults, adolescent, adolescents,
     individual, individuals, child, children]
-  # Age groups with the ages they cover, in years.
-  age_groups:
-    infants:
-      from: 0
-      to: 3
-      words: [infant, infants, newborn, newborns, neonate, neonates, neonatal, toddler,
-        toddlers, baby, babies]
-    children:
-      from: 3
-      to: 12
-      words: [child, children, kids, pediatric, paediatric, preschool, school-age,
-        schoolchildren]
-    adolescents:
-      from: 12
-      to: 19
-      words: [adolescent, adolescents, adolescence, teen, teens, teenager, teenagers,
-        youth, youths]
-    adults:
-      from: 18
-      to: 65
-      words: [adult, adults]
-    # Not "aging" / "ageing" / "aged": the stemmer turns them into "age", which
-    # every README with an age range contains. Not "older" alone either.
-    older_adults:
-      from: 60
-      to: 120
-      words: [older-adults, older-adult, older-participants, elderly, geriatric, seniors,
-        old-age]
   # Scanner makes as a README names them, by the sidecar Manufacturer value
   # (lower case). A phrase of several words must appear as written.
   scanner_makes:

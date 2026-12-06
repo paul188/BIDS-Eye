@@ -7,6 +7,7 @@ import pytest
 import sqlglot
 
 import text_evidence
+from age_groups import ALL_AGE_GROUPS
 from services.evidence.base import Source, Strength
 from services.evidence.probable import ProbableNamedInTextEvidence
 from services.fulltext.text_search import Clause
@@ -78,9 +79,9 @@ def test_the_words_come_from_the_vocabulary():
     assert set(text_evidence.text_words("sex")) == {"male", "female"}
     assert "women" in text_evidence.text_words("sex")["female"]
     assert "participants" in text_evidence.people_words()
-    groups = text_evidence.age_groups()
-    assert (0.0, 3.0) == groups[0][:2] and "infants" in groups[0][2]
-    assert not any("aging" in words for _, _, words in groups)
+    infants = ALL_AGE_GROUPS["infants"]
+    assert (0.0, 3.0) == (infants.low, infants.high) and "infants" in infants.words
+    assert not any("aging" in g.words for g in ALL_AGE_GROUPS.values())
     assert "signa" in text_evidence.scanner_makes()["ge"]
 
 

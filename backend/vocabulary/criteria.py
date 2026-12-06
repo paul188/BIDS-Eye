@@ -21,6 +21,7 @@ import yaml
 
 from services.schema.value_types import AGE
 from services.sources import participants  # backend/ is on the path wherever RAG runs
+from age_groups import ALL_AGE_GROUPS, AgeGroup
 from text_terms import MODE_ALL, MODE_SHORT, format_text_match
 from vocabulary_lists import LISTS_DIR
 
@@ -230,56 +231,15 @@ AGE_GROUP = Criterion(
                  "in the README only, the dataset is probably relevant",
 )
 
-# Before this, "impulse control in children" searched the word "children"
-# (2026-11-15): Postgres stems it to "children", not "child", so "youth",
-# "adolescents" and "pediatric" were missed and recorded ages were never read.
-
-
-@dataclass(frozen=True)
-class AgeGroup:
-    code: str
-    low: float                  # inclusive
-    high: Optional[float]       # exclusive; None = no upper bound
-    words: Tuple[str, ...]      # short-field fallback when no age is recorded
-
-
-_ADOLESCENT_WORDS = ("adolescent", "adolescents", "adolescence", "teen", "teens",
-                     "teenager", "teenagers", "youth", "youths")
-
-# "children" includes adolescents (Paul, 2026-11-17): a request for children
-# wants every dataset with participants under 18.
-AGE_GROUPS: Dict[str, AgeGroup] = {g.code: g for g in (
-    AgeGroup("infants", 0, 3, ("infant", "infants", "newborn", "newborns", "neonate", "neonates",
-                               "neonatal", "toddler", "toddlers", "baby", "babies")),
-    AgeGroup("children", 0, 18, ("child", "children", "kids", "pediatric", "paediatric",
-                                 "preschool", "preschoolers", "school-age", "schoolchildren",
-                                 "preadolescent", "preadolescents", "minors") + _ADOLESCENT_WORDS),
-    # Below 18: with 19, every adult study of 18-year-old students counted (401 datasets).
-    AgeGroup("adolescents", 12, 18, _ADOLESCENT_WORDS),
-    AgeGroup("older_adults", 60, None, ("elderly", "older-adults", "older-adult", "older-participants",
-                                        "older-people", "geriatric", "seniors", "old-age")),
-)}
+# The groups a request may ask for (lists/age_groups.yaml).
+AGE_GROUPS: Dict[str, AgeGroup] = {code: g for code, g in ALL_AGE_GROUPS.items() if not g.evidence_only}
 
 AGE_GROUP_CODES = tuple(AGE_GROUPS)
 
 # A group that contains another: asking for both means the wider one.
-_AGE_COVERS = {"children": ("infants", "adolescents")}
+_AGE_COVERS = {code: g.covers for code, g in AGE_GROUPS.items() if g.covers}
 
-_AGE_SYNONYMS = {
-    "child": "children", "kids": "children", "kid": "children", "pediatric": "children",
-    "paediatric": "children", "youth": "children", "youths": "children", "minors": "children",
-    "young people": "children", "school age": "children", "school-age": "children",
-    "schoolchildren": "children", "preschoolers": "children", "preschool": "children",
-    "preadolescents": "children",
-    "adolescent": "adolescents", "adolescence": "adolescents", "teens": "adolescents",
-    "teen": "adolescents", "teenagers": "adolescents", "teenager": "adolescents",
-    "infant": "infants", "babies": "infants", "baby": "infants", "newborns": "infants",
-    "newborn": "infants", "neonates": "infants", "neonatal": "infants", "toddlers": "infants",
-    "toddler": "infants",
-    "elderly": "older_adults", "older adults": "older_adults", "older adult": "older_adults",
-    "seniors": "older_adults", "geriatric": "older_adults", "older people": "older_adults",
-    "aged": "older_adults", "old age": "older_adults",
-}
+_AGE_SYNONYMS = {word: code for code, g in AGE_GROUPS.items() for word in g.synonyms}
 
 
 def normalise_age_groups(values: Iterable[str]) -> List[str]:
