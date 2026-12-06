@@ -12,7 +12,10 @@ from criteria import AGE_GROUP_CODES as _AGE_GROUP_CODES, \
 from . import service_layer_imports as _services
 
 if TYPE_CHECKING:  # for annotations only
+    from contracts.resolve import ScoredFilter
     from services.schema.fields import Stored
+else:
+    ScoredFilter = _services.resolve_contract().ScoredFilter
 
 CatalogueField = _services.fields().CatalogueField
 
@@ -651,19 +654,6 @@ class ResolvedTerms(BaseModel):
                     seen.add(c)
                     result.append(c)
         return result
-
-
-class ScoredFilter(BaseModel):
-    """A resolved canonical code with its RAG match score (0.0–1.0).
-
-    Used downstream to rank result datasets by how well they match the query:
-    text_to_sql injects these as a `matched_codes` CTE so each dataset gets a
-    relevance_score. Only fields that map to a DB column (diagnosis, task,
-    datatype, suffix) are included — see _build_scored_filters().
-    """
-    field: str
-    code: str
-    score: float
 
 
 class ResolvedTopic(BaseModel):

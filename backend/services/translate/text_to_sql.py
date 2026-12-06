@@ -28,7 +28,6 @@ from typing import List, Optional
 log = logging.getLogger(__name__)
 
 from config.settings import settings_obj  # noqa: E402
-from contracts.resolve import ScoredFilter  # noqa: E402
 from contracts.translation import TextToSQLResult  # noqa: E402
 from llm_client import llm_generate, profile_available, LLMAllFailedError  # noqa: E402
 from services.translate.sql_rewriter import FALLBACK_SQL as _FALLBACK_SQL  # noqa: E402
@@ -189,10 +188,7 @@ def _run_local(question: str) -> TextToSQLResult:
         return keyword_fallback(
             question, ((explanation or "").rstrip()
                        + " No search condition could be taken from the question.").strip())
-    scored_filters = [
-        ScoredFilter(field=f.field, code=f.code, score=f.score)
-        for f in augmented_plan.scored_filters
-    ]
+    scored_filters = list(augmented_plan.scored_filters)
 
     return TextToSQLResult(
         sql=rewritten.sql,

@@ -41,7 +41,6 @@ Not checked yet. The steps and their order are in `ingest/openneuro-crawler/post
 
 ## Open
 
-- `ScoredFilter` is defined twice: `contracts/resolve.py` and `preprocess/plan.py`.
 - Rerank hands its order to the page query by setting fields of `OpenSearch`
   (`rerank_ordered`, `rerank_demoted`, `rerank_hidden`), not as a result of its own.
 - `contracts/translation.py` imports `RankQuery` from `services/fulltext/ranking.py`.
