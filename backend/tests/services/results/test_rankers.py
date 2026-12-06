@@ -6,7 +6,7 @@ from __future__ import annotations
 from services.fulltext.ranking import RankQuery
 from services.results import rankers
 from services.results.rankers import ResultColumns, SortTerm
-from services.translate.sql_rewriter import build_page_sql
+from services.results.page_sql import build_page_sql
 from services.uncertain import tier
 
 BASE = ("SELECT d.id, d.name, COUNT(DISTINCT o.subject) AS subject_count FROM bids_datasets AS d "

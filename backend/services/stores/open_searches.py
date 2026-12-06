@@ -7,7 +7,7 @@ The Text-To-SQL pipeline (LLM intent + RAG + SQL generation) is expensive and
 non-deterministic, so we run it once per question and cache the resulting base
 SELECT plus its ranking inputs. Pagination then reuses the cached SQL — only the
 relevance ordering + LIMIT/OFFSET are re-applied per page (see
-``services.translate.sql_rewriter.build_page_sql``). The client never sends SQL back; it
+``services.results.page_sql.build_page_sql``). The client never sends SQL back; it
 sends a ``query_id``, so the only SQL ever executed is server-generated.
 
 This is a process-local dict with TTL + LRU eviction. It is correct because the
@@ -34,6 +34,11 @@ from services.fulltext.ranking import RankQuery, rank_from_json
 # Tunables
 _TTL_SECONDS = 30 * 60  # query_ids expire 30 min after creation
 _MAX_ENTRIES = 500      # hard cap; oldest entries evicted first (LRU-ish)
+# Below this many results a free-text-only condition is dropped (relaxed_sql,
+# services/search/search_runner.count_with_base_correction) ...
+MIN_RESULTS = 3
+# ... and only when what is left without it still narrows the catalogue.
+MAX_RELAXED_RESULTS = 300
 
 
 @dataclass
