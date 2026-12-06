@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 
 from services.translate.sql_rewriter import FALLBACK_SQL, SqlRewriteService, build_count_sql
-from services.results.page_sql import build_page_sql
+from search_pipeline.rank.page_sql import build_page_sql
 from contracts.rank_query import RankQuery
 from tests.filter_helpers import lines, missed
 

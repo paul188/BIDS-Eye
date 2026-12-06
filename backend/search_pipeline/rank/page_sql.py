@@ -2,7 +2,7 @@
 page_sql.py
 -----------
 The SQL of one result page: the cached base query of a search, ranked
-(services/results/rankers.py), re-ranked (search_pipeline/rerank/) and cut to a page.
+(search_pipeline/rank/rankers.py), re-ranked (search_pipeline/rerank/) and cut to a page.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ from sql_text import sql_string
 from contracts.rank_query import RankQuery
 from services.fulltext import ranking
 from services.fulltext.ranking import other_words_only_expression as _other_words_only
-from services.results.rankers import DEFAULT_RANKER, Ranker, ResultColumns, order_by
+from search_pipeline.rank.rankers import DEFAULT_RANKER, Ranker, ResultColumns, order_by
 from services.schema.fields import CONCEPT_FIELDS, CatalogueField
 from services.schema.tables import datasets as _datasets
 from services.sources import query as source_query
@@ -46,7 +46,7 @@ def build_page_sql(
 ) -> tuple[str, dict[str, Any]]:
     """Wrap a cached base query for one page of results.
 
-    The order of the page is *ranker*'s (services/results/rankers.py);
+    The order of the page is *ranker*'s (search_pipeline/rank/rankers.py);
     this function only tells it what the rows carry.
 
     Relevance ordering is layered on only when requested so the cached base

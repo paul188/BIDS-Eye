@@ -90,7 +90,7 @@ layers = [
     "services.stores",
     "search_pipeline.present",
     "search_pipeline.rerank",
-    "services.results",
+    "search_pipeline.rank",
     "services.translate",
     "preprocess",
     "services.uncertain",

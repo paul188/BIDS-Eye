@@ -4,7 +4,7 @@
 A change to how chips read or word a condition shows up here query by query.
 After an intended change, write the copy again and review its diff:
 
-    UPDATE_CHIP_SNAPSHOT=1 python3 -m pytest tests/services/results/test_chip_snapshot.py
+    UPDATE_CHIP_SNAPSHOT=1 python3 -m pytest tests/search_pipeline/present/test_chip_snapshot.py
 """
 
 from __future__ import annotations
