@@ -17,7 +17,7 @@ def _augmented(species, available=("species",), description_search=None) -> str:
         species=species,
         description_search=description_search,
     )
-    return _build_augmented_question(plan, [], available_columns=set(available))
+    return _build_augmented_question(plan, {}, available_columns=set(available))
 
 
 def test_planner_words_become_codes_and_unknown_ones_are_dropped() -> None:
@@ -151,7 +151,7 @@ EPILEPSY_STATED = ("(EXISTS (SELECT 1 FROM bids_participants p2 WHERE p2.dataset
 
 
 def _without(excluded, resolved_terms=None, unresolved=None, groups=()):
-    from preprocess import (ParticipantGroup, PlanAnswer, ResolvedTerms,
+    from preprocess import (ParticipantGroup, PlanAnswer,
                             _build_augmented_question)
 
     plan = PlanAnswer(
@@ -160,8 +160,7 @@ def _without(excluded, resolved_terms=None, unresolved=None, groups=()):
                 for i, terms in enumerate(groups)],
         excluded_diagnosis_terms=excluded,
     )
-    resolved = ([ResolvedTerms(field=CatalogueField.DIAGNOSIS, term_to_codes=resolved_terms)]
-                if resolved_terms else [])
+    resolved = {CatalogueField.DIAGNOSIS: resolved_terms} if resolved_terms else {}
     return plan, resolved, _build_augmented_question(plan, resolved, unresolved_terms=unresolved)
 
 
@@ -231,7 +230,7 @@ def _sex_augmented(species, summary="Datasets with only female participants.") -
         groups=[ParticipantGroup(group_name="all_participants", sex=["female"])],
         species=species,
     )
-    return _build_augmented_question(plan, [], available_columns={"species"})
+    return _build_augmented_question(plan, {}, available_columns={"species"})
 
 
 def test_a_sex_without_a_species_asks_for_people() -> None:

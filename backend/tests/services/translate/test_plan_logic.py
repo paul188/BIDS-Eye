@@ -11,7 +11,7 @@ from __future__ import annotations
 import pytest
 
 import preprocess as pp
-from preprocess import CheckedPlan, ResolvedTerms, ScanRequirement, Topic
+from preprocess import CheckedPlan, ScanRequirement, Topic
 from preprocess.topics import _detach_topic_terms
 from services.translate import participant_query_compiler as pqc
 from services.schema.fields import CatalogueField
@@ -44,10 +44,10 @@ def _without(*terms: str, **fields) -> ScanRequirement:
     return ScanRequirement(scan_terms=list(terms), required=False, **fields)
 
 
-def _resolved(plan: CheckedPlan) -> list:
+def _resolved(plan: CheckedPlan) -> dict:
     asked = {t for r in plan.scan_requirements for t in r.scan_terms}
-    return [ResolvedTerms(field=field, term_to_codes={t: c for t, c in codes.items() if t in asked})
-            for field, codes in CODES.items()]
+    return {field: {t: c for t, c in codes.items() if t in asked}
+            for field, codes in CODES.items()}
 
 
 def _augmented(plan: CheckedPlan, unresolved=()) -> str:
@@ -186,7 +186,7 @@ def test_not_both_in_one_subject_has_no_filter_line() -> None:
 
 def test_a_negated_scan_does_not_rank_or_contradict() -> None:
     plan = _plan(_need("fMRI"), _without("EEG"))
-    results = {r.field.value: dict(r.term_to_codes) for r in _resolved(plan)}
+    results = _resolved(plan)
     scores = {f: {c: 1.0 for codes in m.values() for c in codes} for f, m in results.items()}
     rag = pp.RagResults(codes=results, scores=scores)
     ranked = {f.code for f in pp.augment_with_rag(plan, rag).scored_filters}

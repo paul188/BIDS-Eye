@@ -24,7 +24,7 @@ from retriever import is_listed
 from text_terms import MODE_ALSO, MODE_LOOSE, MODE_SHORT, format_task_text_match, format_text_match
 from services.schema.fields import CatalogueField, FileField
 
-from ..plan import PlanAnswer, RagResults, ResolvedTerms
+from ..plan import CodesByField, PlanAnswer, RagResults
 from .base import exists, term_key
 
 log = logging.getLogger("preprocess")
@@ -101,17 +101,17 @@ class Scans:
                 for t in r.scan_terms if t and t.strip()} - asked
 
     @staticmethod
-    def codes_by_term(resolved: List[ResolvedTerms]) -> CodesByTerm:
+    def codes_by_term(resolved: CodesByField) -> CodesByTerm:
         """term → {datatype/suffix/task: codes}, every resolved scan term."""
         by_term: CodesByTerm = {}
-        for r in resolved:
-            if r.field in FIELD_ORDER:
-                for term, codes in r.term_to_codes.items():
+        for field, term_to_codes in resolved.items():
+            if field in FIELD_ORDER:
+                for term, codes in term_to_codes.items():
                     if codes:
-                        by_term.setdefault(term, {})[r.field] = codes
+                        by_term.setdefault(term, {})[field] = codes
         return by_term
 
-    def asked_codes(self, plan: PlanAnswer, resolved: List[ResolvedTerms]) -> CodesByTerm:
+    def asked_codes(self, plan: PlanAnswer, resolved: CodesByField) -> CodesByTerm:
         """codes_by_term without the excluded terms."""
         excluded = self.excluded_keys(plan)
         return {t: c for t, c in self.codes_by_term(resolved).items() if term_key(t) not in excluded}
@@ -133,7 +133,7 @@ class Scans:
             return text
         return f"({text} OR {other})" if text else other
 
-    def lines(self, plan: PlanAnswer, resolved: List[ResolvedTerms],
+    def lines(self, plan: PlanAnswer, resolved: CodesByField,
               unresolved: Dict[str, List[str]], skip_fields: Collection[str] = ()) -> ScanLines:
         """The asked and excluded scan lines.
 

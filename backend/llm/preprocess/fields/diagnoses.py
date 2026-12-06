@@ -27,7 +27,7 @@ from text_terms import (MODE_ALL, MODE_SHORT, diagnosis_alternatives, diagnosis_
                         format_text_match)
 from services.schema.fields import CatalogueField
 
-from ..plan import PlanAnswer, ResolvedTerms
+from ..plan import CodesByField, PlanAnswer
 from ..rag import _is_healthy_term
 from .base import SearchField, exists, quoted, term_key
 
@@ -103,45 +103,41 @@ class Diagnoses(SearchField):
                   available_columns: Collection[str]) -> Optional[str]:
         return codes_condition({term: stored}, diagnosis_qualifier(term, stored))
 
-    def asked_lines(self, plan: PlanAnswer, resolved: List[ResolvedTerms],
+    def asked_lines(self, plan: PlanAnswer, resolved: CodesByField,
                     unresolved: List[str], available_columns: Collection[str]) -> List[str]:
         excluded = self.excluded_keys(plan)
         lines: List[str] = []
-        for r in resolved:
-            if r.field != self.rag_field:
-                continue
-            asked = {t: cs for t, cs in r.term_to_codes.items() if term_key(t) not in excluded}
-            for label, term_to_codes in line_groups(plan, asked):
-                # A term whose codes miss one of its disease words ("Lewy body
-                # dementia" → the dementia group) needs those words in the
-                # dataset text; such terms get a condition of their own.
-                qualifiers = {t: diagnosis_qualifier(t, cs) for t, cs in term_to_codes.items() if cs}
-                if any(qualifiers.values()):
-                    parts = [p for t, q in qualifiers.items()
-                             if (p := codes_condition({t: term_to_codes[t]}, q))]
-                    condition = (parts[0] if len(parts) == 1
-                                 else "(" + " OR ".join(parts) + ")") if parts else None
-                else:
-                    condition = codes_condition(term_to_codes, [])
-                if condition:
-                    lines.append(f'  {label}: {condition}')
+        if self.rag_field not in resolved:
+            return lines
+        asked = {t: cs for t, cs in resolved[self.rag_field].items() if term_key(t) not in excluded}
+        for label, term_to_codes in line_groups(plan, asked):
+            # A term whose codes miss one of its disease words ("Lewy body
+            # dementia" → the dementia group) needs those words in the
+            # dataset text; such terms get a condition of their own.
+            qualifiers = {t: diagnosis_qualifier(t, cs) for t, cs in term_to_codes.items() if cs}
+            if any(qualifiers.values()):
+                parts = [p for t, q in qualifiers.items()
+                         if (p := codes_condition({t: term_to_codes[t]}, q))]
+                condition = (parts[0] if len(parts) == 1
+                             else "(" + " OR ".join(parts) + ")") if parts else None
+            else:
+                condition = codes_condition(term_to_codes, [])
+            if condition:
+                lines.append(f'  {label}: {condition}')
         return lines
 
-    def excluded_lines(self, plan: PlanAnswer, resolved: List[ResolvedTerms],
+    def excluded_lines(self, plan: PlanAnswer, resolved: CodesByField,
                        unresolved: List[str], available_columns: Collection[str]) -> List[str]:
         excluded = self.excluded_keys(plan)
         if not excluded:
             return []
         conditions: Dict[str, str] = {}
-        for r in resolved:
-            if r.field != self.rag_field:
+        for term, codes in resolved.get(self.rag_field, {}).items():
+            if term_key(term) not in excluded or not codes:
                 continue
-            for term, codes in r.term_to_codes.items():
-                if term_key(term) not in excluded or not codes:
-                    continue
-                stated = self.condition(term, codes, available_columns)
-                if stated:
-                    conditions.setdefault(term, stated)
+            stated = self.condition(term, codes, available_columns)
+            if stated:
+                conditions.setdefault(term, stated)
         for term in unresolved:
             text = format_text_match([term], MODE_SHORT)
             if term_key(term) in excluded and text:

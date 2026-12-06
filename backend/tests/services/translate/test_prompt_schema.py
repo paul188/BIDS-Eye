@@ -145,14 +145,14 @@ def test_size_limit_becomes_a_filter_only_when_the_column_is_available() -> None
         min_size_gb=0.5,
     )
     # Database without size_bytes: the question passes through unchanged.
-    assert _build_augmented_question(plan, []) == "Find fMRI datasets."
+    assert _build_augmented_question(plan, {}) == "Find fMRI datasets."
 
-    augmented = _build_augmented_question(plan, [], available_columns={"size_bytes"})
+    augmented = _build_augmented_question(plan, {}, available_columns={"size_bytes"})
     assert "dataset size: d.size_bytes <= 5368709120 AND d.size_bytes >= 536870912" in augmented
     assert augmented.endswith("Find fMRI datasets.")
 
     no_limit = PlanAnswer(natural_language_summary="Find fMRI datasets.")
-    assert _build_augmented_question(no_limit, [], available_columns={"size_bytes"}) == "Find fMRI datasets."
+    assert _build_augmented_question(no_limit, {}, available_columns={"size_bytes"}) == "Find fMRI datasets."
 
 
 def test_the_schema_shows_the_species_conditions_the_planner_line_carries() -> None:

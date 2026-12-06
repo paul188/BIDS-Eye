@@ -80,7 +80,7 @@ def _augmented(term: str, codes: list) -> str:
 
     plan = p.PlanAnswer(natural_language_summary=term,
                        groups=[p.ParticipantGroup(group_name="g", diagnosis_terms=[term])])
-    resolved = [p.ResolvedTerms(field=CatalogueField.DIAGNOSIS, term_to_codes={term: codes})]
+    resolved = {CatalogueField.DIAGNOSIS: {term: codes}}
     return p._build_augmented_question(plan, resolved)
 
 

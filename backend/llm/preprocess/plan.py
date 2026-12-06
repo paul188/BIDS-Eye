@@ -600,6 +600,11 @@ class CheckedPlan(PlanAnswer):
     dropped_alternatives: Dict[str, str] = Field(default_factory=dict)  # word → why not searched
 
 
+# field → term → the codes the term resolved to, e.g.
+# {CatalogueField.DIAGNOSIS: {"schizophrenia": ["schizophrenia_spectrum", "schizophrenia"]}}
+CodesByField = Dict[CatalogueField, Dict[str, List[str]]]
+
+
 class RagResults(BaseModel):
     """What the vocabulary lookup found for a plan's terms, by field.
 
@@ -607,29 +612,10 @@ class RagResults(BaseModel):
     a scan term with no code under any of them is unresolved under SCAN.
     """
     SCAN: ClassVar[str] = "scan"
-    codes: Dict[CatalogueField, Dict[str, List[str]]] = Field(default_factory=dict)  # term → codes
+    codes: CodesByField = Field(default_factory=dict)
     scores: Dict[CatalogueField, Dict[str, float]] = Field(default_factory=dict)     # code → best score
     unresolved: Dict[str, List[str]] = Field(default_factory=dict)  # field name or SCAN → terms without a code
     db_misses: Dict[CatalogueField, List[str]] = Field(default_factory=dict)         # codes no dataset has
-
-
-class ResolvedTerms(BaseModel):
-    """RAG output for one field: mapping from raw user term to canonical DB codes."""
-    field: CatalogueField
-    term_to_codes: Dict[str, List[str]] = Field(
-        description="e.g. {'schizophrenia': ['schizophrenia_spectrum', 'schizophrenia']}"
-    )
-
-    @property
-    def all_codes(self) -> List[str]:
-        seen: set[str] = set()
-        result = []
-        for codes in self.term_to_codes.values():
-            for c in codes:
-                if c not in seen:
-                    seen.add(c)
-                    result.append(c)
-        return result
 
 
 class ScoredFilter(BaseModel):
@@ -663,7 +649,7 @@ class AugmentedQueryPlan(BaseModel):
     This is what the SQL generation LLM receives.
     """
     plan: CheckedPlan
-    resolved: List[ResolvedTerms] = Field(default_factory=list)
+    resolved: CodesByField = Field(default_factory=dict)
     scored_filters: List[ScoredFilter] = Field(default_factory=list)
     topics: List[ResolvedTopic] = Field(default_factory=list)
     augmented_question: str = Field(

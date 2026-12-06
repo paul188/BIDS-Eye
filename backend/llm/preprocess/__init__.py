@@ -55,6 +55,7 @@ from __future__ import annotations
 
 # The names other code and the tests use (private ones included).
 from .plan import (  # noqa: F401
+    CodesByField,
     AugmentedQueryPlan,
     CheckedPlan,
     MetadataFilter,
@@ -65,7 +66,6 @@ from .plan import (  # noqa: F401
     PlanAnswer,
     RAGRequest,
     RagResults,
-    ResolvedTerms,
     ResolvedTopic,
     ScanRequirement,
     ScoredFilter,

@@ -27,7 +27,7 @@ from .fields import ALL_FIELDS, DIAGNOSES, OWN_LINE_RAG_FIELDS, SCANS, SEARCH_FI
 from .fields.scans import SCAN_FIELD_NAMES as _SCAN_FIELD_NAMES
 from .fields.base import term_key as _term_key
 from .cohorts import counted_cohort, counts_person_criteria, sex_of
-from .plan import AugmentedQueryPlan, CheckedPlan, ParticipantAttribute, PlanAnswer, RagResults, ResolvedTerms, ResolvedTopic, ScoredFilter
+from .plan import AugmentedQueryPlan, CheckedPlan, CodesByField, ParticipantAttribute, PlanAnswer, RagResults, ResolvedTopic, ScoredFilter
 from .rag import _HEALTHY_WORDS, _build_scored_filters, _is_healthy_term, _participant_conditions
 
 log = logging.getLogger("preprocess")
@@ -56,9 +56,7 @@ def augment_with_rag(
                  always-false EXISTS.
     """
     rag = rag or RagResults()
-    resolved: List[ResolvedTerms] = []
-    for field, term_map in rag.codes.items():
-        resolved.append(ResolvedTerms(field=field, term_to_codes=term_map))
+    resolved = rag.codes
 
     topics = list(topics or [])
     # An excluded scan must not move datasets up.
@@ -310,7 +308,7 @@ def _excluded_group_lines(plan: PlanAnswer) -> List[str]:
 
 def _build_augmented_question(
     plan: CheckedPlan,
-    resolved: List[ResolvedTerms],
+    resolved: CodesByField,
     unresolved_terms: Optional[Dict[str, List[str]]] = None,
     db_miss_terms: Optional[Dict[CatalogueField, List[str]]] = None,
     available_columns: Collection[str] = (),
@@ -386,18 +384,19 @@ def _build_augmented_question(
         CatalogueField.FUNDING:   "funding sources (exact DB strings)",
     }
 
-    for r in resolved:
-        if r.field.value in _SCAN_FIELD_NAMES:
+    for field, term_to_codes in resolved.items():
+        if field.value in _SCAN_FIELD_NAMES:
             continue  # written by SCANS (fields/scans.py)
-        elif r.field == DIAGNOSES.rag_field:
+        elif field == DIAGNOSES.rag_field:
             # Excluded diagnoses have lines of their own, further down.
-            context_lines.extend(DIAGNOSES.asked_lines(plan, [r], [], available_columns))
-        elif r.field in OWN_LINE_RAG_FIELDS:
+            context_lines.extend(DIAGNOSES.asked_lines(plan, {field: term_to_codes}, [], available_columns))
+        elif field in OWN_LINE_RAG_FIELDS:
             continue  # written by its search field (fields/)
         else:
-            if r.all_codes:
-                label = label_map.get(r.field, r.field.value)
-                non_scan_lines.append(f"  {label}: {', '.join(r.all_codes)}")
+            all_codes = list(dict.fromkeys(c for codes in term_to_codes.values() for c in codes))
+            if all_codes:
+                label = label_map.get(field, field.value)
+                non_scan_lines.append(f"  {label}: {', '.join(all_codes)}")
 
     # Scans (fields/scans.py): their lines, and every field's unresolved
     # terms that are left for the VOCABULARY MISS block.
@@ -412,12 +411,10 @@ def _build_augmented_question(
     for _term_field_codes in SCANS.asked_codes(plan, resolved).values():
         for _rag_field, _codes in _term_field_codes.items():
             _flat.setdefault(_rag_field.value, []).extend(_codes)
-    for _r in resolved:
-        if _r.field == CatalogueField.DIAGNOSIS:
-            _asked_codes = [c for t, cs in _r.term_to_codes.items()
-                            if _term_key(t) not in excluded_diagnoses for c in cs]
-            if _asked_codes:
-                _flat.setdefault(_r.field.value, []).extend(_asked_codes)
+    _asked_codes = [c for t, cs in resolved.get(CatalogueField.DIAGNOSIS, {}).items()
+                    if _term_key(t) not in excluded_diagnoses for c in cs]
+    if _asked_codes:
+        _flat.setdefault(CatalogueField.DIAGNOSIS.value, []).extend(_asked_codes)
 
     _contradictions = _check_contradictions(_flat)
     if _contradictions:
@@ -565,8 +562,7 @@ def _build_augmented_question(
     # tier instead of counting all its subjects.
     diagnosis_codes = {
         _term_key(term): codes
-        for r in resolved if r.field == CatalogueField.DIAGNOSIS
-        for term, codes in r.term_to_codes.items()
+        for term, codes in resolved.get(CatalogueField.DIAGNOSIS, {}).items()
     }
     counted_groups = set()
     for index, group in enumerate(plan.groups):

@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Tuple
 
 from cohort_count import placeholder as participants_placeholder
 from text_terms import MODE_ALL, MODE_SHORT, diagnosis_alternatives, diagnosis_qualifier, format_text_match
@@ -178,19 +178,15 @@ def _unsupported_group(group: Any) -> Optional[str]:
     return None
 
 
-def _resolved_diagnoses(resolved: Iterable[Any]) -> Dict[str, List[str]]:
+def _resolved_diagnoses(resolved: Mapping[str, Mapping[str, List[str]]]) -> Dict[str, List[str]]:
     terms: Dict[str, List[str]] = {}
-    for item in resolved or []:
-        field = _value(item, "field")
-        if getattr(field, "value", field) != "diagnosis":
-            continue
-        for term, codes in (_value(item, "term_to_codes", {}) or {}).items():
-            key = str(term).strip().casefold()
-            bucket = terms.setdefault(key, [])
-            for code in codes or []:
-                code = str(code).strip().lower()
-                if code not in bucket:
-                    bucket.append(code)
+    for term, codes in ((resolved or {}).get("diagnosis") or {}).items():
+        key = str(term).strip().casefold()
+        bucket = terms.setdefault(key, [])
+        for code in codes or []:
+            code = str(code).strip().lower()
+            if code not in bucket:
+                bucket.append(code)
     return terms
 
 
@@ -590,7 +586,7 @@ def _sidecar_file_conditions(field: SidecarField, asked: List[Tuple[str, Any]]
     return [condition(_number_comparisons(field, o, n)) for o, n in bounds], ""
 
 
-def _recording_files(plan: Any, resolved_terms: Iterable[Any]) -> Optional[exp.Expr]:
+def _recording_files(plan: Any, resolved_terms: Mapping[str, Mapping[str, List[str]]]) -> Optional[exp.Expr]:
     """The files of the one recording the plan asks for (datatype, suffix or
     task codes of its terms); None when it asks for none or several."""
     required = [s for s in _value(plan, "scan_requirements", []) or [] if _value(s, "required", True) is True]
@@ -598,11 +594,11 @@ def _recording_files(plan: Any, resolved_terms: Iterable[Any]) -> Optional[exp.E
         return None
     terms = {str(t).strip().casefold() for t in _value(required[0], "scan_terms", []) or []}
     codes: Dict[str, List[str]] = {}
-    for item in resolved_terms or []:
-        column = getattr(_value(item, "field"), "value", _value(item, "field"))
+    for field, term_to_codes in (resolved_terms or {}).items():
+        column = getattr(field, "value", field)
         if column not in ("datatype", "suffix", "task"):
             continue
-        for term, found in (_value(item, "term_to_codes", {}) or {}).items():
+        for term, found in (term_to_codes or {}).items():
             if str(term).strip().casefold() in terms:
                 codes.setdefault(column, []).extend(c for c in found or [] if c not in codes.get(column, []))
     if not codes:
@@ -611,7 +607,7 @@ def _recording_files(plan: Any, resolved_terms: Iterable[Any]) -> Optional[exp.E
                      for column, found in codes.items()))
 
 
-def _sidecar_conditions(plan: Any, resolved_terms: Iterable[Any]) -> Tuple[Optional[List[str]], str]:
+def _sidecar_conditions(plan: Any, resolved_terms: Mapping[str, Mapping[str, List[str]]]) -> Tuple[Optional[List[str]], str]:
     """(conditions, reason) for the plan's sidecar values; None when declined.
 
     A setting of one kind of recording (repetition time, sampling rate) is
@@ -682,7 +678,7 @@ def order_clause(ordering: Any) -> str:
     return clause
 
 
-def compile_plan(plan: Any, resolved_terms: Iterable[Any],
+def compile_plan(plan: Any, resolved_terms: Optional[Mapping[str, Mapping[str, List[str]]]],
                  augmented_question: Optional[str] = None) -> Compiled:
     """Compile the plan into SQL, or decline with the reason.
 
@@ -690,7 +686,7 @@ def compile_plan(plan: Any, resolved_terms: Iterable[Any],
     versus OR between them, the diagnoses within one group are alternatives.
     Everything else is ANDed.
     """
-    resolved_terms = list(resolved_terms or [])  # read twice: diagnoses, recordings
+    resolved_terms = resolved_terms or {}
     groups = _value(plan, "groups", []) or []
     operator = _value(plan, "group_operator", "AND")
     if operator not in {"AND", "OR"}:
@@ -762,7 +758,7 @@ def compile_plan(plan: Any, resolved_terms: Iterable[Any],
     return Compiled(sql=sql)
 
 
-def compile_participant_groups(plan: Any, resolved_terms: Iterable[Any],
+def compile_participant_groups(plan: Any, resolved_terms: Optional[Mapping[str, Mapping[str, List[str]]]],
                                augmented_question: Optional[str] = None) -> Optional[str]:
     """compile_plan(...).sql: the SQL, or ``None`` when the plan is declined."""
     return compile_plan(plan, resolved_terms, augmented_question).sql

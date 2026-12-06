@@ -18,7 +18,7 @@ def _augmented(structure, available=("study_longitudinal",), description_search=
         study_structure=structure,
         description_search=description_search,
     )
-    return _build_augmented_question(plan, [], available_columns=set(available))
+    return _build_augmented_question(plan, {}, available_columns=set(available))
 
 
 def test_longitudinal_reads_the_uploader_label_first() -> None:

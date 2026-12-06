@@ -395,9 +395,7 @@ def test_augmented_question_hands_the_model_text_match_placeholders(monkeypatch)
         natural_language_summary="Bilingual epilepsy datasets with eye tracking",
         description_search="bilingual",
     )
-    resolved = [preprocess.ResolvedTerms(
-        field=CatalogueField.DIAGNOSIS, term_to_codes={"epilepsy": ["epilepsy"]}
-    )]
+    resolved = {CatalogueField.DIAGNOSIS: {"epilepsy": ["epilepsy"]}}
     question = preprocess._build_augmented_question(
         plan, resolved, unresolved_terms={"scan": ["eye tracking"]}
     )
@@ -414,7 +412,7 @@ def test_unresolved_term_alone_still_gets_its_text_filter() -> None:
     import preprocess
 
     plan = preprocess.PlanAnswer(natural_language_summary="Datasets with eye tracking")
-    question = preprocess._build_augmented_question(plan, [], unresolved_terms={"scan": ["eye tracking"]})
+    question = preprocess._build_augmented_question(plan, {}, unresolved_terms={"scan": ["eye tracking"]})
     assert "text_match('eye tracking', 'loose')" in question
     rewritten = SERVICE.rewrite_generated_sql(BASE + "GROUP BY d.id", question)
     assert "search_tsv @@" in rewritten.sql
@@ -426,10 +424,7 @@ def test_resolved_task_filter_keeps_a_readme_text_fallback(monkeypatch) -> None:
     plan = preprocess.PlanAnswer(
         natural_language_summary="Assessments related to memory",
     )
-    resolved = [preprocess.ResolvedTerms(
-        field=CatalogueField.TASK,
-        term_to_codes={"assessments related to memory": ["memory_task"]},
-    )]
+    resolved = {CatalogueField.TASK: {"assessments related to memory": ["memory_task"]}}
     question = preprocess._build_augmented_question(plan, resolved)
     assert (
         'scan "assessments related to memory": '

@@ -14,7 +14,7 @@ from typing import ClassVar, Collection, Dict, Iterable, List, Optional
 from services.schema.fields import CatalogueField
 
 from .. import catalogue
-from ..plan import PlanAnswer, ResolvedTerms
+from ..plan import CodesByField, PlanAnswer
 
 
 def present(terms: Iterable[str]) -> List[str]:
@@ -80,16 +80,13 @@ class SearchField(ABC):
     def has_terms(self, plan: PlanAnswer) -> bool:
         return bool(present(self.asked(plan)) or present(self.excluded(plan)))
 
-    def stored(self, resolved: List[ResolvedTerms]) -> Dict[str, List[str]]:
+    def stored(self, resolved: CodesByField) -> Dict[str, List[str]]:
         """term → the values the retriever resolved it to."""
-        stored: Dict[str, List[str]] = {}
-        for r in resolved:
-            if self.rag_field is not None and r.field == self.rag_field:
-                for term, values in r.term_to_codes.items():
-                    stored.setdefault(term, []).extend(values)
-        return stored
+        if self.rag_field is None:
+            return {}
+        return {term: list(values) for term, values in resolved.get(self.rag_field, {}).items()}
 
-    def asked_lines(self, plan: PlanAnswer, resolved: List[ResolvedTerms],
+    def asked_lines(self, plan: PlanAnswer, resolved: CodesByField,
                     unresolved: List[str], available_columns: Collection[str]) -> List[str]:
         """One line per asked term. A term the retriever resolved or missed
         counts as asked even when the plan's own list lacks it."""
@@ -104,7 +101,7 @@ class SearchField(ABC):
                 lines.append(f'  {self.label} "{quoted(term)}": {condition}')
         return lines
 
-    def excluded_lines(self, plan: PlanAnswer, resolved: List[ResolvedTerms],
+    def excluded_lines(self, plan: PlanAnswer, resolved: CodesByField,
                        unresolved: List[str], available_columns: Collection[str]) -> List[str]:
         """One line per excluded term."""
         stored = self.stored(resolved)
@@ -115,7 +112,7 @@ class SearchField(ABC):
                 lines.append(f'  not {self.label} "{quoted(term)}": {condition}')
         return lines
 
-    def lines(self, plan: PlanAnswer, resolved: List[ResolvedTerms],
+    def lines(self, plan: PlanAnswer, resolved: CodesByField,
               unresolved: List[str], available_columns: Collection[str]) -> List[str]:
         """The filter lines: excluded terms first, then the asked ones."""
         return (self.excluded_lines(plan, resolved, unresolved, available_columns)
