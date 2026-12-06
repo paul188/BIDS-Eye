@@ -33,7 +33,7 @@ from typing import Iterable, List, Optional, Tuple
 from code_names import sidecar_key_name  # backend/vocabulary/ is on the path wherever the backend runs
 from sqlglot import exp
 
-from routers.schemas import ChipKind, QueryFilterSchema as Chip
+from contracts.results import ChipKind, QueryFilterSchema as Chip
 from services import asked, sql_tree
 from services.fulltext.text_search import Clause, read_clauses
 from services.results.display.values import (

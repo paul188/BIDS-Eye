@@ -12,6 +12,7 @@ _ROOT = _BACKEND.parent
 # Imported by the translation, but they only define the shape of rows and
 # responses (see saved_sql._VERSION_FILES).
 _NOT_TRANSLATION = {*(_BACKEND / "database" / "tables").glob("*.py"), _BACKEND / "routers" / "schemas.py",
+                    *(_BACKEND / "contracts").glob("*.py"),
                     _BACKEND / "exceptions" / "domain.py",
                     _BACKEND / "security" / "settings.py"}  # sign-in, via config/settings.py
 

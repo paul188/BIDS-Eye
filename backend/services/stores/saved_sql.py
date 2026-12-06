@@ -37,7 +37,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from config.settings import settings_obj
-from routers.schemas import ScoredFilter
+from contracts.resolve import ScoredFilter
 from services.fulltext.ranking import RankQuery, rank_from_json
 from services.search import search_runner
 from services.stores.open_searches import OpenSearch
@@ -60,7 +60,7 @@ _VERSION_DIRS = (_BACKEND / "llm", _BACKEND / "llm" / "preprocess", _BACKEND / "
 _VERSION_SUFFIXES = (".py", ".yaml", ".yml", ".json")
 # The backend modules the translation imports (text_to_sql.py and everything
 # it reaches; test_saved_sql.py checks this list against the
-# imports), and the few-shot examples. database/tables/ and routers/schemas.py are left out:
+# imports), and the few-shot examples. database/tables/, routers/schemas.py and contracts/ are left out:
 # they define the shape of rows and responses, not the translation; so is
 # exceptions/domain.py (query_guard's SearchBusyError), which only sets HTTP answers.
 _VERSION_FILES = (

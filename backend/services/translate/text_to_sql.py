@@ -28,7 +28,8 @@ from typing import List, Optional
 log = logging.getLogger(__name__)
 
 from config.settings import settings_obj  # noqa: E402
-from routers.schemas import ScoredFilter, TextToSQLResult  # noqa: E402
+from contracts.resolve import ScoredFilter  # noqa: E402
+from contracts.translation import TextToSQLResult  # noqa: E402
 from llm_client import llm_generate, profile_available, LLMAllFailedError  # noqa: E402
 from services.translate.sql_rewriter import FALLBACK_SQL as _FALLBACK_SQL  # noqa: E402
 from services.translate.sql_rewriter import extract_sql as _extract_sql  # noqa: E402

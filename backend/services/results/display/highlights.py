@@ -14,7 +14,7 @@ from sqlglot import exp
 
 from services import sql_tree
 from services.fulltext.text_search import Clause, read_clauses
-from routers.schemas import ChipKind
+from contracts.results import ChipKind
 from services import asked
 from services.results.display.chips import describe
 from services.schema.value_types import FIELD_STRENGTH
