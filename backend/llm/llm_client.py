@@ -42,7 +42,7 @@ Resilience rules:
     every later tier, so a slow first model cannot starve the fallback.
   * A tier whose provider has no key is skipped (silently if `optional`).
   * If every tier fails, raise `LLMAllFailedError`; callers decide whether to
-    degrade gracefully (see services/translate/text_to_sql.py).
+    degrade gracefully (see search_pipeline/compile/text_to_sql.py).
 
 The config is checked when it is first loaded (check_config() at backend
 startup): an unknown model, provider or setting stops the backend instead of

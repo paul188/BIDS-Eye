@@ -10,7 +10,7 @@ import pytest
 
 from search_pipeline.present import highlights
 from search_pipeline.present.chips import describe
-from services.translate.sql_rewriter import FALLBACK_SQL
+from search_pipeline.compile.sql_rewriter import FALLBACK_SQL
 from tests.filter_helpers import sql_of  # noqa: E402
 
 _HEAD = (

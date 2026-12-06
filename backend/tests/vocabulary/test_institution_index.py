@@ -157,7 +157,7 @@ def test_without_the_column_only_text_search_is_used() -> None:
 
 
 def test_array_filter_survives_sql_rewrite() -> None:
-    from services.translate.sql_rewriter import rewrite_generated_sql
+    from search_pipeline.compile.sql_rewriter import rewrite_generated_sql
 
     sql = (
         "SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id "

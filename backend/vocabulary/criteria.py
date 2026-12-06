@@ -232,7 +232,7 @@ _PROMPT_SPECIES = tuple((str(example["asked"]), str(example["code"])) for exampl
 
 def species_prompt_lines() -> Tuple[str, ...]:
     """One "  <asked for>: <condition>" line per common species, for the schema
-    shown to the SQL model (backend/services/translate/prompt/schema_ddl.py).
+    shown to the SQL model (backend/search_pipeline/compile/prompt/schema_ddl.py).
     Built by species_condition, so the model's own filter is the one the
     planner's species line carries."""
     lines = []

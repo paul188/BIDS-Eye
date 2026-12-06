@@ -109,7 +109,9 @@ def use_either_layout() -> bool:
         return any(isinstance(f, _OlderLayout) and f._flat for f in sys.meta_path)
     if importlib.util.find_spec("services") is None:
         return False
-    flat = importlib.util.find_spec("services.translate") is None
+    # Since search_pipeline/compile/ there is no services/translate/ either.
+    flat = (importlib.util.find_spec("services.translate") is None
+            and importlib.util.find_spec("search_pipeline") is None)
     sys.meta_path.append(_OlderLayout(flat))
     return flat
 

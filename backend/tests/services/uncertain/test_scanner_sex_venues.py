@@ -155,7 +155,7 @@ def test_manufacturer_and_model_conditions():
 
 def _rewritten(condition: str) -> str:
     """*condition* as the rewriter leaves it: the scanner model under both keys."""
-    from services.translate.sql_rewriter import SqlRewriteService
+    from search_pipeline.compile.sql_rewriter import SqlRewriteService
     sql = SqlRewriteService()._unify_scanner_model_key(_HEAD + condition)
     assert "COALESCE" in sql
     return sql[len(_HEAD):]

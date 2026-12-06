@@ -13,11 +13,11 @@ if str(_CRAWLER) not in sys.path:
     sys.path.insert(0, str(_CRAWLER))
 
 import text_terms  # noqa: E402
-from services.translate import sql_rewriter  # noqa: E402
+from search_pipeline.compile import sql_rewriter  # noqa: E402
 from services.fulltext import text_search, tsquery, word_frequencies  # noqa: E402
 from database import worker as worker_db  # noqa: E402
 from database.worker import WorkerDbError  # noqa: E402
-from services.translate.sql_rewriter import SqlRewriteService, build_count_sql  # noqa: E402
+from search_pipeline.compile.sql_rewriter import SqlRewriteService, build_count_sql  # noqa: E402
 from search_pipeline.rank.page_sql import build_page_sql  # noqa: E402
 from contracts.rank_query import RankQuery  # noqa: E402
 from services.schema.fields import CatalogueField  # noqa: E402

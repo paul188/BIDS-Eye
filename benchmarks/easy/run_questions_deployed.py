@@ -14,7 +14,10 @@ async def run():
     from sqlalchemy import text
     from db.db import engine
     try:
-        from services.translate.text_to_sql import text_to_sql
+        try:
+            from search_pipeline.compile.text_to_sql import text_to_sql
+        except ImportError:  # before search_pipeline/compile/
+            from services.translate.text_to_sql import text_to_sql
         try:
             from services.database_stats.database_stats import database_stats
             start_catalogue = database_stats.start

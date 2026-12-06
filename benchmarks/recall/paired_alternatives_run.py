@@ -96,8 +96,14 @@ async def _run(questions: List[dict], out_dir: Path, backend_dir: str, label: st
     from db.db import async_session_maker, engine
     from services.fulltext import ranking, tsquery, word_frequencies
     from services.uncertain import tier as uncertain_tier
-    from services.translate import text_to_sql as translator
-    from services.translate.sql_rewriter import FALLBACK_SQL
+    try:
+        from search_pipeline.compile import text_to_sql as translator
+    except ImportError:  # before search_pipeline/compile/
+        from services.translate import text_to_sql as translator
+    try:
+        from search_pipeline.compile.sql_rewriter import FALLBACK_SQL
+    except ImportError:  # before search_pipeline/compile/
+        from services.translate.sql_rewriter import FALLBACK_SQL
     from rank_compat import page_sql_builder
     build_page_sql = page_sql_builder()
     from backend_capabilities import has_fts, start

@@ -15,7 +15,7 @@ from contracts.rerank import RerankOrder
 from search_pipeline.rerank import rerank
 from services.database_stats.database_stats import database_stats
 from tests.helpers import full_coverage
-from services.translate.sql_rewriter import SqlRewriteService
+from search_pipeline.compile.sql_rewriter import SqlRewriteService
 from search_pipeline.rank.page_sql import build_page_sql
 from contracts.rank_query import RankQuery
 
