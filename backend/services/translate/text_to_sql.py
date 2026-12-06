@@ -142,7 +142,7 @@ def _run_local(question: str) -> TextToSQLResult:
     # Unsupported plans still use the established SQL-generation path below.
     resolved_codes = _examples.extract_resolved_codes(augmented_question)
     plan = augmented_plan.plan
-    compiled = _compile_plan(plan, getattr(augmented_plan, "resolved", None) or [],
+    compiled = _compile_plan(plan, getattr(augmented_plan, "resolved", None) or {},
                              augmented_question)
     raw_sql = compiled.sql
     if raw_sql:
