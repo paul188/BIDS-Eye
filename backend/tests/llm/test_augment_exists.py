@@ -21,6 +21,12 @@ def test_fields_of_different_tables_are_refused() -> None:
         _exists([RAGField.DIAGNOSIS, RAGField.TASK], "true")
 
 
+def test_dataset_row_columns_are_refused() -> None:
+    # Authors are a column of bids_datasets d: an EXISTS over it would link d to itself.
+    with pytest.raises(ValueError, match="columns of the dataset row"):
+        _exists([RAGField.AUTHOR], "true")
+
+
 def test_scan_has_no_column() -> None:
     with pytest.raises(ValueError, match="no column"):
         _ = RAGField.SCAN.stored

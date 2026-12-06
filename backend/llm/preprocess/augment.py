@@ -44,10 +44,13 @@ def _exists(fields: Collection[RAGField], where: str) -> str:
     """EXISTS over the rows that store *fields* (RAGField.stored), for dataset d.
 
     All the fields must live in the same table: one EXISTS is one row.
+    Columns of the dataset row itself (authors, funding) need no EXISTS.
     """
     columns = {(f.stored.table, f.stored.alias) for f in fields}
     if len(columns) != 1:
         raise ValueError(f"{sorted(f.value for f in fields)} are not stored in one table")
+    if not all(f.stored.needs_exists for f in fields):
+        raise ValueError(f"{sorted(f.value for f in fields)} are columns of the dataset row: no EXISTS")
     (table, alias), = columns
     return _catalogue.sources().rows.exists(table, alias, "d", where)
 
