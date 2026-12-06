@@ -12,10 +12,10 @@ for _p in ("backend/llm", "backend/vocabulary"):
     if str(_ROOT / _p) not in sys.path:
         sys.path.insert(0, str(_ROOT / _p))
 
-from preprocess import (  # noqa: E402
-    PlanAnswer, RAGField, ResolvedTerms, ScanRequirement, _SYSTEM_PROMPT,
-    _build_augmented_question, _plan_output_schema,
-)
+from preprocess import PlanAnswer, RAGField, ResolvedTerms, ScanRequirement  # noqa: E402
+from preprocess.prompt import _SYSTEM_PROMPT  # noqa: E402
+from preprocess.augment import _build_augmented_question  # noqa: E402
+from preprocess.initial_plan import _plan_output_schema  # noqa: E402
 
 EEG = ResolvedTerms(field=RAGField.DATATYPE, term_to_codes={"EEG": ["electroencephalography"]})
 MEG = ResolvedTerms(field=RAGField.DATATYPE, term_to_codes={"MEG": ["magnetoencephalography"]})

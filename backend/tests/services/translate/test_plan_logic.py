@@ -50,7 +50,7 @@ def _resolved(plan: CheckedPlan) -> list:
 
 
 def _augmented(plan: CheckedPlan, unresolved=()) -> str:
-    return pp._build_augmented_question(
+    return pp.augment._build_augmented_question(
         plan, _resolved(plan), unresolved_terms={"scan": list(unresolved)} if unresolved else None)
 
 

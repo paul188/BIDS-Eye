@@ -115,7 +115,8 @@ def test_text_alternatives_drop_short_acronyms_and_keep_spelling() -> None:
 # ── Pipeline integration ──────────────────────────────────────────────────────
 
 def _augmented(term_to_names: dict, available=("institutions",), unresolved=()) -> str:
-    from preprocess import PlanAnswer, RAGField, ResolvedTerms, _build_augmented_question
+    from preprocess import PlanAnswer, RAGField, ResolvedTerms
+    from preprocess.augment import _build_augmented_question
 
     plan = PlanAnswer(
         natural_language_summary="Find datasets from the given institution.",
@@ -189,7 +190,8 @@ def test_retriever_resolves_institutions_from_shared_index(tmp_path) -> None:
 
 
 def test_excluded_institution_keeps_datasets_without_recorded_institution() -> None:
-    from preprocess import PlanAnswer, RAGField, ResolvedTerms, _build_augmented_question, build_rag_requests
+    from preprocess import PlanAnswer, RAGField, ResolvedTerms, build_rag_requests
+    from preprocess.augment import _build_augmented_question
 
     plan = PlanAnswer(
         natural_language_summary="Find fMRI datasets not collected at Stanford.",

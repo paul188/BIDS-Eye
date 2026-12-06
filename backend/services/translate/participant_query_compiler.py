@@ -48,7 +48,7 @@ _CODE_RE = re.compile(r"^[a-z0-9_]+$")
 
 def _is_healthy_term(term: str) -> bool:
     try:
-        from preprocess import _is_healthy_term as check
+        from preprocess import is_healthy_term as check
     except ImportError:  # pragma: no cover - outside the backend
         return False
     return check(term)

@@ -55,7 +55,8 @@ def _plan(**fields):
 
 
 def test_entity_scan_terms_get_a_filter_line_and_no_text_search() -> None:
-    from preprocess import ScanRequirement, _build_augmented_question
+    from preprocess import ScanRequirement
+    from preprocess.augment import _build_augmented_question
 
     plan = _plan(natural_language_summary="Resting-state fMRI with dir-AP and dir-PA scans.",
                      scan_requirements=[ScanRequirement(scan_terms=["dir-AP"]),
@@ -68,7 +69,8 @@ def test_entity_scan_terms_get_a_filter_line_and_no_text_search() -> None:
 
 
 def test_other_unknown_scan_terms_keep_their_text_search() -> None:
-    from preprocess import ScanRequirement, _build_augmented_question
+    from preprocess import ScanRequirement
+    from preprocess.augment import _build_augmented_question
 
     plan = _plan(natural_language_summary="x",
                      scan_requirements=[ScanRequirement(scan_terms=["dir-AP", "eye tracking"])])
@@ -102,7 +104,8 @@ def test_a_file_ending_passes_the_query_guard() -> None:
 
 
 def test_a_file_ending_scan_term_gets_a_filter_line_and_no_text_search() -> None:
-    from preprocess import ScanRequirement, _build_augmented_question
+    from preprocess import ScanRequirement
+    from preprocess.augment import _build_augmented_question
 
     term = "_desc-preproc_bold.nii.gz"
     plan = _plan(natural_language_summary="Datasets with preprocessed BOLD files.",

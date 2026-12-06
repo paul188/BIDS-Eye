@@ -27,7 +27,7 @@ from text_terms import (MODE_ALL, MODE_SHORT, diagnosis_alternatives, diagnosis_
                         format_text_match)
 
 from ..plan import PlanAnswer, RAGField, ResolvedTerms
-from ..rag import _is_healthy_term
+from ..rag import is_healthy_term
 from .base import SearchField, exists, quoted, term_key
 
 
@@ -96,7 +96,7 @@ class Diagnoses(SearchField):
         excludes what it looks for finds nothing."""
         asked = {term_key(t) for g in plan.cohorts for t in g.diagnosis_terms}
         return {term_key(t) for t in plan.excluded_diagnosis_terms
-                if t and t.strip() and not _is_healthy_term(t)} - asked
+                if t and t.strip() and not is_healthy_term(t)} - asked
 
     def condition(self, term: str, stored: List[str],
                   available_columns: Collection[str]) -> Optional[str]:
