@@ -62,6 +62,13 @@ LowerBound = Union[Above, AtLeast]
 UpperBound = Union[Below, AtMost]
 
 
+class Quantifier(str, Enum):
+    """How many of the dataset's participants a group means."""
+    SOME = "some"   # at least one, or at least min_subjects
+    ALL  = "all"    # every participant
+    NONE = "none"   # no participant
+
+
 class Part(str, Enum):
     """The criteria a placeholder names, by the word that starts each."""
     DIAGNOSIS = "diagnosis"

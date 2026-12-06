@@ -308,7 +308,7 @@ def _excluded_group_lines(plan: PlanAnswer) -> List[str]:
     complete condition).
     """
     lines = []
-    for group in plan.excluded_groups():
+    for group in plan.other_excluded_groups:
         parts = []
         for c in group.criteria:
             if c.attribute == ParticipantAttribute.AGE:
@@ -385,7 +385,7 @@ def _build_augmented_question(
             and not size_conds and not publish_cond and not participant_lines
             and not any(counts_person_criteria(g) for g in plan.groups)
             and not design_cond and not species_cond and not age_cond
-            and not plan.excluded_groups()
+            and not plan.other_excluded_groups
             and not any(f.has_terms(plan) for f in ALL_FIELDS)
             and not unresolved_terms and not db_miss_terms
             and not any(t.condition for t in topics)):

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Optional, Sequence, Tuple
 
-from cohort_count import Cohort, LowerBound, UpperBound
+from cohort_count import Cohort, LowerBound, Quantifier, UpperBound
 from participant_codes import sex_code
 from services.sources.comparisons import Above, AtLeast, AtMost, Below
 
@@ -35,7 +35,7 @@ def sex_of(group: ParticipantGroup) -> Optional[str]:
 
 def counts_person_criteria(group: ParticipantGroup) -> bool:
     """The group's count holds its age and sex: "at least 40 participants over 50"."""
-    if group.quantifier != "some" or group.min_subjects is None:
+    if group.quantifier is not Quantifier.SOME or group.min_subjects is None:
         return False
     return group.age_min is not None or group.age_max is not None or sex_of(group) is not None
 
@@ -47,7 +47,7 @@ def counted_cohort(group: ParticipantGroup, diagnosis_codes: Sequence[str]) -> O
     *diagnosis_codes*: the codes the group's diagnosis terms resolved to,
     healthy-control terms left out.
     """
-    if group.quantifier != "some" or group.min_subjects is None:
+    if group.quantifier is not Quantifier.SOME or group.min_subjects is None:
         return None
     low, high = age_bounds(group)
     cohort = Cohort(group.min_subjects, tuple(diagnosis_codes), low, high, sex_of(group))

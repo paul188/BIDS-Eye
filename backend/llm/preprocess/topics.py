@@ -436,7 +436,6 @@ def resolve_topic(
     resolved = ResolvedTopic(
         topic=topic,
         sense=pick.sense.name if (pick and pick.sense) else None,
-        codes=list(codes),
         scores=codes,
         alternatives=kept[:_TOPIC_MAX_ALTERNATIVES],
         dropped=dropped,

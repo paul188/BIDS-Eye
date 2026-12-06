@@ -30,7 +30,7 @@ import re
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
-from cohort_count import placeholder as participants_placeholder
+from cohort_count import Quantifier, placeholder as participants_placeholder
 from text_terms import MODE_ALL, MODE_SHORT, diagnosis_alternatives, diagnosis_qualifier, format_text_match
 
 from services.schema.tables import datasets as _datasets, objects as _objects
@@ -147,8 +147,8 @@ def _unsupported_field(plan: Any) -> Optional[str]:
     return None
 
 
-def _quantifier(group: Any) -> str:
-    return _value(group, "quantifier", "some") or "some"
+def _quantifier(group: Any) -> Quantifier:
+    return Quantifier(_value(group, "quantifier", None) or Quantifier.SOME)
 
 
 def _group_attributes(group: Any) -> set:
@@ -169,10 +169,10 @@ def _unsupported_group(group: Any) -> Optional[str]:
     for attribute in sorted(attributes - _COMPILED_ATTRIBUTES):
         return f"group criterion {attribute}"
     quantifier = _quantifier(group)
-    if quantifier == "none" and attributes != {"diagnosis"}:
+    if quantifier is Quantifier.NONE and attributes != {"diagnosis"}:
         # Only a plain excluded diagnosis has a line ("not diagnosis ...").
         return "excluded group beyond a diagnosis"
-    if quantifier == "all" and "diagnosis" in attributes:
+    if quantifier is Quantifier.ALL and "diagnosis" in attributes:
         # Every participant has the diagnosis: no line says so.
         return "every participant has a diagnosis"
     return None
@@ -702,7 +702,7 @@ def compile_plan(plan: Any, resolved_terms: Iterable[Any],
         reason = _unsupported_group(group)
         if reason:
             return _decline(reason)
-    cohorts = [g for g in groups if _quantifier(g) != "none"]
+    cohorts = [g for g in groups if _quantifier(g) is not Quantifier.NONE]
 
     scans = _value(plan, "scan_requirements", []) or []
     for scan in scans:

@@ -3,9 +3,10 @@ from __future__ import annotations
 
 import logging
 from enum import Enum
-from typing import Any, Dict, List, Literal, Optional, Union
-from pydantic import BaseModel, Field, field_validator, model_validator
+from typing import Annotated, Any, Dict, List, Literal, Optional, Union
+from pydantic import BaseModel, Field, WithJsonSchema, field_validator, model_validator
 from services.schema.fields import CatalogueField, FileField, Stored
+from cohort_count import Quantifier
 from criteria import SPECIES_CODES as _SPECIES_CODES, normalise_species as _normalise_species
 from criteria import AGE_GROUP_CODES as _AGE_GROUP_CODES, \
     normalise_age_groups as _normalise_age_groups
@@ -129,8 +130,10 @@ class ParticipantGroup(BaseModel):
     group_name: str = Field(
         description="Short label, e.g. 'patients', 'controls', 'all_participants'"
     )
-    quantifier: Literal["some", "all", "none"] = Field(
-        default="some",
+    # Inline in the planner's schema, as before the enum: no $ref beside the description.
+    quantifier: Annotated[Quantifier, WithJsonSchema({"enum": [q.value for q in Quantifier],
+                                                      "type": "string"})] = Field(
+        default=Quantifier.SOME,
         description="some = the dataset has such participants; all = every participant is "
                     "like this ('only', 'exclusively', 'all-female'); none = the dataset has no "
                     "such participant ('without', 'excluding', 'no ... patients')"
@@ -167,7 +170,7 @@ class ParticipantGroup(BaseModel):
     @model_validator(mode="after")
     def _no_count_of_nobody(self) -> "ParticipantGroup":
         # "At least 20 of no participant" has no meaning: the minimum is dropped.
-        if self.quantifier == "none":
+        if self.quantifier is Quantifier.NONE:
             if self.min_subjects is not None:
                 _log_repair("min_subjects dropped from a group with quantifier none",
                             self.min_subjects)
@@ -392,7 +395,7 @@ class PlanAnswer(BaseModel):
         groups = [{k: v for k, v in g.items() if k != "task_terms"} if isinstance(g, dict) else g
                   for g in data.get("groups") or []]
         for term in data.pop("excluded_diagnosis_terms", None) or []:
-            groups.append({"group_name": "excluded", "quantifier": "none",
+            groups.append({"group_name": "excluded", "quantifier": Quantifier.NONE,
                            "criteria": [{"attribute": "diagnosis", "terms": [term]}]})
         data["groups"] = groups
         if tasks:
@@ -403,21 +406,22 @@ class PlanAnswer(BaseModel):
     @property
     def cohorts(self) -> List[ParticipantGroup]:
         """The groups the dataset must have (quantifier some or all)."""
-        return [g for g in self.groups if g.quantifier != "none"]
+        return [g for g in self.groups if g.quantifier is not Quantifier.NONE]
 
     @property
-    def excluded_diagnosis_terms(self) -> List[str]:
+    def plain_excluded_diagnoses(self) -> List[str]:
         """Diagnoses no participant may have: the groups with quantifier none and
         only a diagnosis. "No epilepsy patients over 60" (diagnosis and age) is no
-        plain exclusion of epilepsy; excluded_groups() has it."""
+        plain exclusion of epilepsy; other_excluded_groups has it."""
         return [t for g in self.groups
-                if g.quantifier == "none" and g.attributes() == {ParticipantAttribute.DIAGNOSIS}
+                if g.quantifier is Quantifier.NONE and g.attributes() == {ParticipantAttribute.DIAGNOSIS}
                 for t in g.diagnosis_terms]
 
-    def excluded_groups(self) -> List[ParticipantGroup]:
-        """Groups with quantifier none that excluded_diagnosis_terms does not cover."""
+    @property
+    def other_excluded_groups(self) -> List[ParticipantGroup]:
+        """Groups with quantifier none that plain_excluded_diagnoses does not cover."""
         return [g for g in self.groups
-                if g.quantifier == "none" and g.attributes() != {ParticipantAttribute.DIAGNOSIS}]
+                if g.quantifier is Quantifier.NONE and g.attributes() != {ParticipantAttribute.DIAGNOSIS}]
 
     # ── Scan / modality requirements ─────────────────────────────────────────
     scan_requirements: List[ScanRequirement] = Field(
@@ -664,12 +668,16 @@ class ResolvedTopic(BaseModel):
     """A Topic after the sense inventory, the vocabulary and the catalogue checked it."""
     topic: Topic
     sense: Optional[str] = None             # sense picked in backend/vocabulary/senses.yaml
-    codes: List[str] = Field(default_factory=list)          # task codes
-    scores: Dict[str, float] = Field(default_factory=dict)  # code → match score
+    scores: Dict[str, float] = Field(default_factory=dict)  # task code → match score
     alternatives: List[str] = Field(default_factory=list)   # searched, best first
     dropped: Dict[str, str] = Field(default_factory=dict)   # alternative → why not searched
     not_meant: List[str] = Field(default_factory=list)
     condition: Optional[str] = None         # the filter line handed to the SQL model
+
+    @property
+    def codes(self) -> List[str]:
+        """The task codes (the keys of scores)."""
+        return list(self.scores)
 
 
 class AugmentedQueryPlan(BaseModel):

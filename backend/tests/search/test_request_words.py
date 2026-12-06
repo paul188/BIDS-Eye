@@ -192,7 +192,7 @@ def test_an_excluded_group_beyond_a_diagnosis_is_described_not_resolved():
         "natural_language_summary": "EEG without epilepsy patients over 60",        "groups": [{"group_name": "x", "quantifier": "none", "criteria": [
             {"attribute": "diagnosis", "terms": ["epilepsy"]}, {"attribute": "age", "min": 60}]}],
     })
-    assert plan.excluded_diagnosis_terms == [] and plan.cohorts == []
+    assert plan.plain_excluded_diagnoses == [] and plan.cohorts == []
     assert not [r for r in preprocess.build_rag_requests(plan) if r.field == preprocess.RAGField.DIAGNOSIS]
     assert preprocess._participant_conditions(plan) == []
     question = preprocess._build_augmented_question(plan, [])
@@ -210,6 +210,6 @@ def test_plans_with_the_flat_group_fields_still_load():
     assert [c.attribute.value for c in group.criteria] == ["diagnosis", "sex", "age"]
     assert (group.diagnosis_terms, group.sex, group.age_min, group.age_max, group.min_subjects) == (
         ["ADHD"], ["female"], 8, 12, 20)
-    assert excluded.quantifier == "none" and plan.excluded_diagnosis_terms == ["epilepsy"]
+    assert excluded.quantifier == "none" and plan.plain_excluded_diagnoses == ["epilepsy"]
     # A task is done by the dataset's subjects: a scan requirement, not a group criterion.
     assert [r.scan_terms for r in plan.scan_requirements] == [["n-back"]]
