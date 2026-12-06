@@ -190,7 +190,7 @@ class RewriteResult:
     # the filter chips (search_pipeline/present/chips.py). Equals sql without the tier.
     filter_sql: Optional[str] = None
     # The same query without its free-text-only conditions, for the case that
-    # the full query finds nothing (services/search/search_runner.py); None when there is no
+    # the full query finds nothing (search_pipeline/retrieve/search_runner.py); None when there is no
     # such condition to drop.
     relaxed_sql: Optional[str] = None
     # Values the catalogue check corrected or dropped (services/translate/value_check.py).

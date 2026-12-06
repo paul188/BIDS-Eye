@@ -19,7 +19,7 @@ import asyncio
 
 import routers.search as query_router
 from routers.schemas import QueryRequest, TextToSQLResult
-from services.search import search, search_runner
+from search_pipeline.retrieve import search, search_runner
 
 
 class _Savepoint:

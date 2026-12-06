@@ -1,5 +1,5 @@
 """
-services/search/search_runner.py
+search_pipeline/retrieve/search_runner.py
 --------------------------------
 Runs a translated search against the catalogue, one page at a time.
 
