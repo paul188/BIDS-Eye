@@ -1,4 +1,4 @@
-"""The system prompt of the intent-extraction call."""
+"""The system prompt of the planning call (initial_plan.py)."""
 from __future__ import annotations
 
 import logging

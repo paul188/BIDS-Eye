@@ -22,7 +22,7 @@ says the role, so no _store, _service, _manager or _utils suffix.
 
 The groups are by subject, not by order, because one search calls the
 language model up to three times and several groups serve more than one step
-(fulltext/ word form counts feed the intent prompt and the SQL rewrites). In order:
+(fulltext/ word form counts feed the planning prompt and the SQL rewrites). In order:
 
   1. stored translation   stores/saved_sql: the same question gets
                           the same translation; a hit skips steps 2-4

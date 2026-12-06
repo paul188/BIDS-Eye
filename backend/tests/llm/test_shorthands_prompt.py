@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 
-from preprocess import intent, query_string_processing
+from preprocess import initial_plan, query_string_processing
 
 
 def test_the_shorthands_of_a_question_with_their_listed_meanings() -> None:
@@ -32,9 +32,9 @@ def test_the_prompt_carries_them_only_when_there_are_some(monkeypatch) -> None:
         prompts.append(prompt)
         return json.dumps({"natural_language_summary": "s"})
 
-    monkeypatch.setattr(intent, "llm_generate", fake_call)
-    intent.create_query_plan("20 patients with TLE")
-    intent.create_query_plan("datasets of people listening to music")
+    monkeypatch.setattr(initial_plan, "llm_generate", fake_call)
+    initial_plan.create_query_plan("20 patients with TLE")
+    initial_plan.create_query_plan("datasets of people listening to music")
     assert '"shorthands": {"TLE": ["temporal lobe epilepsy (diagnosis)"]}' in prompts[0]
     assert "## Shorthands" in prompts[0] and "Do not expand it or pick one meaning" in prompts[0]
     assert "horthands" not in prompts[1]

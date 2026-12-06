@@ -377,7 +377,7 @@ def is_collision(counts: StemCounts) -> bool:
 @dataclass(frozen=True)
 class _Group:
     """One `exact` group of stem_collisions.yaml."""
-    forms: Tuple[str, ...]      # forms that mean the same
+    forms: Tuple[str, ...]      # forms to keep
     excludes: FrozenSet[str]    # forms each of them is different from, in every spelling
 
 
@@ -530,7 +530,7 @@ def needs_decision(stem_counts: Mapping[str, StemCounts]) -> List[StemCounts]:
 
 
 def prompt_block(stem_counts: Sequence[StemCounts]) -> str:
-    """The open forms of each word in *stem_counts*, for the intent prompt.
+    """The open forms of each word in *stem_counts*, for the planning prompt.
 
     "" when there is nothing to ask.
     """
@@ -546,7 +546,7 @@ def prompt_block(stem_counts: Sequence[StemCounts]) -> str:
         return ""
     return ("Stem collisions in the catalogue. The search finds a word by its stem, so for each\n"
             "of these words of the query it also finds the other forms listed (in brackets:\n"
-            "datasets that contain the form). Fill same_meaning for them:\n" + "\n".join(lines))
+            "datasets that contain the form). Fill kept_forms for them:\n" + "\n".join(lines))
 
 
 def _complete(kept: Sequence[str], counts: StemCounts) -> List[str]:
