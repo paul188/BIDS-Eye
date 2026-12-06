@@ -41,20 +41,22 @@ def plan_families(plan: Any) -> List[str]:
         if family not in families:
             families.append(family)
 
+    from preprocess import ParticipantAttribute
+
     # Groups with quantifier none are exclusions (absence_query below), not cohorts.
     every_group = _get(plan, "groups", [])
     groups = [g for g in every_group if _get(g, "quantifier", "some") != "none"]
     excluded = len(groups) < len(every_group)
-    diagnosed = [g for g in groups if _get(g, "diagnosis_terms", [])]
+    diagnosed = [g for g in groups if g.terms(ParticipantAttribute.DIAGNOSIS)]
     if diagnosed:
         add("concept_query")
     if len(diagnosed) >= 2 or (diagnosed and len(groups) > len(diagnosed)):
         add("clinical_design_query")   # patients next to another group, such as controls
-    if any(_get(g, "sex", []) or _get(g, "handedness", []) or _get(g, "min_subjects") is not None
-           for g in groups):
+    if any(g.terms(ParticipantAttribute.SEX) or g.terms(ParticipantAttribute.HANDEDNESS)
+           or g.min_subjects is not None for g in groups):
         add("participant_filter")
     if _get(plan, "age_groups", []) or any(
-            _get(g, "age_min") is not None or _get(g, "age_max") is not None for g in groups):
+            g.age() is not None for g in groups):
         add("age_query")
     if _get(plan, "count_comparison"):
         add("comparison_query")

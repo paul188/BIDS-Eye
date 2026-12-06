@@ -518,7 +518,7 @@ def _build_augmented_question(
     not_searched = [w for w in plan.request_wishes if w.strip()]
     # Who the participants are is decided by the participant lines, never by
     # a text search for "healthy", "adult" or "male".
-    said_healthy = any(is_healthy_term(t) for g in plan.groups for t in g.diagnosis_terms)
+    said_healthy = any(is_healthy_term(t) for g in plan.groups for t in g.terms(ParticipantAttribute.DIAGNOSIS))
 
     def searched_words(phrase: str) -> str:
         nonlocal said_healthy
@@ -608,7 +608,7 @@ def _build_augmented_question(
     }
     counted_groups = set()
     for index, group in enumerate(plan.groups):
-        codes = [code for term in group.diagnosis_terms
+        codes = [code for term in group.terms(ParticipantAttribute.DIAGNOSIS)
                  if not is_healthy_term(term)
                  for code in diagnosis_codes.get(_term_key(term), [])]
         cohort = counted_cohort(group, codes)
