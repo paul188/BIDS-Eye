@@ -22,19 +22,21 @@ a README mention alone does not exclude.
 """
 from __future__ import annotations
 
-from typing import List, Optional
+from typing import List
 
 import place_index
 from institution_index import text_alternatives
 from text_terms import MODE_SHORT
 
+from ..filters import FilterKind
 from ..plan import PlanAnswer, CatalogueField
-from ..sql_writer import SqlWriter
+from ..sql_writer import Condition, SqlWriter
 from .base import SearchField
 
 
 class Institutions(SearchField):
-    label = "institution"
+    kind = FilterKind.INSTITUTION
+    excluded_kind = FilterKind.NOT_INSTITUTION
     rag_field = CatalogueField.INSTITUTION
 
     def asked(self, plan: PlanAnswer) -> List[str]:
@@ -50,13 +52,13 @@ class Institutions(SearchField):
             return []
         return list(dict.fromkeys(stored))
 
-    def excluded_condition(self, term: str, stored: List[str], sql: SqlWriter) -> Optional[str]:
+    def excluded_condition(self, term: str, stored: List[str], sql: SqlWriter) -> Condition:
         names = self._stored_names(stored, sql)
         if names:
-            return sql.not_true(sql.overlaps(CatalogueField.INSTITUTION.stored.ref, names))
+            return sql.not_true(sql.overlaps(sql.stored(CatalogueField.INSTITUTION), names))
         return sql.negate(sql.text(text_alternatives(term) or [term], MODE_SHORT))
 
-    def condition(self, term: str, stored: List[str], sql: SqlWriter) -> Optional[str]:
+    def condition(self, term: str, stored: List[str], sql: SqlWriter) -> Condition:
         names = self._stored_names(stored, sql)
         # The same institution as ROR names it, from the sites' ethics boards
         # and scanner names (bids_site_places, backend/vocabulary/place_index.py).
@@ -65,7 +67,7 @@ class Institutions(SearchField):
         if not names and not ror_names:
             return sql.text(alternatives or [term])
         return sql.any_of([
-            sql.overlaps(CatalogueField.INSTITUTION.stored.ref, names) if names else None,
-            sql.at_place(sql.equals_any("sp.institution", ror_names)) if ror_names else None,
+            sql.overlaps(sql.stored(CatalogueField.INSTITUTION), names) if names else None,
+            sql.at_place(sql.equals_any(sql.place("institution"), ror_names)) if ror_names else None,
             sql.text(alternatives, MODE_SHORT),
         ])

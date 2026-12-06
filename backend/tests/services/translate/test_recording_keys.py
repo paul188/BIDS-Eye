@@ -12,7 +12,7 @@ from __future__ import annotations
 import pytest
 from bidsschematools import schema
 
-from preprocess import MetadataFilter, PlanAnswer, ScanRequirement
+from preprocess import FilterKind, Filters, MetadataFilter, PlanAnswer, ScanRequirement
 from preprocess.prompt import _SYSTEM_PROMPT
 from services.results.display.chips import describe
 from services.results.display.values import Measured
@@ -20,6 +20,7 @@ from services.schema import sidecar_fields
 from services.schema.value_types import SidecarValue
 from services.sql_tree import Bounds
 from services.translate import participant_query_compiler as pqc
+from tests.filter_helpers import line, lines
 from services.translate.sql_rewriter import sql_rewrite_service
 from services.schema.fields import CatalogueField
 
@@ -28,16 +29,16 @@ MEG_LINE = "EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND
 FMRI_LINE = "EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.datatype = 'functional_mri')"
 
 
-def _augmented(*lines: str) -> str:
-    return ("[Resolved DB filters — copy each filter expression verbatim into the SQL WHERE clause]\n"
-            + "\n".join(lines) + "\n\nFind datasets.")
+def _scans(**conditions: str) -> Filters:
+    """Scan lines: term → condition."""
+    return lines(*(line(FilterKind.SCAN, condition, term) for term, condition in conditions.items()))
 
 
-def _compiled(scan: str, datatype: str, line: str, *filters: MetadataFilter) -> str:
+def _compiled(scan: str, datatype: str, condition: str, *filters: MetadataFilter) -> str:
     plan = PlanAnswer(natural_language_summary="demo", metadata_filters=list(filters),
                      scan_requirements=[ScanRequirement(scan_terms=[scan])])
     resolved = {CatalogueField("datatype"): {scan: [datatype]}}
-    sql = pqc.compile_plan(plan, resolved, _augmented(f'  scan "{scan}": {line}')).sql
+    sql = pqc.compile_plan(plan, resolved, _scans(**{scan: condition})).sql
     assert sql is not None
     return sql
 

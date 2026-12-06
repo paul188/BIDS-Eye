@@ -14,8 +14,7 @@ sqlglot expressions (see dataset_text.py). For what compare_columns() cannot
 say, where_sql() takes a condition on the row written as SQL.
 
 *row* names the participant row inside a subquery; a query that has several
-gives each its own. any_row_text() and recorded_text() write the same as
-text, for the filter and hint lines the model reads.
+gives each its own.
 """
 
 from __future__ import annotations
@@ -90,17 +89,6 @@ def group_label_in(row: str, keys: Sequence[str], labels: Sequence[str]) -> exp.
               .where(exp.and_(key.isin(*map(literal, keys)), value.isin(*map(literal, labels)))))
     return exp.Exists(this=select)
 
-
-# ── As the model reads it ─────────────────────────────────────────────────────
-
-def any_row_text(alias: str, where: Optional[str] = None, row: str = ROW) -> str:
-    """SQL text: the dataset has a participant row (for which *where* holds)."""
-    return rows.exists(participants.name, row, alias, where)
-
-
-def recorded_text(alias: str, column: str, row: str = ROW) -> str:
-    """SQL text: some participant row of the dataset has a value in *column*."""
-    return any_row_text(alias, f"{row}.{column} IS NOT NULL", row)
 
 
 def column_names(ids: str) -> str:
