@@ -9,9 +9,8 @@ the files per dataset (bids_dataset_facets).
     file_metadata.key_recorded("MagneticFieldStrength")
     file_metadata.subject_count()
 
-Conditions and values are sqlglot expressions (see dataset_text.py).
-any_file_text() writes a file subquery as text, for the filter lines the
-model reads; summary() is the re-ranker's job query, as text.
+Conditions and values are sqlglot expressions (see dataset_text.py);
+summary() is the re-ranker's job query, as text.
 """
 
 from __future__ import annotations
@@ -140,11 +139,6 @@ def datasets_with_files(row: str, conditions: Sequence[exp.Expr],
 
 
 # ── As text ───────────────────────────────────────────────────────────────────
-
-def any_file_text(alias: str, where: str, row: str = _ROW) -> str:
-    """SQL text: the dataset has a file for which *where* holds, as the model reads it."""
-    return rows.exists(objects.name, row, alias, where)
-
 
 def summary(ids: str, tasks: int) -> str:
     """SQL: per dataset of *ids* (an array SQL or bind parameter): its datatypes,

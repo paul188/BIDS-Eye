@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+from preprocess import Filters
+
 import pytest
 
 import preprocess
@@ -41,7 +43,7 @@ def _fake_pipeline(monkeypatch, question: str, generated_sql: str, **plan_overri
     for name, value in plan_overrides.items():
         setattr(plan, name, value)
     augmented = SimpleNamespace(plan=plan, augmented_question=question,
-                                scored_filters=[], resolved=[])
+                                scored_filters=[], resolved=[], filters=Filters())
     monkeypatch.setattr(preprocess, "run_pipeline", lambda *args, **kwargs: augmented)
     monkeypatch.setattr(retriever, "MetadataRetriever", lambda *args, **kwargs: None)
     monkeypatch.setattr(text_to_sql, "_generate_sql", lambda *args, **kwargs: generated_sql)

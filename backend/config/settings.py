@@ -14,7 +14,8 @@ monkeypatch.setattr(settings_obj.rerank, "NAME", value) for one in a group, or
 builds its own Settings() after setting the environment.
 
 Read elsewhere: the database connection (METADATA_DB_*) by BIDS-SQL/settings.py;
-the model keys, LLM_CONFIG_PATH and TOPIC_MAX_ALTERNATIVE_MATCHES by backend/llm/;
+the model keys and LLM_CONFIG_PATH by backend/llm/; TOPIC_MAX_ALTERNATIVE_MATCHES
+by backend/llm/preprocess/settings.py;
 the CRAWL_* variables by the crawler.
 """
 
@@ -95,7 +96,7 @@ class SwitchSettings(BaseSettings):
 
 
 class RerankSettings(BaseSettings):
-    """services/results/rerank.py; RERANK_ENABLED is a switch."""
+    """search_pipeline/rerank/rerank.py; RERANK_ENABLED is a switch."""
     model_config = _FROM_ENV
 
     # Comma-separated, tried in order; empty: the profile in llm_config.yaml.

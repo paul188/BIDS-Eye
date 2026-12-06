@@ -84,7 +84,7 @@ def rewrite_relation_words(plan: PlanAnswer) -> Tuple[PlanAnswer, Set[str]]:
     if plan.description_search:
         text = strip_relation_text(plan.description_search)
         if text != plan.description_search:
-            looked_up = {_same_words(t) for g in plan.groups for t in g.diagnosis_terms}
+            looked_up = {_same_words(t) for g in plan.groups for t in g.terms(ParticipantAttribute.DIAGNOSIS)}
             looked_up |= {_same_words(t) for r in plan.scan_requirements for t in r.scan_terms}
             looked_up.discard("")
             if not text or _same_words(text) in looked_up:

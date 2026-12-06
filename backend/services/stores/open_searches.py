@@ -7,7 +7,7 @@ The Text-To-SQL pipeline (LLM intent + RAG + SQL generation) is expensive and
 non-deterministic, so we run it once per question and cache the resulting base
 SELECT plus its ranking inputs. Pagination then reuses the cached SQL — only the
 relevance ordering + LIMIT/OFFSET are re-applied per page (see
-``services.translate.sql_rewriter.build_page_sql``). The client never sends SQL back; it
+``services.results.page_sql.build_page_sql``). The client never sends SQL back; it
 sends a ``query_id``, so the only SQL ever executed is server-generated.
 
 This is a process-local dict with TTL + LRU eviction. It is correct because the
@@ -28,12 +28,18 @@ from uuid import uuid4
 
 from pydantic import BaseModel, field_validator
 
-from routers.schemas import ScoredFilter
-from services.fulltext.ranking import RankQuery, rank_from_json
+from contracts.rerank import RerankOrder
+from contracts.resolve import ScoredFilter
+from contracts.rank_query import RankQuery, rank_from_json
 
 # Tunables
 _TTL_SECONDS = 30 * 60  # query_ids expire 30 min after creation
 _MAX_ENTRIES = 500      # hard cap; oldest entries evicted first (LRU-ish)
+# Below this many results a free-text-only condition is dropped (relaxed_sql,
+# services/search/search_runner.count_with_base_correction) ...
+MIN_RESULTS = 3
+# ... and only when what is left without it still narrows the catalogue.
+MAX_RELAXED_RESULTS = 300
 
 
 @dataclass
@@ -45,15 +51,12 @@ class OpenSearch:
     apply_relevance: bool
     rank_query: Optional[RankQuery] = None
     explanation: Optional[str] = None
-    # LLM re-ranking (services/results/rerank.py), done once on the first page.
-    rerank_done: bool = False
-    rerank_ordered: List[str] = field(default_factory=list)
-    rerank_demoted: List[str] = field(default_factory=list)
-    # Uncertain-tier rows judged 0, left out of every page (RERANK_HIDE_UNSURE).
-    rerank_hidden: List[str] = field(default_factory=list)
+    # LLM re-ranking (search_pipeline/rerank/rerank.py), done once on the first page;
+    # None until then.
+    rerank: Optional[RerankOrder] = None
     self_corrected: bool = False
     total: Optional[int] = None
-    # The query before the uncertain tier (services/results/display/chips.py reads its
+    # The query before the uncertain tier (search_pipeline/present/chips.py reads its
     # conditions as chips); None when chips cannot be offered.
     filter_sql: Optional[str] = None
     # The query without its free-text-only conditions; used once when the full
@@ -104,7 +107,7 @@ class SavedQuery(BaseModel):
     @classmethod
     def of(cls, cached: OpenSearch, pipeline_version: str) -> Optional[SavedQuery]:
         """*cached* as saved; None before its first page has run."""
-        if cached.total is None or not cached.rerank_done:
+        if cached.total is None or cached.rerank is None:
             return None
         return cls(
             pipeline_version=pipeline_version, base_sql=cached.base_sql, params=cached.params,
@@ -112,8 +115,8 @@ class SavedQuery(BaseModel):
             rank_query=cached.rank_query, explanation=cached.explanation,
             self_corrected=cached.self_corrected, total=cached.total,
             filter_sql=cached.filter_sql, relaxed=cached.relaxed,
-            rerank_ordered=cached.rerank_ordered, rerank_demoted=cached.rerank_demoted,
-            rerank_hidden=cached.rerank_hidden, ranking_skipped=cached.ranking_skipped,
+            rerank_ordered=cached.rerank.ordered, rerank_demoted=cached.rerank.demoted,
+            rerank_hidden=cached.rerank.hidden, ranking_skipped=cached.ranking_skipped,
         )
 
     def to_cached(self) -> OpenSearch:
@@ -122,9 +125,10 @@ class SavedQuery(BaseModel):
         return OpenSearch(
             base_sql=self.base_sql, params=self.params, scored_filters=self.scored_filters,
             apply_relevance=self.apply_relevance, rank_query=self.rank_query,
-            explanation=self.explanation, rerank_done=True,
-            rerank_ordered=self.rerank_ordered, rerank_demoted=self.rerank_demoted,
-            rerank_hidden=self.rerank_hidden, self_corrected=self.self_corrected, total=self.total,
+            explanation=self.explanation,
+            rerank=RerankOrder(ordered=self.rerank_ordered, demoted=self.rerank_demoted,
+                               hidden=self.rerank_hidden),
+            self_corrected=self.self_corrected, total=self.total,
             filter_sql=self.filter_sql, relaxed=self.relaxed,
             ranking_skipped=self.ranking_skipped,
         )

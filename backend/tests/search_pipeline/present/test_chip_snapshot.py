@@ -14,8 +14,8 @@ import json
 import os
 from pathlib import Path
 
-from services.results.display.chips import describe
-from services.results.display.highlights import highlight_terms
+from search_pipeline.present.chips import describe
+from search_pipeline.present.highlights import highlight_terms
 
 _SNAPSHOT = Path(__file__).resolve().parents[2] / "data" / "chip_snapshot.json.gz"
 _BENCHMARKS = Path(__file__).resolve().parents[4] / "benchmarks"

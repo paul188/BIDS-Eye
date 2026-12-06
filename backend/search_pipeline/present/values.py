@@ -1,5 +1,5 @@
 """
-services/results/display/values.py
+search_pipeline/present/values.py
 ----------------------------------
 What a condition asks for, in words: one class per kind of value, each with
 format(). services/asked.py reads the values out of the SQL; chips.py picks
