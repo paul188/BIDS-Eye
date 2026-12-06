@@ -31,6 +31,7 @@ from dataclasses import dataclass
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
 from cohort_count import placeholder as participants_placeholder
+from pipeline_words import PIPELINE_WORDS
 from text_terms import MODE_ALL, MODE_SHORT, diagnosis_alternatives, diagnosis_qualifier, format_text_match
 
 from services.schema.tables import datasets as _datasets, objects as _objects
@@ -339,21 +340,6 @@ _VOCAB_BLOCK_RE = re.compile(
 _VOCAB_FIELD_RE = re.compile(r"(\w+): ((?:'(?:[^']|'')*'(?:, )?)+)")
 _TEXT_MATCH_RE = re.compile(r"text_match\('(?:[^']|'')*'(?:, '[a-z]+')?\)")
 
-# Named preprocessing outputs (bids_derivatives.pipeline: OpenNeuro
-# Derivatives and the dataset's own derivatives/ folder). A request for
-# "fMRIPrep" was searched as the README word: 53 of 365 correct answers.
-_PIPELINES = {
-    "fmriprep": ("fmriprep",), "mriqc": ("mriqc",), "xcpd": ("xcpd",), "xcp-d": ("xcpd",),
-    "freesurfer": ("freesurfer",), "fitlins": ("fitlins",), "eeglab": ("eeglab",),
-}
-_PREPROCESSED_WORDS = frozenset({"preprocessed", "pre-processed", "preprocessing", "preproc"})
-_PREPROCESSED_PIPELINES = ("fmriprep", "xcpd", "preprocessed", "preprocessed-data",
-                           "preprocessing", "preproc")
-_PIPELINE_FILLER = frozenset({"data", "dataset", "datasets", "with", "by", "using", "already",
-                              "outputs", "output", "derivatives", "processed", "and", "or",
-                              "available", "fmri"})
-
-
 def _coded_participant(codes) -> str:
     """SQL: a participant of the dataset is coded with one of *codes*."""
     coded = compare_columns("p_cohort", diagnosis=OneOf(tuple(codes)))
@@ -361,17 +347,22 @@ def _coded_participant(codes) -> str:
 
 
 def derivatives_condition(description: Optional[str]) -> Optional[str]:
-    """bids_derivatives for a description that only names preprocessing ("fMRIPrep", "preprocessed")."""
+    """bids_derivatives for a description that only names preprocessing ("fMRIPrep", "preprocessed").
+
+    The pipelines and their words: vocabulary/lists/pipelines.yaml. A request
+    for "fMRIPrep" was searched as the README word: 53 of 365 correct answers.
+    """
+    listed = PIPELINE_WORDS
     words = [w for w in re.findall(r"[a-z][a-z0-9-]*", (description or "").lower())
-             if w not in _PIPELINE_FILLER]
+             if w not in listed.filler]
     if not words:
         return None
     pipelines: List[str] = []
     for word in words:
-        if word in _PIPELINES:
-            pipelines += _PIPELINES[word]
-        elif word in _PREPROCESSED_WORDS:
-            pipelines += _PREPROCESSED_PIPELINES
+        if word in listed.named:
+            pipelines += listed.named[word]
+        elif word in listed.preprocessed_words:
+            pipelines += listed.preprocessed_pipelines
         else:
             return None
     return query.sql(derivatives.any_derivative(pipeline=OneOf(tuple(dict.fromkeys(pipelines)))))

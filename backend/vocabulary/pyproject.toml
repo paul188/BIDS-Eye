@@ -33,6 +33,7 @@ py-modules = [
     "join_registry",
     "other_words",
     "participant_codes",
+    "pipeline_words",
     "place_index",
     "reference_vocabulary",
     "recording_terms",
