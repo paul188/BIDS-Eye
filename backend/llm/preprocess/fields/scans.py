@@ -21,6 +21,7 @@ from typing import Collection, Dict, List, Optional, Sequence, Set
 
 from bids_entities import entity_condition, file_ending_condition
 from retriever import is_listed
+from sql_text import is_one_of
 from text_terms import MODE_ALSO, MODE_LOOSE, MODE_SHORT, format_task_text_match, format_text_match
 
 from ..plan import PlanAnswer, RAGField, ResolvedTerms
@@ -257,12 +258,7 @@ class Scans:
             if field not in field_codes:
                 continue
             codes = field_codes[field]
-            col = field.stored.ref
-            if len(codes) == 1:
-                cond = f"{col} = '{codes[0]}'"
-            else:
-                vals = ", ".join(f"'{c}'" for c in codes)
-                cond = f"{col} IN ({vals})"
+            cond = is_one_of(field.stored.ref, codes)
             if field == RAGField.TASK:
                 task_conds.append(cond)
             else:
@@ -353,9 +349,7 @@ class Scans:
             if any((field, code) in asked_codes for code in codes):
                 log.info("Excluded scan %r shares codes with a required one: no filter line", term)
                 return None
-            values = ", ".join(f"'{c}'" for c in codes)
-            match = f"= {values}" if len(codes) == 1 else f"IN ({values})"
-            condition = exists([field], f"{field.stored.ref} {match}")
+            condition = exists([field], is_one_of(field.stored.ref, codes))
             text = format_task_text_match([term]) if field == RAGField.TASK else None
             return f"({condition} OR {text})" if text else condition
 

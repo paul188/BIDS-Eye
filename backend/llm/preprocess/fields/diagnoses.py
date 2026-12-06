@@ -23,6 +23,7 @@ from __future__ import annotations
 from typing import Collection, Dict, List, Optional, Set, Tuple
 
 from criteria import without_diagnosis
+from sql_text import in_list
 from text_terms import (MODE_ALL, MODE_SHORT, diagnosis_alternatives, diagnosis_qualifier,
                         format_text_match)
 
@@ -68,8 +69,7 @@ def codes_condition(term_to_codes: Dict[str, List[str]], qualifier: List[str]) -
     codes = list(dict.fromkeys(c for cs in term_to_codes.values() for c in cs))
     if not codes:
         return None
-    vals = ", ".join(f"'{c}'" for c in codes)
-    condition = exists([RAGField.DIAGNOSIS], f"{RAGField.DIAGNOSIS.stored.ref} IN ({vals})")
+    condition = exists([RAGField.DIAGNOSIS], in_list(RAGField.DIAGNOSIS.stored.ref, codes))
     # Structured diagnosis rows are sparse: back them up with the user's words
     # and the vocabulary synonyms in name, description and study fields.
     text_fallback = format_text_match(diagnosis_alternatives(term_to_codes), MODE_SHORT)

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from typing import Optional
+from typing import Iterable, Optional, Sequence
 
 # "\" first in the class by meaning only: each character gets one backslash.
 # ":" is no LIKE wildcard, but SQLAlchemy's text() reads ":word" as a parameter.
@@ -14,6 +14,18 @@ _LIKE_SPECIAL_RE = re.compile(r"[\\%_:]")
 def sql_string(value: str) -> str:
     """*value* as a SQL string literal."""
     return "'" + value.replace("'", "''") + "'"
+
+
+def in_list(column: str, values: Iterable[str]) -> str:
+    """column IN ('a', 'b'), also for one value."""
+    return f"{column} IN (" + ", ".join(sql_string(v) for v in values) + ")"
+
+
+def is_one_of(column: str, values: Sequence[str]) -> str:
+    """column = 'a' for one value, column IN ('a', 'b') for several."""
+    if len(values) == 1:
+        return f"{column} = {sql_string(values[0])}"
+    return in_list(column, values)
 
 
 def contains_pattern(value: Optional[str]) -> Optional[str]:

@@ -37,6 +37,7 @@ from services.translate.concept_keys import expand_concept_keys as _expand_conce
 from services.translate.participant_query_compiler import derivatives_condition as _derivatives_condition  # noqa: E402
 from services.translate.participant_query_compiler import top_level_and as _top_level_and  # noqa: E402
 from text_terms import parse_alternatives as _parse_alternatives  # noqa: E402
+from sql_text import sql_string  # noqa: E402
 import cohort_count as _cohort_count  # noqa: E402
 from participant_codes import handedness_code as _handedness_code, sex_code as _sex_code  # noqa: E402
 
@@ -1913,7 +1914,7 @@ class SqlRewriteService:
 
             stored = CatalogueField(field).stored
             field_cols[field] = (stored.table, stored.column)
-            rows.append(f"('{field}', '{code}', {float(score):.4f})")
+            rows.append(f"({sql_string(field)}, {sql_string(str(code))}, {float(score):.4f})")
 
         text_rank = ranking.rank_expression("ft", rank_query)
         use_text_rank = text_rank is not None
@@ -1926,7 +1927,7 @@ class SqlRewriteService:
         if rows:
             values_block = ",\n    ".join(rows)
             exists_clauses = [
-                f"(mc.field = '{field}' AND {_matched_code_row(table, col)})"
+                f"(mc.field = {sql_string(field)} AND {_matched_code_row(table, col)})"
                 for field, (table, col) in field_cols.items()
             ]
             where_expr = "\n           OR ".join(exists_clauses)
