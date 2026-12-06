@@ -15,7 +15,6 @@ mention "animal studies".
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 import yaml
@@ -27,6 +26,7 @@ from services.sources.expressions import literal
 from services.sources.grammar import compare, is_not_null, is_null, matches, negate, not_matches, or_value
 from services.sources.query import written
 from text_terms import MODE_ALL, MODE_SHORT, text_match_condition
+from vocabulary_lists import LISTS_DIR
 
 
 @dataclass(frozen=True)
@@ -68,7 +68,7 @@ SPECIES = Criterion(
     default="human",
 )
 
-_SPECIES_PATH = Path(__file__).resolve().parent / "species.yaml"
+_SPECIES_PATH = LISTS_DIR / "species.yaml"
 _MODES = {"short": MODE_SHORT, "all": MODE_ALL}
 
 

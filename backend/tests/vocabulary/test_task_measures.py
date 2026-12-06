@@ -21,12 +21,12 @@ import generate_task_bridge  # noqa: E402
 
 @pytest.fixture(scope="module")
 def tasks() -> dict:
-    return yaml.safe_load((VOCABULARY / "value_mappings.yaml").read_text(encoding="utf-8"))["task"]
+    return yaml.safe_load((VOCABULARY / "lists" / "value_mappings.yaml").read_text(encoding="utf-8"))["task"]
 
 
 @pytest.fixture(scope="module")
 def constructs() -> set:
-    return apply_task_measures.construct_codes(VOCABULARY / "cognitive_atlas_constructs.yaml")
+    return apply_task_measures.construct_codes(VOCABULARY / "lists" / "cognitive_atlas_constructs.yaml")
 
 
 def test_only_tasks_carry_links(tasks):

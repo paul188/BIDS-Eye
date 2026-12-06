@@ -1,7 +1,7 @@
 """
 backend/vocabulary/join_registry.py
 --------------------
-Lightweight loader for backend/vocabulary/join_paths.yaml.
+Lightweight loader for backend/vocabulary/lists/join_paths.yaml.
 
 Provides:
   - What field-value combinations indicate a user query contradiction
@@ -24,16 +24,17 @@ from __future__ import annotations
 
 import logging
 from functools import lru_cache
-from pathlib import Path
 from typing import Dict, List, NamedTuple
 
 import yaml
+
+from vocabulary_lists import LISTS_DIR
 
 from services.schema.fields import CatalogueField  # backend/ is on the path wherever RAG runs
 
 log = logging.getLogger(__name__)
 
-_REGISTRY_PATH = Path(__file__).parent / "join_paths.yaml"
+_REGISTRY_PATH = LISTS_DIR / "join_paths.yaml"
 
 
 # ---------------------------------------------------------------------------
@@ -57,7 +58,7 @@ def _load() -> dict:
     if not path.exists():
         raise FileNotFoundError(
             f"Join path registry not found: {path}\n"
-            "Expected: backend/vocabulary/join_paths.yaml"
+            "Expected: backend/vocabulary/lists/join_paths.yaml"
         )
     with open(path, encoding="utf-8") as fh:
         data = yaml.safe_load(fh)

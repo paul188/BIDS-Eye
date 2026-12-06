@@ -164,7 +164,7 @@ def _formula_matches_too_few(part: "_text_formula.Node") -> bool:
 
 
 def _content_words(text: str) -> str:
-    """*text* without the words that describe the request (backend/vocabulary/request_words.yaml).
+    """*text* without the words that describe the request (backend/vocabulary/lists/request_words.yaml).
 
     An ambiguous request word stays when a neighbour is content:
     "deep brain stimulation" keeps "deep", "open data, classification" is "".
@@ -454,7 +454,7 @@ def _bare_words(phrase: str) -> List[Tuple[str, str]]:
 
 
 def _healthy_word(bare: str) -> bool:
-    """A word that only says healthy (backend/vocabulary/describing_words.yaml)."""
+    """A word that only says healthy (backend/vocabulary/lists/describing_words.yaml)."""
     listed = _describing_words()
     return bare in listed.healthy and bare not in listed.healthy_kept_in_text
 

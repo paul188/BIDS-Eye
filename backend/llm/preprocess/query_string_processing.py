@@ -252,7 +252,7 @@ If every form fits, list them all."""
 
         These come from the vocabulary or from the model's own wording, not from
         the question, so the model was not asked about them. They are searched by
-        stem. The log is the material for backend/vocabulary/stem_collisions.yaml.
+        stem. The log is the material for backend/vocabulary/lists/stem_collisions.yaml.
         """
         if not self.counts:
             return

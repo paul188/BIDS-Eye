@@ -7,7 +7,7 @@ BIDS-SQL stores what the files say: datatype 'func', suffix 'bold', task
 'rest', diagnosis 'hc'. The search compares standard codes ('functional_mri',
 'fmri_bold', 'resting_state', 'healthy_control'), so this rewrites each value
 the vocabulary lists to the standard code of its entry in
-backend/vocabulary/value_mappings.yaml (the sections named in COLUMNS).
+backend/vocabulary/lists/value_mappings.yaml (the sections named in COLUMNS).
 
 The rules are those of the one-off DB Preprocessing/Normalize_DB/
 apply_canonical_codes.py, which coded the catalogue before the crawler

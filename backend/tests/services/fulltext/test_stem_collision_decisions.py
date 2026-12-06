@@ -1,5 +1,5 @@
-"""Word-form decisions in the shipped lists (vocabulary/stem_collisions.yaml,
-vocabulary/word_form_pairs.json), one case per finding.
+"""Word-form decisions in the shipped lists (vocabulary/lists/stem_collisions.yaml,
+vocabulary/lists/word_form_pairs.json), one case per finding.
 
 test_stem_collisions.py checks the rules with lists of its own; this file
 checks that the decisions themselves still hold. A case that fails means a

@@ -18,12 +18,13 @@ from __future__ import annotations
 import logging
 import re
 from functools import lru_cache
-from pathlib import Path
 from typing import Dict, List, Sequence, Tuple
+
+from vocabulary_lists import LISTS_DIR
 
 log = logging.getLogger(__name__)
 
-_VOCABULARY = Path(__file__).resolve().parent / "value_mappings.yaml"
+_VOCABULARY = LISTS_DIR / "value_mappings.yaml"
 
 # Columns of participants.tsv that say which group a participant is in.
 GROUP_KEYS: Tuple[str, ...] = (

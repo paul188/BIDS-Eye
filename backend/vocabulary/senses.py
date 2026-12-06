@@ -19,12 +19,13 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
-from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple
 
 import yaml
 
-_PATH = Path(__file__).with_name("senses.yaml")
+from vocabulary_lists import LISTS_DIR
+
+_PATH = LISTS_DIR / "senses.yaml"
 _WORD_RE = re.compile(r"[a-z0-9]+(?:[-/][a-z0-9]+)*")
 
 

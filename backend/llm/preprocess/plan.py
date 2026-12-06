@@ -565,7 +565,7 @@ class ResolvedTopic(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
     topic: Topic
-    sense: Optional[str] = None             # sense picked in backend/vocabulary/senses.yaml
+    sense: Optional[str] = None             # sense picked in backend/vocabulary/lists/senses.yaml
     scores: Dict[str, float] = Field(default_factory=dict)  # task code → match score
     alternatives: List[str] = Field(default_factory=list)   # searched, best first
     dropped: Dict[str, str] = Field(default_factory=dict)   # alternative → why not searched

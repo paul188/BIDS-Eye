@@ -1,5 +1,5 @@
 """Construct expansion follows KINDOF links, plus only the PARTOF links listed in
-backend/vocabulary/construct_parts.yaml, one level deep (yaml_to_llamaindex._parse_flat).
+backend/vocabulary/lists/construct_parts.yaml, one level deep (yaml_to_llamaindex._parse_flat).
 
 Both sides are guarded: a domain such as language keeps its parts, and a
 process such as set shifting or decision making is not widened by its
@@ -19,7 +19,7 @@ VOCABULARY = Path(__file__).resolve().parents[3] / "backend" / "vocabulary"
 
 @pytest.fixture(scope="module")
 def constructs() -> dict:
-    text = (VOCABULARY / "cognitive_atlas_constructs.yaml").read_text(encoding="utf-8")
+    text = (VOCABULARY / "lists" / "cognitive_atlas_constructs.yaml").read_text(encoding="utf-8")
     return yaml.safe_load(text)["cognitive_construct"]
 
 

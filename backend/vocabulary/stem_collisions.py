@@ -44,18 +44,18 @@ import logging
 import re
 from dataclasses import dataclass
 from functools import lru_cache
-from pathlib import Path
 from typing import Callable, Dict, FrozenSet, Iterable, List, Mapping, Optional, Sequence, Set, Tuple
 
 import yaml
 
 from text_fold import fold
 from text_terms import POSTGRES_STOPWORDS
+from vocabulary_lists import LISTS_DIR
 
 log = logging.getLogger(__name__)
 
-_PATH = Path(__file__).with_name("stem_collisions.yaml")
-_PAIRS_PATH = Path(__file__).with_name("word_form_pairs.json")
+_PATH = LISTS_DIR / "stem_collisions.yaml"
+_PAIRS_PATH = LISTS_DIR / "word_form_pairs.json"
 _WORD_RE = re.compile(r"[a-z]+")
 # A form goes into a tsquery literal as it is, so nothing else may pass.
 _FORM_RE = re.compile(r"[a-z0-9]+")

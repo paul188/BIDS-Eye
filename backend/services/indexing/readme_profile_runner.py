@@ -87,7 +87,7 @@ def code_lookups() -> Dict[str, rp.CodeLookup]:
     narrowed to the codes the term itself names (rp.own_codes).
 
     Raises ResolverUnavailableError when its files or modules are missing:
-    importing the retriever reads backend/vocabulary/value_mappings.yaml, and it reads
+    importing the retriever reads backend/vocabulary/lists/value_mappings.yaml, and it reads
     name_index.json next to itself.
     """
     import yaml

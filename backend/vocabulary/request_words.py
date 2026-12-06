@@ -15,14 +15,15 @@ import logging
 import re
 from dataclasses import dataclass
 from functools import lru_cache
-from pathlib import Path
 from typing import Optional, Pattern, Sequence
 
 import yaml
 
+from vocabulary_lists import LISTS_DIR
+
 log = logging.getLogger(__name__)
 
-_WORDS_PATH = Path(__file__).resolve().parent / "request_words.yaml"
+_WORDS_PATH = LISTS_DIR / "request_words.yaml"
 
 
 @dataclass(frozen=True)

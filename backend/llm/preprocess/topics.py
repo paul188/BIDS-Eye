@@ -66,7 +66,7 @@ def _is_ambiguity_topic(topic: Topic) -> bool:
     made topics of plain subjects ("sign language processing", "gambling
     choices") and listed unwanted meanings for nearly all of them; searching
     those as topics lost recall (47% → 38% on the 24 such questions). The
-    gains on the ambiguity questions came from heads in backend/vocabulary/senses.yaml and
+    gains on the ambiguity questions came from heads in backend/vocabulary/lists/senses.yaml and
     from abbreviations ("emo").
     """
     phrase = topic.phrase or topic.typed
@@ -121,7 +121,7 @@ _DESCRIPTION_MAX_ALTERNATIVES = 8
 def _listed_forms(term: str) -> Optional[List[str]]:
     """The listed other words for *term*; None when it is no shorthand and has none listed.
 
-    What a shorthand stands for is listed (backend/vocabulary/shorthands.yaml, the
+    What a shorthand stands for is listed (backend/vocabulary/lists/shorthands.yaml, the
     vocabulary), not asked from the language model: it read "APT" as
     "Arterial Perfusion Tagging" (2026-11-23). Other words for a plain word
     are listed in value_mappings.yaml (other_words), because the model gives
@@ -372,7 +372,7 @@ def resolve_topic(
 ) -> ResolvedTopic:
     """Check a topic against the sense inventory, the vocabulary and the catalogue.
 
-    - backend/vocabulary/senses.yaml: a qualifier that picks a sense of the head adds that
+    - backend/vocabulary/lists/senses.yaml: a qualifier that picks a sense of the head adds that
       sense's phrases and task codes and excludes the other senses.
     - Alternatives are dropped when they are only the head word or a
       qualifier, name an excluded meaning, match no dataset, or (when the

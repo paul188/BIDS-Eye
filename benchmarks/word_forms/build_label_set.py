@@ -116,7 +116,7 @@ def _families(forms: Dict[str, int]) -> List[Family]:
 def _reviewed_groups() -> List[Tuple[str, List[List[str]], List[List[str]]]]:
     """stem_collisions.yaml as (kind, wanted form lists, excluded form lists)."""
     import yaml
-    data = yaml.safe_load((_REPO / "backend" / "vocabulary" / "stem_collisions.yaml").read_text())
+    data = yaml.safe_load((_REPO / "backend" / "vocabulary" / "lists" / "stem_collisions.yaml").read_text())
     groups = [("yaml_exact", [e["forms"]], [e.get("excludes") or []]) for e in data.get("exact") or []]
     groups += [("yaml_stemmed", [g], []) for g in data.get("stemmed") or []]
     return groups
