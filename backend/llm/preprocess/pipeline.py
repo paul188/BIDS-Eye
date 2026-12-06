@@ -10,8 +10,8 @@ from services.schema.fields import FILE_FIELDS
 
 from . import catalogue as _catalogue
 from .plan import AugmentedQueryPlan, ParticipantAttribute, ParticipantGroup, PlanAnswer, RAGField, ScanRequirement
-from .initial_plan import create_query_plan
-from .query_string_processing import StemCollisions
+from .initial_plan import plan_with_kept_forms
+from .query_string_processing import Answers, StemCollisions
 from .rag import build_rag_requests
 from .topics import _count_topic_matches, _detach_topic_terms, _keep_ambiguity_topics, check_plan, resolve_topics
 from .augment import augment_with_rag
@@ -109,29 +109,29 @@ def _searches_only_species(plan: PlanAnswer) -> bool:
                if name not in _NOT_A_SEARCH)
 
 
-def _plan(query: str, stems: StemCollisions) -> PlanAnswer:
-    """The planner's plan for *query*; without its describing words when the plan limits only the species.
+def _plan(query: str, stems: StemCollisions) -> Tuple[PlanAnswer, Answers]:
+    """The planner's plan for *query* and its kept forms (plan_with_kept_forms);
+    without its describing words when the plan limits only the species.
 
     For "datasets about the spinal cord in humans" the planner kept
     species human and dropped the spine, on every try and with a note
     saying so (1,815 results, 2026-12-05). Without "in humans" it plans the
     spine; the species of the first plan is kept.
     """
-    plan = create_query_plan(query, stems)
+    plan, kept_forms = plan_with_kept_forms(query, stems)
     shorter = strip_describing(query).text
     if not _searches_only_species(plan) or not shorter or shorter == query:
-        return plan
-    again = StemCollisions(stems.counts)
-    second = create_query_plan(shorter, again)
+        return plan, kept_forms
+    # The same stem collisions: those of the whole question.
+    second, second_kept_forms = plan_with_kept_forms(shorter, stems)
     if _searches_only_species(second) or second.model_dump() == PlanAnswer(
             natural_language_summary=second.natural_language_summary).model_dump():
         log.info("Plan limited only the species; %r names nothing more", shorter)
-        return plan
+        return plan, kept_forms
     log.info("Plan limited only the species; planned %r instead", shorter)
     second.species = list(dict.fromkeys(second.species + plan.species))
     second.natural_language_summary = plan.natural_language_summary
-    stems.answers[:] = again.answers
-    return second
+    return second, second_kept_forms
 
 
 def run_pipeline(
@@ -152,8 +152,8 @@ def run_pipeline(
     # Words whose stem also matches unrelated words ("ageing" and "age"): the
     # model sees the catalogue's forms and picks the ones meant (query_string_processing.py).
     stems = StemCollisions.look_up(query)
-    plan = _plan(query, stems)
-    decided = stems.decide()
+    plan, kept_forms = _plan(query, stems)
+    decided = stems.decide(kept_forms)
     # "Alzheimer's or related diseases": the relation words are no search
     # words; the named terms are widened to their relatives after the lookup.
     plan, widen = rewrite_relation_words(plan)
