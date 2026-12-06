@@ -2,7 +2,7 @@
 import pytest
 
 from services.translate.sql_rewriter import SqlRewriteService
-from services.results.page_sql import build_page_sql
+from search_pipeline.rank.page_sql import build_page_sql
 
 BASE = ("SELECT d.id, d.name, COUNT(DISTINCT o.subject) AS subject_count FROM bids_datasets AS d "
         "LEFT JOIN bids_objects AS o ON o.dataset_id = d.id AND NOT o.subject IS NULL ")

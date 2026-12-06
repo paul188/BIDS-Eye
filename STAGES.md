@@ -13,7 +13,7 @@ checks the order in CI.
 | resolve | `CheckedPlan` | `AugmentedQueryPlan` (`preprocess/plan.py`), `ScoredFilter` (`contracts/resolve.py`) | `llm/preprocess`: pipeline, rag, augment, related, catalogue, fields; `vocabulary/retriever.py` |
 | compile | `AugmentedQueryPlan` | `TextToSQLResult` (`contracts/translation.py`), with its `RankQuery` (`contracts/rank_query.py`) | `services/translate`, `services/uncertain` |
 | retrieve | `TextToSQLResult` | `OpenSearch` (`services/stores/open_searches.py`) | `services/search`, `services/stores`, `services/query_guard.py` |
-| rank, rerank | `OpenSearch` | `RerankOrder` (`contracts/rerank.py`), kept in `OpenSearch.rerank` | `services/results/rankers.py`, `services/results/page_sql.py`, `search_pipeline/rerank/rerank.py`, `services/evidence` |
+| rank, rerank | `OpenSearch` | `RerankOrder` (`contracts/rerank.py`), kept in `OpenSearch.rerank` | `search_pipeline/rank` (rankers, page_sql), `search_pipeline/rerank/rerank.py`, `services/evidence` |
 | present | rows | `QueryResponse`, `DatasetSchema` (`contracts/results.py`) | `search_pipeline/present`, `routers` |
 
 Underneath every stage, imported by any of them: `contracts/`,
@@ -25,12 +25,12 @@ Rules (`backend/pyproject.toml`, `[tool.importlinter]`):
 
 - `services/` and `search_pipeline/` never import `routers/`. A model a service builds goes into `contracts/`.
 - `contracts/` imports nothing of `services/`, `routers/` or `preprocess/`.
-- In the order routers → search → stores → present → rerank → results → translate →
+- In the order routers → search → stores → present → rerank → rank → translate →
   preprocess → uncertain → evidence → contracts, a package imports only packages after it.
 
 Stage folders: each stage moves to `backend/search_pipeline/<stage>/`, its
 tests to `backend/tests/search_pipeline/<stage>/`, one stage per PR. Moved:
-present, rerank. To move: rank, retrieve, compile, then understand and resolve
+present, rerank, rank. To move: retrieve, compile, then understand and resolve
 (`llm/preprocess`, installed on its own).
 
 ## Data (offline, after each crawl)

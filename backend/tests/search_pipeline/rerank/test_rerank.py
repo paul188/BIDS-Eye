@@ -16,7 +16,7 @@ from search_pipeline.rerank import rerank
 from services.database_stats.database_stats import database_stats
 from tests.helpers import full_coverage
 from services.translate.sql_rewriter import SqlRewriteService
-from services.results.page_sql import build_page_sql
+from search_pipeline.rank.page_sql import build_page_sql
 from contracts.rank_query import RankQuery
 
 IDS = [str(UUID(int=i)) for i in range(1, 7)]

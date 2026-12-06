@@ -7,7 +7,7 @@ The Text-To-SQL pipeline (LLM intent + RAG + SQL generation) is expensive and
 non-deterministic, so we run it once per question and cache the resulting base
 SELECT plus its ranking inputs. Pagination then reuses the cached SQL — only the
 relevance ordering + LIMIT/OFFSET are re-applied per page (see
-``services.results.page_sql.build_page_sql``). The client never sends SQL back; it
+``search_pipeline.rank.page_sql.build_page_sql``). The client never sends SQL back; it
 sends a ``query_id``, so the only SQL ever executed is server-generated.
 
 This is a process-local dict with TTL + LRU eviction. It is correct because the

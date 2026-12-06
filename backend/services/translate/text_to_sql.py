@@ -173,7 +173,7 @@ def _run_local(question: str) -> TextToSQLResult:
         getattr(augmented_plan, "allowed_forms", None) or None,
     )
 
-    # Relevance ranking is applied later by services.results.page_sql.build_page_sql
+    # Relevance ranking is applied later by search_pipeline.rank.page_sql.build_page_sql
     # so the cached base SELECT can be reused across pages without rebaking the
     # order clause. We still decide *whether* to rank: skip for explicit top-N
     # / user-ordered queries so we don't override the order the user asked for.
