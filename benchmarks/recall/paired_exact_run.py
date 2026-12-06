@@ -64,7 +64,9 @@ async def _run(questions: List[dict], out_dir: Path, backend_dir: str, label: st
     from services_layout import open_search_parts
     open_search_type, open_search_store = open_search_parts()
     from backend_capabilities import has_exact_fts, has_fts, has_word_forms, start
-    from services.translate.sql_rewriter import FALLBACK_SQL, build_page_sql
+    from services.translate.sql_rewriter import FALLBACK_SQL
+    from rank_compat import page_sql_builder
+    build_page_sql = page_sql_builder()
     database = f"{settings_obj.METADATA_DB_HOST}:{settings_obj.METADATA_DB_PORT}/{settings_obj.METADATA_DB_NAME}"
     started = time.strftime("%Y-%m-%dT%H:%M:%S%z")
     variants = ("exact_off", "exact_on")
