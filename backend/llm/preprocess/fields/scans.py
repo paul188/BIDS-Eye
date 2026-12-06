@@ -21,11 +21,11 @@ from typing import Collection, Dict, List, Optional, Sequence, Set
 
 from bids_entities import entity_condition, file_ending_condition
 from retriever import is_listed
-from sql_text import is_one_of
-from text_terms import MODE_ALSO, MODE_LOOSE, MODE_SHORT, format_task_text_match, format_text_match
+from text_terms import MODE_ALSO, MODE_LOOSE, MODE_SHORT
 
 from ..plan import PlanAnswer, RAGField, ResolvedTerms
-from .base import exists, term_key
+from ..sql_writer import SqlWriter
+from .base import term_key
 
 log = logging.getLogger("preprocess")
 
@@ -117,7 +117,7 @@ class Scans:
         return {t: c for t, c in self.codes_by_term(resolved).items() if term_key(t) not in excluded}
 
     @staticmethod
-    def with_alternatives(plan: PlanAnswer, term: str, text: Optional[str]) -> Optional[str]:
+    def with_alternatives(plan: PlanAnswer, term: str, text: Optional[str], sql: SqlWriter) -> Optional[str]:
         """*text* OR a search for the other words of a scan term.
 
         The other words (scan_term_alternatives, checked against the catalogue
@@ -128,13 +128,11 @@ class Scans:
         alternatives = {term_key(e.term): e.alternatives
                         for e in getattr(plan, "scan_term_alternatives", []) or []
                         if e.alternatives}.get(term_key(term))
-        other = format_text_match(alternatives, MODE_ALSO) if alternatives else None
-        if not other:
-            return text
-        return f"({text} OR {other})" if text else other
+        return sql.any_of([text, sql.text(alternatives, MODE_ALSO) if alternatives else None])
 
     def lines(self, plan: PlanAnswer, resolved: List[ResolvedTerms],
-              unresolved: Dict[str, List[str]], skip_fields: Collection[str] = ()) -> ScanLines:
+              unresolved: Dict[str, List[str]], sql: SqlWriter,
+              skip_fields: Collection[str] = ()) -> ScanLines:
         """The asked and excluded scan lines.
 
         *unresolved* holds every field's unresolved terms; a list of
@@ -152,7 +150,7 @@ class Scans:
             unresolved[RAGField.SCAN.value] = [t for t in unknown_scans if t not in excluded_unknown]
 
         def with_alternatives(term: str, text: Optional[str]) -> Optional[str]:
-            return self.with_alternatives(plan, term, text)
+            return self.with_alternatives(plan, term, text, sql)
 
         lines: List[str] = []
 
@@ -189,7 +187,7 @@ class Scans:
             held = any_of_conditions.setdefault(index, {})
             key = term_key(term)
             # A term with a modality and a task condition matches on either.
-            held[key] = f"({held[key]} OR {condition})" if key in held else condition
+            held[key] = sql.widen(held[key], condition) if key in held else condition
 
         # A scan term that is a BIDS filename entity ("dir-AP", "acq-highres") or a
         # file-name ending ("_desc-preproc_bold.nii.gz") is a property of the files
@@ -207,7 +205,7 @@ class Scans:
                 del unresolved[RAGField.SCAN.value]
 
         for term, field_codes in scan_by_term.items():
-            for condition in self._term_conditions(term, field_codes, with_alternatives):
+            for condition in self._term_conditions(term, field_codes, with_alternatives, sql):
                 add_scan_line(term, condition)
 
         # One line per list of alternatives. A listed term the vocabulary does not
@@ -220,7 +218,7 @@ class Scans:
                     continue
                 for field_name, missed in unresolved.items():
                     if field_name not in skip_fields and any(term_key(m) == term_key(term) for m in missed):
-                        text_only = with_alternatives(term, format_text_match([term], MODE_LOOSE))
+                        text_only = with_alternatives(term, sql.text([term], MODE_LOOSE))
                         if text_only:
                             held[term_key(term)] = text_only
                             unresolved[field_name] = [m for m in missed if term_key(m) != term_key(term)]
@@ -228,20 +226,20 @@ class Scans:
             listed = [term for term in terms if term_key(term) in held]
             if len(listed) > 1:
                 names = ", ".join(f'"{term}"' for term in listed)
-                joined = " OR ".join(held[term_key(term)] for term in listed)
-                lines.append(f"  scan any of {names} (alternatives, one is enough): ({joined})")
+                joined = sql.any_of(held[term_key(term)] for term in listed)
+                lines.append(f"  scan any of {names} (alternatives, one is enough): {joined}")
             elif listed:
                 lines.append(f'  scan "{listed[0]}": {held[term_key(listed[0])]}')
         unresolved = {field: terms for field, terms in unresolved.items() if terms}
         return ScanLines(
             asked=lines,
-            excluded=self.excluded_lines(plan, excluded_by_term, scan_by_term, excluded_unknown),
+            excluded=self.excluded_lines(plan, excluded_by_term, scan_by_term, excluded_unknown, sql),
             unresolved=unresolved,
         )
 
     @staticmethod
     def _term_conditions(term: str, field_codes: Dict[RAGField, List[str]],
-                         with_alternatives) -> List[str]:
+                         with_alternatives, sql: SqlWriter) -> List[str]:
         """The conditions of one resolved scan term: one, or a recording and a task.
 
         Modality (datatype + suffix) uses OR — a file qualifies if it matches
@@ -249,7 +247,7 @@ class Scans:
         Task gets a separate EXISTS so compound terms like "resting state fMRI"
         correctly emit both a modality filter and a task filter.
         datatype, suffix and task are columns of one table, so the codes of one
-        term can share an EXISTS (exists() checks that their .stored agree).
+        term can share an EXISTS (sql.exists() checks that their .stored agree).
         """
         modality_conds: List[str] = []   # datatype + suffix codes
         task_conds: List[str] = []       # task codes
@@ -257,8 +255,7 @@ class Scans:
         for field in FIELD_ORDER:
             if field not in field_codes:
                 continue
-            codes = field_codes[field]
-            cond = is_one_of(field.stored.ref, codes)
+            cond = sql.is_one_of(field.stored.ref, field_codes[field])
             if field == RAGField.TASK:
                 task_conds.append(cond)
             else:
@@ -288,40 +285,24 @@ class Scans:
                 task_conds = []
             else:
                 modality_conds = []
-        all_conds = modality_conds + task_conds
         if modality_conds and task_conds:
             # Single OR EXISTS across all fields for this term
-            or_part = " OR ".join(all_conds)
-            if len(all_conds) > 1:
-                or_part = f"({or_part})"
-            condition = exists(FIELD_ORDER, or_part)
-            text_fallback = with_alternatives(term, format_task_text_match([term]))
-            if text_fallback:
-                condition = f"({condition} OR {text_fallback})"
-            return [condition]
+            coded = sql.exists(FIELD_ORDER, sql.any_of(modality_conds + task_conds))
+            return [sql.widen(coded, with_alternatives(term, sql.task_text([term])))]
         conditions: List[str] = []
         # Modality EXISTS: OR between datatype and suffix so partially-annotated
         # files still match (e.g. file has suffix=fmri_bold but no explicit datatype).
         if modality_conds:
-            or_part = " OR ".join(modality_conds)
-            if len(modality_conds) > 1:
-                or_part = f"({or_part})"
-            conditions.append(exists(FIELD_ORDER, or_part))
+            conditions.append(sql.exists(FIELD_ORDER, sql.any_of(modality_conds)))
         # Task EXISTS: separate from modality so both constraints apply independently.
         # e.g. "resting state fMRI" → fMRI modality EXISTS AND resting_state task EXISTS
         if task_conds:
-            where_part = " OR ".join(task_conds)
-            if len(task_conds) > 1:
-                where_part = f"({where_part})"
-            condition = exists([RAGField.TASK], where_part)
-            text_fallback = with_alternatives(term, format_task_text_match([term]))
-            if text_fallback:
-                condition = f"({condition} OR {text_fallback})"
-            conditions.append(condition)
+            coded = sql.exists([RAGField.TASK], sql.any_of(task_conds))
+            conditions.append(sql.widen(coded, with_alternatives(term, sql.task_text([term]))))
         return conditions
 
     def excluded_lines(self, plan: PlanAnswer, excluded: CodesByTerm, asked: CodesByTerm,
-                       unresolved: Sequence[str]) -> List[str]:
+                       unresolved: Sequence[str], sql: SqlWriter) -> List[str]:
         """One line per scan the dataset must not have (ScanRequirement.required = False).
 
         A task is stated by its codes or by its words in the name, description or
@@ -344,14 +325,13 @@ class Scans:
         def stated(term: str) -> Optional[str]:
             field_codes = excluded_codes.get(term_key(term), {})
             if not field_codes:
-                return format_text_match([term], MODE_SHORT) if term_key(term) in unknown else None
+                return sql.text([term], MODE_SHORT) if term_key(term) in unknown else None
             (field, codes), = field_codes.items()
             if any((field, code) in asked_codes for code in codes):
                 log.info("Excluded scan %r shares codes with a required one: no filter line", term)
                 return None
-            condition = exists([field], is_one_of(field.stored.ref, codes))
-            text = format_task_text_match([term]) if field == RAGField.TASK else None
-            return f"({condition} OR {text})" if text else condition
+            coded = sql.exists([field], sql.is_one_of(field.stored.ref, codes))
+            return sql.widen(coded, sql.task_text([term]) if field == RAGField.TASK else None)
 
         keys = self.excluded_keys(plan)
         lines: List[str] = []
@@ -368,5 +348,5 @@ class Scans:
                     continue
                 names = ", ".join('"' + t.replace('"', "'") + '"' for t in group)
                 label = "complete, only together" if len(group) > 1 else "complete"
-                lines.append(f"  not scan {names} ({label}): NOT ({' AND '.join(found)})")
+                lines.append(f"  not scan {names} ({label}): {sql.not_all_of(found)}")
         return list(dict.fromkeys(lines))

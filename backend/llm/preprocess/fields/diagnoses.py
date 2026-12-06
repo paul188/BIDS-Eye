@@ -20,16 +20,15 @@ is excluded by its words in the short fields.
 """
 from __future__ import annotations
 
-from typing import Collection, Dict, List, Optional, Set, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 
 from criteria import without_diagnosis
-from sql_text import in_list
-from text_terms import (MODE_ALL, MODE_SHORT, diagnosis_alternatives, diagnosis_qualifier,
-                        format_text_match)
+from text_terms import MODE_ALL, MODE_SHORT, diagnosis_alternatives, diagnosis_qualifier
 
 from ..plan import PlanAnswer, RAGField, ResolvedTerms
 from ..rag import _is_healthy_term
-from .base import SearchField, exists, quoted, term_key
+from ..sql_writer import SqlWriter
+from .base import SearchField, quoted, term_key
 
 
 def line_groups(plan: PlanAnswer,
@@ -59,7 +58,8 @@ def line_groups(plan: PlanAnswer,
             for i, terms in enumerate(per_group, 1)]
 
 
-def codes_condition(term_to_codes: Dict[str, List[str]], qualifier: List[str]) -> Optional[str]:
+def codes_condition(term_to_codes: Dict[str, List[str]], qualifier: List[str],
+                    sql: SqlWriter) -> Optional[str]:
     """The diagnosis filter for some terms: coded rows OR the words in the short fields.
 
     With *qualifier* (text_terms.diagnosis_qualifier) the dataset text must
@@ -69,14 +69,12 @@ def codes_condition(term_to_codes: Dict[str, List[str]], qualifier: List[str]) -
     codes = list(dict.fromkeys(c for cs in term_to_codes.values() for c in cs))
     if not codes:
         return None
-    condition = exists([RAGField.DIAGNOSIS], in_list(RAGField.DIAGNOSIS.stored.ref, codes))
+    coded = sql.exists([RAGField.DIAGNOSIS], sql.in_list(RAGField.DIAGNOSIS.stored.ref, codes))
     # Structured diagnosis rows are sparse: back them up with the user's words
     # and the vocabulary synonyms in name, description and study fields.
-    text_fallback = format_text_match(diagnosis_alternatives(term_to_codes), MODE_SHORT)
-    if text_fallback:
-        condition = f"({condition} OR {text_fallback})"
-    required = format_text_match([" ".join(qualifier)], MODE_ALL) if qualifier else None
-    return f"({condition} AND {required})" if required else condition
+    condition = sql.widen(coded, sql.text(diagnosis_alternatives(term_to_codes), MODE_SHORT))
+    required = sql.text([" ".join(qualifier)], MODE_ALL) if qualifier else None
+    return sql.all_of([condition, required])
 
 
 class Diagnoses(SearchField):
@@ -98,12 +96,11 @@ class Diagnoses(SearchField):
         return {term_key(t) for t in plan.excluded_diagnosis_terms
                 if t and t.strip() and not _is_healthy_term(t)} - asked
 
-    def condition(self, term: str, stored: List[str],
-                  available_columns: Collection[str]) -> Optional[str]:
-        return codes_condition({term: stored}, diagnosis_qualifier(term, stored))
+    def condition(self, term: str, stored: List[str], sql: SqlWriter) -> Optional[str]:
+        return codes_condition({term: stored}, diagnosis_qualifier(term, stored), sql)
 
     def asked_lines(self, plan: PlanAnswer, resolved: List[ResolvedTerms],
-                    unresolved: List[str], available_columns: Collection[str]) -> List[str]:
+                    unresolved: List[str], sql: SqlWriter) -> List[str]:
         excluded = self.excluded_keys(plan)
         lines: List[str] = []
         for r in resolved:
@@ -116,18 +113,16 @@ class Diagnoses(SearchField):
                 # dataset text; such terms get a condition of their own.
                 qualifiers = {t: diagnosis_qualifier(t, cs) for t, cs in term_to_codes.items() if cs}
                 if any(qualifiers.values()):
-                    parts = [p for t, q in qualifiers.items()
-                             if (p := codes_condition({t: term_to_codes[t]}, q))]
-                    condition = (parts[0] if len(parts) == 1
-                                 else "(" + " OR ".join(parts) + ")") if parts else None
+                    condition = sql.any_of(codes_condition({t: term_to_codes[t]}, q, sql)
+                                           for t, q in qualifiers.items())
                 else:
-                    condition = codes_condition(term_to_codes, [])
+                    condition = codes_condition(term_to_codes, [], sql)
                 if condition:
                     lines.append(f'  {label}: {condition}')
         return lines
 
     def excluded_lines(self, plan: PlanAnswer, resolved: List[ResolvedTerms],
-                       unresolved: List[str], available_columns: Collection[str]) -> List[str]:
+                       unresolved: List[str], sql: SqlWriter) -> List[str]:
         excluded = self.excluded_keys(plan)
         if not excluded:
             return []
@@ -138,11 +133,11 @@ class Diagnoses(SearchField):
             for term, codes in r.term_to_codes.items():
                 if term_key(term) not in excluded or not codes:
                     continue
-                stated = self.condition(term, codes, available_columns)
+                stated = self.condition(term, codes, sql)
                 if stated:
                     conditions.setdefault(term, stated)
         for term in unresolved:
-            text = format_text_match([term], MODE_SHORT)
+            text = sql.text([term], MODE_SHORT)
             if term_key(term) in excluded and text:
                 conditions.setdefault(term, text)
         return [f'  not {self.label} "{quoted(term)}" (complete, datasets that record '
