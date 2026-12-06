@@ -18,7 +18,7 @@ translating code (pipeline_version, a hash of its source files), so a deploy
 that changes the pipeline starts with a fresh cache and keeps the old rows for
 comparison.
 
-Off unless INTERPRETATION_CACHE=true. The benchmark runner never reads it: it
+Off unless SAVED_SQL=true. The benchmark runner never reads it: it
 calls text_to_sql() directly, and only the router looks here.
 """
 from __future__ import annotations
@@ -108,8 +108,9 @@ _VERSION_FILES = (
     _BACKEND / "database" / "worker.py",
     _BACKEND / "config" / "settings.py",
 )
-_VERSION_SETTINGS = ("UNCERTAIN_TIER", "UNCERTAIN_POSSIBLE", "UNCERTAIN_MAX_UNSURE",
-                     "TEXT_SEARCH_PAPERS", "TEXT_SEARCH_EXACT", "SQL_EXAMPLES")
+_VERSION_SWITCHES = (Switch.UNCERTAIN_TIER, Switch.UNCERTAIN_POSSIBLE, Switch.TEXT_SEARCH_PAPERS,
+                     Switch.TEXT_SEARCH_EXACT, Switch.SQL_EXAMPLES)
+_VERSION_SETTINGS = ("UNCERTAIN_MAX_UNSURE",)
 _version: Optional[str] = None
 
 
@@ -126,7 +127,7 @@ def version_paths() -> list:
 
 
 def enabled() -> bool:
-    return Switch.INTERPRETATION_CACHE.is_on()
+    return Switch.SAVED_SQL.is_on()
 
 
 def pipeline_version() -> str:
@@ -141,6 +142,8 @@ def pipeline_version() -> str:
                 digest.update(path.read_bytes())
             except OSError:
                 digest.update(b"missing")
+        for switch in _VERSION_SWITCHES:
+            digest.update(f"{switch}={switch.is_on()};".encode())
         for name in _VERSION_SETTINGS:
             digest.update(f"{name}={getattr(settings_obj, name)};".encode())
         _version = digest.hexdigest()[:16]
@@ -217,7 +220,7 @@ async def get(session: AsyncSession, question: str) -> Optional[SavedSql]:
             select(CachedTranslation).where(CachedTranslation.key == _key(question))
         )).scalar_one_or_none()
     except SQLAlchemyError:
-        log.warning("interpretation cache: lookup failed", exc_info=True)
+        log.warning("saved SQL: lookup failed", exc_info=True)
         await session.rollback()
         return None
     if row is None or row.review_verdict == CachedTranslationVerdict.WRONG:
@@ -226,7 +229,7 @@ async def get(session: AsyncSession, question: str) -> Optional[SavedSql]:
     try:
         payload = SavedSql.model_validate_json(row.payload)
     except ValidationError as exc:  # written by put(), so never expected
-        log.error("interpretation cache: stored payload of %s is not a translation: %s", key, exc)
+        log.error("saved SQL: stored payload of %s is not a translation: %s", key, exc)
         return None
     try:
         await session.execute(
@@ -235,7 +238,7 @@ async def get(session: AsyncSession, question: str) -> Optional[SavedSql]:
         )
         await session.commit()
     except SQLAlchemyError:
-        log.warning("interpretation cache: hit of %s not counted", key, exc_info=True)
+        log.warning("saved SQL: hit of %s not counted", key, exc_info=True)
         await session.rollback()
     return payload
 
@@ -280,5 +283,5 @@ async def put(session: AsyncSession, question: str, payload: SavedSql,
         await session.execute(statement)
         await session.commit()
     except SQLAlchemyError:
-        log.warning("interpretation cache: store failed", exc_info=True)
+        log.warning("saved SQL: store failed", exc_info=True)
         await session.rollback()

@@ -27,7 +27,7 @@ BASE = (
 @pytest.fixture(autouse=True)
 def _env(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test")
-    monkeypatch.setattr(settings_obj, "RERANK_ENABLED", True)
+    monkeypatch.setattr(settings_obj.switches, "RERANK_ENABLED", True)
     database_stats.coverage = full_coverage({"readme_text", "dx_status"})
     yield
     database_stats.coverage = full_coverage(())
@@ -64,9 +64,9 @@ def test_should_rerank_respects_order_requests_fallback_and_switch(monkeypatch) 
     assert not rerank.should_rerank(False, 10, False)     # user asked for an order / top N
     assert not rerank.should_rerank(True, 10, True)       # fallback sample
     assert not rerank.should_rerank(True, 1, False)
-    monkeypatch.setattr(settings_obj, "RERANK_ENABLED", False)
+    monkeypatch.setattr(settings_obj.switches, "RERANK_ENABLED", False)
     assert not rerank.should_rerank(True, 10, False)
-    monkeypatch.setattr(settings_obj, "RERANK_ENABLED", False)
+    monkeypatch.setattr(settings_obj.switches, "RERANK_ENABLED", False)
     assert not rerank.should_rerank(True, 10, False)   # off unless switched on
 
 
@@ -100,7 +100,7 @@ class _Session:
 
 
 def test_rerank_judges_in_parallel_batches(monkeypatch) -> None:
-    monkeypatch.setattr(settings_obj, "RERANK_BATCH", 4)
+    monkeypatch.setattr(settings_obj.rerank, "RERANK_BATCH", 4)
     prompts = []
 
     def fake_judge(question, interpretation, descriptions, cfg):
@@ -126,7 +126,7 @@ def test_rerank_gives_up_quietly_on_errors_and_timeouts(monkeypatch) -> None:
     monkeypatch.setattr(rerank, "_judge_batch", broken)
     assert asyncio.run(rerank.rerank_candidates(_Session(), IDS, "q")) is None
 
-    monkeypatch.setattr(settings_obj, "RERANK_TIMEOUT_SECONDS", 0.2)
+    monkeypatch.setattr(settings_obj.rerank, "RERANK_TIMEOUT_SECONDS", 0.2)
 
     def slow(*args):
         time.sleep(1)
@@ -278,8 +278,8 @@ def test_rerank_once_hides_rejected_uncertain_rows_only_when_switched_on(monkeyp
     from services.search import search_runner
     from services.stores.open_searches import OpenSearch
 
-    monkeypatch.setattr(settings_obj, "RERANK_HIDE_UNSURE", hide)
-    monkeypatch.setattr(settings_obj, "RERANK_CONFIRMED", True)
+    monkeypatch.setattr(settings_obj.switches, "RERANK_HIDE_UNSURE", hide)
+    monkeypatch.setattr(settings_obj.switches, "RERANK_CONFIRMED", True)
     monkeypatch.setattr(search_runner, "should_rerank", lambda *a: True)
 
     async def judged(session, ids, question, interpretation, context):
@@ -339,8 +339,8 @@ def test_rerank_once_judges_only_uncertain_rows_by_default(monkeypatch, unsure) 
     from services.search import search_runner
     from services.stores.open_searches import OpenSearch
 
-    monkeypatch.setattr(settings_obj, "RERANK_HIDE_UNSURE", True)
-    monkeypatch.setattr(settings_obj, "RERANK_CONFIRMED", False)
+    monkeypatch.setattr(settings_obj.switches, "RERANK_HIDE_UNSURE", True)
+    monkeypatch.setattr(settings_obj.switches, "RERANK_CONFIRMED", False)
     monkeypatch.setattr(search_runner, "should_rerank", lambda *a: True)
     asked = []
 

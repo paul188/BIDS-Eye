@@ -322,8 +322,8 @@ def _all_columns(*, without=()):
 
 
 def test_a_complete_schema_passes(monkeypatch) -> None:
-    monkeypatch.setattr(settings_obj, tables.EXACT_FLAG, True)
-    monkeypatch.setattr(settings_obj, tables.PAPERS_FLAG, True)
+    monkeypatch.setattr(settings_obj.switches, tables.EXACT_FLAG, True)
+    monkeypatch.setattr(settings_obj.switches, tables.PAPERS_FLAG, True)
     asyncio.run(check_schema(_Connection(columns=_all_columns())))
 
 
@@ -350,9 +350,9 @@ def test_columns_behind_a_switch_are_needed_only_while_it_is_on(monkeypatch) -> 
     exact = {("bids_datasets", "search_tsv_exact"), ("bids_datasets", "search_tsv_exact_papers")}
     exact |= {("bids_word_forms", name) for name in tables.word_forms.c.keys()}
     connection = _Connection(columns=_all_columns(without=exact))
-    monkeypatch.setattr(settings_obj, tables.EXACT_FLAG, False)
+    monkeypatch.setattr(settings_obj.switches, tables.EXACT_FLAG, False)
     asyncio.run(check_schema(connection))
-    monkeypatch.setattr(settings_obj, tables.EXACT_FLAG, True)
+    monkeypatch.setattr(settings_obj.switches, tables.EXACT_FLAG, True)
     with pytest.raises(MissingSchemaError, match="bids_word_forms.form"):
         asyncio.run(check_schema(connection))
 

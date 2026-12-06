@@ -32,11 +32,11 @@ IDENTITY_NAMES = {"uid", "user", "user_id", "github_id", "github_login", "sub"}
 @pytest.fixture
 def app(monkeypatch: pytest.MonkeyPatch) -> FastAPI:
     """main.app, built as in production."""
-    monkeypatch.setattr(settings_obj, "SESSION_SECRET", SecretStr("test-secret-" + "x" * 40))
-    monkeypatch.setattr(settings_obj, "GITHUB_CLIENT_ID", "x")
-    monkeypatch.setattr(settings_obj, "GITHUB_CLIENT_SECRET", SecretStr("x"))
-    monkeypatch.setattr(settings_obj, "ALLOW_ANY_GITHUB_USER", True)
-    monkeypatch.setattr(settings_obj, "GITHUB_ORG", "")
+    monkeypatch.setattr(settings_obj.sign_in, "SESSION_SECRET", SecretStr("test-secret-" + "x" * 40))
+    monkeypatch.setattr(settings_obj.sign_in, "GITHUB_CLIENT_ID", "x")
+    monkeypatch.setattr(settings_obj.sign_in, "GITHUB_CLIENT_SECRET", SecretStr("x"))
+    monkeypatch.setattr(settings_obj.sign_in, "ALLOW_ANY_GITHUB_USER", True)
+    monkeypatch.setattr(settings_obj.sign_in, "GITHUB_ORG", "")
     for name in ("METADATA_DB_NAME", "METADATA_DB_USER", "METADATA_DB_PASSWORD", "METADATA_DB_HOST"):
         monkeypatch.setenv(name, "x")
     return importlib.import_module("main").app

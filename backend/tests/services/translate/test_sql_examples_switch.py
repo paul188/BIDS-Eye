@@ -47,16 +47,16 @@ def shown(monkeypatch) -> list:
 
 
 def test_no_examples_by_default(shown, monkeypatch) -> None:
-    monkeypatch.setattr(settings_obj, "SQL_EXAMPLES", False)
+    monkeypatch.setattr(settings_obj.switches, "SQL_EXAMPLES", False)
     text_to_sql._run_local("CC0 datasets")
     assert shown == [[]]
 
 
 def test_the_switch_brings_them_back(shown, monkeypatch) -> None:
-    monkeypatch.setattr(settings_obj, "SQL_EXAMPLES", True)
+    monkeypatch.setattr(settings_obj.switches, "SQL_EXAMPLES", True)
     text_to_sql._run_local("CC0 datasets")
     assert shown == [[EXAMPLE]]
 
 
 def test_the_switch_is_off_unless_set() -> None:
-    assert type(settings_obj).model_fields["SQL_EXAMPLES"].default is False
+    assert type(settings_obj.switches).model_fields["SQL_EXAMPLES"].default is False

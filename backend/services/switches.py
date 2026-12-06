@@ -32,7 +32,7 @@ class Switch(str, Enum):
     # Let it judge confirmed results too, to reorder them; off: only the uncertain tier's.
     RERANK_CONFIRMED = "RERANK_CONFIRMED"
     # Answer a repeated question with its stored translation (stores/saved_sql.py).
-    INTERPRETATION_CACHE = "INTERPRETATION_CACHE"
+    SAVED_SQL = "SAVED_SQL"
     # Show the SQL model example queries (translate/prompt/examples.py). Off: with
     # gemini-2.5-flash they did not help and poor picks broke queries
     # (benchmarks/demand/sql_examples, 2026-12-02); kept for other models.
@@ -43,5 +43,5 @@ class Switch(str, Enum):
         return self.value
 
     def is_on(self) -> bool:
-        """True when the switch is on (settings_obj, read at startup)."""
-        return bool(getattr(settings_obj, self.value))
+        """True when the switch is on (settings_obj.switches, read at startup)."""
+        return bool(getattr(settings_obj.switches, self.value))

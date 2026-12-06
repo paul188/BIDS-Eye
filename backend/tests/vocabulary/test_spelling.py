@@ -93,7 +93,7 @@ def test_the_exact_guard_accepts_both_spellings(tmp_path, monkeypatch, full_text
     path = tmp_path / "stem_collisions.yaml"
     path.write_text("exact:\n  - forms: [localizer, localizers]\n    excludes: [local]\n")
     monkeypatch.setattr(stem_collisions, "_PATH", path)
-    monkeypatch.setattr(settings_obj, vectors.EXACT_ENV, True)
+    monkeypatch.setattr(settings_obj.switches, vectors.EXACT_ENV, True)
     stem_collisions._reviewed.cache_clear()
     try:
         guard = tsquery.exact_guard([("localizer",)])

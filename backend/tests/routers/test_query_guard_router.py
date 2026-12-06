@@ -150,8 +150,8 @@ def test_page_query_runs_with_limits(monkeypatch) -> None:
 
 
 def test_busy_search_answers_503(monkeypatch) -> None:
-    monkeypatch.setattr(settings_obj, "SEARCH_MAX_CONCURRENT", 1)
-    monkeypatch.setattr(settings_obj, "SEARCH_SLOT_WAIT_SECONDS", 0.05)
+    monkeypatch.setattr(settings_obj.query_guard, "SEARCH_MAX_CONCURRENT", 1)
+    monkeypatch.setattr(settings_obj.query_guard, "SEARCH_SLOT_WAIT_SECONDS", 0.05)
     cached = OpenSearch(base_sql=_SAFE, params={}, scored_filters=[], apply_relevance=False, explanation="",
                          rerank_done=True)
     query_id = open_search_store.put(cached)
