@@ -6,17 +6,19 @@ import pytest
 
 from criteria import (ANY_ANIMAL, HUMAN, HUMAN_SPECIES, SPECIES, SPECIES_ASSUMED_HUMAN,
                       normalise_species, species_condition)
+from tests.helpers import participant_group
 
 
 def _augmented(species, available=("species",), description_search=None) -> str:
-    from preprocess import PlanAnswer, _build_augmented_question
+    from preprocess import PlanAnswer
+    from preprocess.augment import _build_augmented_question
 
     plan = PlanAnswer(
         natural_language_summary="Find animal datasets.",
         species=species,
         description_search=description_search,
     )
-    return _build_augmented_question(plan, [], available_columns=set(available))
+    return _build_augmented_question(plan, [], available_columns=set(available)).text
 
 
 def test_planner_words_become_codes_and_unknown_ones_are_dropped() -> None:
@@ -150,18 +152,19 @@ EPILEPSY_STATED = ("(EXISTS (SELECT 1 FROM bids_participants p2 WHERE p2.dataset
 
 
 def _without(excluded, resolved_terms=None, unresolved=None, groups=()):
-    from preprocess import (ParticipantGroup, PlanAnswer, RAGField, ResolvedTerms,
-                            _build_augmented_question)
+    from preprocess import PlanAnswer, RAGField, ResolvedTerms
+    from preprocess.augment import _build_augmented_question
 
     plan = PlanAnswer(
         natural_language_summary="Find datasets without these patients.",
-        groups=[ParticipantGroup(group_name=f"g{i}", diagnosis_terms=list(terms))
-                for i, terms in enumerate(groups)],
-        excluded_diagnosis_terms=excluded,
+        groups=[participant_group(name=f"g{i}", diagnosis=list(terms))
+                for i, terms in enumerate(groups)]
+               + [participant_group(name="excluded", quantifier="none", diagnosis=[term])
+                  for term in excluded or []],
     )
     resolved = ([ResolvedTerms(field=RAGField.DIAGNOSIS, term_to_codes=resolved_terms)]
                 if resolved_terms else [])
-    return plan, resolved, _build_augmented_question(plan, resolved, unresolved_terms=unresolved)
+    return plan, resolved, _build_augmented_question(plan, resolved, unresolved_terms=unresolved).text
 
 
 def test_an_unstated_diagnosis_is_absent_without_a_named_default() -> None:
@@ -222,15 +225,16 @@ def test_an_excluded_diagnosis_compiles() -> None:
 
 
 def _sex_augmented(species, summary="Datasets with only female participants.") -> str:
-    from preprocess import ParticipantGroup, PlanAnswer, _build_augmented_question
+    from preprocess import PlanAnswer
+    from preprocess.augment import _build_augmented_question
 
     plan = PlanAnswer(
         query_family="participant_filter",
         natural_language_summary=summary,
-        groups=[ParticipantGroup(group_name="all_participants", sex=["female"])],
+        groups=[participant_group(name="all_participants", sex=["female"])],
         species=species,
     )
-    return _build_augmented_question(plan, [], available_columns={"species"})
+    return _build_augmented_question(plan, [], available_columns={"species"}).text
 
 
 def test_a_sex_without_a_species_asks_for_people() -> None:

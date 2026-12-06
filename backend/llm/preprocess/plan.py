@@ -3,12 +3,19 @@ from __future__ import annotations
 
 import logging
 from enum import Enum
-from typing import Any, Dict, List, Literal, Optional, Union
-from pydantic import BaseModel, Field, field_validator, model_validator
-from services.schema.fields import CatalogueField, FileField, Stored
+from typing import TYPE_CHECKING, Annotated, Any, Dict, List, Literal, Optional, Union
+from pydantic import BaseModel, Field, WithJsonSchema, field_validator, model_validator
+from cohort_count import Quantifier
 from criteria import SPECIES_CODES as _SPECIES_CODES, normalise_species as _normalise_species
 from criteria import AGE_GROUP_CODES as _AGE_GROUP_CODES, \
     normalise_age_groups as _normalise_age_groups
+
+from . import service_layer_imports as _services
+
+if TYPE_CHECKING:  # for annotations only
+    from services.schema.fields import Stored
+
+CatalogueField = _services.fields().CatalogueField
 
 
 log = logging.getLogger("preprocess")
@@ -53,7 +60,7 @@ class RAGField(str, Enum):
     def fields(self) -> tuple[RAGField, ...]:
         """The fields this one stands for: the file fields for SCAN, else itself."""
         if self is RAGField.SCAN:
-            return tuple(RAGField(f.value) for f in FileField)
+            return tuple(RAGField(f.value) for f in _services.fields().FileField)
         return (self,)
 
 
@@ -109,11 +116,6 @@ class ParticipantCriterion(BaseModel):
         default=False, description="age only: max itself is too old ('under 18', 'younger than 18')")
 
 
-# The keys a ParticipantGroup had before it held criteria. Recorded plans
-# (benchmarks/*/results) and tests still use them; _from_flat_fields reads them.
-_FLAT_GROUP_KEYS = ("diagnosis_terms", "sex", "handedness", "age_min", "age_max")
-
-
 class ParticipantGroup(BaseModel):
     """
     A set of participants the dataset must have, described by what each of
@@ -129,8 +131,10 @@ class ParticipantGroup(BaseModel):
     group_name: str = Field(
         description="Short label, e.g. 'patients', 'controls', 'all_participants'"
     )
-    quantifier: Literal["some", "all", "none"] = Field(
-        default="some",
+    # Inline in the planner's schema, as before the enum: no $ref beside the description.
+    quantifier: Annotated[Quantifier, WithJsonSchema({"enum": [q.value for q in Quantifier],
+                                                      "type": "string"})] = Field(
+        default=Quantifier.SOME,
         description="some = the dataset has such participants; all = every participant is "
                     "like this ('only', 'exclusively', 'all-female'); none = the dataset has no "
                     "such participant ('without', 'excluding', 'no ... patients')"
@@ -145,76 +149,36 @@ class ParticipantGroup(BaseModel):
         description="Minimum number of participants of this group the dataset must have"
     )
 
-    @model_validator(mode="before")
-    @classmethod
-    def _from_flat_fields(cls, data: Any) -> Any:
-        # {"diagnosis_terms": [...], "sex": [...], "age_min": 8} → criteria.
-        if not isinstance(data, dict) or not any(k in data for k in _FLAT_GROUP_KEYS):
-            return data
-        data = dict(data)
-        criteria = list(data.get("criteria") or [])
-        for key, attribute in (("diagnosis_terms", "diagnosis"), ("sex", "sex"),
-                               ("handedness", "handedness")):
-            terms = data.pop(key, None) or []
-            if terms:
-                criteria.append({"attribute": attribute, "terms": list(terms)})
-        low, high = data.pop("age_min", None), data.pop("age_max", None)
-        if low is not None or high is not None:
-            criteria.append({"attribute": "age", "min": low, "max": high})
-        data["criteria"] = criteria
-        return data
-
     @model_validator(mode="after")
     def _no_count_of_nobody(self) -> "ParticipantGroup":
         # "At least 20 of no participant" has no meaning: the minimum is dropped.
-        if self.quantifier == "none":
+        if self.quantifier is Quantifier.NONE:
             if self.min_subjects is not None:
                 _log_repair("min_subjects dropped from a group with quantifier none",
                             self.min_subjects)
             self.min_subjects = None
         return self
 
-    # Read access by attribute. The model writes criteria; the code reads these.
+    # Read access to the criteria the model wrote.
     def terms(self, attribute: ParticipantAttribute) -> List[str]:
         return [t for c in self.criteria if c.attribute == attribute for t in c.terms]
 
     def attributes(self) -> set:
         return {c.attribute for c in self.criteria}
 
-    @property
-    def diagnosis_terms(self) -> List[str]:
-        return self.terms(ParticipantAttribute.DIAGNOSIS)
-
-    @property
-    def sex(self) -> List[str]:
-        return self.terms(ParticipantAttribute.SEX)
-
-    @property
-    def handedness(self) -> List[str]:
-        return self.terms(ParticipantAttribute.HANDEDNESS)
-
-    @property
-    def age_min(self) -> Optional[float]:
-        # Several age criteria all hold: the highest lower bound.
-        lows = [c.min for c in self.criteria if c.attribute == ParticipantAttribute.AGE and c.min is not None]
-        return max(lows) if lows else None
-
-    @property
-    def age_max(self) -> Optional[float]:
-        highs = [c.max for c in self.criteria if c.attribute == ParticipantAttribute.AGE and c.max is not None]
-        return min(highs) if highs else None
-
-    @property
-    def age_min_exclusive(self) -> bool:
-        """age_min itself is outside the group ("over 50")."""
-        return any(c.min_exclusive for c in self.criteria
-                   if c.attribute == ParticipantAttribute.AGE and c.min == self.age_min)
-
-    @property
-    def age_max_exclusive(self) -> bool:
-        """age_max itself is outside the group ("under 18")."""
-        return any(c.max_exclusive for c in self.criteria
-                   if c.attribute == ParticipantAttribute.AGE and c.max == self.age_max)
+    def age(self) -> Optional[ParticipantCriterion]:
+        """The group's age range: its age criteria together, which all hold
+        (the highest lower bound, the lowest upper one); None without a bound."""
+        ages = [c for c in self.criteria if c.attribute == ParticipantAttribute.AGE]
+        lows = [c.min for c in ages if c.min is not None]
+        highs = [c.max for c in ages if c.max is not None]
+        low, high = (max(lows) if lows else None), (min(highs) if highs else None)
+        if low is None and high is None:
+            return None
+        return ParticipantCriterion(
+            attribute=ParticipantAttribute.AGE, min=low, max=high,
+            min_exclusive=any(c.min_exclusive for c in ages if c.min == low),
+            max_exclusive=any(c.max_exclusive for c in ages if c.max == high))
 
     def add_terms(self, attribute: ParticipantAttribute, terms: List[str]) -> None:
         """Add words to the group's criterion for *attribute* (a new one if there is none)."""
@@ -374,50 +338,25 @@ class PlanAnswer(BaseModel):
                     "always hold."
     )
 
-    @model_validator(mode="before")
-    @classmethod
-    def _from_flat_fields(cls, data: Any) -> Any:
-        # Plans written before groups held criteria (recordings, tests):
-        # excluded_diagnosis_terms becomes a group with quantifier none, and
-        # a group's task_terms a scan requirement (a task is done by the
-        # dataset's subjects, it does not tell one group from another).
-        if not isinstance(data, dict):
-            return data
-        excluded = data.get("excluded_diagnosis_terms")
-        tasks = [t for g in data.get("groups") or [] if isinstance(g, dict)
-                 for t in g.get("task_terms") or []]
-        if not excluded and not tasks and "excluded_diagnosis_terms" not in data:
-            return data
-        data = dict(data)
-        groups = [{k: v for k, v in g.items() if k != "task_terms"} if isinstance(g, dict) else g
-                  for g in data.get("groups") or []]
-        for term in data.pop("excluded_diagnosis_terms", None) or []:
-            groups.append({"group_name": "excluded", "quantifier": "none",
-                           "criteria": [{"attribute": "diagnosis", "terms": [term]}]})
-        data["groups"] = groups
-        if tasks:
-            data["scan_requirements"] = list(data.get("scan_requirements") or []) + [
-                {"scan_terms": tasks}]
-        return data
-
     @property
     def cohorts(self) -> List[ParticipantGroup]:
         """The groups the dataset must have (quantifier some or all)."""
-        return [g for g in self.groups if g.quantifier != "none"]
+        return [g for g in self.groups if g.quantifier is not Quantifier.NONE]
 
     @property
-    def excluded_diagnosis_terms(self) -> List[str]:
+    def plain_excluded_diagnoses(self) -> List[str]:
         """Diagnoses no participant may have: the groups with quantifier none and
         only a diagnosis. "No epilepsy patients over 60" (diagnosis and age) is no
-        plain exclusion of epilepsy; excluded_groups() has it."""
+        plain exclusion of epilepsy; other_excluded_groups has it."""
         return [t for g in self.groups
-                if g.quantifier == "none" and g.attributes() == {ParticipantAttribute.DIAGNOSIS}
-                for t in g.diagnosis_terms]
+                if g.quantifier is Quantifier.NONE and g.attributes() == {ParticipantAttribute.DIAGNOSIS}
+                for t in g.terms(ParticipantAttribute.DIAGNOSIS)]
 
-    def excluded_groups(self) -> List[ParticipantGroup]:
-        """Groups with quantifier none that excluded_diagnosis_terms does not cover."""
+    @property
+    def other_excluded_groups(self) -> List[ParticipantGroup]:
+        """Groups with quantifier none that plain_excluded_diagnoses does not cover."""
         return [g for g in self.groups
-                if g.quantifier == "none" and g.attributes() != {ParticipantAttribute.DIAGNOSIS}]
+                if g.quantifier is Quantifier.NONE and g.attributes() != {ParticipantAttribute.DIAGNOSIS}]
 
     # ── Scan / modality requirements ─────────────────────────────────────────
     scan_requirements: List[ScanRequirement] = Field(
@@ -676,12 +615,16 @@ class ResolvedTopic(BaseModel):
     """A Topic after the sense inventory, the vocabulary and the catalogue checked it."""
     topic: Topic
     sense: Optional[str] = None             # sense picked in backend/vocabulary/senses.yaml
-    codes: List[str] = Field(default_factory=list)          # task codes
-    scores: Dict[str, float] = Field(default_factory=dict)  # code → match score
+    scores: Dict[str, float] = Field(default_factory=dict)  # task code → match score
     alternatives: List[str] = Field(default_factory=list)   # searched, best first
     dropped: Dict[str, str] = Field(default_factory=dict)   # alternative → why not searched
     not_meant: List[str] = Field(default_factory=list)
     condition: Optional[str] = None         # the filter line handed to the SQL model
+
+    @property
+    def codes(self) -> List[str]:
+        """The task codes (the keys of scores)."""
+        return list(self.scores)
 
 
 class AugmentedQueryPlan(BaseModel):

@@ -10,10 +10,10 @@ them; reading the plan, the resolved values and the line format are here.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import ClassVar, Collection, Dict, Iterable, List, Optional
+from typing import ClassVar, Dict, Iterable, List, Optional
 
-from .. import catalogue
 from ..plan import PlanAnswer, RAGField, ResolvedTerms
+from ..sql_writer import SqlWriter
 
 
 def present(terms: Iterable[str]) -> List[str]:
@@ -24,21 +24,6 @@ def present(terms: Iterable[str]) -> List[str]:
 def term_key(term: str) -> str:
     """*term* compared without case and extra spaces."""
     return " ".join((term or "").lower().split())
-
-
-def exists(fields: Collection[RAGField], where: str) -> str:
-    """EXISTS over the rows that store *fields* (RAGField.stored), for dataset d.
-
-    All the fields must live in the same table: one EXISTS is one row.
-    Columns of the dataset row itself (authors, funding) need no EXISTS.
-    """
-    columns = {(f.stored.table, f.stored.alias) for f in fields}
-    if len(columns) != 1:
-        raise ValueError(f"{sorted(f.value for f in fields)} are not stored in one table")
-    if not all(f.stored.needs_exists for f in fields):
-        raise ValueError(f"{sorted(f.value for f in fields)} are columns of the dataset row: no EXISTS")
-    (table, alias), = columns
-    return catalogue.sources().rows.exists(table, alias, "d", where)
 
 
 def quoted(term: str) -> str:
@@ -64,15 +49,13 @@ class SearchField(ABC):
         return []
 
     @abstractmethod
-    def condition(self, term: str, stored: List[str],
-                  available_columns: Collection[str]) -> Optional[str]:
+    def condition(self, term: str, stored: List[str], sql: SqlWriter) -> Optional[str]:
         """SQL for datasets that match *term*; *stored* are its resolved values.
 
         None leaves the term out.
         """
 
-    def excluded_condition(self, term: str, stored: List[str],
-                           available_columns: Collection[str]) -> Optional[str]:
+    def excluded_condition(self, term: str, stored: List[str], sql: SqlWriter) -> Optional[str]:
         """SQL for datasets that do not match *term*; None leaves it out."""
         return None
 
@@ -89,7 +72,7 @@ class SearchField(ABC):
         return stored
 
     def asked_lines(self, plan: PlanAnswer, resolved: List[ResolvedTerms],
-                    unresolved: List[str], available_columns: Collection[str]) -> List[str]:
+                    unresolved: List[str], sql: SqlWriter) -> List[str]:
         """One line per asked term. A term the retriever resolved or missed
         counts as asked even when the plan's own list lacks it."""
         stored = self.stored(resolved)
@@ -98,27 +81,27 @@ class SearchField(ABC):
         for term in present(self.asked(plan) + list(stored) + list(unresolved)):
             if term in excluded:
                 continue
-            condition = self.condition(term, stored.get(term, []), available_columns)
+            condition = self.condition(term, stored.get(term, []), sql)
             if condition:
                 lines.append(f'  {self.label} "{quoted(term)}": {condition}')
         return lines
 
     def excluded_lines(self, plan: PlanAnswer, resolved: List[ResolvedTerms],
-                       unresolved: List[str], available_columns: Collection[str]) -> List[str]:
+                       unresolved: List[str], sql: SqlWriter) -> List[str]:
         """One line per excluded term."""
         stored = self.stored(resolved)
         lines: List[str] = []
         for term in present(self.excluded(plan)):
-            condition = self.excluded_condition(term, stored.get(term, []), available_columns)
+            condition = self.excluded_condition(term, stored.get(term, []), sql)
             if condition:
                 lines.append(f'  not {self.label} "{quoted(term)}": {condition}')
         return lines
 
     def lines(self, plan: PlanAnswer, resolved: List[ResolvedTerms],
-              unresolved: List[str], available_columns: Collection[str]) -> List[str]:
+              unresolved: List[str], sql: SqlWriter) -> List[str]:
         """The filter lines: excluded terms first, then the asked ones."""
-        return (self.excluded_lines(plan, resolved, unresolved, available_columns)
-                + self.asked_lines(plan, resolved, unresolved, available_columns))
+        return (self.excluded_lines(plan, resolved, unresolved, sql)
+                + self.asked_lines(plan, resolved, unresolved, sql))
 
     def unresolved_left(self, plan: PlanAnswer, unresolved: List[str]) -> List[str]:
         """The unresolved terms this field writes no line for: the

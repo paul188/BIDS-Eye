@@ -41,7 +41,8 @@ def plan_for(field: str, term: str):
     from preprocess.plan import PlanAnswer
     if field == "diagnosis":
         return PlanAnswer(natural_language_summary="",
-                         groups=[{"group_name": "patients", "diagnosis_terms": [term]}])
+                         groups=[{"group_name": "patients",
+                                  "criteria": [{"attribute": "diagnosis", "terms": [term]}]}])
     if field == "scan":
         return PlanAnswer(natural_language_summary="", scan_requirements=[{"scan_terms": [term]}])
     raise ValueError(f"unknown field {field!r}")

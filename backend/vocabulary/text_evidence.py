@@ -11,7 +11,7 @@ keeps its own list:
     text_words of an entry    the words for one stored code (sex: male, female)
     text_evidence section     words that are not one column's values: the
                               people a study is about, the age groups, the
-                              scanner makes
+                              scanner makes, the study designs
 
 They are not the request synonyms. A request may say "M" or "AMAB" for male;
 a README that names its participants says "men" or "12 males".
@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import logging
 from functools import lru_cache
-from typing import Any, Dict, Tuple
+from typing import Any, Dict, NamedTuple, Tuple
 
 log = logging.getLogger(__name__)
 
@@ -58,6 +58,21 @@ def age_groups() -> Tuple[Tuple[float, float, Tuple[str, ...]], ...]:
     return tuple((float(group["from"]), float(group["to"]),
                   tuple(str(word).lower() for word in group["words"]))
                  for group in groups.values())
+
+
+class StudyDesign(NamedTuple):
+    """One study design's words (text_evidence.study_designs in value_mappings.yaml)."""
+    label_words: Tuple[str, ...]    # in the uploader's design label
+    text_words: Tuple[str, ...]     # in the dataset text
+    request_words: Tuple[str, ...]  # a description search naming only the design
+
+
+def study_designs() -> Dict[str, StudyDesign]:
+    """plan.study_structure value → that design's words ('longitudinal' → …)."""
+    designs = _loaded()[1].get("study_designs") or {}
+    return {str(name): StudyDesign(*(tuple(str(word).lower() for word in design[key])
+                                     for key in StudyDesign._fields))
+            for name, design in designs.items()}
 
 
 def scanner_makes() -> Dict[str, Tuple[str, ...]]:

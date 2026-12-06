@@ -9,13 +9,14 @@ from __future__ import annotations
 
 import pytest
 
-from preprocess import PlanAnswer, _build_augmented_question
+from preprocess import PlanAnswer
+from preprocess.augment import _build_augmented_question
 from services.translate import participant_query_compiler as pqc
 
 
 def _search(**dates) -> tuple[str, str]:
     plan = PlanAnswer(natural_language_summary="fMRI datasets", **dates)
-    augmented = _build_augmented_question(plan, [], available_columns={"publish_date"})
+    augmented = _build_augmented_question(plan, [], available_columns={"publish_date"}).text
     return augmented, pqc.compile_plan(plan, [], augmented).sql
 
 
@@ -34,7 +35,7 @@ def test_the_date_is_a_filter_line_and_compiled(dates, condition) -> None:
 
 def test_without_the_column_there_is_no_date_line() -> None:
     plan = PlanAnswer(natural_language_summary="recent datasets", published_within_months=12)
-    assert "publish date" not in _build_augmented_question(plan, [], available_columns=set())
+    assert "publish date" not in _build_augmented_question(plan, [], available_columns=set()).text
 
 
 def test_the_planner_is_told_where_dates_go() -> None:
