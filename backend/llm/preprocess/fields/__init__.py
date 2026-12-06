@@ -5,15 +5,22 @@ from typing import FrozenSet, Tuple
 
 from ..plan import RAGField
 from .base import SearchField
+from .diagnoses import Diagnoses
 from .institutions import Institutions
 from .locations import Locations
 
-# In the order their lines are written.
+DIAGNOSES = Diagnoses()
+
+# Their lines are written together, in this order. The diagnoses are written
+# in two places: asked ones first in the block, excluded ones after these.
 SEARCH_FIELDS: Tuple[SearchField, ...] = (Institutions(), Locations())
 
+ALL_FIELDS: Tuple[SearchField, ...] = (DIAGNOSES,) + SEARCH_FIELDS
+
 # Resolved by the retriever but written only by their field: the generic
-# code lines and the VOCABULARY MISS block leave them out.
+# code lines and the VOCABULARY MISS block leave them out. Not diagnosis:
+# the block searches its unresolved asked terms (Diagnoses.unresolved_left).
 OWN_LINE_RAG_FIELDS: FrozenSet[RAGField] = frozenset(
     f.rag_field for f in SEARCH_FIELDS if f.rag_field is not None)
 
-__all__ = ["SEARCH_FIELDS", "OWN_LINE_RAG_FIELDS", "SearchField"]
+__all__ = ["ALL_FIELDS", "DIAGNOSES", "SEARCH_FIELDS", "OWN_LINE_RAG_FIELDS", "SearchField"]

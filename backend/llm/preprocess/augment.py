@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import logging
 import re
-from typing import Collection, Dict, List, Optional, Sequence, Tuple
+from typing import Collection, Dict, List, Optional, Sequence
 from join_registry import (
     build_join_context_block as _build_join_context_block,
     check_contradictions as _check_contradictions,
@@ -14,8 +14,6 @@ from text_terms import (
     MODE_ALSO as _MODE_ALSO,
     MODE_LOOSE as _MODE_LOOSE,
     MODE_SHORT as _MODE_SHORT,
-    diagnosis_alternatives as _diagnosis_alternatives,
-    diagnosis_qualifier as _diagnosis_qualifier,
     format_text_match as _format_text_match,
     format_task_text_match as _format_task_text_match,
 )
@@ -25,12 +23,12 @@ from sql_text import contains_pattern as _contains_pattern
 from bids_entities import entity_condition as _entity_condition, \
     file_ending_condition as _file_ending_condition
 from criteria import species_condition as _species_condition
-from criteria import without_diagnosis as _without_diagnosis
 from criteria import normalise_age_groups as _normalise_age_groups, age_condition as _age_condition, \
     age_group_label as _age_group_label
 
 from . import catalogue as _catalogue
-from .fields import OWN_LINE_RAG_FIELDS, SEARCH_FIELDS
+from .fields import ALL_FIELDS, DIAGNOSES, OWN_LINE_RAG_FIELDS, SEARCH_FIELDS
+from .fields.base import exists as _exists, term_key as _term_key
 from .cohorts import counted_cohort, counts_person_criteria, sex_of
 from .plan import AugmentedQueryPlan, ParticipantAttribute, QueryPlan, RAGField, ResolvedTerms, ResolvedTopic, ScoredFilter
 from .rag import _HEALTHY_WORDS, _build_scored_filters, _is_healthy_term, _participant_conditions
@@ -38,21 +36,6 @@ from .rag import _HEALTHY_WORDS, _build_scored_filters, _is_healthy_term, _parti
 log = logging.getLogger("preprocess")
 
 _OWN_LINE_FIELD_NAMES = frozenset(f.value for f in OWN_LINE_RAG_FIELDS)
-
-
-def _exists(fields: Collection[RAGField], where: str) -> str:
-    """EXISTS over the rows that store *fields* (RAGField.stored), for dataset d.
-
-    All the fields must live in the same table: one EXISTS is one row.
-    Columns of the dataset row itself (authors, funding) need no EXISTS.
-    """
-    columns = {(f.stored.table, f.stored.alias) for f in fields}
-    if len(columns) != 1:
-        raise ValueError(f"{sorted(f.value for f in fields)} are not stored in one table")
-    if not all(f.stored.needs_exists for f in fields):
-        raise ValueError(f"{sorted(f.value for f in fields)} are columns of the dataset row: no EXISTS")
-    (table, alias), = columns
-    return _catalogue.sources().rows.exists(table, alias, "d", where)
 
 
 def augment_with_rag(
@@ -331,100 +314,6 @@ def _study_structure_condition(plan: QueryPlan, available_columns: Collection[st
             f"AND (d.study_longitudinal ~* '{label}' OR {text}))")
 
 
-def _diagnosis_lines(plan: QueryPlan,
-                     term_to_codes: Dict[str, List[str]]) -> List[Tuple[str, Dict[str, List[str]]]]:
-    """The diagnosis filter lines of the augmented question: (label, terms).
-
-    One line for all diagnoses, except when the plan asks for several groups
-    that must all be present ("schizophrenia patients and healthy controls"):
-    then one line per group. A single IN list over both groups would also
-    accept a dataset with only one of them. The lines of the block are ANDed
-    by the SQL stage, so separate lines keep the AND between the groups.
-    """
-    everything = [("diagnosis", term_to_codes)]
-    if plan.group_operator != "AND":
-        return everything
-    by_key = {term.strip().casefold(): term for term in term_to_codes}
-    per_group: List[Dict[str, List[str]]] = []
-    for group in plan.cohorts:
-        terms = {by_key[t.strip().casefold()]: term_to_codes[by_key[t.strip().casefold()]]
-                 for t in group.diagnosis_terms if t.strip().casefold() in by_key}
-        if any(terms.values()):
-            per_group.append(terms)
-    grouped = {term for terms in per_group for term in terms}
-    if len(per_group) < 2 or grouped != set(term_to_codes):
-        return everything   # one group, or a term no group owns: as before
-    return [(f"diagnosis (participant group {i} of {len(per_group)}, every group is required)", terms)
-            for i, terms in enumerate(per_group, 1)]
-
-
-def _term_key(term: str) -> str:
-    return " ".join((term or "").lower().split())
-
-
-def _diagnosis_condition(term_to_codes: Dict[str, List[str]], qualifier: List[str]) -> Optional[str]:
-    """The diagnosis filter for some terms: coded rows OR the words in the short fields.
-
-    With *qualifier* (text_terms.diagnosis_qualifier) the dataset text must
-    also hold those words: "Lewy body dementia" keeps the dementia codes, but
-    only for datasets that say "Lewy body".
-    """
-    codes = list(dict.fromkeys(c for cs in term_to_codes.values() for c in cs))
-    if not codes:
-        return None
-    vals = ", ".join(f"'{c}'" for c in codes)
-    condition = _exists([RAGField.DIAGNOSIS], f"{RAGField.DIAGNOSIS.stored.ref} IN ({vals})")
-    # Structured diagnosis rows are sparse: back them up with the user's words
-    # and the vocabulary synonyms in name, description and study fields.
-    text_fallback = _format_text_match(_diagnosis_alternatives(term_to_codes), _MODE_SHORT)
-    if text_fallback:
-        condition = f"({condition} OR {text_fallback})"
-    required = _format_text_match([" ".join(qualifier)], _MODE_ALL) if qualifier else None
-    return f"({condition} AND {required})" if required else condition
-
-
-def _excluded_diagnosis_keys(plan: QueryPlan) -> set:
-    """The excluded diagnosis terms, as _term_key. A term a group also asks
-    for stays asked: the planner contradicted itself, and a search that
-    excludes what it looks for finds nothing."""
-    asked = {_term_key(t) for g in plan.cohorts for t in g.diagnosis_terms}
-    return {_term_key(t) for t in plan.excluded_diagnosis_terms
-            if t and t.strip() and not _is_healthy_term(t)} - asked
-
-
-def _excluded_diagnosis_lines(plan: QueryPlan, resolved: List[ResolvedTerms],
-                              unresolved: List[str]) -> List[str]:
-    """One line per diagnosis the dataset must not have.
-
-    The condition is the negation of the one a request for the diagnosis
-    uses (_diagnosis_condition): a participant coded with it, or its words in
-    the name, description, study fields or dx_status. A dataset that records
-    no diagnosis passes: what is not stated is not there (backend/vocabulary/criteria.py
-    Criterion.default). A README mention alone does not exclude. A term the
-    vocabulary does not know is excluded by its words in the short fields.
-    """
-    excluded = _excluded_diagnosis_keys(plan)
-    if not excluded:
-        return []
-    conditions: Dict[str, str] = {}
-    for r in resolved:
-        if r.field != RAGField.DIAGNOSIS:
-            continue
-        for term, codes in r.term_to_codes.items():
-            if _term_key(term) not in excluded or not codes:
-                continue
-            stated = _diagnosis_condition({term: codes}, _diagnosis_qualifier(term, codes))
-            if stated:
-                conditions.setdefault(term, stated)
-    for term in unresolved:
-        text = _format_text_match([term], _MODE_SHORT)
-        if _term_key(term) in excluded and text:
-            conditions.setdefault(term, text)
-    return [f'  not diagnosis "{term.replace(chr(34), chr(39))}" (complete, datasets that record '
-            f'no diagnosis stay): {_without_diagnosis(stated)}'
-            for term, stated in conditions.items()]
-
-
 def _excluded_group_lines(plan: QueryPlan) -> List[str]:
     """One line per group with quantifier none that is more than a diagnosis
     ("no left-handed participants", "no epilepsy patients over 60").
@@ -455,7 +344,7 @@ _SCAN_FIELD_NAMES = frozenset(f.value for f in RAGField.SCAN.fields)
 
 def _excluded_scan_keys(plan: QueryPlan) -> set:
     """The scan terms the dataset must not have, as _term_key. A term another
-    requirement asks for stays asked, as with _excluded_diagnosis_keys."""
+    requirement asks for stays asked, as with Diagnoses.excluded_keys."""
     asked = {_term_key(t) for r in plan.scan_requirements if r.required for t in r.scan_terms}
     return {_term_key(t) for r in plan.scan_requirements if not r.required
             for t in r.scan_terms if t and t.strip()} - asked
@@ -503,7 +392,7 @@ def _excluded_scan_lines(plan: QueryPlan, excluded: Dict[str, Dict[RAGField, Lis
 
     A task is stated by its codes or by its words in the name, description or
     study fields; a README mention alone does not exclude (as for
-    _excluded_diagnosis_lines). Terms the vocabulary does not know are
+    Diagnoses.excluded_lines). Terms the vocabulary does not know are
     excluded by those words. Terms of one kind are excluded one by one ("no
     EEG or MEG"); a recording with its task ("no resting-state fMRI") only
     where the dataset has both.
@@ -612,9 +501,8 @@ def _build_augmented_question(
             and not size_conds and not publish_cond and not participant_lines
             and not any(counts_person_criteria(g) for g in plan.groups)
             and not design_cond and not species_cond and not age_cond
-            and not plan.excluded_diagnosis_terms
             and not plan.excluded_groups()
-            and not any(f.has_terms(plan) for f in SEARCH_FIELDS)
+            and not any(f.has_terms(plan) for f in ALL_FIELDS)
             and not unresolved_terms and not db_miss_terms
             and not any(t.condition for t in topics)):
         return plan.natural_language_summary
@@ -627,7 +515,7 @@ def _build_augmented_question(
     non_scan_lines: List[str] = []
     context_lines: List[str] = []
 
-    excluded_diagnoses = _excluded_diagnosis_keys(plan)
+    excluded_diagnoses = DIAGNOSES.excluded_keys(plan)
     excluded_scans = _excluded_scan_keys(plan)
 
     label_map = {
@@ -641,23 +529,9 @@ def _build_augmented_question(
             for term, codes in r.term_to_codes.items():
                 if codes:
                     scan_by_term.setdefault(term, {})[r.field] = codes
-        elif r.field == RAGField.DIAGNOSIS:
-            # Excluded diagnoses have lines of their own (_excluded_diagnosis_lines).
-            asked = {t: cs for t, cs in r.term_to_codes.items() if _term_key(t) not in excluded_diagnoses}
-            for label, term_to_codes in _diagnosis_lines(plan, asked):
-                # A term whose codes miss one of its disease words ("Lewy body
-                # dementia" → the dementia group) needs those words in the
-                # dataset text; such terms get a condition of their own.
-                qualifiers = {t: _diagnosis_qualifier(t, cs) for t, cs in term_to_codes.items() if cs}
-                if any(qualifiers.values()):
-                    parts = [p for t, q in qualifiers.items()
-                             if (p := _diagnosis_condition({t: term_to_codes[t]}, q))]
-                    condition = (parts[0] if len(parts) == 1
-                                 else "(" + " OR ".join(parts) + ")") if parts else None
-                else:
-                    condition = _diagnosis_condition(term_to_codes, [])
-                if condition:
-                    context_lines.append(f'  {label}: {condition}')
+        elif r.field == DIAGNOSES.rag_field:
+            # Excluded diagnoses have lines of their own, further down.
+            context_lines.extend(DIAGNOSES.asked_lines(plan, [r], [], available_columns))
         elif r.field in OWN_LINE_RAG_FIELDS:
             continue  # written by its search field (fields/)
         else:
@@ -890,10 +764,9 @@ def _build_augmented_question(
     # Excluded diagnoses the vocabulary does not know are excluded by their
     # words, not searched for by the VOCABULARY MISS block below.
     _unknown_diagnoses = unresolved_terms.pop(RAGField.DIAGNOSIS.value, [])
-    context_lines.extend(_excluded_diagnosis_lines(
-        plan, resolved, [t for t in _unknown_diagnoses if _term_key(t) in excluded_diagnoses]))
+    context_lines.extend(DIAGNOSES.excluded_lines(plan, resolved, _unknown_diagnoses, available_columns))
     context_lines.extend(_excluded_group_lines(plan))
-    _unknown_diagnoses = [t for t in _unknown_diagnoses if _term_key(t) not in excluded_diagnoses]
+    _unknown_diagnoses = DIAGNOSES.unresolved_left(plan, _unknown_diagnoses)
     if _unknown_diagnoses:
         unresolved_terms[RAGField.DIAGNOSIS.value] = _unknown_diagnoses
 

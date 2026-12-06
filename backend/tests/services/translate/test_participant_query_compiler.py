@@ -4,6 +4,7 @@ from __future__ import annotations
 import pytest
 
 import preprocess
+from preprocess.fields.diagnoses import line_groups
 from preprocess import Ordering, ParticipantCriterion, ParticipantGroup, QueryPlan, RAGField, ResolvedTerms, ScanRequirement
 from services.translate import participant_query_compiler as pqc
 
@@ -249,13 +250,13 @@ def test_compiled_sql_passes_the_rewriter_and_the_guard() -> None:
     assert query_guard.check_static(rewritten.sql) is None
 
 
-# ── The model path keeps the groups apart too (preprocess._diagnosis_lines) ────
+# ── The model path keeps the groups apart too (preprocess.fields.diagnoses.line_groups)
 
 TERMS = {"schizophrenia": SCZ, "healthy controls": HC}
 
 
 def test_required_groups_get_one_diagnosis_line_each() -> None:
-    lines = preprocess._diagnosis_lines(_plan(["Schizophrenia"], ["healthy controls"]), TERMS)
+    lines = line_groups(_plan(["Schizophrenia"], ["healthy controls"]), TERMS)
     assert [terms for _, terms in lines] == [{"schizophrenia": SCZ}, {"healthy controls": HC}]
     assert all(label.startswith("diagnosis (participant group") for label, _ in lines)
     # The compiler skips these lines like the single one.
@@ -267,7 +268,7 @@ def test_one_line_when_the_groups_are_alternatives_or_one_group() -> None:
                  _plan(["schizophrenia", "healthy controls"]),
                  _plan(["schizophrenia"], []),          # a term no group owns
                  _plan()):
-        assert preprocess._diagnosis_lines(plan, TERMS) == [("diagnosis", TERMS)]
+        assert line_groups(plan, TERMS) == [("diagnosis", TERMS)]
 
 
 def test_augmented_question_has_a_line_per_required_group() -> None:
