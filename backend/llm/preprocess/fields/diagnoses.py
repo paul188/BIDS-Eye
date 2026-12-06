@@ -25,7 +25,7 @@ from typing import Dict, List, Optional, Set, Tuple
 from criteria import without_diagnosis
 from text_terms import MODE_ALL, MODE_SHORT, diagnosis_alternatives, diagnosis_qualifier
 
-from ..plan import PlanAnswer, RAGField, ResolvedTerms
+from ..plan import ParticipantAttribute, PlanAnswer, RAGField, ResolvedTerms
 from ..rag import is_healthy_term
 from ..sql_writer import SqlWriter
 from .base import SearchField, quoted, term_key
@@ -48,7 +48,7 @@ def line_groups(plan: PlanAnswer,
     per_group: List[Dict[str, List[str]]] = []
     for group in plan.cohorts:
         terms = {by_key[t.strip().casefold()]: term_to_codes[by_key[t.strip().casefold()]]
-                 for t in group.diagnosis_terms if t.strip().casefold() in by_key}
+                 for t in group.terms(ParticipantAttribute.DIAGNOSIS) if t.strip().casefold() in by_key}
         if any(terms.values()):
             per_group.append(terms)
     grouped = {term for terms in per_group for term in terms}
@@ -92,7 +92,7 @@ class Diagnoses(SearchField):
         """The excluded diagnosis terms, as term_key. A term a group also asks
         for stays asked: the planner contradicted itself, and a search that
         excludes what it looks for finds nothing."""
-        asked = {term_key(t) for g in plan.cohorts for t in g.diagnosis_terms}
+        asked = {term_key(t) for g in plan.cohorts for t in g.terms(ParticipantAttribute.DIAGNOSIS)}
         return {term_key(t) for t in plan.excluded_diagnosis_terms
                 if t and t.strip() and not is_healthy_term(t)} - asked
 

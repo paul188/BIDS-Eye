@@ -156,47 +156,26 @@ class ParticipantGroup(BaseModel):
             self.min_subjects = None
         return self
 
-    # Read access by attribute. The model writes criteria; the code reads these.
+    # Read access to the criteria the model wrote.
     def terms(self, attribute: ParticipantAttribute) -> List[str]:
         return [t for c in self.criteria if c.attribute == attribute for t in c.terms]
 
     def attributes(self) -> set:
         return {c.attribute for c in self.criteria}
 
-    @property
-    def diagnosis_terms(self) -> List[str]:
-        return self.terms(ParticipantAttribute.DIAGNOSIS)
-
-    @property
-    def sex(self) -> List[str]:
-        return self.terms(ParticipantAttribute.SEX)
-
-    @property
-    def handedness(self) -> List[str]:
-        return self.terms(ParticipantAttribute.HANDEDNESS)
-
-    @property
-    def age_min(self) -> Optional[float]:
-        # Several age criteria all hold: the highest lower bound.
-        lows = [c.min for c in self.criteria if c.attribute == ParticipantAttribute.AGE and c.min is not None]
-        return max(lows) if lows else None
-
-    @property
-    def age_max(self) -> Optional[float]:
-        highs = [c.max for c in self.criteria if c.attribute == ParticipantAttribute.AGE and c.max is not None]
-        return min(highs) if highs else None
-
-    @property
-    def age_min_exclusive(self) -> bool:
-        """age_min itself is outside the group ("over 50")."""
-        return any(c.min_exclusive for c in self.criteria
-                   if c.attribute == ParticipantAttribute.AGE and c.min == self.age_min)
-
-    @property
-    def age_max_exclusive(self) -> bool:
-        """age_max itself is outside the group ("under 18")."""
-        return any(c.max_exclusive for c in self.criteria
-                   if c.attribute == ParticipantAttribute.AGE and c.max == self.age_max)
+    def age(self) -> Optional[ParticipantCriterion]:
+        """The group's age range: its age criteria together, which all hold
+        (the highest lower bound, the lowest upper one); None without a bound."""
+        ages = [c for c in self.criteria if c.attribute == ParticipantAttribute.AGE]
+        lows = [c.min for c in ages if c.min is not None]
+        highs = [c.max for c in ages if c.max is not None]
+        low, high = (max(lows) if lows else None), (min(highs) if highs else None)
+        if low is None and high is None:
+            return None
+        return ParticipantCriterion(
+            attribute=ParticipantAttribute.AGE, min=low, max=high,
+            min_exclusive=any(c.min_exclusive for c in ages if c.min == low),
+            max_exclusive=any(c.max_exclusive for c in ages if c.max == high))
 
     def add_terms(self, attribute: ParticipantAttribute, terms: List[str]) -> None:
         """Add words to the group's criterion for *attribute* (a new one if there is none)."""
@@ -368,7 +347,7 @@ class PlanAnswer(BaseModel):
         plain exclusion of epilepsy; excluded_groups() has it."""
         return [t for g in self.groups
                 if g.quantifier == "none" and g.attributes() == {ParticipantAttribute.DIAGNOSIS}
-                for t in g.diagnosis_terms]
+                for t in g.terms(ParticipantAttribute.DIAGNOSIS)]
 
     def excluded_groups(self) -> List[ParticipantGroup]:
         """Groups with quantifier none that excluded_diagnosis_terms does not cover."""

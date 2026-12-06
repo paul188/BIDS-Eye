@@ -8,7 +8,7 @@ from participant_codes import sex_code
 
 from . import service_layer_imports as _services
 from .cohorts import counts_person_criteria
-from .plan import ParticipantGroup, PlanAnswer, RAGField, RAGRequest, ScoredFilter
+from .plan import ParticipantAttribute, ParticipantGroup, PlanAnswer, RAGField, RAGRequest, ScoredFilter
 
 log = logging.getLogger("preprocess")
 
@@ -62,7 +62,7 @@ def _participant_conditions(plan: PlanAnswer) -> List[str]:
     def sex_values(group: ParticipantGroup) -> Optional[str]:
         # The code the column holds for the words the plan gives ("women",
         # "F"): the vocabulary, backend/vocabulary/participant_codes.py.
-        wanted = {code for v in group.sex if (code := sex_code(v))}
+        wanted = {code for v in group.terms(ParticipantAttribute.SEX) if (code := sex_code(v))}
         return f"'{next(iter(wanted))}'" if len(wanted) == 1 else None
 
     rows = _services.sources().participants
@@ -76,16 +76,17 @@ def _participant_conditions(plan: PlanAnswer) -> List[str]:
 
     def low_op(groups: List[ParticipantGroup], low: float) -> str:
         # "over 50" leaves out 50 itself
-        return ">" if any(g.age_min == low and g.age_min_exclusive for g in groups) else ">="
+        return ">" if any((a := g.age()) and a.min == low and a.min_exclusive for g in groups) else ">="
 
     def high_op(groups: List[ParticipantGroup], high: float) -> str:
-        return "<" if any(g.age_max == high and g.age_max_exclusive for g in groups) else "<="
+        return "<" if any((a := g.age()) and a.max == high and a.max_exclusive for g in groups) else "<="
     all_sexes = {s for s in (sex_values(g) for g in cohorts) if s}
     lines: List[str] = []
 
     # One person with a stated sex and age.
     for group in cohorts:
-        low, high = group.age_min, group.age_max
+        age = group.age()
+        low, high = (age.min, age.max) if age else (None, None)
         values = sex_values(group)
         stated = (low is not None or high is not None) and not (low == _ADULT_AGE and high is None)
         if values and stated and len(all_sexes) == 1:
@@ -109,19 +110,19 @@ def _participant_conditions(plan: PlanAnswer) -> List[str]:
             # recorded for part of the participants is no evidence.
             condition += f" AND NOT {rows.any_row_text('d', f'(p3.sex IS NULL OR p3.sex <> {values})', 'p3')}"
         lines.append(f"  participant sex: {condition}")
-    every = [g for g in cohorts if g.quantifier == "all"
-             and (g.age_min is not None or g.age_max is not None)]
+    every = [g for g in cohorts if g.quantifier == "all" and g.age() is not None]
     if every:
         # "All participants over 60": no recorded age outside the range, and
         # some recorded age inside it (a dataset without ages is no evidence).
         lines.append("  participant age: " + _every_age_condition(every))
         return lines
-    lows = [g.age_min for g in cohorts if g.age_min is not None]
-    highs = [g.age_max for g in cohorts if g.age_max is not None]
+    ages = [a for g in cohorts if (a := g.age())]
+    lows = [a.min for a in ages if a.min is not None]
+    highs = [a.max for a in ages if a.max is not None]
     low = min(lows) if lows else None
     high = max(highs) if highs else None
     said = " ".join([plan.description_search or ""]
-                    + [t for g in cohorts for t in g.diagnosis_terms]).lower()
+                    + [t for g in cohorts for t in g.terms(ParticipantAttribute.DIAGNOSIS)]).lower()
     adults = (low is None and high is None and re.search(r"\badults?\b", said)) or (
         low == _ADULT_AGE and high is None)
     if adults:
@@ -149,12 +150,13 @@ def _every_age_condition(groups: List[ParticipantGroup]) -> str:
     def number(x: float) -> str:
         return str(int(x)) if float(x).is_integer() else str(x)
 
-    lows = [g.age_min for g in groups if g.age_min is not None]
-    highs = [g.age_max for g in groups if g.age_max is not None]
+    ages = [a for g in groups if (a := g.age())]
+    lows = [a.min for a in ages if a.min is not None]
+    highs = [a.max for a in ages if a.max is not None]
     low, high = (max(lows) if lows else None), (min(highs) if highs else None)
     # "all over 50": an age of 50 is outside too
-    low_out = any(g.age_min == low and g.age_min_exclusive for g in groups)
-    high_out = any(g.age_max == high and g.age_max_exclusive for g in groups)
+    low_out = any(a.min == low and a.min_exclusive for a in ages)
+    high_out = any(a.max == high and a.max_exclusive for a in ages)
     outside = " OR ".join(([f"p3.age {'<=' if low_out else '<'} {number(low)}"] if low is not None else [])
                           + ([f"p3.age {'>=' if high_out else '>'} {number(high)}"] if high is not None else []))
     dataset = " AND ".join(([f"d.age_min {'>' if low_out else '>='} {number(low)}"] if low is not None else [])
@@ -209,7 +211,7 @@ def build_rag_requests(plan: PlanAnswer) -> List[RAGRequest]:
                 and not is_healthy_term(t)]
 
     for grp in plan.cohorts:
-        _merge(RAGField.DIAGNOSIS, real_diagnoses(grp.diagnosis_terms))
+        _merge(RAGField.DIAGNOSIS, real_diagnoses(grp.terms(ParticipantAttribute.DIAGNOSIS)))
     # Excluded diagnoses resolve like asked ones: the exclusion is the
     # negation of the same condition (backend/vocabulary/criteria.py without_diagnosis).
     # A group with quantifier none and more than a diagnosis ("no epilepsy

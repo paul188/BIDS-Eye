@@ -16,13 +16,13 @@ def _plan(*requirements, **fields) -> PlanAnswer:
 def test_plain_adults_becomes_the_adult_age() -> None:
     plan = wording.apply(_plan(ScanRequirement(scan_terms=["structural MRI"])),
                          "adults with no history of stroke, head injury, seizures; structural MRI")
-    assert [g.age_min for g in plan.groups] == [18] and plan.groups[0].age_max is None
+    assert [(g.age().min, g.age().max) for g in plan.groups] == [(18, None)]
 
 
 def test_adults_go_to_the_existing_group() -> None:
     plan = wording.apply(_plan(groups=[participant_group(name="g", diagnosis=["ADHD"])]),
                          "resting-state fMRI in adults with ADHD")
-    assert len(plan.groups) == 1 and plan.groups[0].age_min == 18
+    assert len(plan.groups) == 1 and plan.groups[0].age().min == 18
 
 
 @pytest.mark.parametrize("question, fields", [

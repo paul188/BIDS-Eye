@@ -186,8 +186,13 @@ def _resolved_diagnoses(resolved: Iterable[Any]) -> Dict[str, List[str]]:
     return terms
 
 
+def _diagnosis_terms(group: Any) -> List[str]:
+    from preprocess import ParticipantAttribute
+    return group.terms(ParticipantAttribute.DIAGNOSIS)
+
+
 def _group_condition(group: Any, resolved: Dict[str, List[str]]) -> Optional[str]:
-    raw_terms = [str(term).strip() for term in (_value(group, "diagnosis_terms", []) or [])]
+    raw_terms = [str(term).strip() for term in _diagnosis_terms(group)]
     if not raw_terms or any(not term for term in raw_terms):
         return None
     # "Healthy controls" is not searched and not filtered (preprocess/,
@@ -716,7 +721,7 @@ def compile_plan(plan: Any, resolved_terms: Iterable[Any],
     resolved = _resolved_diagnoses(resolved_terms)
     cohort_conditions: List[str] = []
     for group in cohorts:
-        if _empty(_value(group, "diagnosis_terms")):
+        if not _diagnosis_terms(group):
             # "At least 40 participants over 50": the count; "all participants": no condition.
             count = _count(group, []) if _counts_person_criteria(group) else None
             if count:

@@ -553,7 +553,8 @@ def _description_lines(plan: PlanAnswer, conditions: _DatasetConditions, sql: Sq
     not_searched = [w for w in plan.request_wishes if w.strip()]
     # Who the participants are is decided by the participant lines, never by
     # a text search for "healthy", "adult" or "male".
-    said_healthy = (any(is_healthy_term(t) for g in plan.groups for t in g.diagnosis_terms)
+    said_healthy = (any(is_healthy_term(t) for g in plan.groups
+                                       for t in g.terms(ParticipantAttribute.DIAGNOSIS))
                     or any(_says_healthy(phrase) for phrase in
                            _text_formula.phrases(formula) + _text_formula.phrases(formula, positive=False)))
     has_participant_lines = bool(conditions.participant_lines)
@@ -617,7 +618,7 @@ def _count_lines(plan: PlanAnswer, resolved: List[ResolvedTerms]) -> List[str]:
     lines = []
     uncounted_minimums = []
     for group in plan.groups:
-        codes = [code for term in group.diagnosis_terms
+        codes = [code for term in group.terms(ParticipantAttribute.DIAGNOSIS)
                  if not is_healthy_term(term)
                  for code in diagnosis_codes.get(_term_key(term), [])]
         cohort = counted_cohort(group, codes)
