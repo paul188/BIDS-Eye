@@ -26,7 +26,7 @@ from .fields import ALL_FIELDS, DIAGNOSES, OWN_LINE_RAG_FIELDS, SCANS, SEARCH_FI
 from .fields.scans import SCAN_FIELD_NAMES as _SCAN_FIELD_NAMES
 from .fields.base import term_key as _term_key
 from .cohorts import counted_cohort, counts_person_criteria, sex_of
-from .plan import AugmentedQueryPlan, ParticipantAttribute, QueryPlan, RAGField, ResolvedTerms, ResolvedTopic, ScoredFilter
+from .plan import AugmentedQueryPlan, CheckedPlan, ParticipantAttribute, PlanAnswer, RAGField, ResolvedTerms, ResolvedTopic, ScoredFilter
 from .rag import _HEALTHY_WORDS, _build_scored_filters, _is_healthy_term, _participant_conditions
 
 log = logging.getLogger("preprocess")
@@ -35,7 +35,7 @@ _OWN_LINE_FIELD_NAMES = frozenset(f.value for f in OWN_LINE_RAG_FIELDS)
 
 
 def augment_with_rag(
-    plan: QueryPlan,
+    plan: CheckedPlan,
     rag_results: Dict[str, Dict[str, List[str]]],
     unresolved_terms: Optional[Dict[str, List[str]]] = None,
     db_miss_terms: Optional[Dict[str, List[str]]] = None,
@@ -44,7 +44,7 @@ def augment_with_rag(
     topics: Optional[List[ResolvedTopic]] = None,
 ) -> AugmentedQueryPlan:
     """
-    Combine a QueryPlan with RAG results to produce an AugmentedQueryPlan.
+    Combine a CheckedPlan with RAG results to produce an AugmentedQueryPlan.
 
     Parameters
     ----------
@@ -110,7 +110,7 @@ def augment_with_rag(
 _BYTES_PER_GB = 1024 ** 3
 
 
-def _publish_condition(plan: QueryPlan, available_columns: Collection[str]) -> Optional[str]:
+def _publish_condition(plan: PlanAnswer, available_columns: Collection[str]) -> Optional[str]:
     """SQL condition on d.publish_date for the plan's publication dates; None
     without one, or when the database does not fill the column."""
     if "publish_date" not in available_columns:
@@ -120,7 +120,7 @@ def _publish_condition(plan: QueryPlan, available_columns: Collection[str]) -> O
         to_year=plan.published_to_year)
 
 
-def _size_conditions(plan: QueryPlan) -> List[str]:
+def _size_conditions(plan: PlanAnswer) -> List[str]:
     """SQL conditions on d.size_bytes for the size limits in the plan."""
     conds: List[str] = []
     if plan.max_size_gb is not None and plan.max_size_gb > 0:
@@ -268,7 +268,7 @@ _SPECIES_ONLY_RE = re.compile(
 )
 
 
-def _study_structure_condition(plan: QueryPlan, available_columns: Collection[str]) -> Optional[str]:
+def _study_structure_condition(plan: PlanAnswer, available_columns: Collection[str]) -> Optional[str]:
     """The study-design filter: the uploader's choice on OpenNeuro first.
 
     d.study_longitudinal holds what the uploader picked ('Longitudinal',
@@ -299,7 +299,7 @@ def _study_structure_condition(plan: QueryPlan, available_columns: Collection[st
             f"AND (d.study_longitudinal ~* '{label}' OR {text}))")
 
 
-def _excluded_group_lines(plan: QueryPlan) -> List[str]:
+def _excluded_group_lines(plan: PlanAnswer) -> List[str]:
     """One line per group with quantifier none that is more than a diagnosis
     ("no left-handed participants", "no epilepsy patients over 60").
 
@@ -325,7 +325,7 @@ def _excluded_group_lines(plan: QueryPlan) -> List[str]:
 
 
 def _build_augmented_question(
-    plan: QueryPlan,
+    plan: CheckedPlan,
     resolved: List[ResolvedTerms],
     unresolved_terms: Optional[Dict[str, List[str]]] = None,
     db_miss_terms: Optional[Dict[str, List[str]]] = None,

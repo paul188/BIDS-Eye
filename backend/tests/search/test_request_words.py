@@ -106,7 +106,7 @@ def test_healthy_terms_are_not_looked_up_as_a_diagnosis():
     assert preprocess._is_healthy_term("normal adults")
     assert not preprocess._is_healthy_term("Alzheimer's disease")
     assert not preprocess._is_healthy_term("patients")
-    plan = preprocess.QueryPlan.model_validate({
+    plan = preprocess.PlanAnswer.model_validate({
         "natural_language_summary": "x", "groups": [{"group_name": "a", "diagnosis_terms": ["healthy controls", "epilepsy"]}],
     })
     diagnosis = [r for r in preprocess.build_rag_requests(plan) if r.field == preprocess.RAGField.DIAGNOSIS]
@@ -114,7 +114,7 @@ def test_healthy_terms_are_not_looked_up_as_a_diagnosis():
 
 
 def test_sex_and_age_are_written_by_preprocessing():
-    plan = preprocess.QueryPlan.model_validate({
+    plan = preprocess.PlanAnswer.model_validate({
         "natural_language_summary": "healthy adult male EEG during rest", "description_search": "healthy adult controls",
         "groups": [{"group_name": "a", "sex": ["male"]}],
     })
@@ -130,7 +130,7 @@ def test_sex_and_age_are_written_by_preprocessing():
     question = preprocess._build_augmented_question(plan, [])
     assert "text_match" not in question and "participant sex:" in question
     assert "not searchable (add NO condition for these): healthy" in question
-    children = preprocess.QueryPlan.model_validate({
+    children = preprocess.PlanAnswer.model_validate({
         "natural_language_summary": "x", "groups": [{"group_name": "a", "sex": ["male"], "age_min": 2, "age_max": 12}, {"group_name": "b", "sex": ["female"]}],
     })
     assert preprocess._participant_conditions(children) == [
@@ -139,7 +139,7 @@ def test_sex_and_age_are_written_by_preprocessing():
 
 
 def test_a_stated_age_and_sex_describe_one_participant():
-    plan = preprocess.QueryPlan.model_validate({
+    plan = preprocess.PlanAnswer.model_validate({
         "natural_language_summary": "male, 40 years old", "groups": [{"group_name": "a", "sex": ["male"], "age_min": 40, "age_max": 40}],
     })
     assert preprocess._participant_conditions(plan) == [
@@ -157,7 +157,7 @@ def test_more_request_words():
 
 def test_only_one_sex_means_every_participant():
     # The quantifier decides, not the word "only" in the summary.
-    plan = preprocess.QueryPlan.model_validate({
+    plan = preprocess.PlanAnswer.model_validate({
         "natural_language_summary": "Find datasets containing female participants.",
         "groups": [{"group_name": "a", "quantifier": "all",
                     "criteria": [{"attribute": "sex", "terms": ["female"]}]}],
@@ -165,7 +165,7 @@ def test_only_one_sex_means_every_participant():
     (line,) = preprocess._participant_conditions(plan)
     assert "p2.sex = 'female')" in line and "OR p3.sex <> 'female'))" in line
     assert "NOT EXISTS (SELECT 1 FROM bids_participants p3 WHERE p3.dataset_id = d.id AND (p3.sex IS NULL" in line
-    some = preprocess.QueryPlan.model_validate({
+    some = preprocess.PlanAnswer.model_validate({
         "natural_language_summary": "Find datasets containing only female participants.",
         "groups": [{"group_name": "a", "sex": ["female"]}],
     })
@@ -174,7 +174,7 @@ def test_only_one_sex_means_every_participant():
 
 
 def test_every_participant_in_an_age_range():
-    plan = preprocess.QueryPlan.model_validate({
+    plan = preprocess.PlanAnswer.model_validate({
         "natural_language_summary": "only participants over 60",        "groups": [{"group_name": "a", "quantifier": "all",
                     "criteria": [{"attribute": "age", "min": 60}]}],
     })
@@ -188,7 +188,7 @@ def test_every_participant_in_an_age_range():
 
 
 def test_an_excluded_group_beyond_a_diagnosis_is_described_not_resolved():
-    plan = preprocess.QueryPlan.model_validate({
+    plan = preprocess.PlanAnswer.model_validate({
         "natural_language_summary": "EEG without epilepsy patients over 60",        "groups": [{"group_name": "x", "quantifier": "none", "criteria": [
             {"attribute": "diagnosis", "terms": ["epilepsy"]}, {"attribute": "age", "min": 60}]}],
     })
@@ -201,7 +201,7 @@ def test_an_excluded_group_beyond_a_diagnosis_is_described_not_resolved():
 
 
 def test_plans_with_the_flat_group_fields_still_load():
-    plan = preprocess.QueryPlan.model_validate({
+    plan = preprocess.PlanAnswer.model_validate({
         "natural_language_summary": "x",        "groups": [{"group_name": "a", "diagnosis_terms": ["ADHD"], "sex": ["female"],
                     "age_min": 8, "age_max": 12, "task_terms": ["n-back"], "min_subjects": 20}],
         "excluded_diagnosis_terms": ["epilepsy"],

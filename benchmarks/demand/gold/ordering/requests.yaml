@@ -1,4 +1,4 @@
-# Gold requests for the order and number of results (QueryPlan.ordering).
+# Gold requests for the order and number of results (PlanAnswer.ordering).
 #
 # Not real requests: the 70 real ones hardly ever ask for an order or a top N,
 # so these are written to cover it. Each one either orders the whole catalogue

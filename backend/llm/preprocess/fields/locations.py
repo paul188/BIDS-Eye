@@ -29,14 +29,14 @@ from sql_text import sql_string
 from text_terms import MODE_NEAR, MODE_SHORT, format_text_match
 
 from .. import catalogue
-from ..plan import QueryPlan
+from ..plan import PlanAnswer
 from .base import SearchField
 
 
 class Locations(SearchField):
     label = "location"
 
-    def asked(self, plan: QueryPlan) -> List[str]:
+    def asked(self, plan: PlanAnswer) -> List[str]:
         return [t.strip() for t in plan.location_terms if t]
 
     def condition(self, term: str, stored: List[str],

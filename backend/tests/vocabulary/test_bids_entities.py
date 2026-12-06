@@ -48,10 +48,10 @@ def test_the_condition_is_the_indexed_expression(entity: str) -> None:
 
 
 def _plan(**fields):
-    from preprocess import QueryPlan
+    from preprocess import PlanAnswer
     # query_family goes away with PR #48; until then the plan requires it.
-    family = {"query_family": "scan_filter"} if "query_family" in QueryPlan.model_fields else {}
-    return QueryPlan(**family, **fields)
+    family = {"query_family": "scan_filter"} if "query_family" in PlanAnswer.model_fields else {}
+    return PlanAnswer(**family, **fields)
 
 
 def test_entity_scan_terms_get_a_filter_line_and_no_text_search() -> None:

@@ -5,7 +5,7 @@ import pytest
 
 import preprocess
 from preprocess.fields.diagnoses import line_groups
-from preprocess import Ordering, ParticipantCriterion, ParticipantGroup, QueryPlan, RAGField, ResolvedTerms, ScanRequirement
+from preprocess import Ordering, ParticipantCriterion, ParticipantGroup, CheckedPlan, RAGField, ResolvedTerms, ScanRequirement
 from services.translate import participant_query_compiler as pqc
 
 SCZ = ["schizophrenia", "schizophrenia_with_avh"]
@@ -14,8 +14,8 @@ FMRI_LINE = ("EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id "
              "AND (o2.datatype = 'functional_mri' OR o2.suffix = 'fmri_bold'))")
 
 
-def _plan(*groups, operator="AND", **fields) -> QueryPlan:
-    return QueryPlan(
+def _plan(*groups, operator="AND", **fields) -> CheckedPlan:
+    return CheckedPlan(
         natural_language_summary="demo",
         groups=[ParticipantGroup(group_name=f"g{i}", diagnosis_terms=list(terms))
                 for i, terms in enumerate(groups)],
@@ -211,8 +211,8 @@ def test_a_code_that_is_not_a_plain_code_is_never_written_into_sql() -> None:
 
 
 def test_every_plan_field_is_known_or_must_be_default() -> None:
-    """A field added to QueryPlan later declines until the compiler learns it."""
-    for name, info in QueryPlan.model_fields.items():
+    """A field added to CheckedPlan later declines until the compiler learns it."""
+    for name, info in CheckedPlan.model_fields.items():
         if name in pqc._KNOWN_PLAN_FIELDS:
             continue
         default = info.get_default(call_default_factory=True)

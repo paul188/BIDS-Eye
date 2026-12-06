@@ -30,7 +30,7 @@ from sql_text import sql_string
 from text_terms import MODE_SHORT, format_text_match
 
 from .. import catalogue
-from ..plan import QueryPlan, RAGField
+from ..plan import PlanAnswer, RAGField
 from .base import SearchField
 
 
@@ -42,10 +42,10 @@ class Institutions(SearchField):
     label = "institution"
     rag_field = RAGField.INSTITUTION
 
-    def asked(self, plan: QueryPlan) -> List[str]:
+    def asked(self, plan: PlanAnswer) -> List[str]:
         return list(plan.institution_terms)
 
-    def excluded(self, plan: QueryPlan) -> List[str]:
+    def excluded(self, plan: PlanAnswer) -> List[str]:
         return list(plan.excluded_institution_terms)
 
     @staticmethod

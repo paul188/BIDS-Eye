@@ -9,7 +9,7 @@ from services.schema.fields import CONCEPT_FIELDS
 
 from . import catalogue as _catalogue
 from .cohorts import counts_person_criteria
-from .plan import ParticipantGroup, QueryPlan, RAGField, RAGRequest, ScoredFilter
+from .plan import ParticipantGroup, PlanAnswer, RAGField, RAGRequest, ScoredFilter
 
 log = logging.getLogger("preprocess")
 
@@ -41,7 +41,7 @@ def _is_healthy_term(term: str) -> bool:
 _ADULT_AGE = 18
 
 
-def _participant_conditions(plan: QueryPlan) -> List[str]:
+def _participant_conditions(plan: PlanAnswer) -> List[str]:
     """Fixed SQL for the sex and age the plan asks for.
 
     Written here, not by the SQL model: the model wrote the same request as
@@ -166,9 +166,9 @@ def _every_age_condition(groups: List[ParticipantGroup]) -> str:
             f"OR (NOT {some_age} AND {dataset}))")
 
 
-def build_rag_requests(plan: QueryPlan) -> List[RAGRequest]:
+def build_rag_requests(plan: PlanAnswer) -> List[RAGRequest]:
     """
-    Derive the full list of RAGRequests from a QueryPlan.
+    Derive the full list of RAGRequests from a PlanAnswer.
 
     Scan terms from all ScanRequirements are collected into a single
     RAGRequest with field=RAGField.SCAN.  The retriever handles multi-field

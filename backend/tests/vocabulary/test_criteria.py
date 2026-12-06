@@ -9,9 +9,9 @@ from criteria import (ANY_ANIMAL, HUMAN, HUMAN_SPECIES, SPECIES, SPECIES_ASSUMED
 
 
 def _augmented(species, available=("species",), description_search=None) -> str:
-    from preprocess import QueryPlan, _build_augmented_question
+    from preprocess import PlanAnswer, _build_augmented_question
 
-    plan = QueryPlan(
+    plan = PlanAnswer(
         natural_language_summary="Find animal datasets.",
         species=species,
         description_search=description_search,
@@ -29,12 +29,12 @@ def test_planner_words_become_codes_and_unknown_ones_are_dropped() -> None:
 
 
 def test_plan_accepts_a_bad_species_value_without_failing() -> None:
-    from preprocess import QueryPlan
+    from preprocess import PlanAnswer
 
-    plan = QueryPlan(natural_language_summary="x",
+    plan = PlanAnswer(natural_language_summary="x",
                      species=["Homo sapiens", "macaques", "unicorn"])
     assert plan.species == [HUMAN, "primate"]
-    assert QueryPlan(natural_language_summary="x",
+    assert PlanAnswer(natural_language_summary="x",
                      species="mice").species == ["mouse"]
 
 
@@ -150,10 +150,10 @@ EPILEPSY_STATED = ("(EXISTS (SELECT 1 FROM bids_participants p2 WHERE p2.dataset
 
 
 def _without(excluded, resolved_terms=None, unresolved=None, groups=()):
-    from preprocess import (ParticipantGroup, QueryPlan, RAGField, ResolvedTerms,
+    from preprocess import (ParticipantGroup, PlanAnswer, RAGField, ResolvedTerms,
                             _build_augmented_question)
 
-    plan = QueryPlan(
+    plan = PlanAnswer(
         natural_language_summary="Find datasets without these patients.",
         groups=[ParticipantGroup(group_name=f"g{i}", diagnosis_terms=list(terms))
                 for i, terms in enumerate(groups)],
@@ -222,9 +222,9 @@ def test_an_excluded_diagnosis_compiles() -> None:
 
 
 def _sex_augmented(species, summary="Datasets with only female participants.") -> str:
-    from preprocess import ParticipantGroup, QueryPlan, _build_augmented_question
+    from preprocess import ParticipantGroup, PlanAnswer, _build_augmented_question
 
-    plan = QueryPlan(
+    plan = PlanAnswer(
         query_family="participant_filter",
         natural_language_summary=summary,
         groups=[ParticipantGroup(group_name="all_participants", sex=["female"])],

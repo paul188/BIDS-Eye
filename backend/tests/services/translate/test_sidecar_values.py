@@ -17,7 +17,7 @@ import uuid
 import pytest
 from sqlalchemy import text
 
-from preprocess import MetadataFilter, QueryPlan
+from preprocess import MetadataFilter, PlanAnswer
 from services.database_stats.database_stats import ValueCounts, database_stats
 from services.schema import sidecar_fields, sidecar_values
 from services.translate import participant_query_compiler as pqc
@@ -104,7 +104,7 @@ def test_a_key_without_stored_rows_stays_on_the_files(monkeypatch) -> None:
 
 
 def test_compiled_recording_settings_read_the_table(stored) -> None:
-    plan = QueryPlan(natural_language_summary="demo", metadata_filters=[
+    plan = PlanAnswer(natural_language_summary="demo", metadata_filters=[
         MetadataFilter(json_field="RecordingDuration", operator=">", value=3600),
         MetadataFilter(json_field="PlasmaAvail", operator="=", value="true")])
     sql = _executed(pqc.compile_plan(plan, []).sql.replace("{{COLS}}", "d.id"))

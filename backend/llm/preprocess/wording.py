@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from .plan import ParticipantAttribute, ParticipantCriterion, ParticipantGroup, QueryPlan
+from .plan import ParticipantAttribute, ParticipantCriterion, ParticipantGroup, PlanAnswer
 from .rag import _ADULT_AGE
 
 # "adults", but not "older adults" or "young adults": those name an age group
@@ -34,7 +34,7 @@ def _says_plain_adults(query: str) -> bool:
     return False
 
 
-def keep_adults(plan: QueryPlan, query: str) -> None:
+def keep_adults(plan: PlanAnswer, query: str) -> PlanAnswer:
     """"adults" without a number becomes the adult age condition (rag._participant_conditions).
 
     The prompt keeps the word out of age_groups and diagnosis_terms, so a plan
@@ -43,18 +43,22 @@ def keep_adults(plan: QueryPlan, query: str) -> None:
     cohorts = plan.cohorts
     has_age = plan.age_groups or any(g.age_min is not None or g.age_max is not None for g in cohorts)
     if has_age or not _says_plain_adults(query):
-        return
+        return plan
+    plan = plan.model_copy(deep=True)
+    cohorts = plan.cohorts
     if not cohorts:
         cohorts = [ParticipantGroup(group_name="all_participants")]
         plan.groups.append(cohorts[0])
     cohorts[0].criteria.append(ParticipantCriterion(attribute=ParticipantAttribute.AGE, min=_ADULT_AGE))
+    return plan
 
 
-def drop_allowed_scans(plan: QueryPlan, query: str) -> None:
+def drop_allowed_scans(plan: PlanAnswer, query: str) -> PlanAnswer:
     """A required scan term the question only allows ("localizer ok") is no condition."""
     allowed = [_key(m.group("what")) for m in _ALLOWED_RE.finditer(query or "")]
     if not allowed:
-        return
+        return plan
+    plan = plan.model_copy(deep=True)
     said = _key(query)
 
     def only_allowed(term: str) -> bool:
@@ -68,9 +72,8 @@ def drop_allowed_scans(plan: QueryPlan, query: str) -> None:
         if requirement.required:
             requirement.scan_terms = [t for t in requirement.scan_terms if not only_allowed(t)]
     plan.scan_requirements = [r for r in plan.scan_requirements if r.scan_terms]
-
-
-def apply(plan: QueryPlan, query: str) -> QueryPlan:
-    keep_adults(plan, query)
-    drop_allowed_scans(plan, query)
     return plan
+
+
+def apply(plan: PlanAnswer, query: str) -> PlanAnswer:
+    return drop_allowed_scans(keep_adults(plan, query), query)

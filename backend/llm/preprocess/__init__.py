@@ -8,11 +8,15 @@ Flow:
       │
       ▼
   create_query_plan()          ← initial_plan.py
-      │  returns QueryPlan (structured Pydantic object)
+      │  returns PlanAnswer (the model's answer, wording rules applied)
+      │
+      ▼
+  relation, describing, name, topic and alternative checks   ← pipeline.py
+      │  each returns a changed copy; check_plan() returns CheckedPlan
       │
       ▼
   RAG  (backend/vocabulary/retriever.py MetadataRetriever)
-      │  receives build_rag_requests(plan)
+      │  receives build_rag_requests(CheckedPlan)
       │  returns resolved canonical codes per term
       │  scan terms are searched across datatype + suffix + task simultaneously
       │
@@ -37,14 +41,14 @@ Models and keys: profile initial_plan in backend/llm/llm_config.yaml (llm_client
 the env var that holds each provider's key is named there.
 
 Modules, in import order (each uses only those before it):
-  plan.py      The plan the model returns (QueryPlan) and the plan after RAG (AugmentedQueryPlan).
+  plan.py      The plan the model returns (PlanAnswer), after the checks (CheckedPlan) and after RAG (AugmentedQueryPlan).
   prompt.py    The system prompt of the planning call.
   query_string_processing.py  The question's words for the model: shorthands, stem collisions (shown, answer read, decided).
-  initial_plan.py  The model call: a question in, a QueryPlan out (create_query_plan).
+  initial_plan.py  The model call: a question in, the model's PlanAnswer out (create_query_plan).
   rag.py       What to look up in the vocabulary for a plan, and the scored filters that come back.
   topics.py    Topics: a qualified subject, searched as one unit; description alternatives.
   augment.py   The plan with RAG results: filter lines and the augmented question (augment_with_rag).
-  pipeline.py  The full pipeline: question → QueryPlan → RAG → AugmentedQueryPlan (run_pipeline).
+  pipeline.py  The full pipeline: question → PlanAnswer → CheckedPlan → RAG → AugmentedQueryPlan (run_pipeline).
   catalogue.py the backend lookups (full-text counts, word forms); ImportError outside the backend
 """
 from __future__ import annotations
@@ -52,12 +56,13 @@ from __future__ import annotations
 # The names other code and the tests use (private ones included).
 from .plan import (  # noqa: F401
     AugmentedQueryPlan,
+    CheckedPlan,
     MetadataFilter,
     Ordering,
     ParticipantAttribute,
     ParticipantCriterion,
     ParticipantGroup,
-    QueryPlan,
+    PlanAnswer,
     RAGField,
     RAGRequest,
     ResolvedTerms,
@@ -89,6 +94,7 @@ from .topics import (  # noqa: F401
     _detach_topic_terms,
     _keep_ambiguity_topics,
     check_description_alternatives,
+    check_plan,
     check_scan_term_alternatives,
     resolve_topic,
     resolve_topics,

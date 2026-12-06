@@ -15,7 +15,7 @@ log = logging.getLogger("preprocess")
 _SYSTEM_PROMPT = textwrap.dedent("""\
     You are the preprocessing stage of a BIDS neuroimaging dataset search engine.
     Your job is to parse a natural-language user query into a strict JSON structure
-    (a QueryPlan) that downstream components will use to build a SQL query.
+    (a PlanAnswer) that downstream components will use to build a SQL query.
 
     The database contains neuroimaging datasets with:
       - bids_datasets: name, authors, license, doi, funding, description_text,
@@ -461,7 +461,7 @@ _SYSTEM_PROMPT = textwrap.dedent("""\
                 "shift workers", "night-shift"]
 
     ## 3. Output
-    Return ONLY valid JSON matching the QueryPlan schema — no prose, no fences.
+    Return ONLY valid JSON matching the PlanAnswer schema — no prose, no fences.
 """)
 
 

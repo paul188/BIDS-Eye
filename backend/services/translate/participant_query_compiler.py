@@ -1,6 +1,6 @@
 """Deterministic SQL compilation: the model reads the question, code writes the SQL.
 
-The language model extracts the intent into a QueryPlan, RAG resolves its
+The language model extracts the intent into a plan (preprocess.CheckedPlan), RAG resolves its
 terms to codes, and preprocess/ writes most conditions as complete SQL
 lines of the augmented question ("scan", "species", "participant age",
 "dataset text", ...). Asking a second model to AND those lines together added
@@ -64,6 +64,7 @@ _KNOWN_PLAN_FIELDS = frozenset({
     "species", "study_structure", "max_size_gb", "min_size_gb", "topics", "name_search",
     "published_within_months", "published_from_year", "published_to_year",
     "location_terms",
+    "dropped_alternatives",   # not searched
     # Built here (_fixed_conditions, _sidecar_conditions):
     "doi_required", "min_sessions", "metadata_filters",
 })

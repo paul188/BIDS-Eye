@@ -2,7 +2,7 @@
 """Run the real requests through the search and record what the models said.
 
 A normal benchmark run (../recall/eval_recall.py run), plus a second file with
-the model output of every question: the QueryPlan with its resolved codes and
+the model output of every question: the CheckedPlan with its resolved codes and
 augmented question, the SQL the SQL model wrote (absent when the plan was
 compiled without it), and its repair when the database rejected that SQL. replay_run.py repeats the run from that file without
 any model call, so a change to the compiler, the rewriter or the uncertain

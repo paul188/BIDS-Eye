@@ -17,7 +17,7 @@ import shorthands as _shorthands
 from retriever import is_shorthand as _is_shorthand, shorthand_meanings as _shorthand_meanings
 
 from . import catalogue as _catalogue
-from .plan import QueryPlan, ResolvedTopic, ScanRequirement, TermAlternatives, Topic
+from .plan import CheckedPlan, PlanAnswer, ResolvedTopic, ScanRequirement, TermAlternatives, Topic
 
 log = logging.getLogger("preprocess")
 
@@ -88,8 +88,9 @@ def _is_ambiguity_topic(topic: Topic) -> bool:
         and _word_set(topic.typed) != _word_set(phrase)
 
 
-def _keep_ambiguity_topics(plan: QueryPlan) -> None:
+def _keep_ambiguity_topics(plan: PlanAnswer) -> PlanAnswer:
     """Hand every other topic back to the scan-term path it had before topics existed."""
+    plan = plan.model_copy(deep=True)
     kept: List[Topic] = []
     for topic in plan.topics:
         if _is_ambiguity_topic(topic):
@@ -99,9 +100,10 @@ def _keep_ambiguity_topics(plan: QueryPlan) -> None:
         if term and not any(term in r.scan_terms for r in plan.scan_requirements):
             plan.scan_requirements.append(ScanRequirement(scan_terms=[term]))
     plan.topics = kept
+    return plan
 
 
-def _detach_topic_terms(plan: QueryPlan) -> None:
+def _detach_topic_terms(plan: PlanAnswer) -> PlanAnswer:
     """Remove scan terms and description words that only repeat a topic.
 
     The topic searches them as one unit; a scan term "conflict" next to the
@@ -110,7 +112,8 @@ def _detach_topic_terms(plan: QueryPlan) -> None:
     names = [_word_set(name) for t in plan.topics for name in (t.phrase, t.typed) if name]
     names = [n for n in names if n]
     if not names:
-        return
+        return plan
+    plan = plan.model_copy(deep=True)
 
     def covered(term: str) -> bool:
         words = _word_set(term)
@@ -121,6 +124,7 @@ def _detach_topic_terms(plan: QueryPlan) -> None:
     plan.scan_requirements = [r for r in plan.scan_requirements if r.scan_terms]
     if plan.description_search and covered(plan.description_search):
         plan.description_search = None
+    return plan
 
 
 _DESCRIPTION_MAX_ALTERNATIVES = 8
@@ -222,8 +226,8 @@ def _checked_alternatives(own_text: str, alternatives: List[str],
     return kept, {**dropped, **gone}
 
 
-def check_description_alternatives(plan: QueryPlan,
-                                   count_matches: Any = _count_topic_matches) -> Dict[str, str]:
+def check_description_alternatives(plan: PlanAnswer,
+                                   count_matches: Any = _count_topic_matches) -> Tuple[List[str], Dict[str, str]]:
     """Keep the other words for description_search that are worth searching.
 
     "dead people" found nothing: the datasets say "post-mortem" and "ex vivo"
@@ -233,20 +237,18 @@ def check_description_alternatives(plan: QueryPlan,
     many to say anything (_topic_max_matches). Without counts (outside the
     backend) they are kept unchecked.
 
-    Changes plan.description_alternatives in place; returns what was dropped
-    and why.
+    Returns the kept alternatives, and the dropped ones with the reason.
     """
     kept, dropped = _checked_alternatives(plan.description_search or "", plan.description_alternatives,
                                           count_matches)
     if kept or dropped:
         log.info("Description search %r: alternatives=%s dropped=%s",
                  plan.description_search, kept, dropped)
-    plan.description_alternatives = kept
-    return dropped
+    return kept, dropped
 
 
-def check_scan_term_alternatives(plan: QueryPlan,
-                                 count_matches: Any = _count_topic_matches) -> Dict[str, str]:
+def check_scan_term_alternatives(plan: PlanAnswer, count_matches: Any = _count_topic_matches,
+                                 ) -> Tuple[List[TermAlternatives], Dict[str, str]]:
     """Keep the other words for each scan term that are worth searching.
 
     Datasets name a task family by its instances: an ERP study says "oddball"
@@ -255,7 +257,7 @@ def check_scan_term_alternatives(plan: QueryPlan,
     like description_alternatives. Entries for a term that is no longer a
     scan term are dropped.
 
-    Changes plan.scan_term_alternatives in place; returns what was dropped.
+    Returns the kept entries, and the dropped alternatives with the reason.
     """
     dropped: Dict[str, str] = {}
     scan_terms = {t.strip().lower() for r in plan.scan_requirements for t in r.scan_terms}
@@ -275,10 +277,17 @@ def check_scan_term_alternatives(plan: QueryPlan,
         if kept or gone:
             log.info("Scan term %r: alternatives=%s dropped=%s", entry.term, kept, gone)
         if kept:
-            entry.alternatives = kept
-            kept_entries.append(entry)
-    plan.scan_term_alternatives = kept_entries
-    return dropped
+            kept_entries.append(TermAlternatives(term=entry.term, alternatives=kept))
+    return kept_entries, dropped
+
+
+def check_plan(plan: PlanAnswer, count_matches: Any = _count_topic_matches) -> CheckedPlan:
+    """The plan with only the description and scan-term alternatives worth searching."""
+    description, dropped = check_description_alternatives(plan, count_matches)
+    scan_terms, dropped_scan = check_scan_term_alternatives(plan, count_matches)
+    return CheckedPlan.model_validate({**plan.model_dump(), "description_alternatives": description,
+                                       "scan_term_alternatives": scan_terms,
+                                       "dropped_alternatives": {**dropped, **dropped_scan}})
 
 
 def _topic_codes(
@@ -441,7 +450,7 @@ def resolve_topic(
     return resolved
 
 
-def resolve_topics(plan: QueryPlan, retriever: Any = None,
+def resolve_topics(plan: PlanAnswer, retriever: Any = None,
                    count_matches: Any = _count_topic_matches) -> List[ResolvedTopic]:
     return [resolve_topic(t, retriever, count_matches)
             for t in plan.topics if (t.phrase or t.typed).strip()]

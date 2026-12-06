@@ -13,7 +13,7 @@ for _p in ("backend/llm", "backend/vocabulary"):
         sys.path.insert(0, str(_ROOT / _p))
 
 from preprocess import (  # noqa: E402
-    QueryPlan, RAGField, ResolvedTerms, ScanRequirement, _SYSTEM_PROMPT,
+    PlanAnswer, RAGField, ResolvedTerms, ScanRequirement, _SYSTEM_PROMPT,
     _build_augmented_question, _plan_output_schema,
 )
 
@@ -23,8 +23,8 @@ TASKS = ResolvedTerms(field=RAGField.TASK, term_to_codes={
     "grasping": ["grasping_task"], "reaching": ["reaching_task", "reach_to_target"]})
 
 
-def _plan(*requirements: ScanRequirement) -> QueryPlan:
-    return QueryPlan(natural_language_summary="Summary.",
+def _plan(*requirements: ScanRequirement) -> PlanAnswer:
+    return PlanAnswer(natural_language_summary="Summary.",
                      scan_requirements=list(requirements))
 
 

@@ -1,7 +1,7 @@
 """Other words for a description search: "dead people" also finds "post-mortem".
 
 The language model lists the words dataset authors use for the user's
-everyday word (QueryPlan.description_alternatives); preprocess/ checks them
+everyday word (PlanAnswer.description_alternatives); preprocess/ checks them
 against the catalogue and adds them to the text filter.
 """
 
@@ -20,8 +20,8 @@ from services.fulltext.text_search import Clause  # noqa: E402
 from services.uncertain import text as tier_text  # noqa: E402
 
 
-def _plan(**fields) -> pp.QueryPlan:
-    return pp.QueryPlan(natural_language_summary="datasets from deceased people", **fields)
+def _plan(**fields) -> pp.CheckedPlan:
+    return pp.CheckedPlan(natural_language_summary="datasets from deceased people", **fields)
 
 
 def _counts(table, default=5):
@@ -37,11 +37,10 @@ def test_alternatives_are_checked_against_the_catalogue() -> None:
     plan = _plan(description_search="dead people",
                  description_alternatives=["post-mortem", "ex vivo", "People, dead", "cadaver",
                                            "brain", "ex-vivo", "postmortem"])
-    dropped = pp.check_description_alternatives(
-        plan, _counts({"cadaver": 0, "brain": 900}))
+    checked = pp.check_plan(plan, _counts({"cadaver": 0, "brain": 900}))
     # "People, dead" repeats the user's words; "ex-vivo" repeats "ex vivo".
-    assert plan.description_alternatives == ["post-mortem", "ex vivo", "postmortem"]
-    assert dropped == {"cadaver": "no dataset uses it", "brain": "too common (900 datasets)"}
+    assert checked.description_alternatives == ["post-mortem", "ex vivo", "postmortem"]
+    assert checked.dropped_alternatives == {"cadaver": "no dataset uses it", "brain": "too common (900 datasets)"}
 
 
 def test_an_alternative_the_search_cuts_to_one_word_is_dropped() -> None:
@@ -49,22 +48,21 @@ def test_an_alternative_the_search_cuts_to_one_word_is_dropped() -> None:
     # gave 25 epilepsy datasets (live, 2026-11-23).
     plan = _plan(description_search="postictal",
                  description_alternatives=["after seizure", "post-event", "seizure recovery"])
-    dropped = pp.check_description_alternatives(plan, _counts({}))
-    assert plan.description_alternatives == ["post-event", "seizure recovery"]
-    assert dropped == {"after seizure": "one word is left once the search drops its stop words"}
+    checked = pp.check_plan(plan, _counts({}))
+    assert checked.description_alternatives == ["post-event", "seizure recovery"]
+    assert checked.dropped_alternatives == {"after seizure": "one word is left once the search drops its stop words"}
 
 
 def test_without_a_description_search_nothing_is_added() -> None:
     plan = _plan(description_alternatives=["post-mortem"])
-    pp.check_description_alternatives(plan, _counts({}))
-    assert plan.description_alternatives == []
-    assert "post-mortem" not in pp.augment_with_rag(plan, {}).augmented_question
+    checked = pp.check_plan(plan, _counts({}))
+    assert checked.description_alternatives == []
+    assert "post-mortem" not in pp.augment_with_rag(checked, {}).augmented_question
 
 
 def test_without_counts_alternatives_are_kept_unchecked() -> None:
     plan = _plan(description_search="dead people", description_alternatives=["post-mortem"] * 3)
-    pp.check_description_alternatives(plan, lambda alternatives: None)
-    assert plan.description_alternatives == ["post-mortem"]
+    assert pp.check_plan(plan, lambda alternatives: None).description_alternatives == ["post-mortem"]
 
 
 # 'also': searched like 'near', but a dataset that has only the other words

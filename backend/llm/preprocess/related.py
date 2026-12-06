@@ -10,11 +10,11 @@ from __future__ import annotations
 
 import logging
 import re
-from typing import Dict, List, Optional, Set
+from typing import Dict, List, Optional, Set, Tuple
 
 from related_terms import relatives, rewrite_terms, strip_relation_text, words
 
-from .plan import ParticipantAttribute, QueryPlan
+from .plan import ParticipantAttribute, PlanAnswer
 
 log = logging.getLogger("preprocess")
 
@@ -33,8 +33,8 @@ def _same_words(text: str) -> str:
     return " ".join(out)
 
 
-def rewrite_relation_words(plan: QueryPlan) -> Set[str]:
-    """Take relation words out of *plan* (in place); the terms to widen to their relatives.
+def rewrite_relation_words(plan: PlanAnswer) -> Tuple[PlanAnswer, Set[str]]:
+    """*plan* without relation words, and the terms to widen to their relatives.
 
     A diagnosis or scan list that only said "related diseases" widens the
     term before it, also across groups and requirements. A criterion,
@@ -44,6 +44,7 @@ def rewrite_relation_words(plan: QueryPlan) -> Set[str]:
     diagnosis or scan condition already searches it, and as a second
     condition it would drop the datasets that have only a relative.
     """
+    plan = plan.model_copy(deep=True)
     widen: Set[str] = set()
     changed: List[str] = []
 
@@ -99,7 +100,7 @@ def rewrite_relation_words(plan: QueryPlan) -> Set[str]:
         log.info("relation words: %s", line)
     if widen:
         log.info("relation words: relatives asked for %s", sorted(widen))
-    return widen
+    return plan, widen
 
 
 def widen_related(rag_results: Dict[str, Dict[str, List[str]]],

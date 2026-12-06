@@ -3,7 +3,7 @@
 One entry per criterion. Each records how people phrase it, which evidence
 answers it (strongest first), what does not count as evidence, its
 vocabulary, and what happens when a dataset does not record the value. The
-planner (backend/llm/preprocess/) fills a QueryPlan field per
+planner (backend/llm/preprocess/) fills a PlanAnswer field per
 criterion; the condition is built here, so the SQL model copies one fixed
 line instead of choosing a filter itself.
 

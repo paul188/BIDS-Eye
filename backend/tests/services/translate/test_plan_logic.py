@@ -11,7 +11,7 @@ from __future__ import annotations
 import pytest
 
 import preprocess as pp
-from preprocess import QueryPlan, RAGField, ResolvedTerms, ScanRequirement, Topic
+from preprocess import CheckedPlan, RAGField, ResolvedTerms, ScanRequirement, Topic
 from preprocess.topics import _detach_topic_terms
 from services.translate import participant_query_compiler as pqc
 
@@ -30,8 +30,8 @@ CODES = {
 }
 
 
-def _plan(*requirements: ScanRequirement, **fields) -> QueryPlan:
-    return QueryPlan(natural_language_summary="Summary.",
+def _plan(*requirements: ScanRequirement, **fields) -> CheckedPlan:
+    return CheckedPlan(natural_language_summary="Summary.",
                      scan_requirements=list(requirements), **fields)
 
 
@@ -43,13 +43,13 @@ def _without(*terms: str, **fields) -> ScanRequirement:
     return ScanRequirement(scan_terms=list(terms), required=False, **fields)
 
 
-def _resolved(plan: QueryPlan) -> list:
+def _resolved(plan: CheckedPlan) -> list:
     asked = {t for r in plan.scan_requirements for t in r.scan_terms}
     return [ResolvedTerms(field=field, term_to_codes={t: c for t, c in codes.items() if t in asked})
             for field, codes in CODES.items()]
 
 
-def _augmented(plan: QueryPlan, unresolved=()) -> str:
+def _augmented(plan: CheckedPlan, unresolved=()) -> str:
     return pp._build_augmented_question(
         plan, _resolved(plan), unresolved_terms={"scan": list(unresolved)} if unresolved else None)
 
@@ -61,7 +61,7 @@ def _scan_lines(augmented: str) -> dict:
     return dict(line.split(": ", 1) for line in lines)
 
 
-def _sql(plan: QueryPlan, unresolved=()) -> pqc.Compiled:
+def _sql(plan: CheckedPlan, unresolved=()) -> pqc.Compiled:
     return pqc.compile_plan(plan, _resolved(plan), _augmented(plan, unresolved))
 
 
@@ -203,7 +203,7 @@ def test_without_a_doi_is_a_condition_or_is_declined() -> None:
 def test_a_topic_keeps_the_negated_scan_that_repeats_it() -> None:
     plan = _plan(_need("fMRI"), _without("conflict"),
                  topics=[Topic(phrase="social conflict", head="conflict", qualifiers=["social"])])
-    _detach_topic_terms(plan)
+    plan = _detach_topic_terms(plan)
     assert [r.scan_terms for r in plan.scan_requirements if not r.required] == [["conflict"]]
 
 
