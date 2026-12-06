@@ -187,7 +187,8 @@ def test_a_negated_scan_does_not_rank_or_contradict() -> None:
     plan = _plan(_need("fMRI"), _without("EEG"))
     results = {r.field.value: dict(r.term_to_codes) for r in _resolved(plan)}
     scores = {f: {c: 1.0 for codes in m.values() for c in codes} for f, m in results.items()}
-    ranked = {f.code for f in pp.augment_with_rag(plan, results, scores=scores).scored_filters}
+    rag = pp.RagResults(codes=results, scores=scores)
+    ranked = {f.code for f in pp.augment_with_rag(plan, rag).scored_filters}
     assert ranked == {"functional_mri", "fmri_bold"}
 
 

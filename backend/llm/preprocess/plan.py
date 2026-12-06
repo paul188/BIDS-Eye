@@ -628,6 +628,18 @@ class CheckedPlan(PlanAnswer):
     dropped_alternatives: Dict[str, str] = Field(default_factory=dict)  # word → why not searched
 
 
+class RagResults(BaseModel):
+    """What the vocabulary lookup found for a plan's terms, by field name.
+
+    Scan terms are listed under the file fields (datatype, suffix, task);
+    a scan term with no code under any of them is unresolved under "scan".
+    """
+    codes: Dict[str, Dict[str, List[str]]] = Field(default_factory=dict)  # field → term → codes
+    scores: Dict[str, Dict[str, float]] = Field(default_factory=dict)     # field → code → best score
+    unresolved: Dict[str, List[str]] = Field(default_factory=dict)        # field → terms without a code
+    db_misses: Dict[str, List[str]] = Field(default_factory=dict)         # field → codes no dataset has
+
+
 class ResolvedTerms(BaseModel):
     """RAG output for one field: mapping from raw user term to canonical DB codes."""
     field: RAGField
