@@ -177,7 +177,7 @@ If every form fits, list them all."""
         as before.
         """
         try:
-            import stem_collisions
+            stem_collisions = _catalogue.stem_collisions()
             vectors = _catalogue.vectors()  # backend/services
             word_form_counts = _catalogue.word_form_counts()
         except ImportError:  # outside the backend
@@ -192,7 +192,7 @@ If every form fits, list them all."""
         if not self.counts:
             return ""
         try:
-            import stem_collisions
+            stem_collisions = _catalogue.stem_collisions()
         except ImportError as exc:
             log.warning("Stem collisions left out of the prompt (%s)", exc)
             return ""
@@ -243,7 +243,7 @@ If every form fits, list them all."""
         if not self.counts:
             return {}
         try:
-            import stem_collisions
+            stem_collisions = _catalogue.stem_collisions()
         except ImportError as exc:
             log.warning("Allowed forms not decided (%s) — searching by stem", exc)
             return {}
@@ -263,7 +263,7 @@ If every form fits, list them all."""
         if not self.counts:
             return
         try:
-            import stem_collisions
+            stem_collisions = _catalogue.stem_collisions()
             word_form_counts = _catalogue.word_form_counts()
         except ImportError:  # outside the backend
             return
