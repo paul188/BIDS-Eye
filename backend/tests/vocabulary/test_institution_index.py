@@ -134,14 +134,14 @@ def _augmented(term_to_names: dict, available=("institutions",), unresolved=()) 
 def test_resolved_institution_becomes_exact_array_filter_with_text_backup() -> None:
     augmented = _augmented({"Stanford": ["Stanford University", "Stanford_Lucas_Center"]})
     assert (
-        "institution \"Stanford\": (d.institutions && ARRAY['Stanford University', "
-        "'Stanford_Lucas_Center']::text[] OR text_match('stanford', 'short'))"
+        "institution \"Stanford\": (d.institutions && CAST(ARRAY['Stanford University', "
+        "'Stanford_Lucas_Center'] AS TEXT[]) OR text_match('stanford', 'short'))"
     ) in augmented
 
 
 def test_quotes_in_names_are_escaped() -> None:
     augmented = _augmented({"Queen's University": ["Queen's University"]})
-    assert "ARRAY['Queen''s University']::text[]" in augmented
+    assert "CAST(ARRAY['Queen''s University'] AS TEXT[])" in augmented
 
 
 def test_unknown_institution_falls_back_to_full_text_and_not_vocabulary_miss() -> None:
@@ -164,7 +164,7 @@ def test_array_filter_survives_sql_rewrite() -> None:
         "AND o.subject IS NOT NULL WHERE (d.institutions && ARRAY['Queen''s University']::text[] "
         "OR text_match('queens university', 'short')) GROUP BY d.id"
     )
-    rewritten = rewrite_generated_sql(sql, "").sql
+    rewritten = rewrite_generated_sql(sql).sql
     # sqlglot may render the cast as ::text[] or CAST(... AS TEXT[]); only the
     # overlap on the exact, quote-escaped name matters.
     assert re.search(r"d\.institutions && (?:CAST\()?ARRAY\['Queen''s University'\]", rewritten)
@@ -203,7 +203,7 @@ def test_excluded_institution_keeps_datasets_without_recorded_institution() -> N
     augmented = _build_augmented_question(plan, resolved, available_columns={"institutions"}).text
     assert (
         "not institution \"Stanford\": NOT COALESCE(d.institutions && "
-        "ARRAY['Stanford University']::text[], false)"
+        "CAST(ARRAY['Stanford University'] AS TEXT[]), FALSE)"
     ) in augmented
     assert "  institution \"Stanford\"" not in augmented
 
