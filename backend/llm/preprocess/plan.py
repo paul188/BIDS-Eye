@@ -4,8 +4,9 @@ from __future__ import annotations
 import logging
 from enum import Enum
 from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Dict, List, Literal, Optional, Union
-from pydantic import BaseModel, Field, WithJsonSchema, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, WithJsonSchema, computed_field, field_validator, model_validator
 from cohort_count import Quantifier
+from .filters import ConditionField, Filters
 from criteria import SPECIES_CODES as _SPECIES_CODES, normalise_species as _normalise_species
 from criteria import AGE_GROUP_CODES as _AGE_GROUP_CODES, \
     normalise_age_groups as _normalise_age_groups
@@ -561,13 +562,15 @@ class RagResults(BaseModel):
 
 class ResolvedTopic(BaseModel):
     """A Topic after the sense inventory, the vocabulary and the catalogue checked it."""
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+
     topic: Topic
     sense: Optional[str] = None             # sense picked in backend/vocabulary/senses.yaml
     scores: Dict[str, float] = Field(default_factory=dict)  # task code → match score
     alternatives: List[str] = Field(default_factory=list)   # searched, best first
     dropped: Dict[str, str] = Field(default_factory=dict)   # alternative → why not searched
     not_meant: List[str] = Field(default_factory=list)
-    condition: Optional[str] = None         # the filter line handed to the SQL model
+    condition: ConditionField = None        # the filter line handed to the SQL model
 
     @property
     def codes(self) -> List[str]:
@@ -584,9 +587,15 @@ class AugmentedQueryPlan(BaseModel):
     resolved: CodesByField = Field(default_factory=dict)
     scored_filters: List[ScoredFilter] = Field(default_factory=list)
     topics: List[ResolvedTopic] = Field(default_factory=list)
-    augmented_question: str = Field(
-        description="The original question with canonical DB values injected as context"
-    )
+    # The filter lines and notes (augment.py); the compiler and the rewriter read these.
+    filters: Filters = Field(default_factory=Filters)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def augmented_question(self) -> str:
+        """What the SQL model receives: the filters as text, then the plan's summary."""
+        return self.filters.render(self.plan.natural_language_summary)
+
     # Words of the question whose stem also matches unrelated words, with the
     # forms that may match ("ageing": ["ageing", "aging"]); backend/vocabulary/stem_collisions.py.
     # The SQL rewriter passes them to the text search.

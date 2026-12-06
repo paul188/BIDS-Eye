@@ -124,14 +124,26 @@ class Cohort:
         return "; ".join(parts)
 
 
-def placeholder(cohort: Cohort) -> Optional[str]:
+def placeholder(cohort: Cohort) -> Optional[exp.Expr]:
     """participants_with('<spec>') >= n; None for a count without criteria or
     a sex code that cannot be written."""
     if cohort.minimum < 1 or not cohort.criteria:
         return None
     if cohort.sex is not None and not _CODE_RE.fullmatch(cohort.sex):
         return None
-    return f"participants_with('{cohort.spec()}') >= {int(cohort.minimum)}"
+    call = exp.Anonymous(this="participants_with", expressions=[exp.Literal.string(cohort.spec())])
+    return exp.GTE(this=call, expression=exp.Literal.number(int(cohort.minimum)))
+
+
+def is_placeholder(node: Any) -> bool:
+    """*node* is a placeholder as placeholder() writes it: participants_with('<spec>') >= n
+    (or the older patients_with)."""
+    if not (isinstance(node, exp.GTE) and isinstance(node.this, exp.Anonymous)
+            and node.this.name.lower() in ("participants_with", "patients_with")):
+        return False
+    arguments, minimum = node.this.expressions, node.expression
+    return (len(arguments) == 1 and isinstance(arguments[0], exp.Literal) and arguments[0].is_string
+            and isinstance(minimum, exp.Literal) and str(minimum.this).isdigit())
 
 
 def parse(spec: str, minimum: int, *, codes_only: bool = False) -> Optional[Cohort]:

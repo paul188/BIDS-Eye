@@ -16,8 +16,8 @@ from retriever import is_shorthand as _is_shorthand, shorthand_meanings as _shor
 
 from . import service_layer_imports as _services
 from .settings import settings_obj
-from .plan import CheckedPlan, PlanAnswer, ResolvedTopic, ScanRequirement, TermAlternatives, Topic
-from .sql_writer import SqlWriter
+from .plan import CheckedPlan, PlanAnswer, CatalogueField, ResolvedTopic, ScanRequirement, TermAlternatives, Topic
+from .sql_writer import Condition, SqlWriter
 
 log = logging.getLogger("preprocess")
 
@@ -334,7 +334,7 @@ def _topic_phrase_terms(topic: Topic) -> List[str]:
     return [t for t in terms if t]
 
 
-def _topic_condition(resolved: ResolvedTopic) -> Optional[str]:
+def _topic_condition(resolved: ResolvedTopic) -> Condition:
     """One filter for a topic:
 
         EXISTS (task codes)
@@ -352,7 +352,7 @@ def _topic_condition(resolved: ResolvedTopic) -> Optional[str]:
     tier keeps it as probable (services/uncertain/tier.py).
     """
     sql = SqlWriter()
-    coded = sql.any_file(sql.is_one_of("o2.task", resolved.codes), row="o2") if resolved.codes else None
+    coded = sql.any_file(sql.is_one_of(sql.stored(CatalogueField.TASK), resolved.codes), row=CatalogueField.TASK.stored.alias) if resolved.codes else None
     phrase_match = sql.text(_topic_phrase_terms(resolved.topic), _MODE_NEAR)
     # A one-word alternative is searched in the short fields only: anywhere in
     # a README, "aggression" also matched "the defacing was quite aggressive"
