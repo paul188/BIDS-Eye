@@ -2,7 +2,7 @@
 
 augment.py builds a Filters; the SQL model receives it as text
 (Filters.render), while the plan compiler and the SQL rewriter
-(services/translate/) read the objects. Nobody parses the text back.
+(search_pipeline/compile/) read the objects. Nobody parses the text back.
 
 A FilterLine is one condition on the datasets, a note (ContradictionNote,
 VocabularyMissNote, DbMissNote) tells the SQL model something about the

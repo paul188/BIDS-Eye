@@ -48,7 +48,7 @@ and uncertain_reasons (why, for the result card), uncertain_level_<kind> for
 each kind of condition the search has (the weakest state among those), and
 evidence_score (0 to 1: the product of the scores of the conditions, each the
 score of the piece of evidence that decided it; conditions.QueryEvidence). The page query orders by
-uncertain_level first (services/translate/sql_rewriter.py). Datasets that confirm every
+uncertain_level first (search_pipeline/compile/sql_rewriter.py). Datasets that confirm every
 condition are exactly the rows the original query returned.
 
 Switched on with UNCERTAIN_TIER=true; the benchmark compares both from one

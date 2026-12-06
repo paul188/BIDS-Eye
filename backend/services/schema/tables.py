@@ -45,7 +45,7 @@ A column of bids_datasets also records whether it is optional (a database
 may have it nearly empty, so the search uses it only where it is filled:
 OPTIONAL_DATASET_COLUMNS) and how a result card names one of its values
 (card_label). What the SQL model is told about a column is in
-services/translate/prompt/schema_ddl.py, which fails on a column not declared
+search_pipeline/compile/prompt/schema_ddl.py, which fails on a column not declared
 here.
 """
 

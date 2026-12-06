@@ -34,9 +34,9 @@ from search_pipeline.rerank.rerank import (
     CHIP_VALUES, Context, page_order, rerank_candidates, settings as rerank_settings, should_rerank,
 )
 from search_pipeline.rank.page_sql import build_page_sql
-from services.translate.sql_rewriter import FALLBACK_SQL as _FALLBACK_SQL, build_count_sql
+from search_pipeline.compile.sql_rewriter import FALLBACK_SQL as _FALLBACK_SQL, build_count_sql
 from llm_client import profile_available
-from services.translate.text_to_sql import _correct_sql
+from search_pipeline.compile.text_to_sql import _correct_sql
 
 log = logging.getLogger(__name__)
 

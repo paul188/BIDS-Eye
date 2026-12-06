@@ -41,7 +41,7 @@ from contracts.resolve import ScoredFilter
 from contracts.rank_query import RankQuery, rank_from_json
 from services.stores.open_searches import MIN_RESULTS, OpenSearch
 from services.switches import Switch
-from services.translate.sql_rewriter import FALLBACK_SQL
+from search_pipeline.compile.sql_rewriter import FALLBACK_SQL
 
 log = logging.getLogger(__name__)
 
@@ -68,16 +68,16 @@ _VERSION_FILES = (
     _BACKEND / "services" / "schema" / "precomputed.py",
     _BACKEND / "services" / "schema" / "fields.py",
     _BACKEND / "services" / "schema" / "tables.py",
-    _BACKEND / "services" / "translate" / "concept_keys.py",
-    _BACKEND / "services" / "translate" / "optional_columns.py",
-    _BACKEND / "services" / "translate" / "prompt" / "example_families.py",
-    _BACKEND / "services" / "translate" / "prompt" / "examples.py",
-    _BACKEND / "services" / "translate" / "prompt" / "few_shot_examples.json",
-    _BACKEND / "services" / "translate" / "prompt" / "instructions.py",
-    _BACKEND / "services" / "translate" / "prompt" / "schema_ddl.py",
-    _BACKEND / "services" / "translate" / "participant_query_compiler.py",
+    _BACKEND / "search_pipeline" / "compile" / "concept_keys.py",
+    _BACKEND / "search_pipeline" / "compile" / "optional_columns.py",
+    _BACKEND / "search_pipeline" / "compile" / "prompt" / "example_families.py",
+    _BACKEND / "search_pipeline" / "compile" / "prompt" / "examples.py",
+    _BACKEND / "search_pipeline" / "compile" / "prompt" / "few_shot_examples.json",
+    _BACKEND / "search_pipeline" / "compile" / "prompt" / "instructions.py",
+    _BACKEND / "search_pipeline" / "compile" / "prompt" / "schema_ddl.py",
+    _BACKEND / "search_pipeline" / "compile" / "participant_query_compiler.py",
     _BACKEND / "services" / "query_guard.py",
-    _BACKEND / "services" / "translate" / "sql_rewriter.py",
+    _BACKEND / "search_pipeline" / "compile" / "sql_rewriter.py",
     _BACKEND / "services" / "fulltext" / "text_search.py",
     _BACKEND / "services" / "fulltext" / "tsquery.py",
     _BACKEND / "services" / "fulltext" / "ranking.py",
@@ -86,8 +86,8 @@ _VERSION_FILES = (
     _BACKEND / "services" / "fulltext" / "vectors.py",
     _BACKEND / "services" / "fulltext" / "word_frequencies.py",
     _BACKEND / "search_pipeline" / "rank" / "rankers.py",
-    _BACKEND / "services" / "translate" / "text_to_sql.py",
-    _BACKEND / "services" / "translate" / "value_check.py",
+    _BACKEND / "search_pipeline" / "compile" / "text_to_sql.py",
+    _BACKEND / "search_pipeline" / "compile" / "value_check.py",
     _BACKEND / "services" / "sql_tree.py",
     _BACKEND / "services" / "asked.py",
     _BACKEND / "services" / "schema" / "value_types.py",

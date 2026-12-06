@@ -91,7 +91,7 @@ layers = [
     "search_pipeline.present",
     "search_pipeline.rerank",
     "search_pipeline.rank",
-    "services.translate",
+    "search_pipeline.compile",
     "preprocess",
     "services.uncertain",
     "services.evidence",

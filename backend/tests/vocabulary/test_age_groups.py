@@ -154,7 +154,7 @@ def test_filter_chips_say_age_and_species() -> None:
 def test_compiler_takes_the_age_line() -> None:
     from preprocess import PlanAnswer
     from services.schema.fields import CatalogueField
-    from services.translate import participant_query_compiler as pqc
+    from search_pipeline.compile import participant_query_compiler as pqc
 
     plan = PlanAnswer(natural_language_summary="x",
                      groups=[participant_group(name="g0", diagnosis=["ADHD"])],
