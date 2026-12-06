@@ -14,7 +14,7 @@ Pipeline:
                              of text_match() into full-text search
   5. LLM error corrector   → fixes any SQL that fails at runtime
 
-The models: profiles intent and sql in backend/llm/llm_config.yaml. When
+The models: profiles initial_plan and sql in backend/llm/llm_config.yaml. When
 neither can be asked (no key for any of its models), the service returns a
 bounded sample of datasets.
 """
@@ -266,14 +266,14 @@ async def text_to_sql(question: str) -> TextToSQLResult:
     """
     Translate a natural-language question into a PostgreSQL SELECT statement via
     the LLM pipeline. Falls back to a bounded sample of datasets when no model
-    of profiles intent and sql can be asked, and to a keyword search when every
+    of profiles initial_plan and sql can be asked, and to a keyword search when every
     one fails.
 
     Always runs in a thread pool to avoid blocking the FastAPI event loop.
     """
-    if profile_available("intent") and profile_available("sql"):
+    if profile_available("initial_plan") and profile_available("sql"):
         log.info("Using the LLM pipeline")
-        # Hard wall-clock deadline for the whole LLM pipeline (intent + RAG + SQL
+        # Hard wall-clock deadline for the whole LLM pipeline (initial plan + RAG + SQL
         # generation). Cloudflare drops the request at ~100s; if the LLMs are
         # pathologically slow (a provider's 503 storm + slow fallback) we must return
         # *something* fast rather than let the browser see a NetworkError.
@@ -294,7 +294,7 @@ async def text_to_sql(question: str) -> TextToSQLResult:
             return keyword_fallback(
                 question, "Understanding that question took too long right now.")
 
-    log.warning("No LLM configured for profiles intent and sql — returning a sample of datasets")
+    log.warning("No LLM configured for profiles initial_plan and sql — returning a sample of datasets")
     return TextToSQLResult(
         sql=_FALLBACK_SQL,
         explanation="No API credentials configured — showing a sample of datasets.",

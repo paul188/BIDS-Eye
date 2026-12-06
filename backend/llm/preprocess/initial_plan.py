@@ -17,14 +17,14 @@ from .plan import QueryPlan
 from .prompt import _SYSTEM_PROMPT
 
 
-def _plan_output_schema(include_same_meaning: bool = False) -> Dict[str, Any]:
+def _plan_output_schema(include_kept_forms: bool = False) -> Dict[str, Any]:
     """The JSON Schema of the answer, for the provider's structured output.
 
     Without titles and class docstrings: the model reads the field
     descriptions and the system prompt; docstrings are for developers.
     Provider limits on JSON Schema (Gemini drops `default`) are the adapters' job
     (backend/llm/llm_client.py)."""
-    answer = _query_string.with_same_meaning(QueryPlan) if include_same_meaning else QueryPlan
+    answer = _query_string.with_kept_forms(QueryPlan) if include_kept_forms else QueryPlan
     schema = _without_titles(answer.model_json_schema())
     schema.pop("description", None)
     for definition in schema.get("$defs", {}).values():
@@ -48,7 +48,7 @@ def create_query_plan(
     stems: Optional[_query_string.StemCollisions] = None,
 ) -> QueryPlan:
     """
-    Send the user query to the model (profile intent) and parse the answer into a QueryPlan.
+    Send the user query to the model (profile initial_plan) and parse the answer into a QueryPlan.
 
     Parameters
     ----------
@@ -71,11 +71,11 @@ def create_query_plan(
     )
     for instruction in extra.instructions:
         prompt = f"{prompt}\n\n{instruction}\n"
-    output_schema = _plan_output_schema(include_same_meaning=stems.asks_model)
+    output_schema = _plan_output_schema(include_kept_forms=stems.asks_model)
 
-    # Profile "intent" in backend/llm/llm_config.yaml; raises
+    # Profile "initial_plan" in backend/llm/llm_config.yaml; raises
     # llm_client.LLMAllFailedError if no model answers.
-    raw = llm_generate(prompt, profile="intent", system=_SYSTEM_PROMPT,
+    raw = llm_generate(prompt, profile="initial_plan", system=_SYSTEM_PROMPT,
                        json_schema=output_schema)
 
     raw = stems.read_answer(raw)

@@ -1,6 +1,6 @@
 """Exact word forms end to end: the SQL a search writes for a word that must
 match as asked, and everything that reads that SQL afterwards (chips, the
-uncertain tier, ranking, README excerpts) plus the intent prompt.
+uncertain tier, ranking, README excerpts) plus the planning prompt.
 
 Switched on with TEXT_SEARCH_EXACT; services/fulltext/text_search.py has the design."""
 
@@ -427,7 +427,7 @@ def _model(monkeypatch, answer: dict, schemas: list | None = None) -> list:
             schemas.append(kwargs.get("json_schema"))
         return json.dumps(answer)
 
-    monkeypatch.setattr(pp.intent, "llm_generate", call)
+    monkeypatch.setattr(pp.initial_plan, "llm_generate", call)
     return prompts
 
 
@@ -438,17 +438,17 @@ def test_the_prompt_only_changes_for_a_colliding_word(monkeypatch) -> None:
     scans = StemCounts("scans", "scan", 502, (("scans", 280), ("scan", 252)))
     pp.create_query_plan("MRI on ageing", pp.StemCollisions({"scans": scans}))
     assert prompts[0] == prompts[1] == prompts[2]
-    assert "same_meaning" not in prompts[0]
+    assert "kept_forms" not in prompts[0]
 
     pp.create_query_plan("MRI on ageing", pp.StemCollisions({"ageing": AGEING}))
     assert '"user_query": "MRI on ageing"' in prompts[3]
     assert '"catalogue_stem_collisions"' in prompts[3]
     assert "ageing: age (220), aged (44), aging (34), ages (30), ageing (4)" in prompts[3]
-    assert '"same_meaning"' in prompts[3]
+    assert '"kept_forms"' in prompts[3]
 
 
 def test_the_models_choice_is_read_outside_the_plan(monkeypatch) -> None:
-    _model(monkeypatch, {**PLAN, "same_meaning": [
+    _model(monkeypatch, {**PLAN, "kept_forms": [
         {"word": "ageing", "forms": ["ageing", "aging"]}, "nonsense", {"word": 3}]})
     stems = pp.StemCollisions({"ageing": AGEING})
     plan = pp.create_query_plan("MRI on ageing", stems)
@@ -461,31 +461,31 @@ def test_the_models_choice_is_read_outside_the_plan(monkeypatch) -> None:
     assert stems.answers == []
 
 
-def test_structured_output_schema_includes_conditional_same_meaning(monkeypatch) -> None:
+def test_structured_output_schema_includes_conditional_kept_forms(monkeypatch) -> None:
     schemas = []
     prompts = _model(monkeypatch, PLAN, schemas)
     pp.create_query_plan("Find datasets on memory")
     base_schema = schemas[-1]
-    assert "same_meaning" not in base_schema["properties"]
+    assert "kept_forms" not in base_schema["properties"]
     assert "QueryPlan JSON schema" not in prompts[-1]
     # `default` keywords stay: the Gemini adapter drops them (tests/llm/test_llm_adapters.py).
 
-    _model(monkeypatch, {**PLAN, "same_meaning": [
+    _model(monkeypatch, {**PLAN, "kept_forms": [
         {"word": "ageing", "forms": ["ageing", "aging"]}]}, schemas)
     pp.create_query_plan("MRI on ageing", pp.StemCollisions({"ageing": AGEING}))
     form_schema = schemas[-1]
-    assert "same_meaning" in form_schema["required"]
-    entry = form_schema["properties"]["same_meaning"]["items"]["$ref"].rsplit("/", 1)[-1]
+    assert "kept_forms" in form_schema["required"]
+    entry = form_schema["properties"]["kept_forms"]["items"]["$ref"].rsplit("/", 1)[-1]
     assert form_schema["$defs"][entry]["required"] == ["word", "forms"]
-    # The plan's own fields are the same with and without same_meaning.
-    assert {k: v for k, v in form_schema["properties"].items() if k != "same_meaning"} \
+    # The plan's own fields are the same with and without kept_forms.
+    assert {k: v for k, v in form_schema["properties"].items() if k != "kept_forms"} \
         == base_schema["properties"]
 
 
 def test_the_pipeline_hands_the_decided_forms_to_the_search(exact, monkeypatch) -> None:
     word_form_counts.set_lookup(lambda words: [
         ("ageing", "age", 291, ["age:220", "aged:44", "aging:34", "ages:30", "ageing:4"])])
-    _model(monkeypatch, {**PLAN, "same_meaning": [{"word": "ageing", "forms": ["aging", "ageing"]}]})
+    _model(monkeypatch, {**PLAN, "kept_forms": [{"word": "ageing", "forms": ["aging", "ageing"]}]})
     augmented = pp.run_pipeline("Quantitative MRI datasets on ageing")
     assert augmented.allowed_forms == {"ageing": ["ageing", "aging"]}
     assert "text_match('ageing')" in augmented.augmented_question
@@ -500,4 +500,4 @@ def test_the_pipeline_is_untouched_without_the_switch(monkeypatch) -> None:
     word_form_counts.set_lookup(lambda words: pytest.fail("looked up with the switch off"))
     prompts = _model(monkeypatch, PLAN)
     augmented = pp.run_pipeline("Quantitative MRI datasets on ageing")
-    assert augmented.allowed_forms == {} and "same_meaning" not in prompts[0]
+    assert augmented.allowed_forms == {} and "kept_forms" not in prompts[0]

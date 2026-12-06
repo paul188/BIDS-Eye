@@ -1,6 +1,6 @@
 """Words of the question that the plan must not lose or misread.
 
-Applied to every plan the model returns (intent.create_query_plan). Each rule
+Applied to every plan the model returns (initial_plan.create_query_plan). Each rule
 reads the question itself, because the model drops these words or puts them in
 the wrong field, and the prompt cannot fix that without moving other plans.
 """

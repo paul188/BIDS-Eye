@@ -35,7 +35,7 @@ hook). They are in the private archive described in [section 10](#10-moving-to-a
 
 1. **Planner** (`backend/llm/preprocess/`): question → `QueryPlan`. `query_string_processing.py`
    adds what the catalogue knows about the question's words (listed shorthands, stem
-   collisions); `intent.py` calls the model (profile `intent`). Participant groups are
+   collisions); `initial_plan.py` calls the model (profile `initial_plan`). Participant groups are
    criteria plus a quantifier (`some`/`all`/`none`); order and number of results are one
    field, `ordering`. Relation words ("X or related diseases") are not searched: the term
    widens to its vocabulary relatives (#136, #139).

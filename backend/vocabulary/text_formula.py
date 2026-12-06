@@ -20,7 +20,7 @@ Operators are the words or, and, not, but (= and), and/or (= or), except and
 excluding (= and not), neither / nor (= not / and not) in any case, and the
 signs | & !; "either" and "both" are dropped. NOT binds tightest, then AND,
 then OR. "without" is not an operator ("with and without MCI" means both):
-the intent prompt writes AND NOT for it. A comma separates
+the planning prompt writes AND NOT for it. A comma separates
 alternatives when OR appears between the same parentheses ("drawings,
 paintings or sculptures"); otherwise it separates nothing. Parentheses that
 do not nest properly are ignored.

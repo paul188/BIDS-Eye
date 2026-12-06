@@ -1,6 +1,6 @@
 """Reading the question's words before the planning model sees them.
 
-The question goes to the model as typed (intent.py). Next to it go facts
+The question goes to the model as typed (initial_plan.py). Next to it go facts
 the catalogue holds about its words, so the model does not have to guess them.
 Each kind of fact is one class with the same prompt part (PromptFact):
 
@@ -9,7 +9,7 @@ Each kind of fact is one class with the same prompt part (PromptFact):
   StemCollisions  full-text search matches by stem, and some stems merge
                   different words ("ageing" with "age"); the catalogue's forms
                   with their dataset counts go to the model, which names the
-                  forms that mean the same. backend/vocabulary/stem_collisions.py decides
+                  forms to keep. backend/vocabulary/stem_collisions.py decides
                   from reviewed pairs; only unreviewed ones are asked. Unlike
                   shorthands this one also reads the model's answer back.
 
@@ -125,11 +125,11 @@ catalogue (several entries = several possible meanings).
 
 # ── Stem collisions ─────────────────────────────────────────────────────────
 
-# (word, forms that mean the same), as the model answered.
+# (word, forms to keep), as the model answered.
 Answers = List[Tuple[str, List[str]]]
 
 
-class SameMeaning(BaseModel):
+class KeptForms(BaseModel):
     """The model's answer for one word whose stem collides: the forms that mean
     what the user means (stem_collisions.decide)."""
     word: str
@@ -137,12 +137,12 @@ class SameMeaning(BaseModel):
 
 
 @functools.lru_cache(maxsize=None)
-def with_same_meaning(base: Type[BaseModel]) -> Type[BaseModel]:
-    """*base* plus a required "same_meaning" list: the answer asked for when
-    the prompt lists colliding words. same_meaning is not part of the plan
+def with_kept_forms(base: Type[BaseModel]) -> Type[BaseModel]:
+    """*base* plus a required "kept_forms" list: the answer asked for when
+    the prompt lists colliding words. kept_forms is not part of the plan
     itself, so the plan's schema stays as it is."""
-    return create_model(f"{base.__name__}WithSameMeaning", __base__=base,
-                        same_meaning=(List[SameMeaning], ...))
+    return create_model(f"{base.__name__}WithKeptForms", __base__=base,
+                        kept_forms=(List[KeptForms], ...))
 
 
 _TEXT_MATCH_WORDS_RE = re.compile(r"text_match\(\s*'([^']*)'", re.IGNORECASE)
@@ -159,7 +159,7 @@ class StemCollisions:
     FIELD: ClassVar[str] = "catalogue_stem_collisions"
     # The examples are not benchmark words.
     INSTRUCTION: ClassVar[str] = """\
-For these words, add a top-level key "same_meaning": a list of
+For these words, add a top-level key "kept_forms": a list of
 {"word": "<the word>", "forms": ["<form>", ...]} with the forms a dataset must
 use to match what the user means. Drop forms that are a different word with
 the same stem ("organ" for "organization", "universe" for "university").
@@ -204,18 +204,18 @@ If every form fits, list them all."""
 
     @property
     def asks_model(self) -> bool:
-        """The prompt asks for "same_meaning", so the answer carries it."""
+        """The prompt asks for "kept_forms", so the answer carries it."""
         return bool(self.prompt_value())
 
     def answer_model(self, base: Type[BaseModel]) -> Type[BaseModel]:
-        """The answer type: with_same_meaning(*base*) when the model is
+        """The answer type: with_kept_forms(*base*) when the model is
         asked, else *base* itself."""
-        return with_same_meaning(base) if self.asks_model else base
+        return with_kept_forms(base) if self.asks_model else base
 
     def read_answer(self, raw: str) -> str:
-        """Move the raw answer's "same_meaning" key into self.answers; return the rest.
+        """Move the raw answer's "kept_forms" key into self.answers; return the rest.
 
-        Each entry is read as a SameMeaning on its own: one the model got wrong is
+        Each entry is read as a KeptForms on its own: one the model got wrong is
         dropped, and its word is then searched by stem, without losing the rest
         of the answer or the other words.
         """
@@ -225,15 +225,15 @@ If every form fits, list them all."""
             data = json.loads(raw)
         except ValueError:
             return raw   # the caller's own validation reports the broken JSON
-        if not isinstance(data, dict) or "same_meaning" not in data:
+        if not isinstance(data, dict) or "kept_forms" not in data:
             return raw
-        entries = data.pop("same_meaning")
+        entries = data.pop("kept_forms")
         if isinstance(entries, list):
             for entry in entries:
                 try:
-                    read = SameMeaning.model_validate(entry)
+                    read = KeptForms.model_validate(entry)
                 except ValidationError:
-                    log.info("same_meaning entry dropped: %r", entry)
+                    log.info("kept_forms entry dropped: %r", entry)
                     continue
                 self.answers.append((read.word, read.forms))
         return json.dumps(data)

@@ -390,7 +390,7 @@ def llm_generate(
 ) -> str:
     """Run the prompt through the profile's tiers; return the first text answer.
 
-      profile         a profile of llm_config.yaml ("intent", "sql", "rerank", ...)
+      profile         a profile of llm_config.yaml ("initial_plan", "sql", "rerank", ...)
       json_schema     JSON Schema the answer must follow; a code fence the model
                       puts around its answer anyway is taken off
       purpose         label for the usage log; the profile's name when not given
