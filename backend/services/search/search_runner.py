@@ -18,16 +18,20 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from typing import Sequence
 
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from routers.schemas import DatasetSchema
-from services.results.display import dataset_cards, highlights, match_reasons, readme_snippets
+from routers.schemas import ChipKind, DatasetSchema
+from services.results.display import chips, dataset_cards, highlights, match_reasons, readme_snippets
 from services import query_guard
+from services.switches import Switch
 from services.stores.open_searches import OpenSearch, open_search_store
-from services.results.rerank import rerank_candidates, settings as rerank_settings, should_rerank
+from services.results.rerank import (
+    CHIP_VALUES, Context, rerank_candidates, settings as rerank_settings, should_rerank,
+)
 from services.translate.sql_rewriter import FALLBACK_SQL as _FALLBACK_SQL, build_count_sql, build_page_sql
 from llm_client import profile_available
 from services.translate.text_to_sql import _correct_sql
@@ -145,16 +149,53 @@ async def count_with_base_correction(
             return await guarded_count(session, _FALLBACK_SQL, {})
 
 
+async def build_cards(session: AsyncSession, rows: Sequence, cached: OpenSearch) -> list[DatasetSchema]:
+    """Result cards of *rows*: participants, README passage, match reasons."""
+    datasets = await dataset_cards.rows_to_datasets(session, rows)
+    sql = cached.explainable_sql
+    await readme_snippets.attach_snippets(
+        session, datasets, highlights.highlight_terms(sql),
+        highlights.highlight_exact_words(sql), highlights.highlight_field_strengths(sql))
+    await match_reasons.attach_match_reasons(session, datasets, sql)
+    return datasets
+
+
+def _rest_of(chip) -> str:
+    """The values a chip's label leaves out ("+3"), which the judge would not
+    see; a group named on the chip ("any diagnosis") is not listed again."""
+    values, shown = chip.values or [], chip.shown or 0
+    rest = values[shown:] if shown else []
+    if not rest:
+        return ""
+    more = " …" if len(rest) > CHIP_VALUES else ""
+    return f" or {', '.join(rest[:CHIP_VALUES])}{more}"
+
+
+def rerank_context(rows: Sequence, cached: OpenSearch) -> Context:
+    """What the re-ranker gets beyond the question: the conditions in words
+    (the chips), the file settings they compare and the uncertain rows' reasons."""
+    sql = cached.explainable_sql
+    requirements = [
+        f"{chip.field}: {'not ' if chip.negated else ''}{chip.label}{_rest_of(chip)}"
+        for chip in chips.for_sql(sql) if chip.kind is not ChipKind.SORT
+    ]
+    unsure = {str(row["id"]): row.get("uncertain_reasons") or "part of the search"
+              for row in rows if row.get("uncertain_level")}
+    return Context(requirements=requirements, sidecar_keys=chips.asked_sidecar_keys(sql), unsure=unsure)
+
+
 async def rerank_once(
     session: AsyncSession, query_id: str, cached: OpenSearch, question: str, total: int
-) -> None:
-    """Let an LLM judge the first candidates and store the new order (once per query)."""
+) -> int:
+    """Let an LLM judge the first candidates and store the new order (once per query).
+
+    Returns the total, less the results it hid (RERANK_HIDE_UNSURE)."""
     cached.rerank_done = True
     if not question or not should_rerank(
         cached.apply_relevance, total, cached.base_sql == _FALLBACK_SQL
     ):
         open_search_store.update(query_id, cached)
-        return
+        return total
     candidate_sql, params = build_page_sql(
         cached.base_sql, cached.scored_filters, True,
         rerank_settings()["candidates"], 0, rank_query=cached.rank_query,
@@ -162,17 +203,34 @@ async def rerank_once(
     # In a savepoint: a failed read only skips the re-ranking.
     try:
         async with session.begin_nested():
-            rows = await session.execute(text(candidate_sql), {**cached.params, **params})
-            candidate_ids = [row["id"] for row in rows.mappings().all()]
+            rows = (await session.execute(text(candidate_sql), {**cached.params, **params})).mappings().all()
     except SQLAlchemyError as exc:
         log.warning("Re-ranking skipped: candidates not read (%s)", exc)
         open_search_store.update(query_id, cached)
-        return
-    result = await rerank_candidates(session, candidate_ids, question, cached.explanation)
+        return total
+    if not Switch.RERANK_CONFIRMED.is_on():
+        # Only the uncertain tier's rows: confirmed rows are never hidden, and
+        # judging them too cost five times the tokens for ~3 points of P@10
+        # (gold replay, 2026-12-05).
+        rows = [row for row in rows if row.get("uncertain_level")]
+        if not rows:
+            open_search_store.update(query_id, cached)
+            return total
+    candidate_ids = [row["id"] for row in rows]
+    result = await rerank_candidates(session, candidate_ids, question, cached.explanation,
+                                     rerank_context(rows, cached))
     if result is not None:
         cached.rerank_ordered = result.ordered_ids
         cached.rerank_demoted = result.demoted_ids
+        if Switch.RERANK_HIDE_UNSURE.is_on() and result.unsure_rejected:
+            hidden = set(result.unsure_rejected)
+            cached.rerank_hidden = result.unsure_rejected
+            cached.rerank_demoted = [cid for cid in result.demoted_ids if cid not in hidden]
+            total = max(total - len(hidden), 0)
+            if cached.total is not None:
+                cached.total = total
     open_search_store.update(query_id, cached)
+    return total
 
 
 async def run_page(
@@ -213,7 +271,7 @@ async def _run_page_unguarded(
         total = cached.total
 
     if not cached.rerank_done:
-        await rerank_once(session, query_id, cached, question, total)
+        total = await rerank_once(session, query_id, cached, question, total)
 
     offset = (page - 1) * page_size
 
@@ -227,6 +285,7 @@ async def _run_page_unguarded(
             rank_query=cached.rank_query if ranked else None,
             rerank_ordered=cached.rerank_ordered,
             rerank_demoted=cached.rerank_demoted,
+            rerank_hidden=cached.rerank_hidden,
         )
         return page_sql, {**cached.params, **extra_params}
 
@@ -253,11 +312,6 @@ async def _run_page_unguarded(
     if rows is None:
         page_sql, params = page_query(ranked=False)
         rows = (await session.execute(text(page_sql), params)).mappings().all()
-    datasets = await dataset_cards.rows_to_datasets(session, rows)
-    sql = cached.explainable_sql
-    await readme_snippets.attach_snippets(
-        session, datasets, highlights.highlight_terms(sql),
-        highlights.highlight_exact_words(sql), highlights.highlight_field_strengths(sql))
+    datasets = await build_cards(session, rows, cached)
     await dataset_cards.attach_descriptions(session, datasets)
-    await match_reasons.attach_match_reasons(session, datasets, sql)
     return datasets, total

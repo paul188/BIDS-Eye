@@ -5,7 +5,7 @@ import re as _re
 import zipfile
 from collections import defaultdict
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, FrozenSet, List, Optional, Tuple
 
 import yaml
 
@@ -113,6 +113,11 @@ measures_db: Dict[str, List[str]] = {}
 # The name a code is shown under (code_names.py): its short_label, else its label.
 #   code_name_db     {category: {standard_code: name}}
 code_name_db: Dict[str, Dict[str, str]] = {}
+
+# The name of a group, by its codes (code_names.group_name): a chip whose codes
+# are exactly a group's reads "any diagnosis", not the group's first code.
+#   group_name_db    {category: {frozenset of codes: short_label or label}}
+group_name_db: Dict[str, Dict[FrozenSet[str], str]] = {}
 
 # The KINDOF links as written, groups included (related_terms.py reads them
 # to find the concepts that share a parent with a code).
@@ -325,6 +330,10 @@ def _parse_flat(
                      if kind in MATCHING_TYPES]
         syn_terms = [t for t, _ in syn_pairs]
         fuzzy_terms = [t for t, kind in syn_pairs if kind in FUZZY_TYPES]
+
+        if len(leaf_codes) > 1:
+            group_name_db.setdefault(category, {}).setdefault(
+                frozenset(leaf_codes), str(value.get("short_label") or label or key))
 
         # group_db: key + label + synonyms → for exact group lookup
         for term in [key] + ([label] if label else []) + syn_terms:

@@ -219,7 +219,9 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str,
                 explanation=translation.explanation,
                 self_corrected=translation.self_corrected,
             )
-            for name in ("rank_query", "rank_tsquery", "relaxed_sql"):  # newer versions carry more ranking input
+            # Newer versions carry more: ranking input, and the query the chips,
+            # match reasons and re-ranker read (filter_sql), as the live search sets it.
+            for name in ("rank_query", "rank_tsquery", "relaxed_sql", "filter_sql"):
                 if hasattr(translation, name) and hasattr(cached, name):
                     setattr(cached, name, getattr(translation, name))
             query_id = open_search_store.put(cached)
@@ -243,6 +245,8 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str,
                 if "rerank_ordered" in page_params:
                     kwargs["rerank_ordered"] = cached.rerank_ordered
                     kwargs["rerank_demoted"] = cached.rerank_demoted
+                if "rerank_hidden" in page_params:
+                    kwargs["rerank_hidden"] = cached.rerank_hidden
                 page_sql, extra = build_page_sql(**kwargs)
                 # The count set the search's per-transaction limits
                 # (services/query_guard.py). This fetches the whole ranked list,
@@ -254,6 +258,8 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str,
             record.update(
                 total=total,
                 returned=[r["accession_id"] or str(r["id"]) for r in rows],
+                # The uncertain tier of each returned dataset (services/uncertain/tier.py).
+                levels=[r.get("uncertain_level") for r in rows],
                 fallback=cached.base_sql == FALLBACK_SQL,
                 self_corrected=bool(cached.self_corrected),
                 relaxed=bool(getattr(cached, "relaxed", False)),

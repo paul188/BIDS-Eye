@@ -504,3 +504,22 @@ def test_the_uploaders_diagnosis_is_free_text_not_a_code():
              "AND p2.diagnosis IN ('adhd')) OR d.dx_status ILIKE '%hyperactivity%')")
     chip = _by_id(_sql(coded))["w0"]
     assert chip.values == ["ADHD"] and "uploader's diagnosis names: hyperactivity" in chip.detail
+
+
+def test_the_codes_of_a_group_are_shown_under_its_name():
+    # "40 patients over 50" (2026-12-05): the 117 codes of "patients" read
+    # "First-episode psychosis +116", and the re-ranker took that for the condition.
+    import cohort_count
+    import yaml_to_llamaindex as y
+    from services.sources.comparisons import Above
+
+    patients = tuple(y.group_db["diagnosis"]["patients"])
+    count = cohort_count.confirmed_sql(cohort_count.Cohort(40, patients, low=Above(50)))
+    chip = _by_id(_HEAD + f"WHERE {count} GROUP BY d.id")["w0"]
+    assert (chip.field, chip.label, chip.shown) == ("Patients", "≥ 40 with Any diagnosis · aged over 50", 0)
+    assert len(chip.values) == len(patients)
+    codes = ", ".join(f"'{c}'" for c in patients)
+    condition = (f"EXISTS(SELECT 1 FROM bids_participants AS p2 WHERE p2.dataset_id = d.id "
+                 f"AND p2.diagnosis IN ({codes}))")
+    chip = _by_id(_HEAD + f"WHERE {condition} GROUP BY d.id")["w0"]
+    assert (chip.field, chip.label) == ("Diagnosis", "Any diagnosis")

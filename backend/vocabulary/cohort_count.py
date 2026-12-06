@@ -215,6 +215,21 @@ def confirmed_sql(cohort: Cohort, alias: str = "d") -> str:
     return query.sql(exp.GTE(this=count, expression=literal(int(cohort.minimum))))
 
 
+def diagnosis_alone_open_sql(cohort: Cohort, alias: str = "d") -> str:
+    """At least *cohort.minimum* participant rows record no diagnosis and meet
+    every other criterion: of the count, only who has the diagnosis is open."""
+    named = labels_for(cohort.codes)
+    recognised = named + [c for c in control_labels() if c not in named]
+    row = "cohort_o"
+    parts: List[exp.Expr] = [compare_columns(row, diagnosis=NOT_RECORDED),
+                             exp.not_(_label_match(row, recognised))]
+    parts += [compare(exp.column("age", table=row), b) for b in (cohort.low, cohort.high) if b is not None]
+    if cohort.sex:
+        parts.append(compare_columns(row, sex=cohort.sex))
+    count = participants.participant_count(exp.and_(*parts), row=row, alias=alias)
+    return query.sql(exp.GTE(this=count, expression=literal(int(cohort.minimum))))
+
+
 def possible_sql(cohort: Cohort, alias: str = "d", subject_count: Optional[exp.Expr] = None) -> str:
     """The count cannot be ruled out: the rows that meet the criteria or leave
     one unrecorded, and the subjects without a participant row, make at least

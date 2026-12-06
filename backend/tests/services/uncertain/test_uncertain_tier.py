@@ -215,7 +215,7 @@ def test_reasons_name_what_is_missing() -> None:
 
     synonyms = BASE.format(where=f"{MODALITY} AND d.search_tsv @@ to_tsquery('bidseye_english', "
                                  "'parkinson:AB | (paralysis:AB <-> agitans:AB)')")
-    assert '"parkinson" / "paralysis" … appears only further down in the README' in ut.apply(synonyms)
+    assert '"parkinson" / "paralysis agitans" appears only further down in the README' in ut.apply(synonyms)
 
 
 def test_and_in_nested_parentheses_is_split_into_conditions() -> None:

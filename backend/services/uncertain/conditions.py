@@ -77,6 +77,9 @@ class ClauseEvidence:
     # (evidence/branches.py). sql decides whether it holds: a branch that
     # cannot be evaluated alone is not listed.
     confirming: Tuple[ConfirmedEvidence, ...] = ()
+    # For a count of participants with a diagnosis: true when the rows show
+    # enough who fit everything else and only the diagnosis is not recorded.
+    diagnosis_alone_open: Optional[str] = None
 
     def __post_init__(self) -> None:
         self.evidence = tuple(self.evidence)
@@ -343,9 +346,36 @@ class QueryEvidence:
         states = self._states()
         unsure = " + ".join(f"(CASE WHEN {state} > {int(Strength.CONFIRMED)} THEN 1 ELSE 0 END)"
                             for state in states)
+        if shared := self._shared_unsure(states):
+            unsure = f"{unsure} - {shared}"
         some_evidence = " OR ".join(f"{state} <= {int(Strength.PROBABLE)}" for state in states)
         return (f"{self.strength_sql()} < {int(Strength.CONTRADICTED)} "
                 f"AND ({unsure}) <= {max_unsure} AND ({some_evidence})")
+
+    def _shared_unsure(self, states: List[str]) -> str:
+        """SQL: 1 for each count of participants with a diagnosis that is unsure
+        while the diagnosis condition is unsure too and the rows show enough
+        participants who fit everything but the unrecorded diagnosis, else "".
+
+        Both are unsure for one reason, the diagnosis is not recorded per
+        participant, and count as one. As two, "a single patient older
+        than 50" lost every stroke, glioma and epilepsy dataset whose rows
+        have ages but no diagnosis (site gold, 2026-12-05: 43 of 91 found).
+        """
+        diagnosis = [state for state, c in zip(states, self.conditions) if c.kind == "diagnosis"]
+        if not diagnosis:
+            return ""
+        any_diagnosis_unsure = " OR ".join(f"{state} > {int(Strength.CONFIRMED)}" for state in diagnosis)
+        cases = [f"(CASE WHEN {state} > {int(Strength.CONFIRMED)} AND ({any_diagnosis_unsure}) "
+                 f"AND {self.row}.{self.diagnosis_alone_column(i)} THEN 1 ELSE 0 END)"
+                 for i, (state, c) in enumerate(zip(states, self.conditions))
+                 if c.kind == "patient_count" and c.diagnosis_alone_open]
+        return " - ".join(cases)
+
+    @staticmethod
+    def diagnosis_alone_column(i: int) -> str:
+        """The evidence row's column for condition *i*'s diagnosis_alone_open."""
+        return f"diagnosis_alone_{i}"
 
     def reason_sql(self) -> str:
         """SQL for what the result card says: for each condition that is not

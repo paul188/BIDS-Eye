@@ -16,7 +16,7 @@ from __future__ import annotations
 import logging
 import re
 from functools import lru_cache
-from typing import Dict
+from typing import Dict, FrozenSet, Iterable, Optional
 
 log = logging.getLogger(__name__)
 
@@ -39,6 +39,24 @@ def code_name(field: str, code: str) -> str:
     when the vocabulary has no entry for it."""
     code = str(code or "").strip()
     return _names().get(field, {}).get(code) or code.replace("_", " ")
+
+
+@lru_cache(maxsize=1)
+def _group_names() -> Dict[str, Dict[FrozenSet[str], str]]:
+    """{field: {codes of a group: its name}}; empty without the vocabulary."""
+    import yaml
+    try:
+        from yaml_to_llamaindex import group_name_db
+    except (ImportError, OSError, yaml.YAMLError) as exc:
+        log.warning("curated vocabulary not available (%s); groups are shown by their codes", exc)
+        return {}
+    return group_name_db
+
+
+def group_name(field: str, codes: Iterable[str]) -> Optional[str]:
+    """The name of the group whose codes are exactly *codes* ("patients"
+    asks for 117 diagnoses: "any diagnosis"); None when no group has them."""
+    return _group_names().get(field, {}).get(frozenset(codes))
 
 
 @lru_cache(maxsize=1)

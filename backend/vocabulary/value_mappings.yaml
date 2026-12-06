@@ -588,7 +588,7 @@ diagnosis:
     - younger
   patient:
     label: patient (any diagnosis)
-    short_label: patients
+    short_label: any diagnosis
     is_group: true
     broader: []
     description: Participants with any clinical diagnosis, psychiatric, neurological,

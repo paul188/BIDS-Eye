@@ -27,6 +27,10 @@ class Switch(str, Enum):
     UNCERTAIN_HOIST_TERMS = "UNCERTAIN_HOIST_TERMS"
     # Let a language model reorder the first results (results/rerank.py).
     RERANK_ENABLED = "RERANK_ENABLED"
+    # Hide uncertain-tier results the re-ranker judged not to match (results/rerank.py).
+    RERANK_HIDE_UNSURE = "RERANK_HIDE_UNSURE"
+    # Let it judge confirmed results too, to reorder them; off: only the uncertain tier's.
+    RERANK_CONFIRMED = "RERANK_CONFIRMED"
     # Answer a repeated question with its stored translation (stores/saved_sql.py).
     INTERPRETATION_CACHE = "INTERPRETATION_CACHE"
     # Show the SQL model example queries (translate/prompt/examples.py). Off: with
