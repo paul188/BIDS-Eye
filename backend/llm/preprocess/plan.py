@@ -3,13 +3,19 @@ from __future__ import annotations
 
 import logging
 from enum import Enum
-from typing import Annotated, Any, Dict, List, Literal, Optional, Union
+from typing import TYPE_CHECKING, Annotated, Any, Dict, List, Literal, Optional, Union
 from pydantic import BaseModel, Field, WithJsonSchema, field_validator, model_validator
-from services.schema.fields import CatalogueField, FileField, Stored
 from cohort_count import Quantifier
 from criteria import SPECIES_CODES as _SPECIES_CODES, normalise_species as _normalise_species
 from criteria import AGE_GROUP_CODES as _AGE_GROUP_CODES, \
     normalise_age_groups as _normalise_age_groups
+
+from . import service_layer_imports as _services
+
+if TYPE_CHECKING:  # for annotations only
+    from services.schema.fields import Stored
+
+CatalogueField = _services.fields().CatalogueField
 
 
 log = logging.getLogger("preprocess")
@@ -54,7 +60,7 @@ class RAGField(str, Enum):
     def fields(self) -> tuple[RAGField, ...]:
         """The fields this one stands for: the file fields for SCAN, else itself."""
         if self is RAGField.SCAN:
-            return tuple(RAGField(f.value) for f in FileField)
+            return tuple(RAGField(f.value) for f in _services.fields().FileField)
         return (self,)
 
 
@@ -110,11 +116,6 @@ class ParticipantCriterion(BaseModel):
         default=False, description="age only: max itself is too old ('under 18', 'younger than 18')")
 
 
-# The keys a ParticipantGroup had before it held criteria. Recorded plans
-# (benchmarks/*/results) and tests still use them; _from_flat_fields reads them.
-_FLAT_GROUP_KEYS = ("diagnosis_terms", "sex", "handedness", "age_min", "age_max")
-
-
 class ParticipantGroup(BaseModel):
     """
     A set of participants the dataset must have, described by what each of
@@ -148,25 +149,6 @@ class ParticipantGroup(BaseModel):
         description="Minimum number of participants of this group the dataset must have"
     )
 
-    @model_validator(mode="before")
-    @classmethod
-    def _from_flat_fields(cls, data: Any) -> Any:
-        # {"diagnosis_terms": [...], "sex": [...], "age_min": 8} → criteria.
-        if not isinstance(data, dict) or not any(k in data for k in _FLAT_GROUP_KEYS):
-            return data
-        data = dict(data)
-        criteria = list(data.get("criteria") or [])
-        for key, attribute in (("diagnosis_terms", "diagnosis"), ("sex", "sex"),
-                               ("handedness", "handedness")):
-            terms = data.pop(key, None) or []
-            if terms:
-                criteria.append({"attribute": attribute, "terms": list(terms)})
-        low, high = data.pop("age_min", None), data.pop("age_max", None)
-        if low is not None or high is not None:
-            criteria.append({"attribute": "age", "min": low, "max": high})
-        data["criteria"] = criteria
-        return data
-
     @model_validator(mode="after")
     def _no_count_of_nobody(self) -> "ParticipantGroup":
         # "At least 20 of no participant" has no meaning: the minimum is dropped.
@@ -177,47 +159,26 @@ class ParticipantGroup(BaseModel):
             self.min_subjects = None
         return self
 
-    # Read access by attribute. The model writes criteria; the code reads these.
+    # Read access to the criteria the model wrote.
     def terms(self, attribute: ParticipantAttribute) -> List[str]:
         return [t for c in self.criteria if c.attribute == attribute for t in c.terms]
 
     def attributes(self) -> set:
         return {c.attribute for c in self.criteria}
 
-    @property
-    def diagnosis_terms(self) -> List[str]:
-        return self.terms(ParticipantAttribute.DIAGNOSIS)
-
-    @property
-    def sex(self) -> List[str]:
-        return self.terms(ParticipantAttribute.SEX)
-
-    @property
-    def handedness(self) -> List[str]:
-        return self.terms(ParticipantAttribute.HANDEDNESS)
-
-    @property
-    def age_min(self) -> Optional[float]:
-        # Several age criteria all hold: the highest lower bound.
-        lows = [c.min for c in self.criteria if c.attribute == ParticipantAttribute.AGE and c.min is not None]
-        return max(lows) if lows else None
-
-    @property
-    def age_max(self) -> Optional[float]:
-        highs = [c.max for c in self.criteria if c.attribute == ParticipantAttribute.AGE and c.max is not None]
-        return min(highs) if highs else None
-
-    @property
-    def age_min_exclusive(self) -> bool:
-        """age_min itself is outside the group ("over 50")."""
-        return any(c.min_exclusive for c in self.criteria
-                   if c.attribute == ParticipantAttribute.AGE and c.min == self.age_min)
-
-    @property
-    def age_max_exclusive(self) -> bool:
-        """age_max itself is outside the group ("under 18")."""
-        return any(c.max_exclusive for c in self.criteria
-                   if c.attribute == ParticipantAttribute.AGE and c.max == self.age_max)
+    def age(self) -> Optional[ParticipantCriterion]:
+        """The group's age range: its age criteria together, which all hold
+        (the highest lower bound, the lowest upper one); None without a bound."""
+        ages = [c for c in self.criteria if c.attribute == ParticipantAttribute.AGE]
+        lows = [c.min for c in ages if c.min is not None]
+        highs = [c.max for c in ages if c.max is not None]
+        low, high = (max(lows) if lows else None), (min(highs) if highs else None)
+        if low is None and high is None:
+            return None
+        return ParticipantCriterion(
+            attribute=ParticipantAttribute.AGE, min=low, max=high,
+            min_exclusive=any(c.min_exclusive for c in ages if c.min == low),
+            max_exclusive=any(c.max_exclusive for c in ages if c.max == high))
 
     def add_terms(self, attribute: ParticipantAttribute, terms: List[str]) -> None:
         """Add words to the group's criterion for *attribute* (a new one if there is none)."""
@@ -377,32 +338,6 @@ class PlanAnswer(BaseModel):
                     "always hold."
     )
 
-    @model_validator(mode="before")
-    @classmethod
-    def _from_flat_fields(cls, data: Any) -> Any:
-        # Plans written before groups held criteria (recordings, tests):
-        # excluded_diagnosis_terms becomes a group with quantifier none, and
-        # a group's task_terms a scan requirement (a task is done by the
-        # dataset's subjects, it does not tell one group from another).
-        if not isinstance(data, dict):
-            return data
-        excluded = data.get("excluded_diagnosis_terms")
-        tasks = [t for g in data.get("groups") or [] if isinstance(g, dict)
-                 for t in g.get("task_terms") or []]
-        if not excluded and not tasks and "excluded_diagnosis_terms" not in data:
-            return data
-        data = dict(data)
-        groups = [{k: v for k, v in g.items() if k != "task_terms"} if isinstance(g, dict) else g
-                  for g in data.get("groups") or []]
-        for term in data.pop("excluded_diagnosis_terms", None) or []:
-            groups.append({"group_name": "excluded", "quantifier": Quantifier.NONE,
-                           "criteria": [{"attribute": "diagnosis", "terms": [term]}]})
-        data["groups"] = groups
-        if tasks:
-            data["scan_requirements"] = list(data.get("scan_requirements") or []) + [
-                {"scan_terms": tasks}]
-        return data
-
     @property
     def cohorts(self) -> List[ParticipantGroup]:
         """The groups the dataset must have (quantifier some or all)."""
@@ -415,7 +350,7 @@ class PlanAnswer(BaseModel):
         plain exclusion of epilepsy; other_excluded_groups has it."""
         return [t for g in self.groups
                 if g.quantifier is Quantifier.NONE and g.attributes() == {ParticipantAttribute.DIAGNOSIS}
-                for t in g.diagnosis_terms]
+                for t in g.terms(ParticipantAttribute.DIAGNOSIS)]
 
     @property
     def other_excluded_groups(self) -> List[ParticipantGroup]:

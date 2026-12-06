@@ -110,9 +110,9 @@ def names() -> MetadataRetriever:
 
 def test_bare_disease_name_becomes_the_diagnosis(names: MetadataRetriever) -> None:
     plan = _plan(["rasmussen"], "The user is searching for datasets by an author named Rasmussen.")
-    plan = pp._names_that_are_conditions(plan, "rasmussen", names)
+    plan = pp.pipeline._names_that_are_conditions(plan, "rasmussen", names)
     assert plan.author_names == []
-    assert plan.groups[0].diagnosis_terms == ["rasmussen"]
+    assert plan.groups[0].terms(pp.ParticipantAttribute.DIAGNOSIS) == ["rasmussen"]
     assert "author named" not in plan.natural_language_summary
     assert "Rasmussen syndrome" in plan.natural_language_summary
 
@@ -120,9 +120,9 @@ def test_bare_disease_name_becomes_the_diagnosis(names: MetadataRetriever) -> No
 def test_misspelt_disease_surname_without_such_an_author(names: MetadataRetriever) -> None:
     # Logged on the live site, 2026-11-18: searched as the author 'Rasmussehn'.
     plan = _plan(["rasmussehn"])
-    plan = pp._names_that_are_conditions(plan, "rasmussehn", names)
+    plan = pp.pipeline._names_that_are_conditions(plan, "rasmussehn", names)
     assert plan.author_names == []
-    assert plan.groups[0].diagnosis_terms == ["rasmussen"]
+    assert plan.groups[0].terms(pp.ParticipantAttribute.DIAGNOSIS) == ["rasmussen"]
 
 
 def test_near_surname_needs_one_clear_candidate() -> None:
@@ -134,26 +134,26 @@ def test_near_surname_needs_one_clear_candidate() -> None:
 
 def test_disease_name_without_such_an_author_moves_even_after_by(names: MetadataRetriever) -> None:
     plan = _plan(["huntington"])
-    plan = pp._names_that_are_conditions(plan, "datasets by huntington", names)
+    plan = pp.pipeline._names_that_are_conditions(plan, "datasets by huntington", names)
     assert plan.author_names == []
 
 
 def test_named_person_stays_an_author(names: MetadataRetriever) -> None:
     plan = _plan(["williams"])
-    plan = pp._names_that_are_conditions(plan, "datasets by williams", names)
+    plan = pp.pipeline._names_that_are_conditions(plan, "datasets by williams", names)
     assert plan.author_names == ["williams"]
     assert plan.groups == []
 
 
 def test_ordinary_author_is_untouched(names: MetadataRetriever) -> None:
     plan = _plan(["Poldrack"])
-    plan = pp._names_that_are_conditions(plan, "poldrack", names)
+    plan = pp.pipeline._names_that_are_conditions(plan, "poldrack", names)
     assert plan.author_names == ["Poldrack"]
 
 
 def test_bare_task_name_becomes_a_scan_term(names: MetadataRetriever) -> None:
     plan = _plan(["Iowa gambling task"])
-    plan = pp._names_that_are_conditions(plan, "iowa gambling task", names)
+    plan = pp.pipeline._names_that_are_conditions(plan, "iowa gambling task", names)
     assert plan.author_names == []
     assert plan.scan_requirements[0].scan_terms == ["Iowa gambling task"]
 

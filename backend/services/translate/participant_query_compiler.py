@@ -48,7 +48,7 @@ _CODE_RE = re.compile(r"^[a-z0-9_]+$")
 
 def _is_healthy_term(term: str) -> bool:
     try:
-        from preprocess import _is_healthy_term as check
+        from preprocess import is_healthy_term as check
     except ImportError:  # pragma: no cover - outside the backend
         return False
     return check(term)
@@ -152,15 +152,7 @@ def _quantifier(group: Any) -> Quantifier:
 
 
 def _group_attributes(group: Any) -> set:
-    criteria = _value(group, "criteria", None)
-    if criteria is not None:
-        return {getattr(a, "value", a) for a in (_value(c, "attribute") for c in criteria)}
-    # A plain dict with the flat keys (tests).
-    flat = {"diagnosis": "diagnosis_terms", "sex": "sex", "handedness": "handedness"}
-    found = {a for a, key in flat.items() if not _empty(_value(group, key))}
-    if _value(group, "age_min") is not None or _value(group, "age_max") is not None:
-        found.add("age")
-    return found
+    return {getattr(c.attribute, "value", c.attribute) for c in group.criteria}
 
 
 def _unsupported_group(group: Any) -> Optional[str]:
@@ -194,8 +186,13 @@ def _resolved_diagnoses(resolved: Iterable[Any]) -> Dict[str, List[str]]:
     return terms
 
 
+def _diagnosis_terms(group: Any) -> List[str]:
+    from preprocess import ParticipantAttribute
+    return group.terms(ParticipantAttribute.DIAGNOSIS)
+
+
 def _group_condition(group: Any, resolved: Dict[str, List[str]]) -> Optional[str]:
-    raw_terms = [str(term).strip() for term in (_value(group, "diagnosis_terms", []) or [])]
+    raw_terms = [str(term).strip() for term in _diagnosis_terms(group)]
     if not raw_terms or any(not term for term in raw_terms):
         return None
     # "Healthy controls" is not searched and not filtered (preprocess/,
@@ -264,7 +261,7 @@ def _group_condition(group: Any, resolved: Dict[str, List[str]]) -> Optional[str
 
 
 def _typed_group(group: Any) -> Any:
-    """*group* as a ParticipantGroup: plans in tests are dicts with the flat keys."""
+    """*group* as a ParticipantGroup (a plan may come as a dict)."""
     from preprocess import ParticipantGroup
     if isinstance(group, ParticipantGroup):
         return group
@@ -691,7 +688,7 @@ def compile_plan(plan: Any, resolved_terms: Iterable[Any],
     Everything else is ANDed.
     """
     resolved_terms = list(resolved_terms or [])  # read twice: diagnoses, recordings
-    groups = _value(plan, "groups", []) or []
+    groups = [_typed_group(g) for g in _value(plan, "groups", []) or []]
     operator = _value(plan, "group_operator", "AND")
     if operator not in {"AND", "OR"}:
         return _decline("unknown group operator")
@@ -724,7 +721,7 @@ def compile_plan(plan: Any, resolved_terms: Iterable[Any],
     resolved = _resolved_diagnoses(resolved_terms)
     cohort_conditions: List[str] = []
     for group in cohorts:
-        if _empty(_value(group, "diagnosis_terms")):
+        if not _diagnosis_terms(group):
             # "At least 40 participants over 50": the count; "all participants": no condition.
             count = _count(group, []) if _counts_person_criteria(group) else None
             if count:

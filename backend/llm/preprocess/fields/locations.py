@@ -22,14 +22,13 @@ included, where labs often say where they scanned.
 """
 from __future__ import annotations
 
-from typing import Collection, List, Optional
+from typing import List, Optional
 
 import place_index
-from sql_text import sql_string
-from text_terms import MODE_NEAR, MODE_SHORT, format_text_match
+from text_terms import MODE_NEAR, MODE_SHORT
 
-from .. import catalogue
 from ..plan import PlanAnswer
+from ..sql_writer import SqlWriter
 from .base import SearchField
 
 
@@ -39,21 +38,17 @@ class Locations(SearchField):
     def asked(self, plan: PlanAnswer) -> List[str]:
         return [t.strip() for t in plan.location_terms if t]
 
-    def condition(self, term: str, stored: List[str],
-                  available_columns: Collection[str]) -> Optional[str]:
+    def condition(self, term: str, stored: List[str], sql: SqlWriter) -> Optional[str]:
         index = place_index.get_index()
         readings = index.readings(term)
         if not readings:
-            return format_text_match([term])
-        places = " OR ".join(f"sp.{column} = {sql_string(value)}" for column, value in readings)
-        sites = catalogue.sources().sites.at_place_text(
-            "d", places if len(readings) == 1 else "(" + places + ")")
-        text_part = format_text_match(
-            list(dict.fromkeys([term] + [value for _, value in readings])), MODE_SHORT)
+            return sql.text([term])
+        sites = sql.at_place(sql.any_of(sql.is_one_of(f"sp.{column}", [value]) for column, value in readings))
+        text_part = sql.text(list(dict.fromkeys([term] + [value for _, value in readings])), MODE_SHORT)
         if not text_part:
             return sites
-        condition = f"({sites} OR {text_part})"
-        elsewhere = format_text_match(index.foreign_names(term), MODE_NEAR)
+        condition = sql.widen(sites, text_part)
+        elsewhere = sql.text(index.foreign_names(term), MODE_NEAR)
         if elsewhere:
-            condition = f"({condition} AND ({sites} OR NOT {elsewhere}))"
+            return sql.all_of([condition, sql.widen(sites, sql.negate(elsewhere))])
         return condition

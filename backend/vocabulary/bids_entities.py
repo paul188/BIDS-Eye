@@ -12,6 +12,7 @@ from __future__ import annotations
 import re
 from typing import Optional
 
+from sql_text import sql_string
 from services.sources import rows  # backend/ is on the path wherever the vocabulary runs
 
 # BIDS key in the filename -> pybids name in other_entities. Only names that
@@ -69,7 +70,7 @@ def entity_condition(term: str, objects_table: str = "bids_objects") -> Optional
     if key in _LABELS and not re.fullmatch(_LABELS[key], match.group("label"), re.IGNORECASE):
         return None
     label = match.group("label").lower()
-    return rows.exists(objects_table, "o2", "d", f"LOWER(o2.other_entities->>'{name}') = '{label}'")
+    return rows.exists(objects_table, "o2", "d", f"LOWER(o2.other_entities->>{sql_string(name)}) = {sql_string(label)}")
 
 
 # File types a term can end in to name files ("_desc-preproc_bold.nii.gz").
@@ -95,4 +96,4 @@ def file_ending_condition(term: str, objects_table: str = "bids_objects") -> Opt
     if extension is None or len(lower) == len(extension):
         return None
     return rows.exists(objects_table, "o2", "d",
-                       f"LOWER(RIGHT(o2.path, {len(lower)})) = '{lower}'")
+                       f"LOWER(RIGHT(o2.path, {len(lower)})) = {sql_string(lower)}")

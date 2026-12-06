@@ -2,12 +2,10 @@
 from __future__ import annotations
 
 import logging
-import os
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 from text_terms import (
     MODE_NEAR as _MODE_NEAR,
     MODE_SHORT as _MODE_SHORT,
-    format_text_match as _format_text_match,
     searched_words as _searched_words,
     split_words as _split_words,
 )
@@ -16,8 +14,10 @@ import senses as _senses
 import shorthands as _shorthands
 from retriever import is_shorthand as _is_shorthand, shorthand_meanings as _shorthand_meanings
 
-from . import catalogue as _catalogue
+from . import service_layer_imports as _services
+from .settings import settings_obj
 from .plan import CheckedPlan, PlanAnswer, ResolvedTopic, ScanRequirement, TermAlternatives, Topic
+from .sql_writer import SqlWriter
 
 log = logging.getLogger("preprocess")
 
@@ -27,18 +27,6 @@ _TOPIC_MAX_LLM_ALTERNATIVES = 8
 
 
 _TOPIC_MAX_ALTERNATIVES = 16
-
-
-def _topic_max_matches() -> int:
-    """An alternative from the language model that more datasets match is too broad.
-
-    90 is about 5% of the 1,721 datasets of 2026-11. Alternatives from
-    backend/vocabulary/senses.yaml are curated and exempt.
-    """
-    try:
-        return int(os.getenv("TOPIC_MAX_ALTERNATIVE_MATCHES", "90"))
-    except ValueError:
-        return 90
 
 
 def _stem(part: str) -> str:
@@ -62,7 +50,7 @@ def _count_topic_matches(alternatives: List[str],
     counted in those forms, as it will be searched.
     """
     try:
-        tsquery = _catalogue.tsquery()  # backend/services; absent outside the API
+        tsquery = _services.tsquery()  # backend/services; absent outside the API
     except ImportError:
         return None
     # None when the catalogue cannot answer (count_matches catches that).
@@ -162,7 +150,7 @@ def _filter_alternatives(alternatives: List[str], own: Set[frozenset], exempt: S
     Skipped: repeats, and the user's own words (*own*, word sets). Dropped:
     what *rule* gives a reason for, alternatives the search cuts to one word,
     those no dataset uses, and those too many datasets use to say anything
-    (_topic_max_matches). *exempt* (listed or curated) are never cut or too
+    (TOPIC_MAX_ALTERNATIVE_MATCHES). *exempt* (listed or curated) are never cut or too
     common. Without counts (outside the backend) they are kept unchecked.
     """
     dropped: Dict[str, str] = {}
@@ -186,7 +174,7 @@ def _filter_alternatives(alternatives: List[str], own: Set[frozenset], exempt: S
 
     counts = count_matches(kept) if (kept and count_matches) else None
     if counts is not None and len(counts) == len(kept):
-        limit = _topic_max_matches()
+        limit = settings_obj.TOPIC_MAX_ALTERNATIVE_MATCHES
         checked = []
         for alternative, count in zip(kept, counts):
             if count == 0:
@@ -204,7 +192,7 @@ def _checked_alternatives(own_text: str, alternatives: List[str],
     """The alternatives worth searching for *own_text*, and the dropped ones with the reason.
 
     Dropped: repeats of the user's own words, alternatives no dataset uses,
-    and those too many datasets use to say anything (_topic_max_matches).
+    and those too many datasets use to say anything (TOPIC_MAX_ALTERNATIVE_MATCHES).
     Without counts (outside the backend) they are kept unchecked.
 
     A shorthand's listed written-out forms (_listed_forms) come first and
@@ -234,7 +222,7 @@ def check_description_alternatives(plan: PlanAnswer,
     (2026-11-15). The language model lists such words in
     description_alternatives; like a topic's alternatives they are dropped
     when they only repeat the user's words, match no dataset, or match too
-    many to say anything (_topic_max_matches). Without counts (outside the
+    many to say anything (TOPIC_MAX_ALTERNATIVE_MATCHES). Without counts (outside the
     backend) they are kept unchecked.
 
     Returns the kept alternatives, and the dropped ones with the reason.
@@ -333,7 +321,7 @@ def _topic_codes(
     # Every code is kept: a cut at 20 dropped the codes after the 20th in file
     # order, not the worst ones.
     if codes:
-        live, _miss = _catalogue.verify_codes("task", list(codes), retriever)
+        live, _miss = _services.verify_codes("task", list(codes), retriever)
         codes = {code: codes[code] for code in live}
     return codes
 
@@ -363,32 +351,18 @@ def _topic_condition(resolved: ResolvedTopic) -> Optional[str]:
     a Stroop study); such a dataset fails this condition and the uncertain
     tier keeps it as probable (services/uncertain/tier.py).
     """
-    parts: List[str] = []
-    if resolved.codes:
-        values = ", ".join(f"'{c}'" for c in resolved.codes)
-        task = f"o2.task = {values}" if len(resolved.codes) == 1 else f"o2.task IN ({values})"
-        parts.append(_catalogue.sources().file_metadata.any_file_text("d", task, "o2"))
-    phrase_match = _format_text_match(_topic_phrase_terms(resolved.topic), _MODE_NEAR)
-    if phrase_match:
-        parts.append(phrase_match)
+    sql = SqlWriter()
+    coded = sql.any_file(sql.is_one_of("o2.task", resolved.codes), row="o2") if resolved.codes else None
+    phrase_match = sql.text(_topic_phrase_terms(resolved.topic), _MODE_NEAR)
     # A one-word alternative is searched in the short fields only: anywhere in
     # a README, "aggression" also matched "the defacing was quite aggressive"
     # and an aggression questionnaire. Several words must stand together.
     phrases = [a for a in resolved.alternatives if len(_split_words(a)) > 1]
     words = [a for a in resolved.alternatives if len(_split_words(a)) == 1]
-    alternative_parts = [m for m in (_format_text_match(phrases, _MODE_NEAR),
-                                     _format_text_match(words, _MODE_SHORT)) if m]
-    alternative_match = None
-    if len(alternative_parts) == 1:
-        alternative_match = alternative_parts[0]
-    elif alternative_parts:
-        alternative_match = "(" + " OR ".join(alternative_parts) + ")"
+    alternative_match = sql.any_of([sql.text(phrases, _MODE_NEAR), sql.text(words, _MODE_SHORT)])
     if alternative_match:
-        guard = _format_text_match(resolved.not_meant, _MODE_NEAR)
-        parts.append(f"({alternative_match} AND NOT {guard})" if guard else alternative_match)
-    if not parts:
-        return None
-    return parts[0] if len(parts) == 1 else "(" + " OR ".join(parts) + ")"
+        alternative_match = sql.all_of([alternative_match, sql.negate(sql.text(resolved.not_meant, _MODE_NEAR))])
+    return sql.any_of([coded, phrase_match, alternative_match])
 
 
 def resolve_topic(

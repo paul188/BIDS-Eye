@@ -11,25 +11,27 @@ from typing import Optional, Sequence, Tuple
 
 from cohort_count import Cohort, LowerBound, Quantifier, UpperBound
 from participant_codes import sex_code
-from services.sources.comparisons import Above, AtLeast, AtMost, Below
 
-from .plan import ParticipantGroup
+from . import service_layer_imports as _services
+from .plan import ParticipantAttribute, ParticipantGroup
 
 
 def age_bounds(group: ParticipantGroup) -> Tuple[Optional[LowerBound], Optional[UpperBound]]:
     """(lower, upper) age bound of the group as comparisons; None for no bound."""
+    comparisons = _services.sources().comparisons
     low: Optional[LowerBound] = None
     high: Optional[UpperBound] = None
-    if group.age_min is not None:
-        low = Above(group.age_min) if group.age_min_exclusive else AtLeast(group.age_min)
-    if group.age_max is not None:
-        high = Below(group.age_max) if group.age_max_exclusive else AtMost(group.age_max)
+    age = group.age()
+    if age and age.min is not None:
+        low = comparisons.Above(age.min) if age.min_exclusive else comparisons.AtLeast(age.min)
+    if age and age.max is not None:
+        high = comparisons.Below(age.max) if age.max_exclusive else comparisons.AtMost(age.max)
     return low, high
 
 
 def sex_of(group: ParticipantGroup) -> Optional[str]:
     """The one standard sex code of the group, else None."""
-    codes = {code for term in group.sex if (code := sex_code(term))}
+    codes = {code for term in group.terms(ParticipantAttribute.SEX) if (code := sex_code(term))}
     return next(iter(codes)) if len(codes) == 1 else None
 
 
@@ -37,7 +39,7 @@ def counts_person_criteria(group: ParticipantGroup) -> bool:
     """The group's count holds its age and sex: "at least 40 participants over 50"."""
     if group.quantifier is not Quantifier.SOME or group.min_subjects is None:
         return False
-    return group.age_min is not None or group.age_max is not None or sex_of(group) is not None
+    return group.age() is not None or sex_of(group) is not None
 
 
 def counted_cohort(group: ParticipantGroup, diagnosis_codes: Sequence[str]) -> Optional[Cohort]:

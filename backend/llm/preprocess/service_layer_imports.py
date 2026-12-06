@@ -1,11 +1,10 @@
-"""The backend's catalogue lookups that preprocessing uses.
+"""The parts of backend/services that preprocessing uses.
 
-The only place this package reaches into backend/services (and into
-backend/vocabulary for stem_collisions). Each accessor
-raises ImportError outside the backend (no services/ on the path), as the
-import itself did before, so the callers' fallbacks are unchanged. tables()
-has no fallback: the SQL this package writes needs the table names.
-verify_codes() falls back by itself.
+The only place this package imports from backend/services (and from
+backend/vocabulary for stem_collisions). Each accessor raises ImportError
+outside the backend (no services/ on the path), so the callers' fallbacks
+work. fields() has no fallback: plan.py needs the field names when it is
+imported. verify_codes() falls back by itself.
 """
 
 from __future__ import annotations
@@ -13,16 +12,22 @@ from __future__ import annotations
 from typing import Any
 
 
-def tables():
-    """backend/services/schema/tables: the catalogue's tables, for their names."""
-    from services.schema import tables
-    return tables
+def fields():
+    """backend/services/schema/fields: the catalogue's searchable fields and their columns."""
+    from services.schema import fields
+    return fields
+
+
+def sidecar_fields():
+    """backend/services/schema/sidecar_fields: the searchable sidecar keys."""
+    from services.schema import sidecar_fields
+    return sidecar_fields
 
 
 def sources():
     """backend/services/sources: where the catalogue keeps each kind of data."""
     from services import sources
-    from services.sources import dataset_columns, file_metadata, participants, rows, sites  # noqa: F401  (loaded as attributes)
+    from services.sources import comparisons, dataset_columns, file_metadata, participants, rows, sites  # noqa: F401  (loaded as attributes)
     return sources
 
 

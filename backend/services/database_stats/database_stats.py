@@ -132,7 +132,7 @@ class ValueCounts:
       services/translate/value_check.py        datatype, suffix and task
           values in generated SQL are corrected or dropped when no dataset
           has them (loaded, known_values).
-      backend/llm/preprocess/catalogue.py verify_codes: vocabulary codes
+      backend/llm/preprocess/service_layer_imports.py verify_codes: vocabulary codes
           no dataset has are left out of the resolved filters
           (loaded, dataset_count).
       services/translate/sql_rewriter.py       a condition on a sidecar key
