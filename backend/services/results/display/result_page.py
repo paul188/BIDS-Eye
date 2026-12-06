@@ -7,7 +7,8 @@ from __future__ import annotations
 
 from typing import List, Optional, Sequence
 
-from routers.schemas import DatasetSchema, QueryFilterSchema, QueryResponse, TextToSQLResult
+from contracts.results import DatasetSchema, QueryFilterSchema, QueryResponse
+from contracts.translation import TextToSQLResult
 
 
 def found_message(total: int) -> str:

@@ -63,3 +63,43 @@ exclude = ["vocabulary*", "llm*"]
 [tool.coverage.run]
 source = ["."]
 omit = ["tests/*", ".venv/*", "*/tests/*"]
+
+# The order of the search stages (STAGES.md), checked by `lint-imports` (CI).
+# A stage imports only the stages below it and contracts/.
+[tool.importlinter]
+root_packages = ["routers", "services", "contracts", "preprocess"]
+
+[[tool.importlinter.contracts]]
+name = "Services do not import the HTTP layer"
+type = "forbidden"
+source_modules = ["services"]
+forbidden_modules = ["routers"]
+
+[[tool.importlinter.contracts]]
+name = "Contracts import no stage"
+type = "forbidden"
+source_modules = ["contracts"]
+forbidden_modules = [
+    "routers", "preprocess", "services.search", "services.stores", "services.results",
+    "services.translate", "services.uncertain", "services.evidence",
+]
+
+[[tool.importlinter.contracts]]
+name = "Search stages import only the stages below them"
+type = "layers"
+layers = [
+    "routers",
+    "services.search",
+    "services.stores",
+    "services.results",
+    "services.translate",
+    "preprocess",
+    "services.uncertain",
+    "services.evidence",
+    "contracts",
+]
+# Known back-edges, to be removed (STAGES.md, "Open"); no new ones.
+ignore_imports = [
+    "services.translate.sql_rewriter -> services.results.rankers",
+    "services.stores.saved_sql -> services.search.search_runner",
+]

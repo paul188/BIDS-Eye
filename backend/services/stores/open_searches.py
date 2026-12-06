@@ -28,7 +28,7 @@ from uuid import uuid4
 
 from pydantic import BaseModel, field_validator
 
-from routers.schemas import ScoredFilter
+from contracts.resolve import ScoredFilter
 from services.fulltext.ranking import RankQuery, rank_from_json
 
 # Tunables

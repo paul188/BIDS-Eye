@@ -24,7 +24,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from routers.schemas import ChipKind, DatasetSchema
+from contracts.results import ChipKind, DatasetSchema
 from services.results.display import chips, dataset_cards, highlights, match_reasons, readme_snippets
 from services import query_guard
 from services.switches import Switch
