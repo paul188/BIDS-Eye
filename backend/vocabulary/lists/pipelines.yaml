@@ -1,0 +1,26 @@
+# Preprocessing pipelines a request may name instead of a README word.
+# pipeline_words.py reads this file; services/translate/participant_query_compiler.py
+# turns a description made only of these words into a bids_derivatives.pipeline
+# filter (OpenNeuro Derivatives and the dataset's own derivatives/ folder).
+# A request for "fMRIPrep" was searched as the README word: 53 of 365 correct
+# answers. Lowercase; quote on, off, yes and no.
+
+# A pipeline's name in a request -> its names in bids_derivatives.pipeline.
+named:
+  fmriprep: [fmriprep]
+  mriqc: [mriqc]
+  xcpd: [xcpd]
+  xcp-d: [xcpd]
+  freesurfer: [freesurfer]
+  fitlins: [fitlins]
+  eeglab: [eeglab]
+
+# Words that ask for preprocessed data without naming a pipeline ...
+preprocessed_words: [preprocessed, pre-processed, preprocessing, preproc]
+
+# ... and the pipeline names that count as preprocessed.
+preprocessed_pipelines: [fmriprep, xcpd, preprocessed, preprocessed-data, preprocessing, preproc]
+
+# Words around a pipeline name: "fMRIPrep outputs", "already preprocessed data".
+filler: [data, dataset, datasets, with, by, using, already, outputs, output, derivatives,
+  processed, and, or, available, fmri]

@@ -16,7 +16,7 @@ Atomic write: temp file → os.replace(), so a crash cannot corrupt the YAML.
 Usage:
     python backend/vocabulary/tools/merge_proposals.py \\
         --proposals backend/vocabulary/proposals_batch1.yaml \\
-        --yaml      backend/vocabulary/value_mappings.yaml \\
+        --yaml      backend/vocabulary/lists/value_mappings.yaml \\
         --mode      replace
 
     # Dry-run — show what would change without writing
@@ -65,7 +65,7 @@ def main() -> None:
     )
     parser.add_argument("--proposals", required=True,
                         help="Proposals YAML from expand_synonyms.py")
-    parser.add_argument("--yaml",      default="backend/vocabulary/value_mappings.yaml",
+    parser.add_argument("--yaml",      default="backend/vocabulary/lists/value_mappings.yaml",
                         help="Path to value_mappings.yaml")
     parser.add_argument("--mode",      default="replace", choices=["replace", "augment"],
                         help="replace: overwrite synonyms; augment: append new terms")

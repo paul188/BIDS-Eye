@@ -54,8 +54,16 @@ def test_a_database_error_is_a_worker_db_error(pooled) -> None:
 def test_a_slow_database_is_a_worker_db_error(pooled) -> None:
     async def slow(connection):
         await asyncio.sleep(5)
-    with pytest.raises(WorkerDbError, match="TimeoutError"):
+    with pytest.raises(WorkerDbError, match=r"^TimeoutError: no answer within 0\.05 s$"):
         pooled.run(slow, timeout=0.05)
+
+
+def test_installing_a_worker_db_is_logged(monkeypatch, loop, caplog) -> None:
+    """Without the log line nobody would notice main.py not installing the pool."""
+    monkeypatch.setattr(worker_db, "_current", worker_db.current())  # restored afterwards
+    with caplog.at_level("INFO", logger="database.worker"):
+        worker_db.install(worker_db.PooledWorkerDb(FakeEngine(), loop))
+    assert "Worker threads reach the database through PooledWorkerDb" in caplog.text
 
 
 def test_a_timed_out_query_is_cancelled_on_the_app_loop(loop) -> None:
@@ -134,11 +142,11 @@ def test_a_sqlalchemy_error_outside_the_database_is_a_bug(pooled) -> None:
 @pytest.mark.parametrize("db", [worker_db.OwnConnectionWorkerDb(),
                                 worker_db.PooledWorkerDb(engine=object(), loop=None)])
 def test_a_call_on_an_event_loop_is_refused_before_it_can_block(db) -> None:
-    async def query(connection):
+    async def fn(connection):
         pytest.fail("ran on the event loop")
 
     async def on_loop():
-        return db.run(query, timeout=5)
+        return db.run(fn, timeout=5)
 
     with pytest.raises(OnEventLoopError):
         asyncio.run(on_loop())
@@ -150,10 +158,10 @@ def test_an_own_connection_to_an_unreachable_database_is_a_worker_db_error(monke
 
     monkeypatch.setattr(db.db.engine, "url", "postgresql+asyncpg://x:y@127.0.0.1:1/none", raising=False)
 
-    async def query(connection):
+    async def fn(connection):
         return 1
     with pytest.raises(WorkerDbError) as caught:
-        worker_db.OwnConnectionWorkerDb().run(query, timeout=5)
+        worker_db.OwnConnectionWorkerDb().run(fn, timeout=5)
     assert isinstance(caught.value.__cause__, (OSError, OperationalError)), repr(caught.value.__cause__)
 
 

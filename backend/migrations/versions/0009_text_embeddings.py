@@ -5,14 +5,14 @@ After:    0008
 
 bids_text_embeddings holds one vector per dataset, embedded text and model
 (services/indexing/text_embeddings.py fills it; which texts:
-backend/vocabulary/text_sources.py, EMBEDDED_TEXT). text_sha is the hash of
+backend/vocabulary/text_search/text_sources.py, EMBEDDED_TEXT). text_sha is the hash of
 model and text, so a rerun embeds only what changed. The vectors are plain
 REAL[]: the catalogue is small enough to compare them in memory, so the
 database needs no pgvector.
 
-Nothing reads the table yet, and the backend does not require it at startup
-(services/schema/tables.py does not declare it): only adds a table, so the
-old backend can keep running while it is applied.
+Nothing reads the table yet. Only adds a table, so the old backend can keep
+running while it is applied. (services/schema/tables.py declares it since
+2026-12-02, so check_schema also checks it at startup.)
 """
 
 from __future__ import annotations

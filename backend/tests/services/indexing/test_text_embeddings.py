@@ -10,8 +10,9 @@ from typing import Sequence
 import numpy as np
 from sqlalchemy import text
 
-import text_sources
+from vocabulary.text_search import text_sources
 from services.indexing import text_embeddings as te
+from services.schema.check import MissingSchemaError
 from tests.postgres import needs_postgres, rolled_back
 
 _DIMENSIONS = 16
@@ -105,7 +106,7 @@ def test_run_needs_the_migration(migrated_database: str) -> None:
         await conn.execute(text(f"DROP TABLE {te.TABLE}"))
         try:
             await te.run(conn, _WordEmbedder())
-        except te.SchemaMissingError:
+        except MissingSchemaError:
             return True
         return False
 

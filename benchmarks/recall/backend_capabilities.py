@@ -42,7 +42,10 @@ async def _load_backend_counts(engine: Any) -> None:
     else:
         await catalogue.start(engine)
     try:  # before bdb117c the institution names were read on their own
-        import institution_index
+        try:
+            from vocabulary.lookup import institution_index
+        except ImportError:  # before the vocabulary folders
+            import institution_index
     except ImportError:
         return
     await institution_index.refresh_from_db(engine)

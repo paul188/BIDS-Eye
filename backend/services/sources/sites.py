@@ -8,14 +8,19 @@ files and metadata give) and the places they were matched to
 
 from __future__ import annotations
 
+from sqlglot import exp
+
 from services.schema.tables import dataset_sites, site_places
 
+PLACE_ROW = "sp"
 
-def at_place_text(alias: str, where: str) -> str:
-    """SQL text: a site of the dataset is matched to a place for which *where*
-    holds (it reads the place row as sp: "sp.city = 'Bonn'"). Only the
-    filter lines the model reads use it, so it stays text."""
-    return (f"EXISTS (SELECT 1 FROM {dataset_sites.name} AS s "
-            f"JOIN {site_places.name} AS sp "
-            f"ON sp.name_raw = s.name_raw WHERE s.dataset_id = {alias}.id "
-            f"AND {where})")
+
+def at_place(condition: exp.Expr, alias: str = "d") -> exp.Exists:
+    """A site of the dataset is matched to a place for which *condition*
+    holds (it reads the place row as sp: "sp.city = 'Bonn'")."""
+    joined = exp.column("name_raw", table=PLACE_ROW).eq(exp.column("name_raw", table="s"))
+    link = exp.column("dataset_id", table="s").eq(exp.column("id", table=alias))
+    return exp.Exists(this=exp.select(exp.Literal.number(1))
+                      .from_(exp.table_(dataset_sites.name, alias="s"))
+                      .join(exp.table_(site_places.name, alias=PLACE_ROW), on=joined)
+                      .where(exp.and_(link, condition)))

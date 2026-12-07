@@ -15,7 +15,7 @@ The rules, all enforced here:
 - Turning it off deletes the user's rows and the consent row (disable()).
 - RETENTION_DAYS: a search is deleted that long after it was asked, and a
   consent that long after the user last saved or read anything.
-- A user is GitHub's account number (deps.py user_id), never the
+- A user is GitHub's account number (routers/deps.py user_id), never the
   login, and a row is only ever read or deleted through its owner's number.
 
 With each search its query is kept too (query_state), so a reopened search
@@ -40,7 +40,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from exceptions.domain import DomainError
 from database.tables.search_history import SearchHistoryConsent, SearchHistoryEntry
-from routers.schemas import HistoryEntry, HistoryEntrySummary, QueryResponse
+from contracts.history import HistoryEntry, HistoryEntrySummary
+from contracts.results import QueryResponse
 from services.stores.saved_sql import pipeline_version
 from services.stores.open_searches import SavedQuery, open_search_store
 
