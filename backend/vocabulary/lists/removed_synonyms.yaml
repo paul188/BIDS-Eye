@@ -189,3 +189,7 @@ removed:
   concept: baseline_pre_control_1
   term: pre-injury baseline
   reason: injury baseline, unrelated to this control condition
+- column: task
+  concept: feature_discrimination_serial_presentation
+  term: delayed non-match-to-sample task
+  reason: Feature discrimination is a different task; delayed comparison is broader.

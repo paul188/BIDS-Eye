@@ -115,6 +115,24 @@ def test_hyphen_and_space_spellings_are_equal() -> None:
     assert _resolve_yaml_term("task", "resting-state eyes open") == ["resting_state_eyes_open"]
 
 
+@pytest.mark.parametrize("term", ["effort based decision making", "value based decision making"])
+def test_task_name_typed_without_its_hyphen_is_still_exact(term: str) -> None:
+    # Without the hyphen the phrase reached the decision-making construct and
+    # 27 unrelated tasks (foraging, rhyme judgment, syllogisms).
+    hyphenated = term.replace(" based", "-based")
+    assert sorted(_resolve_yaml_term("task", term)) == sorted(_resolve_yaml_term("task", hyphenated))
+    assert "foraging_task" not in _resolve_yaml_term("task", term)
+
+
+def test_every_listed_spelling_of_a_task_name_counts() -> None:
+    # "Remember-Know task" and "Remember/Know task" name two entries; the
+    # first spelling found used to decide which one a search reached.
+    codes = set(_resolve_yaml_term("task", "remember know paradigm"))
+    assert {"search_superiority_recollection_familiarity",
+            "search_superiority_recollection_familiarity_test"} <= codes
+    assert codes == set(_resolve_yaml_term("task", "remember-know task"))
+
+
 def test_tie_prefers_label_made_of_the_users_words() -> None:
     # Ties with "resting-state tms-eeg", which adds a word the user did not
     # type; that label used to win and return the TMS code alone.
