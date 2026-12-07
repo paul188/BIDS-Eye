@@ -1,7 +1,7 @@
 """Irregular word forms meet their base word: "mice" finds "mouse".
 
-Revision: 0014
-After:    0012
+Revision: 0015
+After:    0014
 
 The English stemmer works by rule and stores "mice" as 'mice' but "mouse" as
 'mous', "stimuli" as 'stimuli' but "stimulus" as 'stimulus', "spoken" as
@@ -30,8 +30,8 @@ from __future__ import annotations
 
 from alembic import op
 
-revision = "0014"
-down_revision = "0012"
+revision = "0015"
+down_revision = "0014"
 branch_labels = None
 depends_on = None
 
@@ -42,7 +42,7 @@ STEMMERS = {"bidseye_english": "pg_catalog.english_stem",
 _TOKENS = "asciiword, hword_asciipart"
 
 # Also run by the tests' scratch schemas (tests/postgres.py fresh_schema),
-# after the CONFIG_SQL of 0006 and 0007.
+# after the CONFIG_SQL of 0006, 0007 and 0013.
 CONFIG_SQL = [f"CREATE TEXT SEARCH DICTIONARY {DICTIONARY} "
               f"(TEMPLATE = pg_catalog.synonym, SYNONYMS = {DICTIONARY})"]
 CONFIG_SQL += [f"ALTER TEXT SEARCH CONFIGURATION {config} ALTER MAPPING FOR {_TOKENS} "

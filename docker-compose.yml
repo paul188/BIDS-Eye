@@ -21,7 +21,7 @@ services:
       # A named volume by default; set POSTGRES_DATA in .env to a host
       # directory to use an existing data directory instead.
       - ${POSTGRES_DATA:-postgres-bids-data}:/var/lib/postgresql/data
-      # The search's synonym dictionary (migration 0014); after it changes,
+      # The search's synonym dictionary (migration 0015); after it changes,
       # recreate this container: the server reads the file per connection.
       - ./deploy/postgres/bidseye_irregular.syn:/usr/share/postgresql/16/tsearch_data/bidseye_irregular.syn:ro
     ports:

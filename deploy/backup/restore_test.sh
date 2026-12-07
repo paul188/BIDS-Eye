@@ -21,7 +21,7 @@ echo "restoring $archive into a throwaway container"
 docker rm -f "$TEST" >/dev/null 2>&1 || true
 trap 'docker rm -f "$TEST" >/dev/null 2>&1 || true' EXIT
 docker run -d --name "$TEST" -e POSTGRES_PASSWORD=restore -e POSTGRES_DB=restore postgres:16 >/dev/null
-# The dump creates the search's synonym dictionary (migration 0014), which
+# The dump creates the search's synonym dictionary (migration 0015), which
 # reads this file.
 docker cp "$(dirname "$0")/../postgres/bidseye_irregular.syn" "$TEST":/usr/share/postgresql/16/tsearch_data/
 for _ in $(seq 1 60); do

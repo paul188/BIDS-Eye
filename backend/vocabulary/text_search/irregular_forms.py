@@ -26,7 +26,7 @@ tests/vocabulary/test_irregular_forms.py checks the file against FORMS
 (the stems with PostgreSQL); its failure message prints the file to write.
 
 The dictionary sits in front of the stemmer in the stemmed configurations
-(migration 0014), so it applies to the stored text and to the questions alike.
+(migration 0015), so it applies to the stored text and to the questions alike.
 The exact vectors ('bidseye_simple') keep every word as written.
 
 A form goes in only when the stemmer gives it a stem other than its base
@@ -36,7 +36,7 @@ description. LEFT_OUT names the forms left out for that reason.
 
 Changing the list: edit FORMS, write the file the test prints, and add a
 migration that refreshes the stored vectors (UPDATE bids_datasets SET
-name = name, as 0014 does). The database server reads the file once per
+name = name, as 0015 does). The database server reads the file once per
 connection; recreate the postgres container after the file changes.
 """
 

@@ -43,7 +43,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install ruff==0.16.4
-      # The rules are in ruff.toml. ingest/ and benchmarks/ can be
+      # The rules are in pyproject.toml. ingest/ and benchmarks/ can be
       # added once they are clean.
       - run: ruff check backend
 
@@ -69,7 +69,7 @@ jobs:
           pip install -e backend/vocabulary -e backend/llm
           pip install -e backend
           pip install mypy==2.3.1 types-PyYAML==6.0.12.20261113 import-linter==2.17
-      # The folders and settings are in mypy.ini.
+      # The folders and settings are in pyproject.toml.
       - run: mypy
       # The order of the search stages: backend/pyproject.toml, STAGES.md.
       - run: lint-imports
@@ -110,7 +110,7 @@ jobs:
         with:
           submodules: true
       # A service container starts before the checkout, so the synonym
-      # dictionary of migration 0014 is copied in, not mounted.
+      # dictionary of migration 0015 is copied in, not mounted.
       - name: Give the scratch Postgres the search's synonym file
         run: docker cp deploy/postgres/bidseye_irregular.syn ${{ job.services.postgres.id }}:/usr/share/postgresql/16/tsearch_data/
       - uses: actions/setup-python@v7

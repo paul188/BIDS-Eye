@@ -132,9 +132,9 @@ class FilterLine(BaseModel):
     def label(self) -> str:
         kind, terms = self.kind, self.terms
         if kind is FilterKind.SCAN:
-            return f'scan "{terms[0]}"'
+            return f"scan {_quoted(terms[0])}"
         if kind is FilterKind.SCAN_ANY_OF:
-            return ("scan any of " + ", ".join(f'"{t}"' for t in terms)
+            return ("scan any of " + ", ".join(map(_quoted, terms))
                     + " (alternatives, one is enough)")
         if kind is FilterKind.NOT_SCAN:
             together = "complete, only together" if len(terms) > 1 else "complete"
@@ -149,7 +149,7 @@ class FilterLine(BaseModel):
             return (f"participants (at least {self.minimum} participants who meet all criteria of "
                     "the group; complete, add no other count of participants or subjects)")
         if kind is FilterKind.TOPIC:
-            return 'topic "' + terms[0].replace('"', "").replace("'", "") + '"'
+            return f"topic {_quoted(terms[0])}"
         if kind in (FilterKind.AUTHORS, FilterKind.FUNDING):
             return f"{kind.value} (exact DB strings)"
         if kind in (FilterKind.INSTITUTION, FilterKind.NOT_INSTITUTION, FilterKind.LOCATION):

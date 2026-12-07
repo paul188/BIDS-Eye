@@ -153,8 +153,31 @@ def test_the_stemmed_vector_keeps_the_stop_words(migrated_database: str) -> None
 
 
 @needs_postgres
+def test_a_hyphenated_word_is_stored_as_its_parts(migrated_database: str) -> None:
+    """The whole word "phase-encoding" is not stored before its parts
+    (migration 0013), so a phrase across the hyphen matches."""
+    readme = "Opposite phase-encoding directions; resting-state fMRI."
+
+    async def vector(conn):
+        await conn.execute(text(
+            "INSERT INTO bids_datasets (id, root_path, description, name, bids_version, "
+            "dataset_type, source_type, readme_text) VALUES (gen_random_uuid(), 'x', '{}', "
+            "'Probe', '1.8.0', 'raw', 'openneuro', :readme)"), {"readme": readme})
+        return (await conn.execute(text(
+            "SELECT search_tsv::text || search_tsv_exact::text, "
+            "search_tsv @@ to_tsquery('bidseye_english', 'opposite <-> phase <-> encoding'), "
+            "search_tsv @@ to_tsquery('bidseye_english', 'resting <-> state <-> fmri'), "
+            "search_tsv_exact @@ to_tsquery('bidseye_simple', 'opposite <-> phase <-> encoding') "
+            "FROM bids_datasets WHERE root_path = 'x'"))).one()
+
+    stored, *matches = rolled_back(migrated_database, vector)
+    assert matches == [True, True, True]
+    assert "-" not in stored
+
+
+@needs_postgres
 def test_irregular_forms_meet_their_base_word(migrated_database: str) -> None:
-    """"mice" is stored with the stem of "mouse" (migration 0014), for the
+    """"mice" is stored with the stem of "mouse" (migration 0015), for the
     stored text and the question alike; a word that only shares the stem of a
     listed form ("cortical", "cortices") is left alone, and the exact vector
     keeps the word as written."""
