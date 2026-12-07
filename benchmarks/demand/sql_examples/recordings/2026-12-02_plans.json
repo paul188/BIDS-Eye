@@ -1,0 +1,1989 @@
+{
+ "task fMRI data with a fast TR, ideally lower than 1.0 s": {
+  "plan": {
+   "natural_language_summary": "Task fMRI datasets with a repetition time (TR) lower than 1.0 second.",
+   "groups": [],
+   "group_operator": "AND",
+   "scan_requirements": [
+    {
+     "scan_terms": [
+      "task",
+      "fMRI"
+     ],
+     "required": true,
+     "same_subject": false,
+     "any_of": false
+    }
+   ],
+   "scan_term_alternatives": [],
+   "topics": [],
+   "author_names": [],
+   "name_search": null,
+   "description_search": null,
+   "description_alternatives": [],
+   "license_search": null,
+   "request_wishes": [],
+   "doi_required": null,
+   "funding_terms": [],
+   "institution_terms": [],
+   "excluded_institution_terms": [],
+   "location_terms": [],
+   "metadata_filters": [
+    {
+     "json_field": "RepetitionTime",
+     "operator": "<",
+     "value": 1.0
+    }
+   ],
+   "max_size_gb": null,
+   "min_size_gb": null,
+   "published_within_months": null,
+   "published_from_year": null,
+   "published_to_year": null,
+   "min_sessions": null,
+   "study_structure": null,
+   "species": [],
+   "age_groups": [],
+   "count_comparison": null,
+   "ordering": null
+  },
+  "resolved": [
+   {
+    "field": "datatype",
+    "term_to_codes": {
+     "fMRI": [
+      "functional_mri"
+     ]
+    }
+   },
+   {
+    "field": "suffix",
+    "term_to_codes": {
+     "task": [
+      "task_events"
+     ],
+     "fMRI": [
+      "fmri_bold"
+     ]
+    }
+   }
+  ],
+  "scored_filters": [
+   {
+    "field": "datatype",
+    "code": "functional_mri",
+    "score": 1.0
+   },
+   {
+    "field": "suffix",
+    "code": "task_events",
+    "score": 0.9
+   },
+   {
+    "field": "suffix",
+    "code": "fmri_bold",
+    "score": 1.0
+   }
+  ],
+  "augmented_question": "[Join paths \u2014 table routing for EXISTS subqueries]\n  bids_datasets (direct, no EXISTS): author, funding, institution\n  bids_objects (alias o2): datatype, suffix, task\n  bids_participants (alias p2): age, diagnosis, handedness, sex\n  Rule: NEVER JOIN bids_participants with bids_objects directly \u2014 use separate correlated EXISTS subqueries, each referencing d.id.\n  Rule: datatype+suffix from the same user term share one EXISTS (OR); task always gets its own EXISTS clause.\n\n[Resolved DB filters \u2014 copy each filter expression verbatim into the SQL WHERE clause]\n  scan \"fMRI\": EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND (o2.datatype = 'functional_mri' OR o2.suffix = 'fmri_bold'))\n  scan \"task\": EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.suffix = 'task_events')\n\nTask fMRI datasets with a repetition time (TR) lower than 1.0 second.",
+  "allowed_forms": {},
+  "unmatched_text": [],
+  "usage": [
+   {
+    "purpose": "intent",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6270,
+    "cached_tokens": 0,
+    "output_tokens": 132,
+    "thinking_tokens": 0,
+    "seconds": 1.05
+   }
+  ],
+  "code_commit": "642efce"
+ },
+ "fMRI datasets with a non-trivial decoding task in a block design, at least 4 subjects and several sessions per subject, no resting state": {
+  "plan": {
+   "natural_language_summary": "fMRI datasets containing a decoding task in a block design with at least 4 subjects, multiple sessions per subject, and no resting state data.",
+   "groups": [
+    {
+     "group_name": "participants",
+     "quantifier": "some",
+     "criteria": [],
+     "min_subjects": 4
+    },
+    {
+     "group_name": "no_resting_state",
+     "quantifier": "none",
+     "criteria": [],
+     "min_subjects": null
+    }
+   ],
+   "group_operator": "AND",
+   "scan_requirements": [
+    {
+     "scan_terms": [
+      "fMRI",
+      "decoding",
+      "block design"
+     ],
+     "required": true,
+     "same_subject": false,
+     "any_of": false
+    }
+   ],
+   "scan_term_alternatives": [
+    {
+     "term": "decoding",
+     "alternatives": [
+      "multivariate pattern analysis",
+      "MVPA",
+      "mind reading",
+      "classification"
+     ]
+    },
+    {
+     "term": "block design",
+     "alternatives": [
+      "blocked design",
+      "alternating blocks"
+     ]
+    }
+   ],
+   "topics": [],
+   "author_names": [],
+   "name_search": null,
+   "description_search": "decoding AND block design AND NOT resting state",
+   "description_alternatives": [],
+   "license_search": null,
+   "request_wishes": [
+    "non-trivial"
+   ],
+   "doi_required": null,
+   "funding_terms": [],
+   "institution_terms": [],
+   "excluded_institution_terms": [],
+   "location_terms": [],
+   "metadata_filters": [],
+   "max_size_gb": null,
+   "min_size_gb": null,
+   "published_within_months": null,
+   "published_from_year": null,
+   "published_to_year": null,
+   "min_sessions": 2,
+   "study_structure": null,
+   "species": [],
+   "age_groups": [],
+   "count_comparison": null,
+   "ordering": null
+  },
+  "resolved": [
+   {
+    "field": "datatype",
+    "term_to_codes": {
+     "fMRI": [
+      "functional_mri"
+     ]
+    }
+   },
+   {
+    "field": "suffix",
+    "term_to_codes": {
+     "fMRI": [
+      "fmri_bold"
+     ]
+    }
+   },
+   {
+    "field": "task",
+    "term_to_codes": {
+     "decoding": [
+      "attention_natural_image_reconstruction",
+      "attention_natural_image_reconstruction_training",
+      "word_reading_phonological",
+      "free_recall_closed_loop_stimulation",
+      "covert_speech_decoding",
+      "phonological_processing",
+      "visual_phonological_processing"
+     ],
+     "block design": [
+      "block_stimulation_randomized",
+      "block_stimulation_visual_only",
+      "block_stimulation_long_tr",
+      "fmri_block_design_variant1",
+      "bold_temporal_specificity_0p05"
+     ]
+    }
+   }
+  ],
+  "scored_filters": [
+   {
+    "field": "datatype",
+    "code": "functional_mri",
+    "score": 1.0
+   },
+   {
+    "field": "suffix",
+    "code": "fmri_bold",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "attention_natural_image_reconstruction",
+    "score": 0.31499999999999995
+   },
+   {
+    "field": "task",
+    "code": "attention_natural_image_reconstruction_training",
+    "score": 0.27
+   },
+   {
+    "field": "task",
+    "code": "word_reading_phonological",
+    "score": 0.135
+   },
+   {
+    "field": "task",
+    "code": "free_recall_closed_loop_stimulation",
+    "score": 0.09
+   },
+   {
+    "field": "task",
+    "code": "covert_speech_decoding",
+    "score": 0.09
+   },
+   {
+    "field": "task",
+    "code": "phonological_processing",
+    "score": 0.045
+   },
+   {
+    "field": "task",
+    "code": "visual_phonological_processing",
+    "score": 0.045
+   },
+   {
+    "field": "task",
+    "code": "block_stimulation_randomized",
+    "score": 0.36
+   },
+   {
+    "field": "task",
+    "code": "block_stimulation_visual_only",
+    "score": 0.225
+   },
+   {
+    "field": "task",
+    "code": "block_stimulation_long_tr",
+    "score": 0.18
+   },
+   {
+    "field": "task",
+    "code": "fmri_block_design_variant1",
+    "score": 0.09
+   },
+   {
+    "field": "task",
+    "code": "bold_temporal_specificity_0p05",
+    "score": 0.045
+   }
+  ],
+  "augmented_question": "[Join paths \u2014 table routing for EXISTS subqueries]\n  bids_datasets (direct, no EXISTS): author, funding, institution\n  bids_objects (alias o2): datatype, suffix, task\n  bids_participants (alias p2): age, diagnosis, handedness, sex\n  Rule: NEVER JOIN bids_participants with bids_objects directly \u2014 use separate correlated EXISTS subqueries, each referencing d.id.\n  Rule: datatype+suffix from the same user term share one EXISTS (OR); task always gets its own EXISTS clause.\n\n[Resolved DB filters \u2014 copy each filter expression verbatim into the SQL WHERE clause]\n  scan \"fMRI\": EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND (o2.datatype = 'functional_mri' OR o2.suffix = 'fmri_bold'))\n  scan \"decoding\": (EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.task IN ('attention_natural_image_reconstruction', 'attention_natural_image_reconstruction_training', 'word_reading_phonological', 'free_recall_closed_loop_stimulation', 'covert_speech_decoding', 'phonological_processing', 'visual_phonological_processing')) OR (text_match('decoding', 'short') OR text_match('multivariate pattern analysis | mvpa | mind reading | classification', 'also')))\n  scan \"block design\": (EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.task IN ('block_stimulation_randomized', 'block_stimulation_visual_only', 'block_stimulation_long_tr', 'fmri_block_design_variant1', 'bold_temporal_specificity_0p05')) OR (text_match('block design', 'short') OR text_match('blocked design | alternating blocks', 'also')))\n  dataset text: text_match('decoding block design') AND NOT text_match('resting state')\n  not searchable (add NO condition for these): non-trivial\n  subject count: HAVING COUNT(DISTINCT o.subject) >= 4 [apply this HAVING clause on the outer query, not in a subquery]\n\nfMRI datasets containing a decoding task in a block design with at least 4 subjects, multiple sessions per subject, and no resting state data.",
+  "allowed_forms": {},
+  "unmatched_text": [],
+  "usage": [
+   {
+    "purpose": "intent",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6282,
+    "cached_tokens": 0,
+    "output_tokens": 535,
+    "thinking_tokens": 0,
+    "seconds": 1.82
+   },
+   {
+    "purpose": "sql",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6761,
+    "cached_tokens": 0,
+    "output_tokens": 400,
+    "thinking_tokens": 0,
+    "seconds": 1.14
+   }
+  ],
+  "code_commit": "642efce",
+  "model_sql": "SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND (o2.datatype = 'functional_mri' OR o2.suffix = 'fmri_bold')) AND (EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.task IN ('attention_natural_image_reconstruction', 'attention_natural_image_reconstruction_training', 'word_reading_phonological', 'free_recall_closed_loop_stimulation', 'covert_speech_decoding', 'phonological_processing', 'visual_phonological_processing')) OR (text_match('decoding', 'short') OR text_match('multivariate pattern analysis | mvpa | mind reading | classification', 'also'))) AND (EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.task IN ('block_stimulation_randomized', 'block_stimulation_visual_only', 'block_stimulation_long_tr', 'fmri_block_design_variant1', 'bold_temporal_specificity_0p05')) OR (text_match('block design', 'short') OR text_match('blocked design | alternating blocks', 'also'))) AND text_match('decoding block design') AND NOT text_match('resting state') AND d.id NOT IN (SELECT s.dataset_id FROM bids_objects s WHERE s.subject IS NOT NULL GROUP BY s.dataset_id, s.subject HAVING COUNT(DISTINCT s.session) < 2) GROUP BY d.id HAVING COUNT(DISTINCT o.subject) >= 4"
+ },
+ "low-field MRI (below 1T) paired with scans of the same people at 3T or higher": {
+  "plan": {
+   "natural_language_summary": "Datasets containing both low-field MRI (below 1T) and high-field MRI (3T or higher) scans from the same participants.",
+   "groups": [],
+   "group_operator": "AND",
+   "scan_requirements": [
+    {
+     "scan_terms": [
+      "MRI"
+     ],
+     "required": true,
+     "same_subject": true,
+     "any_of": false
+    }
+   ],
+   "scan_term_alternatives": [],
+   "topics": [],
+   "author_names": [],
+   "name_search": null,
+   "description_search": null,
+   "description_alternatives": [],
+   "license_search": null,
+   "request_wishes": [],
+   "doi_required": null,
+   "funding_terms": [],
+   "institution_terms": [],
+   "excluded_institution_terms": [],
+   "location_terms": [],
+   "metadata_filters": [
+    {
+     "json_field": "MagneticFieldStrength",
+     "operator": "<",
+     "value": 1.0
+    },
+    {
+     "json_field": "MagneticFieldStrength",
+     "operator": ">=",
+     "value": 3.0
+    }
+   ],
+   "max_size_gb": null,
+   "min_size_gb": null,
+   "published_within_months": null,
+   "published_from_year": null,
+   "published_to_year": null,
+   "min_sessions": null,
+   "study_structure": null,
+   "species": [],
+   "age_groups": [],
+   "count_comparison": null,
+   "ordering": null
+  },
+  "resolved": [
+   {
+    "field": "datatype",
+    "term_to_codes": {
+     "MRI": [
+      "functional_mri",
+      "anatomical_mri",
+      "diffusion_mri",
+      "field_maps",
+      "perfusion_asl"
+     ]
+    }
+   }
+  ],
+  "scored_filters": [
+   {
+    "field": "datatype",
+    "code": "functional_mri",
+    "score": 1.0
+   },
+   {
+    "field": "datatype",
+    "code": "anatomical_mri",
+    "score": 1.0
+   },
+   {
+    "field": "datatype",
+    "code": "diffusion_mri",
+    "score": 1.0
+   },
+   {
+    "field": "datatype",
+    "code": "field_maps",
+    "score": 1.0
+   },
+   {
+    "field": "datatype",
+    "code": "perfusion_asl",
+    "score": 1.0
+   }
+  ],
+  "augmented_question": "[Join paths \u2014 table routing for EXISTS subqueries]\n  bids_datasets (direct, no EXISTS): author, funding, institution\n  bids_objects (alias o2): datatype, suffix, task\n  bids_participants (alias p2): age, diagnosis, handedness, sex\n  Rule: NEVER JOIN bids_participants with bids_objects directly \u2014 use separate correlated EXISTS subqueries, each referencing d.id.\n  Rule: datatype+suffix from the same user term share one EXISTS (OR); task always gets its own EXISTS clause.\n\n[Resolved DB filters \u2014 copy each filter expression verbatim into the SQL WHERE clause]\n  scan \"MRI\": EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.datatype IN ('functional_mri', 'anatomical_mri', 'diffusion_mri', 'field_maps', 'perfusion_asl'))\n\nDatasets containing both low-field MRI (below 1T) and high-field MRI (3T or higher) scans from the same participants.",
+  "allowed_forms": {},
+  "unmatched_text": [],
+  "usage": [
+   {
+    "purpose": "intent",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6276,
+    "cached_tokens": 4750,
+    "output_tokens": 411,
+    "thinking_tokens": 0,
+    "seconds": 1.43
+   },
+   {
+    "purpose": "sql",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6521,
+    "cached_tokens": 0,
+    "output_tokens": 258,
+    "thinking_tokens": 0,
+    "seconds": 0.93
+   }
+  ],
+  "code_commit": "642efce",
+  "model_sql": "SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.datatype IN ('functional_mri', 'anatomical_mri', 'diffusion_mri', 'field_maps', 'perfusion_asl')) AND NOT EXISTS (SELECT 1 FROM bids_objects s WHERE s.dataset_id = d.id AND s.subject IS NOT NULL AND NOT EXISTS (SELECT 1 FROM bids_objects x WHERE x.dataset_id = d.id AND x.subject = s.subject AND (x.other_entities->>'MagneticFieldStrength')::float < 1.0)) AND NOT EXISTS (SELECT 1 FROM bids_objects s WHERE s.dataset_id = d.id AND s.subject IS NOT NULL AND NOT EXISTS (SELECT 1 FROM bids_objects x WHERE x.dataset_id = d.id AND x.subject = s.subject AND (x.other_entities->>'MagneticFieldStrength')::float >= 3.0)) GROUP BY d.id"
+ },
+ "7-tesla resting state fMRI of human subjects with anatomical images acquired using MP-RAGE, not MP2-RAGE": {
+  "plan": {
+   "natural_language_summary": "7-Tesla resting-state fMRI datasets of human subjects including anatomical images acquired with MP-RAGE, excluding MP2-RAGE.",
+   "groups": [],
+   "group_operator": "AND",
+   "scan_requirements": [
+    {
+     "scan_terms": [
+      "resting state",
+      "fMRI"
+     ],
+     "required": true,
+     "same_subject": false,
+     "any_of": false
+    },
+    {
+     "scan_terms": [
+      "anat",
+      "MP-RAGE"
+     ],
+     "required": true,
+     "same_subject": false,
+     "any_of": false
+    }
+   ],
+   "scan_term_alternatives": [],
+   "topics": [],
+   "author_names": [],
+   "name_search": null,
+   "description_search": null,
+   "description_alternatives": [],
+   "license_search": null,
+   "request_wishes": [],
+   "doi_required": null,
+   "funding_terms": [],
+   "institution_terms": [],
+   "excluded_institution_terms": [],
+   "location_terms": [],
+   "metadata_filters": [
+    {
+     "json_field": "MagneticFieldStrength",
+     "operator": "=",
+     "value": 7.0
+    }
+   ],
+   "max_size_gb": null,
+   "min_size_gb": null,
+   "published_within_months": null,
+   "published_from_year": null,
+   "published_to_year": null,
+   "min_sessions": null,
+   "study_structure": null,
+   "species": [
+    "human"
+   ],
+   "age_groups": [],
+   "count_comparison": null,
+   "ordering": null
+  },
+  "resolved": [
+   {
+    "field": "datatype",
+    "term_to_codes": {
+     "fMRI": [
+      "functional_mri"
+     ],
+     "anat": [
+      "anatomical_mri"
+     ],
+     "MP-RAGE": [
+      "anatomical_mri"
+     ]
+    }
+   },
+   {
+    "field": "suffix",
+    "term_to_codes": {
+     "fMRI": [
+      "fmri_bold"
+     ],
+     "anat": [
+      "t2_weighted_mri",
+      "in_plane_t2",
+      "t1_weighted_mri",
+      "t1w_rms",
+      "t2_raw",
+      "t2_star_weighted_mri",
+      "flair_mri",
+      "gradient_echo_mri",
+      "mr_venography",
+      "mr_angiography",
+      "mp2rage",
+      "mp2rage_unit1",
+      "swi",
+      "discrete_segmentation"
+     ],
+     "MP-RAGE": [
+      "t1_weighted_mri"
+     ]
+    }
+   },
+   {
+    "field": "task",
+    "term_to_codes": {
+     "resting state": [
+      "resting_state",
+      "interictal_state_recording",
+      "interictal_state_recording_sleep",
+      "interictal_state_recording_awake",
+      "awake_state_monitoring",
+      "resting_state_eyes_open",
+      "resting_state_eyes_closed",
+      "resting_state_technical",
+      "resting_state_temporal",
+      "deepmreye_resting_eyes_closed",
+      "wedge_rest_condition",
+      "restorative_rest",
+      "resting_state_post_intervention",
+      "resting_state_pre_intervention",
+      "resting_state_tms_eeg",
+      "between_viewing_rest",
+      "post_intervention_phase",
+      "post_event_phase",
+      "post_face_task_phase",
+      "post_heat_stimulation_phase",
+      "post_memory_task_phase",
+      "post_scene_task_phase",
+      "pre_heat_stimulation_phase",
+      "pre_memory_task_phase"
+     ]
+    }
+   }
+  ],
+  "scored_filters": [
+   {
+    "field": "datatype",
+    "code": "functional_mri",
+    "score": 1.0
+   },
+   {
+    "field": "datatype",
+    "code": "anatomical_mri",
+    "score": 1.0
+   },
+   {
+    "field": "suffix",
+    "code": "fmri_bold",
+    "score": 1.0
+   },
+   {
+    "field": "suffix",
+    "code": "t2_weighted_mri",
+    "score": 0.490909090909091
+   },
+   {
+    "field": "suffix",
+    "code": "in_plane_t2",
+    "score": 0.32727272727272727
+   },
+   {
+    "field": "suffix",
+    "code": "t1_weighted_mri",
+    "score": 1.0
+   },
+   {
+    "field": "suffix",
+    "code": "t1w_rms",
+    "score": 0.16363636363636364
+   },
+   {
+    "field": "suffix",
+    "code": "t2_raw",
+    "score": 0.16363636363636364
+   },
+   {
+    "field": "suffix",
+    "code": "t2_star_weighted_mri",
+    "score": 0.16363636363636364
+   },
+   {
+    "field": "suffix",
+    "code": "flair_mri",
+    "score": 0.16363636363636364
+   },
+   {
+    "field": "suffix",
+    "code": "gradient_echo_mri",
+    "score": 0.16363636363636364
+   },
+   {
+    "field": "suffix",
+    "code": "mr_venography",
+    "score": 0.16363636363636364
+   },
+   {
+    "field": "suffix",
+    "code": "mr_angiography",
+    "score": 0.16363636363636364
+   },
+   {
+    "field": "suffix",
+    "code": "mp2rage",
+    "score": 0.16363636363636364
+   },
+   {
+    "field": "suffix",
+    "code": "mp2rage_unit1",
+    "score": 0.16363636363636364
+   },
+   {
+    "field": "suffix",
+    "code": "swi",
+    "score": 0.16363636363636364
+   },
+   {
+    "field": "suffix",
+    "code": "discrete_segmentation",
+    "score": 0.08181818181818182
+   },
+   {
+    "field": "task",
+    "code": "resting_state",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "interictal_state_recording",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "interictal_state_recording_sleep",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "interictal_state_recording_awake",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "awake_state_monitoring",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "resting_state_eyes_open",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "resting_state_eyes_closed",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "resting_state_technical",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "resting_state_temporal",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "deepmreye_resting_eyes_closed",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "wedge_rest_condition",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "restorative_rest",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "resting_state_post_intervention",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "resting_state_pre_intervention",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "resting_state_tms_eeg",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "between_viewing_rest",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "post_intervention_phase",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "post_event_phase",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "post_face_task_phase",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "post_heat_stimulation_phase",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "post_memory_task_phase",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "post_scene_task_phase",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "pre_heat_stimulation_phase",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "pre_memory_task_phase",
+    "score": 1.0
+   }
+  ],
+  "augmented_question": "[Join paths \u2014 table routing for EXISTS subqueries]\n  bids_datasets (direct, no EXISTS): author, funding, institution\n  bids_objects (alias o2): datatype, suffix, task\n  bids_participants (alias p2): age, diagnosis, handedness, sex\n  Rule: NEVER JOIN bids_participants with bids_objects directly \u2014 use separate correlated EXISTS subqueries, each referencing d.id.\n  Rule: datatype+suffix from the same user term share one EXISTS (OR); task always gets its own EXISTS clause.\n\n[Resolved DB filters \u2014 copy each filter expression verbatim into the SQL WHERE clause]\n  scan \"fMRI\": EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND (o2.datatype = 'functional_mri' OR o2.suffix = 'fmri_bold'))\n  scan \"anat\": EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND (o2.datatype = 'anatomical_mri' OR o2.suffix IN ('t2_weighted_mri', 'in_plane_t2', 't1_weighted_mri', 't1w_rms', 't2_raw', 't2_star_weighted_mri', 'flair_mri', 'gradient_echo_mri', 'mr_venography', 'mr_angiography', 'mp2rage', 'mp2rage_unit1', 'swi', 'discrete_segmentation')))\n  scan \"MP-RAGE\": EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND (o2.datatype = 'anatomical_mri' OR o2.suffix = 't1_weighted_mri'))\n  scan \"resting state\": (EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.task IN ('resting_state', 'interictal_state_recording', 'interictal_state_recording_sleep', 'interictal_state_recording_awake', 'awake_state_monitoring', 'resting_state_eyes_open', 'resting_state_eyes_closed', 'resting_state_technical', 'resting_state_temporal', 'deepmreye_resting_eyes_closed', 'wedge_rest_condition', 'restorative_rest', 'resting_state_post_intervention', 'resting_state_pre_intervention', 'resting_state_tms_eeg', 'between_viewing_rest', 'post_intervention_phase', 'post_event_phase', 'post_face_task_phase', 'post_heat_stimulation_phase', 'post_memory_task_phase', 'post_scene_task_phase', 'pre_heat_stimulation_phase', 'pre_memory_task_phase')) OR text_match('resting state', 'short'))\n  species (complete, no other species condition): ((d.species ~* '^\\s*(humans?|homo sapiens)\\s*$' OR ((d.species IS NULL OR d.species ~* '^\\s*(other|n/?a|unknown)?\\s*$') AND NOT text_match('mouse | mice | murine | rat | rats | rattus | macaque | macaca | monkey | monkeys | rhesus | marmoset | baboon | pig | piglet | swine | porcine', 'short'))))\n\n7-Tesla resting-state fMRI datasets of human subjects including anatomical images acquired with MP-RAGE, excluding MP2-RAGE.",
+  "allowed_forms": {},
+  "unmatched_text": [],
+  "usage": [
+   {
+    "purpose": "intent",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6279,
+    "cached_tokens": 0,
+    "output_tokens": 189,
+    "thinking_tokens": 0,
+    "seconds": 1.52
+   }
+  ],
+  "code_commit": "642efce"
+ },
+ "functional connectivity networks (adjacency matrices or .graphml) related to consciousness research such as disorders of consciousness, sleep or mindfulness meditation": {
+  "plan": {
+   "natural_language_summary": "Datasets with functional connectivity networks related to consciousness research, including disorders of consciousness, sleep, or mindfulness meditation.",
+   "groups": [],
+   "group_operator": "AND",
+   "scan_requirements": [
+    {
+     "scan_terms": [
+      "functional connectivity",
+      "adjacency matrices",
+      "graphml"
+     ],
+     "required": true,
+     "same_subject": false,
+     "any_of": true
+    },
+    {
+     "scan_terms": [
+      "disorders of consciousness"
+     ],
+     "required": true,
+     "same_subject": false,
+     "any_of": false
+    },
+    {
+     "scan_terms": [
+      "sleep"
+     ],
+     "required": true,
+     "same_subject": false,
+     "any_of": false
+    },
+    {
+     "scan_terms": [
+      "mindfulness meditation"
+     ],
+     "required": true,
+     "same_subject": false,
+     "any_of": false
+    }
+   ],
+   "scan_term_alternatives": [
+    {
+     "term": "functional connectivity",
+     "alternatives": [
+      "resting state fMRI",
+      "correlation matrix",
+      "network analysis",
+      "graph theory"
+     ]
+    },
+    {
+     "term": "adjacency matrices",
+     "alternatives": [
+      "connectivity matrix",
+      "correlation matrix"
+     ]
+    },
+    {
+     "term": "graphml",
+     "alternatives": [
+      "graph network",
+      "network topology"
+     ]
+    }
+   ],
+   "topics": [],
+   "author_names": [],
+   "name_search": null,
+   "description_search": "consciousness OR disorders of consciousness OR sleep OR mindfulness meditation",
+   "description_alternatives": [
+    "altered states of consciousness",
+    "sleep stages",
+    "meditation"
+   ],
+   "license_search": null,
+   "request_wishes": [],
+   "doi_required": null,
+   "funding_terms": [],
+   "institution_terms": [],
+   "excluded_institution_terms": [],
+   "location_terms": [],
+   "metadata_filters": [],
+   "max_size_gb": null,
+   "min_size_gb": null,
+   "published_within_months": null,
+   "published_from_year": null,
+   "published_to_year": null,
+   "min_sessions": null,
+   "study_structure": null,
+   "species": [],
+   "age_groups": [],
+   "count_comparison": null,
+   "ordering": null
+  },
+  "resolved": [
+   {
+    "field": "task",
+    "term_to_codes": {
+     "functional connectivity": [
+      "resting_state",
+      "interictal_state_recording",
+      "interictal_state_recording_sleep",
+      "interictal_state_recording_awake",
+      "awake_state_monitoring",
+      "resting_state_eyes_open",
+      "resting_state_eyes_closed",
+      "resting_state_technical",
+      "resting_state_temporal",
+      "deepmreye_resting_eyes_closed",
+      "wedge_rest_condition",
+      "restorative_rest",
+      "resting_state_post_intervention",
+      "resting_state_pre_intervention",
+      "resting_state_tms_eeg",
+      "between_viewing_rest",
+      "post_intervention_phase",
+      "post_event_phase",
+      "post_face_task_phase",
+      "post_heat_stimulation_phase",
+      "post_memory_task_phase",
+      "post_scene_task_phase",
+      "pre_heat_stimulation_phase",
+      "pre_memory_task_phase"
+     ],
+     "sleep": [
+      "interictal_state_recording_sleep",
+      "emotional_arousal_tmr",
+      "sleepiness_state",
+      "slow_wave_sleep",
+      "sleep_state",
+      "comfort_assessment_sleep_monitoring"
+     ],
+     "mindfulness meditation": [
+      "meditation_general",
+      "meditation_variant2"
+     ]
+    }
+   }
+  ],
+  "scored_filters": [
+   {
+    "field": "task",
+    "code": "resting_state",
+    "score": 0.9
+   },
+   {
+    "field": "task",
+    "code": "interictal_state_recording",
+    "score": 0.9
+   },
+   {
+    "field": "task",
+    "code": "interictal_state_recording_sleep",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "interictal_state_recording_awake",
+    "score": 0.9
+   },
+   {
+    "field": "task",
+    "code": "awake_state_monitoring",
+    "score": 0.9
+   },
+   {
+    "field": "task",
+    "code": "resting_state_eyes_open",
+    "score": 0.9
+   },
+   {
+    "field": "task",
+    "code": "resting_state_eyes_closed",
+    "score": 0.9
+   },
+   {
+    "field": "task",
+    "code": "resting_state_technical",
+    "score": 0.9
+   },
+   {
+    "field": "task",
+    "code": "resting_state_temporal",
+    "score": 0.9
+   },
+   {
+    "field": "task",
+    "code": "deepmreye_resting_eyes_closed",
+    "score": 0.9
+   },
+   {
+    "field": "task",
+    "code": "wedge_rest_condition",
+    "score": 0.9
+   },
+   {
+    "field": "task",
+    "code": "restorative_rest",
+    "score": 0.9
+   },
+   {
+    "field": "task",
+    "code": "resting_state_post_intervention",
+    "score": 0.9
+   },
+   {
+    "field": "task",
+    "code": "resting_state_pre_intervention",
+    "score": 0.9
+   },
+   {
+    "field": "task",
+    "code": "resting_state_tms_eeg",
+    "score": 0.9
+   },
+   {
+    "field": "task",
+    "code": "between_viewing_rest",
+    "score": 0.9
+   },
+   {
+    "field": "task",
+    "code": "post_intervention_phase",
+    "score": 0.9
+   },
+   {
+    "field": "task",
+    "code": "post_event_phase",
+    "score": 0.9
+   },
+   {
+    "field": "task",
+    "code": "post_face_task_phase",
+    "score": 0.9
+   },
+   {
+    "field": "task",
+    "code": "post_heat_stimulation_phase",
+    "score": 0.9
+   },
+   {
+    "field": "task",
+    "code": "post_memory_task_phase",
+    "score": 0.9
+   },
+   {
+    "field": "task",
+    "code": "post_scene_task_phase",
+    "score": 0.9
+   },
+   {
+    "field": "task",
+    "code": "pre_heat_stimulation_phase",
+    "score": 0.9
+   },
+   {
+    "field": "task",
+    "code": "pre_memory_task_phase",
+    "score": 0.9
+   },
+   {
+    "field": "task",
+    "code": "emotional_arousal_tmr",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "sleepiness_state",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "slow_wave_sleep",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "sleep_state",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "comfort_assessment_sleep_monitoring",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "meditation_general",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "meditation_variant2",
+    "score": 1.0
+   }
+  ],
+  "augmented_question": "[Join paths \u2014 table routing for EXISTS subqueries]\n  bids_datasets (direct, no EXISTS): author, funding, institution\n  bids_objects (alias o2): datatype, suffix, task\n  bids_participants (alias p2): age, diagnosis, handedness, sex\n  Rule: NEVER JOIN bids_participants with bids_objects directly \u2014 use separate correlated EXISTS subqueries, each referencing d.id.\n  Rule: datatype+suffix from the same user term share one EXISTS (OR); task always gets its own EXISTS clause.\n\n[Resolved DB filters \u2014 copy each filter expression verbatim into the SQL WHERE clause]\n  scan \"sleep\": (EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.task IN ('interictal_state_recording_sleep', 'emotional_arousal_tmr', 'sleepiness_state', 'slow_wave_sleep', 'sleep_state', 'comfort_assessment_sleep_monitoring')) OR text_match('sleep', 'short'))\n  scan \"mindfulness meditation\": (EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.task IN ('meditation_general', 'meditation_variant2')) OR text_match('mindfulness meditation', 'short'))\n  scan any of \"functional connectivity\", \"adjacency matrices\", \"graphml\" (alternatives, one is enough): ((EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.task IN ('resting_state', 'interictal_state_recording', 'interictal_state_recording_sleep', 'interictal_state_recording_awake', 'awake_state_monitoring', 'resting_state_eyes_open', 'resting_state_eyes_closed', 'resting_state_technical', 'resting_state_temporal', 'deepmreye_resting_eyes_closed', 'wedge_rest_condition', 'restorative_rest', 'resting_state_post_intervention', 'resting_state_pre_intervention', 'resting_state_tms_eeg', 'between_viewing_rest', 'post_intervention_phase', 'post_event_phase', 'post_face_task_phase', 'post_heat_stimulation_phase', 'post_memory_task_phase', 'post_scene_task_phase', 'pre_heat_stimulation_phase', 'pre_memory_task_phase')) OR (text_match('functional connectivity', 'short') OR text_match('resting state fmri | correlation matrix | network analysis | graph theory', 'also'))) OR (text_match('adjacency matrices', 'loose') OR text_match('connectivity matrix | correlation matrix', 'also')) OR (text_match('graphml', 'loose') OR text_match('graph network | network topology', 'also')))\n  dataset text: (text_match('consciousness | disorders consciousness | sleep | mindfulness meditation') OR text_match('altered states consciousness | sleep stages | meditation', 'also'))\n[VOCABULARY MISS \u2014 these terms are not in the known concept vocabulary: scan: 'disorders of consciousness'. Do NOT filter bids_participants.diagnosis or bids_objects.task/datatype/suffix for these terms \u2014 those columns store canonical codes, not free text. For free-text search use: text_match('disorders consciousness', 'loose')]\n\nDatasets with functional connectivity networks related to consciousness research, including disorders of consciousness, sleep, or mindfulness meditation.",
+  "allowed_forms": {
+   "mindfulness": [
+    "mindfulness",
+    "minds"
+   ]
+  },
+  "unmatched_text": [],
+  "usage": [
+   {
+    "purpose": "intent",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6278,
+    "cached_tokens": 0,
+    "output_tokens": 909,
+    "thinking_tokens": 0,
+    "seconds": 2.58
+   }
+  ],
+  "code_commit": "642efce"
+ },
+ "MRI images that are legally open source so that I can redistribute them without copyright restrictions": {
+  "plan": {
+   "natural_language_summary": "MRI image datasets that are freely redistributable under open source or public domain licenses.",
+   "groups": [],
+   "group_operator": "AND",
+   "scan_requirements": [
+    {
+     "scan_terms": [
+      "MRI"
+     ],
+     "required": true,
+     "same_subject": false,
+     "any_of": false
+    }
+   ],
+   "scan_term_alternatives": [],
+   "topics": [],
+   "author_names": [],
+   "name_search": null,
+   "description_search": null,
+   "description_alternatives": [],
+   "license_search": "CC0",
+   "request_wishes": [
+    "legally open source",
+    "redistribute them without copyright restrictions"
+   ],
+   "doi_required": null,
+   "funding_terms": [],
+   "institution_terms": [],
+   "excluded_institution_terms": [],
+   "location_terms": [],
+   "metadata_filters": [],
+   "max_size_gb": null,
+   "min_size_gb": null,
+   "published_within_months": null,
+   "published_from_year": null,
+   "published_to_year": null,
+   "min_sessions": null,
+   "study_structure": null,
+   "species": [],
+   "age_groups": [],
+   "count_comparison": null,
+   "ordering": null
+  },
+  "resolved": [
+   {
+    "field": "datatype",
+    "term_to_codes": {
+     "MRI": [
+      "functional_mri",
+      "anatomical_mri",
+      "diffusion_mri",
+      "field_maps",
+      "perfusion_asl"
+     ]
+    }
+   }
+  ],
+  "scored_filters": [
+   {
+    "field": "datatype",
+    "code": "functional_mri",
+    "score": 1.0
+   },
+   {
+    "field": "datatype",
+    "code": "anatomical_mri",
+    "score": 1.0
+   },
+   {
+    "field": "datatype",
+    "code": "diffusion_mri",
+    "score": 1.0
+   },
+   {
+    "field": "datatype",
+    "code": "field_maps",
+    "score": 1.0
+   },
+   {
+    "field": "datatype",
+    "code": "perfusion_asl",
+    "score": 1.0
+   }
+  ],
+  "augmented_question": "[Join paths \u2014 table routing for EXISTS subqueries]\n  bids_datasets (direct, no EXISTS): author, funding, institution\n  bids_objects (alias o2): datatype, suffix, task\n  bids_participants (alias p2): age, diagnosis, handedness, sex\n  Rule: NEVER JOIN bids_participants with bids_objects directly \u2014 use separate correlated EXISTS subqueries, each referencing d.id.\n  Rule: datatype+suffix from the same user term share one EXISTS (OR); task always gets its own EXISTS clause.\n\n[Resolved DB filters \u2014 copy each filter expression verbatim into the SQL WHERE clause]\n  scan \"MRI\": EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.datatype IN ('functional_mri', 'anatomical_mri', 'diffusion_mri', 'field_maps', 'perfusion_asl'))\n  not searchable (add NO condition for these): legally open source; redistribute them without copyright restrictions\n\nMRI image datasets that are freely redistributable under open source or public domain licenses.",
+  "allowed_forms": {},
+  "unmatched_text": [],
+  "usage": [
+   {
+    "purpose": "intent",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6269,
+    "cached_tokens": 0,
+    "output_tokens": 350,
+    "thinking_tokens": 0,
+    "seconds": 1.54
+   },
+   {
+    "purpose": "sql",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6118,
+    "cached_tokens": 0,
+    "output_tokens": 156,
+    "thinking_tokens": 0,
+    "seconds": 0.9
+   }
+  ],
+  "code_commit": "642efce",
+  "model_sql": "SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL WHERE (EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.datatype IN ('functional_mri', 'anatomical_mri', 'diffusion_mri', 'field_maps', 'perfusion_asl'))) AND (d.license ILIKE '%CC0%' OR d.license ILIKE '%CC-BY%' OR d.license ILIKE '%Public Domain%' OR d.license ILIKE '%MIT%' OR d.license ILIKE '%BSD%') GROUP BY d.id"
+ },
+ "paired MRI and CT images of the same subjects with a clear licence": {
+  "plan": {
+   "natural_language_summary": "Datasets containing both MRI and CT images from the same subjects with a clearly specified license",
+   "groups": [],
+   "group_operator": "AND",
+   "scan_requirements": [
+    {
+     "scan_terms": [
+      "MRI"
+     ],
+     "required": true,
+     "same_subject": true,
+     "any_of": false
+    },
+    {
+     "scan_terms": [
+      "CT"
+     ],
+     "required": true,
+     "same_subject": true,
+     "any_of": false
+    }
+   ],
+   "scan_term_alternatives": [],
+   "topics": [],
+   "author_names": [],
+   "name_search": null,
+   "description_search": null,
+   "description_alternatives": [],
+   "license_search": null,
+   "request_wishes": [
+    "with a clear licence"
+   ],
+   "doi_required": null,
+   "funding_terms": [],
+   "institution_terms": [],
+   "excluded_institution_terms": [],
+   "location_terms": [],
+   "metadata_filters": [],
+   "max_size_gb": null,
+   "min_size_gb": null,
+   "published_within_months": null,
+   "published_from_year": null,
+   "published_to_year": null,
+   "min_sessions": null,
+   "study_structure": null,
+   "species": [],
+   "age_groups": [],
+   "count_comparison": null,
+   "ordering": null
+  },
+  "resolved": [
+   {
+    "field": "datatype",
+    "term_to_codes": {
+     "MRI": [
+      "functional_mri",
+      "anatomical_mri",
+      "diffusion_mri",
+      "field_maps",
+      "perfusion_asl"
+     ]
+    }
+   },
+   {
+    "field": "suffix",
+    "term_to_codes": {
+     "CT": [
+      "ct_scan"
+     ]
+    }
+   }
+  ],
+  "scored_filters": [
+   {
+    "field": "datatype",
+    "code": "functional_mri",
+    "score": 1.0
+   },
+   {
+    "field": "datatype",
+    "code": "anatomical_mri",
+    "score": 1.0
+   },
+   {
+    "field": "datatype",
+    "code": "diffusion_mri",
+    "score": 1.0
+   },
+   {
+    "field": "datatype",
+    "code": "field_maps",
+    "score": 1.0
+   },
+   {
+    "field": "datatype",
+    "code": "perfusion_asl",
+    "score": 1.0
+   },
+   {
+    "field": "suffix",
+    "code": "ct_scan",
+    "score": 1.0
+   }
+  ],
+  "augmented_question": "[Join paths \u2014 table routing for EXISTS subqueries]\n  bids_datasets (direct, no EXISTS): author, funding, institution\n  bids_objects (alias o2): datatype, suffix, task\n  bids_participants (alias p2): age, diagnosis, handedness, sex\n  Rule: NEVER JOIN bids_participants with bids_objects directly \u2014 use separate correlated EXISTS subqueries, each referencing d.id.\n  Rule: datatype+suffix from the same user term share one EXISTS (OR); task always gets its own EXISTS clause.\n\n[Resolved DB filters \u2014 copy each filter expression verbatim into the SQL WHERE clause]\n  scan \"MRI\": EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.datatype IN ('functional_mri', 'anatomical_mri', 'diffusion_mri', 'field_maps', 'perfusion_asl'))\n  scan \"CT\": EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.suffix = 'ct_scan')\n  not searchable (add NO condition for these): with a clear licence\n\nDatasets containing both MRI and CT images from the same subjects with a clearly specified license",
+  "allowed_forms": {},
+  "unmatched_text": [],
+  "usage": [
+   {
+    "purpose": "intent",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6266,
+    "cached_tokens": 0,
+    "output_tokens": 383,
+    "thinking_tokens": 0,
+    "seconds": 1.57
+   },
+   {
+    "purpose": "sql",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6085,
+    "cached_tokens": 0,
+    "output_tokens": 296,
+    "thinking_tokens": 0,
+    "seconds": 0.97
+   }
+  ],
+  "code_commit": "642efce",
+  "model_sql": "SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.datatype IN ('functional_mri', 'anatomical_mri', 'diffusion_mri', 'field_maps', 'perfusion_asl')) AND EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.suffix = 'ct_scan') AND NOT EXISTS (SELECT 1 FROM bids_objects s WHERE s.dataset_id = d.id AND s.subject IS NOT NULL AND NOT EXISTS (SELECT 1 FROM bids_objects x WHERE x.dataset_id = d.id AND x.subject = s.subject AND x.datatype IN ('functional_mri', 'anatomical_mri', 'diffusion_mri', 'field_maps', 'perfusion_asl')) OR NOT EXISTS (SELECT 1 FROM bids_objects s WHERE s.dataset_id = d.id AND s.subject IS NOT NULL AND NOT EXISTS (SELECT 1 FROM bids_objects x WHERE x.dataset_id = d.id AND x.subject = s.subject AND x.suffix = 'ct_scan')) GROUP BY d.id",
+  "corrected_sql": "SELECT {{COLS}}\nFROM bids_datasets d\nLEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL\nWHERE d.license IS NOT NULL\n  AND d.license <> ''\n  AND d.license !~* 'all rights reserved'\n  AND EXISTS (\n    SELECT 1 FROM bids_objects o1\n    WHERE o1.dataset_id = d.id AND o1.subject IS NOT NULL AND o1.datatype = 'anatomical_mri'\n  )\n  AND EXISTS (\n    SELECT 1 FROM bids_objects o2\n    WHERE o2.dataset_id = d.id AND o2.subject IS NOT NULL AND o2.suffix = 'ct_scan'\n  )\n  AND NOT EXISTS (\n    SELECT 1 FROM bids_objects s\n    WHERE s.dataset_id = d.id AND s.subject IS NOT NULL\n      AND NOT EXISTS (\n        SELECT 1 FROM bids_objects x\n        WHERE x.dataset_id = d.id AND x.subject = s.subject AND x.datatype = 'anatomical_mri'\n      )\n  )\n  AND NOT EXISTS (\n    SELECT 1 FROM bids_objects s\n    WHERE s.dataset_id = d.id AND s.subject IS NOT NULL\n      AND NOT EXISTS (\n        SELECT 1 FROM bids_objects x\n        WHERE x.dataset_id = d.id AND x.subject = s.subject AND x.suffix = 'ct_scan'\n      )\n  )\nGROUP BY d.id"
+ },
+ "datasets with only female participants": {
+  "plan": {
+   "natural_language_summary": "Datasets with exclusively female participants",
+   "groups": [
+    {
+     "group_name": "female_participants",
+     "quantifier": "all",
+     "criteria": [
+      {
+       "attribute": "sex",
+       "terms": [
+        "female"
+       ],
+       "min": null,
+       "max": null
+      }
+     ],
+     "min_subjects": null
+    }
+   ],
+   "group_operator": "AND",
+   "scan_requirements": [],
+   "scan_term_alternatives": [],
+   "topics": [],
+   "author_names": [],
+   "name_search": null,
+   "description_search": null,
+   "description_alternatives": [],
+   "license_search": null,
+   "request_wishes": [],
+   "doi_required": null,
+   "funding_terms": [],
+   "institution_terms": [],
+   "excluded_institution_terms": [],
+   "location_terms": [],
+   "metadata_filters": [],
+   "max_size_gb": null,
+   "min_size_gb": null,
+   "published_within_months": null,
+   "published_from_year": null,
+   "published_to_year": null,
+   "min_sessions": null,
+   "study_structure": null,
+   "species": [],
+   "age_groups": [],
+   "count_comparison": null,
+   "ordering": null
+  },
+  "resolved": [],
+  "scored_filters": [],
+  "augmented_question": "[Join paths \u2014 table routing for EXISTS subqueries]\n  bids_datasets (direct, no EXISTS): author, funding, institution\n  bids_objects (alias o2): datatype, suffix, task\n  bids_participants (alias p2): age, diagnosis, handedness, sex\n  Rule: NEVER JOIN bids_participants with bids_objects directly \u2014 use separate correlated EXISTS subqueries, each referencing d.id.\n  Rule: datatype+suffix from the same user term share one EXISTS (OR); task always gets its own EXISTS clause.\n\n[Resolved DB filters \u2014 copy each filter expression verbatim into the SQL WHERE clause]\n  participant sex: EXISTS (SELECT 1 FROM bids_participants p2 WHERE p2.dataset_id = d.id AND p2.sex = 'female') AND NOT EXISTS (SELECT 1 FROM bids_participants p3 WHERE p3.dataset_id = d.id AND (p3.sex IS NULL OR p3.sex <> 'female'))\n  species (complete, no other species condition): ((d.species ~* '^\\s*(humans?|homo sapiens)\\s*$' OR ((d.species IS NULL OR d.species ~* '^\\s*(other|n/?a|unknown)?\\s*$') AND NOT text_match('mouse | mice | murine | rat | rats | rattus | macaque | macaca | monkey | monkeys | rhesus | marmoset | baboon | pig | piglet | swine | porcine', 'short'))))\n\nDatasets with exclusively female participants",
+  "allowed_forms": {},
+  "unmatched_text": [],
+  "usage": [
+   {
+    "purpose": "intent",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6258,
+    "cached_tokens": 0,
+    "output_tokens": 327,
+    "thinking_tokens": 0,
+    "seconds": 1.48
+   }
+  ],
+  "code_commit": "642efce"
+ },
+ "datasets containing files that end in _desc-preproc_bold.nii.gz": {
+  "plan": {
+   "natural_language_summary": "Datasets containing files with the preprocessed bold suffix and description extension ending in _desc-preproc_bold.nii.gz",
+   "groups": [],
+   "group_operator": "AND",
+   "scan_requirements": [
+    {
+     "scan_terms": [
+      "_desc-preproc_bold.nii.gz"
+     ],
+     "required": true,
+     "same_subject": false,
+     "any_of": false
+    }
+   ],
+   "scan_term_alternatives": [],
+   "topics": [],
+   "author_names": [],
+   "name_search": null,
+   "description_search": null,
+   "description_alternatives": [],
+   "license_search": null,
+   "request_wishes": [],
+   "doi_required": null,
+   "funding_terms": [],
+   "institution_terms": [],
+   "excluded_institution_terms": [],
+   "location_terms": [],
+   "metadata_filters": [],
+   "max_size_gb": null,
+   "min_size_gb": null,
+   "published_within_months": null,
+   "published_from_year": null,
+   "published_to_year": null,
+   "min_sessions": null,
+   "study_structure": null,
+   "species": [],
+   "age_groups": [],
+   "count_comparison": null,
+   "ordering": null
+  },
+  "resolved": [],
+  "scored_filters": [],
+  "augmented_question": "[Join paths \u2014 table routing for EXISTS subqueries]\n  bids_datasets (direct, no EXISTS): author, funding, institution\n  bids_objects (alias o2): datatype, suffix, task\n  bids_participants (alias p2): age, diagnosis, handedness, sex\n  Rule: NEVER JOIN bids_participants with bids_objects directly \u2014 use separate correlated EXISTS subqueries, each referencing d.id.\n  Rule: datatype+suffix from the same user term share one EXISTS (OR); task always gets its own EXISTS clause.\n\n[Resolved DB filters \u2014 copy each filter expression verbatim into the SQL WHERE clause]\n[VOCABULARY MISS \u2014 these terms are not in the known concept vocabulary: scan: '_desc-preproc_bold.nii.gz'. Do NOT filter bids_participants.diagnosis or bids_objects.task/datatype/suffix for these terms \u2014 those columns store canonical codes, not free text. For free-text search use: text_match('desc-preproc-bold-nii-gz', 'loose')]\n\nDatasets containing files with the preprocessed bold suffix and description extension ending in _desc-preproc_bold.nii.gz",
+  "allowed_forms": {},
+  "unmatched_text": [],
+  "usage": [
+   {
+    "purpose": "intent",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6271,
+    "cached_tokens": 0,
+    "output_tokens": 346,
+    "thinking_tokens": 0,
+    "seconds": 1.41
+   },
+   {
+    "purpose": "sql",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6456,
+    "cached_tokens": 0,
+    "output_tokens": 96,
+    "thinking_tokens": 0,
+    "seconds": 1.01
+   }
+  ],
+  "code_commit": "642efce",
+  "model_sql": "SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL WHERE EXISTS (SELECT 1 FROM bids_objects bo WHERE bo.dataset_id = d.id AND bo.datatype = 'functional_mri' AND bo.suffix = 'fmri_bold' AND bo.other_entities->>'desc' = 'preproc') GROUP BY d.id"
+ },
+ "datasets where every subject has at least one T1w and one BOLD run": {
+  "plan": {
+   "natural_language_summary": "Datasets where every subject has at least one T1w and one BOLD run",
+   "groups": [],
+   "group_operator": "AND",
+   "scan_requirements": [
+    {
+     "scan_terms": [
+      "T1w",
+      "bold"
+     ],
+     "required": true,
+     "same_subject": true,
+     "any_of": false
+    }
+   ],
+   "scan_term_alternatives": [],
+   "topics": [],
+   "author_names": [],
+   "name_search": null,
+   "description_search": null,
+   "description_alternatives": [],
+   "license_search": null,
+   "request_wishes": [],
+   "doi_required": null,
+   "funding_terms": [],
+   "institution_terms": [],
+   "excluded_institution_terms": [],
+   "location_terms": [],
+   "metadata_filters": [],
+   "max_size_gb": null,
+   "min_size_gb": null,
+   "published_within_months": null,
+   "published_from_year": null,
+   "published_to_year": null,
+   "min_sessions": null,
+   "study_structure": null,
+   "species": [],
+   "age_groups": [],
+   "count_comparison": null,
+   "ordering": null
+  },
+  "resolved": [
+   {
+    "field": "datatype",
+    "term_to_codes": {
+     "T1w": [
+      "anatomical_mri"
+     ]
+    }
+   },
+   {
+    "field": "suffix",
+    "term_to_codes": {
+     "T1w": [
+      "t1_weighted_mri"
+     ],
+     "bold": [
+      "fmri_bold"
+     ]
+    }
+   }
+  ],
+  "scored_filters": [
+   {
+    "field": "datatype",
+    "code": "anatomical_mri",
+    "score": 1.0
+   },
+   {
+    "field": "suffix",
+    "code": "t1_weighted_mri",
+    "score": 1.0
+   },
+   {
+    "field": "suffix",
+    "code": "fmri_bold",
+    "score": 1.0
+   }
+  ],
+  "augmented_question": "[Join paths \u2014 table routing for EXISTS subqueries]\n  bids_datasets (direct, no EXISTS): author, funding, institution\n  bids_objects (alias o2): datatype, suffix, task\n  bids_participants (alias p2): age, diagnosis, handedness, sex\n  Rule: NEVER JOIN bids_participants with bids_objects directly \u2014 use separate correlated EXISTS subqueries, each referencing d.id.\n  Rule: datatype+suffix from the same user term share one EXISTS (OR); task always gets its own EXISTS clause.\n\n[Resolved DB filters \u2014 copy each filter expression verbatim into the SQL WHERE clause]\n  scan \"T1w\": EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND (o2.datatype = 'anatomical_mri' OR o2.suffix = 't1_weighted_mri'))\n  scan \"bold\": EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.suffix = 'fmri_bold')\n\nDatasets where every subject has at least one T1w and one BOLD run",
+  "allowed_forms": {},
+  "unmatched_text": [],
+  "usage": [
+   {
+    "purpose": "intent",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6269,
+    "cached_tokens": 0,
+    "output_tokens": 333,
+    "thinking_tokens": 0,
+    "seconds": 1.34
+   },
+   {
+    "purpose": "sql",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6623,
+    "cached_tokens": 0,
+    "output_tokens": 281,
+    "thinking_tokens": 0,
+    "seconds": 0.91
+   }
+  ],
+  "code_commit": "642efce",
+  "model_sql": "SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND (o2.datatype = 'anatomical_mri' OR o2.suffix = 't1_weighted_mri')) AND EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.suffix = 'fmri_bold') AND NOT EXISTS (SELECT 1 FROM bids_objects s WHERE s.dataset_id = d.id AND s.subject IS NOT NULL AND NOT EXISTS (SELECT 1 FROM bids_objects x WHERE x.dataset_id = d.id AND x.subject = s.subject AND (x.datatype = 'anatomical_mri' OR x.suffix = 't1_weighted_mri'))) AND NOT EXISTS (SELECT 1 FROM bids_objects s WHERE s.dataset_id = d.id AND s.subject IS NOT NULL AND NOT EXISTS (SELECT 1 FROM bids_objects x WHERE x.dataset_id = d.id AND x.subject = s.subject AND x.suffix = 'fmri_bold')) GROUP BY d.id"
+ },
+ "resting state collections with more than 12 subjects, each with an EPI and a T1w in the same session, EPI TR above 1.5 s and voxels smaller than 4.1 mm": {
+  "plan": {
+   "natural_language_summary": "Resting state datasets with at least 13 subjects, each having an EPI scan and a T1w scan in the same session, with an EPI repetition time above 1.5 seconds and voxel sizes smaller than 4.1 mm.",
+   "groups": [
+    {
+     "group_name": "participants",
+     "quantifier": "some",
+     "criteria": [],
+     "min_subjects": 13
+    }
+   ],
+   "group_operator": "AND",
+   "scan_requirements": [
+    {
+     "scan_terms": [
+      "resting state",
+      "EPI",
+      "T1w"
+     ],
+     "required": true,
+     "same_subject": true,
+     "any_of": false
+    }
+   ],
+   "scan_term_alternatives": [],
+   "topics": [],
+   "author_names": [],
+   "name_search": null,
+   "description_search": null,
+   "description_alternatives": [],
+   "license_search": null,
+   "request_wishes": [],
+   "doi_required": null,
+   "funding_terms": [],
+   "institution_terms": [],
+   "excluded_institution_terms": [],
+   "location_terms": [],
+   "metadata_filters": [
+    {
+     "json_field": "RepetitionTime",
+     "operator": ">",
+     "value": 1.5
+    },
+    {
+     "json_field": "VoxelSize",
+     "operator": "<",
+     "value": 4.1
+    }
+   ],
+   "max_size_gb": null,
+   "min_size_gb": null,
+   "published_within_months": null,
+   "published_from_year": null,
+   "published_to_year": null,
+   "min_sessions": null,
+   "study_structure": null,
+   "species": [],
+   "age_groups": [],
+   "count_comparison": null,
+   "ordering": null
+  },
+  "resolved": [
+   {
+    "field": "datatype",
+    "term_to_codes": {
+     "T1w": [
+      "anatomical_mri"
+     ]
+    }
+   },
+   {
+    "field": "suffix",
+    "term_to_codes": {
+     "EPI": [
+      "epi_field_map"
+     ],
+     "T1w": [
+      "t1_weighted_mri"
+     ]
+    }
+   },
+   {
+    "field": "task",
+    "term_to_codes": {
+     "resting state": [
+      "resting_state",
+      "interictal_state_recording",
+      "interictal_state_recording_sleep",
+      "interictal_state_recording_awake",
+      "awake_state_monitoring",
+      "resting_state_eyes_open",
+      "resting_state_eyes_closed",
+      "resting_state_technical",
+      "resting_state_temporal",
+      "deepmreye_resting_eyes_closed",
+      "wedge_rest_condition",
+      "restorative_rest",
+      "resting_state_post_intervention",
+      "resting_state_pre_intervention",
+      "resting_state_tms_eeg",
+      "between_viewing_rest",
+      "post_intervention_phase",
+      "post_event_phase",
+      "post_face_task_phase",
+      "post_heat_stimulation_phase",
+      "post_memory_task_phase",
+      "post_scene_task_phase",
+      "pre_heat_stimulation_phase",
+      "pre_memory_task_phase"
+     ]
+    }
+   }
+  ],
+  "scored_filters": [
+   {
+    "field": "datatype",
+    "code": "anatomical_mri",
+    "score": 1.0
+   },
+   {
+    "field": "suffix",
+    "code": "epi_field_map",
+    "score": 1.0
+   },
+   {
+    "field": "suffix",
+    "code": "t1_weighted_mri",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "resting_state",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "interictal_state_recording",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "interictal_state_recording_sleep",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "interictal_state_recording_awake",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "awake_state_monitoring",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "resting_state_eyes_open",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "resting_state_eyes_closed",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "resting_state_technical",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "resting_state_temporal",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "deepmreye_resting_eyes_closed",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "wedge_rest_condition",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "restorative_rest",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "resting_state_post_intervention",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "resting_state_pre_intervention",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "resting_state_tms_eeg",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "between_viewing_rest",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "post_intervention_phase",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "post_event_phase",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "post_face_task_phase",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "post_heat_stimulation_phase",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "post_memory_task_phase",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "post_scene_task_phase",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "pre_heat_stimulation_phase",
+    "score": 1.0
+   },
+   {
+    "field": "task",
+    "code": "pre_memory_task_phase",
+    "score": 1.0
+   }
+  ],
+  "augmented_question": "[Join paths \u2014 table routing for EXISTS subqueries]\n  bids_datasets (direct, no EXISTS): author, funding, institution\n  bids_objects (alias o2): datatype, suffix, task\n  bids_participants (alias p2): age, diagnosis, handedness, sex\n  Rule: NEVER JOIN bids_participants with bids_objects directly \u2014 use separate correlated EXISTS subqueries, each referencing d.id.\n  Rule: datatype+suffix from the same user term share one EXISTS (OR); task always gets its own EXISTS clause.\n\n[Resolved DB filters \u2014 copy each filter expression verbatim into the SQL WHERE clause]\n  scan \"T1w\": EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND (o2.datatype = 'anatomical_mri' OR o2.suffix = 't1_weighted_mri'))\n  scan \"EPI\": EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.suffix = 'epi_field_map')\n  scan \"resting state\": (EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.task IN ('resting_state', 'interictal_state_recording', 'interictal_state_recording_sleep', 'interictal_state_recording_awake', 'awake_state_monitoring', 'resting_state_eyes_open', 'resting_state_eyes_closed', 'resting_state_technical', 'resting_state_temporal', 'deepmreye_resting_eyes_closed', 'wedge_rest_condition', 'restorative_rest', 'resting_state_post_intervention', 'resting_state_pre_intervention', 'resting_state_tms_eeg', 'between_viewing_rest', 'post_intervention_phase', 'post_event_phase', 'post_face_task_phase', 'post_heat_stimulation_phase', 'post_memory_task_phase', 'post_scene_task_phase', 'pre_heat_stimulation_phase', 'pre_memory_task_phase')) OR text_match('resting state', 'short'))\n  subject count: HAVING COUNT(DISTINCT o.subject) >= 13 [apply this HAVING clause on the outer query, not in a subquery]\n\nResting state datasets with at least 13 subjects, each having an EPI scan and a T1w scan in the same session, with an EPI repetition time above 1.5 seconds and voxel sizes smaller than 4.1 mm.",
+  "allowed_forms": {},
+  "unmatched_text": [],
+  "usage": [
+   {
+    "purpose": "intent",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6402,
+    "cached_tokens": 0,
+    "output_tokens": 488,
+    "thinking_tokens": 0,
+    "seconds": 1.84
+   },
+   {
+    "purpose": "sql",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6747,
+    "cached_tokens": 0,
+    "output_tokens": 467,
+    "thinking_tokens": 0,
+    "seconds": 1.4
+   }
+  ],
+  "code_commit": "642efce",
+  "model_sql": "SELECT {{COLS}} FROM bids_datasets d LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL WHERE EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND (o2.datatype = 'anatomical_mri' OR o2.suffix = 't1_weighted_mri')) AND EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.suffix = 'epi_field_map') AND (EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.task IN ('resting_state', 'interictal_state_recording', 'interictal_state_recording_sleep', 'interictal_state_recording_awake', 'awake_state_monitoring', 'resting_state_eyes_open', 'resting_state_eyes_closed', 'resting_state_technical', 'resting_state_temporal', 'deepmreye_resting_eyes_closed', 'wedge_rest_condition', 'restorative_rest', 'resting_state_post_intervention', 'resting_state_pre_intervention', 'resting_state_tms_eeg', 'between_viewing_rest', 'post_intervention_phase', 'post_event_phase', 'post_face_task_phase', 'post_heat_stimulation_phase', 'post_memory_task_phase', 'post_scene_task_phase', 'pre_heat_stimulation_phase', 'pre_memory_task_phase')) OR text_match('resting state', 'short')) AND EXISTS (SELECT 1 FROM bids_objects bo WHERE bo.dataset_id = d.id AND (bo.other_entities->>'RepetitionTime')::float > 1.5) AND EXISTS (SELECT 1 FROM bids_objects bo WHERE bo.dataset_id = d.id AND (bo.other_entities->>'VoxelSize')::float < 4.1) GROUP BY d.id HAVING COUNT(DISTINCT o.subject) >= 13"
+ },
+ "EEG datasets sampled at 200 Hz or higher under a licence that allows redistributing converted copies": {
+  "plan": {
+   "natural_language_summary": "EEG datasets with a sampling frequency of 200 Hz or higher under a license allowing the redistribution of converted copies.",
+   "groups": [],
+   "group_operator": "AND",
+   "scan_requirements": [
+    {
+     "scan_terms": [
+      "EEG"
+     ],
+     "required": true,
+     "same_subject": false,
+     "any_of": false
+    }
+   ],
+   "scan_term_alternatives": [],
+   "topics": [],
+   "author_names": [],
+   "name_search": null,
+   "description_search": "redistributing converted copies",
+   "description_alternatives": [],
+   "license_search": null,
+   "request_wishes": [],
+   "doi_required": null,
+   "funding_terms": [],
+   "institution_terms": [],
+   "excluded_institution_terms": [],
+   "location_terms": [],
+   "metadata_filters": [
+    {
+     "json_field": "SamplingFrequency",
+     "operator": ">=",
+     "value": 200
+    }
+   ],
+   "max_size_gb": null,
+   "min_size_gb": null,
+   "published_within_months": null,
+   "published_from_year": null,
+   "published_to_year": null,
+   "min_sessions": null,
+   "study_structure": null,
+   "species": [],
+   "age_groups": [],
+   "count_comparison": null,
+   "ordering": null
+  },
+  "resolved": [
+   {
+    "field": "datatype",
+    "term_to_codes": {
+     "EEG": [
+      "electroencephalography"
+     ]
+    }
+   },
+   {
+    "field": "suffix",
+    "term_to_codes": {
+     "EEG": [
+      "eeg"
+     ]
+    }
+   }
+  ],
+  "scored_filters": [
+   {
+    "field": "datatype",
+    "code": "electroencephalography",
+    "score": 1.0
+   },
+   {
+    "field": "suffix",
+    "code": "eeg",
+    "score": 1.0
+   }
+  ],
+  "augmented_question": "[Join paths \u2014 table routing for EXISTS subqueries]\n  bids_datasets (direct, no EXISTS): author, funding, institution\n  bids_objects (alias o2): datatype, suffix, task\n  bids_participants (alias p2): age, diagnosis, handedness, sex\n  Rule: NEVER JOIN bids_participants with bids_objects directly \u2014 use separate correlated EXISTS subqueries, each referencing d.id.\n  Rule: datatype+suffix from the same user term share one EXISTS (OR); task always gets its own EXISTS clause.\n\n[Resolved DB filters \u2014 copy each filter expression verbatim into the SQL WHERE clause]\n  scan \"EEG\": EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND (o2.datatype = 'electroencephalography' OR o2.suffix = 'eeg'))\n  not searchable (add NO condition for these): redistributing converted copies\n\nEEG datasets with a sampling frequency of 200 Hz or higher under a license allowing the redistribution of converted copies.",
+  "allowed_forms": {
+   "sampled": [
+    "sampled",
+    "sampling",
+    "samples"
+   ]
+  },
+  "unmatched_text": [
+   "redistributing converted copies"
+  ],
+  "usage": [
+   {
+    "purpose": "intent",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "input_tokens": 6273,
+    "cached_tokens": 0,
+    "output_tokens": 374,
+    "thinking_tokens": 0,
+    "seconds": 1.63
+   }
+  ],
+  "code_commit": "642efce"
+ }
+}
