@@ -15,10 +15,10 @@ from fastapi import FastAPI
 
 from security import rate_limits
 import routers.auth as auth
-from services import github_oauth
+from security import github_oauth
 import routers.search as query_router
 from security import sessions
-from deps import get_db, require_auth
+from routers.deps import get_db, require_auth
 from exceptions.domain import DomainError
 from exceptions.handlers import INTERNAL_ERROR_DETAIL, add_error_handlers
 from routers.schemas import QueryResponse

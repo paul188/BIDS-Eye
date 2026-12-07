@@ -1,5 +1,5 @@
 """
-services/github_oauth.py
+security/github_oauth.py
 ------------------------
 The GitHub side of the sign-in: the authorize URL, then for the code GitHub
 returns, the access token, the account's login and number, the GITHUB_ORG

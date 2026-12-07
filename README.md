@@ -146,7 +146,8 @@ The session is a signed cookie; the server keeps no list of sessions. What follo
 
 ```text
 backend/                     FastAPI app and everything it runs at request time
-  services/                  Search pipeline, grouped by stage (see services/__init__.py)
+  search_pipeline/           The stages of one search: compile, retrieve, rank, rerank, present (STAGES.md)
+  services/                  What several stages share: schema, full text, uncertain tier, stores (services/__init__.py)
   routers/                   Query, auth, and crawler endpoints
   llm/                       Intent parsing (preprocess/) and the shared LLM client
   vocabulary/                Curated vocabulary (value_mappings.yaml) and term-to-code retriever

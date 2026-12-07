@@ -10,7 +10,7 @@ Startup (lifespan):
     holds into memory (services/database_stats/database_stats.py).
   - Gives the translation worker thread its database access (database/worker.py).
   - Starts the OpenNeuro crawler in this process when
-    RUN_CRAWLER_IN_PROCESS=true (services/in_process_crawler.py); in Docker
+    RUN_CRAWLER_IN_PROCESS=true (in_process_crawler.py); in Docker
     it runs as a separate service.
 
 Routes (every /api route needs the signed session cookie, except the three
@@ -44,12 +44,12 @@ import request_log
 from database import worker as worker_db
 from security.middleware import install_security_middleware
 from db.db import engine
-from deps import require_auth
+from routers.deps import require_auth
 from exceptions.handlers import add_error_handlers
 from routers.auth import auth_router
 from routers.history import history_router
 from routers.search import search_router
-from services import in_process_crawler
+import in_process_crawler
 from services.database_stats.database_stats import database_stats
 from services.schema.revision import check_revision
 from search_pipeline.compile import optional_columns
@@ -86,7 +86,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     worker_db.install(worker_db.PooledWorkerDb(engine, asyncio.get_running_loop()))
 
     # The crawler in this process, when RUN_CRAWLER_IN_PROCESS=true
-    # (services/in_process_crawler.py).
+    # (in_process_crawler.py).
     async with in_process_crawler.running():
         yield
 

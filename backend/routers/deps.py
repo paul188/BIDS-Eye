@@ -1,6 +1,6 @@
 """
-deps.py
--------
+routers/deps.py
+---------------
 FastAPI dependency providers shared across routers: the database session and
 the signed-in user.
 """
