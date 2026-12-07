@@ -22,6 +22,10 @@ for l in open(f"{G}/on_trees.jsonl"):
     r = json.loads(l); TREES[r["id"]] = r
 TEXT = {k: lib.our_text(d) for k, d in D.items()}
 PREPROC_FILES = json.load(open(f"{G}/desc_preproc_bold.json")) if os.path.exists(f"{G}/desc_preproc_bold.json") else {}
+ELECTRODE_ORIGIN = json.load(open(f"{G}/electrode_origin.json")) if os.path.exists(f"{G}/electrode_origin.json") else {}
+for _acc, _r in ELECTRODE_ORIGIN.items():           # tools/electrode_origin.py: template | measured | unsettled
+    if _acc in D:
+        D[_acc]["eeg_electrode_origin"] = _r["origin"]
 
 # What our crawl lacks but OpenNeuro records: the licence, and participant ages.
 def _num(x):

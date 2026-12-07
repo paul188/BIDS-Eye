@@ -172,20 +172,21 @@ requests:
   relevant_if: Task fMRI with at least 4 subjects who each do the decoding task in 2 or more fMRI sessions, and
     a block-design task with several stimulus classes or conditions that can be decoded (not only resting state).
     Sessions with only rest, behaviour or anatomy do not count.
-  partially_if: The same subjects and sessions with decodable conditions, but the task is event-related or its design
-    is not stated.
+  partially_if: 'The same subjects and sessions with decodable conditions, but the task is event-related (stated,
+    or evident from the events files: single trials of a few seconds). A design that neither the text nor the events
+    files settle is unsure.'
   method: recorded facts where they decide; every other dataset screened by a first LLM reader, those it flagged
     read by an LLM judge, reviewed
   not_checked: Whether a task is run in blocks is often not stated; category localizers and the HCP task battery
     count as block designs by convention.
   counts:
     relevant: 37
-    partially_relevant: 131
-    unsure: 9
+    partially_relevant: 56
+    unsure: 84
     relevant_not_in_catalogue: 0
     read_by_judge: 209
     unread: 0
-    changed_in_review: 3
+    changed_in_review: 76
   relevant:
   - ds000114
   - ds000201
@@ -578,19 +579,20 @@ requests:
   relevant_if: 'Preprocessed fMRI data are available for the dataset: the output of any fMRI preprocessing pipeline
     (fMRIPrep, XCP-D, AFNI, SPM, spynoza, own motion- or distortion-corrected BOLD), inside the dataset, as its
     OpenNeuro Derivatives companion or as a sibling accession.'
-  partially_if: The fMRI was preprocessed according to the README, but only raw data are shared; or only quality-control
-    outputs (MRIQC), FreeSurfer surfaces or fMRIPrep's minimal outputs without preprocessed BOLD (masks, transforms,
-    confounds) exist; or a derivatives folder exists that is not stated to hold preprocessed BOLD.
+  partially_if: 'No preprocessed BOLD is shared, but something an ML user can use in its place or reach with little
+    work: fMRIPrep''s minimal outputs (transforms, confounds), first-level beta or contrast maps, parcellated time
+    series or connectivity matrices; or preprocessed BOLD the README places elsewhere (OSF, figshare). Only quality-control
+    outputs (MRIQC), FreeSurfer surfaces, masks or anatomical derivatives are not relevant.'
   method: recorded facts where they decide; every other dataset screened by a first LLM reader, those it flagged
     read by an LLM judge, reviewed
   counts:
     relevant: 417
-    partially_relevant: 252
-    unsure: 2
+    partially_relevant: 14
+    unsure: 3
     relevant_not_in_catalogue: 26
     read_by_judge: 302
     unread: 0
-    changed_in_review: 7
+    changed_in_review: 193
   relevant_not_in_catalogue:
   - ds006616
   - ds006736
@@ -626,19 +628,20 @@ requests:
     networks.
   relevant_if: 'Resting-state fMRI for which preprocessed data are available: the output of any fMRI preprocessing
     pipeline, inside the dataset, as OpenNeuro Derivatives or as a sibling accession.'
-  partially_if: The fMRI was preprocessed according to the README, but only raw data are shared; or only quality-control
-    outputs (MRIQC), FreeSurfer surfaces or fMRIPrep's minimal outputs without preprocessed BOLD (masks, transforms,
-    confounds) exist; or a derivatives folder exists that is not stated to hold preprocessed BOLD.
+  partially_if: No preprocessed rest BOLD is shared, but fMRIPrep's minimal outputs (transforms, confounds to apply)
+    are, or the README places preprocessed rest BOLD elsewhere (OSF, figshare). Analysis maps and connectivity matrices
+    are not relevant (MELODIC needs volumes). Only quality-control outputs (MRIQC), FreeSurfer surfaces, masks or
+    anatomical derivatives are not relevant.
   method: recorded facts where they decide; every other dataset screened by a first LLM reader, those it flagged
     read by an LLM judge, reviewed
   counts:
     relevant: 127
-    partially_relevant: 80
+    partially_relevant: 1
     unsure: 0
     relevant_not_in_catalogue: 7
     read_by_judge: 118
     unread: 0
-    changed_in_review: 6
+    changed_in_review: 67
   relevant_not_in_catalogue:
   - ds006736
   - ds007354
@@ -1038,17 +1041,17 @@ requests:
     possibly on mindfulness meditation.
   relevant_if: 'Functional connectivity networks (matrices or graphs) are shared for a study of states of consciousness:
     disorders of consciousness, sleep, anaesthesia or sedation, psychedelics, or meditation.'
-  partially_if: A study of such a state of consciousness with shared functional recordings (fMRI, EEG) but no connectivity
-    matrices.
+  partially_if: A study of such a state of consciousness that shares region or channel time series, or preprocessed
+    fMRI or EEG, from which matrices follow directly, but no matrices. Raw recordings alone are not relevant.
   method: every dataset screened by a first LLM reader, those it flagged read by an LLM judge, reviewed
   counts:
     relevant: 2
-    partially_relevant: 45
+    partially_relevant: 8
     unsure: 0
     relevant_not_in_catalogue: 0
     read_by_judge: 152
     unread: 0
-    changed_in_review: 3
+    changed_in_review: 37
   relevant:
   - ds003768
   - ds006623
@@ -1237,18 +1240,21 @@ requests:
   question: dataset that ships EEG data with electrode digitization
   quote: Does anyone know about a public dataset that ships EEG data + Digitization ?
   relevant_if: EEG with measured (digitised) electrode positions shared per participant.
-  partially_if: EEG with an electrodes file whose positions are a template or of unstated origin.
+  partially_if: EEG with per-participant electrodes files whose origin neither the text nor the files settle. Template
+    positions (the same coordinates for every participant, or one shared layout file) are not relevant.
   method: recorded facts where they decide; every other dataset screened by a first LLM reader, those it flagged
     read by an LLM judge, reviewed
-  not_checked: An electrodes file whose origin is not stated counts as partial (template or measured unknown).
+  not_checked: 'Electrodes files are compared across up to 4 subjects (pipeline/tools/electrode_origin.py): equal
+    coordinates are a template. Measured positions found that way are not yet relevant (separate review); files
+    that cannot be compared stay partial.'
   counts:
     relevant: 8
-    partially_relevant: 185
+    partially_relevant: 25
     unsure: 0
     relevant_not_in_catalogue: 0
     read_by_judge: 54
     unread: 0
-    changed_in_review: 1
+    changed_in_review: 15
   relevant:
   - ds000117
   - ds001784
@@ -1436,11 +1442,12 @@ requests:
   relevant_if: At least one male participant aged 40 has fieldmap files.
   method: rule on recorded facts (files, sidecars, participants.tsv, licence)
   counts:
-    relevant: 17
+    relevant: 20
     partially_relevant: 0
     unsure: 0
     relevant_not_in_catalogue: 0
   relevant:
+  - ds002168
   - ds003037
   - ds003192
   - ds003346
@@ -1450,12 +1457,14 @@ requests:
   - ds004746
   - ds004958
   - ds005073
+  - ds005088
   - ds005123
   - ds005134
   - ds005237
   - ds005364
   - ds005405
   - ds006211
+  - ds006391
   - ds006503
   - ds006926
 - id: qx04_non_siemens
@@ -1708,9 +1717,9 @@ requests:
   not_checked: Where no ages are recorded and the text never mentions children, adults are presumed (source 'presumed'
     in judgments.jsonl). 'Healthy' rests on diagnoses, uploader labels or the absence of any clinical term.
   counts:
-    relevant: 735
+    relevant: 737
     partially_relevant: 0
-    unsure: 81
+    unsure: 79
     relevant_not_in_catalogue: 0
 - id: qp03_t1w_healthy_children_2_12
   ref: Fisch 2026 (OpenNeuro-Kids)
@@ -1723,9 +1732,9 @@ requests:
     a judge)
   not_checked: Datasets without recorded ages whose text mentions children are unsure.
   counts:
-    relevant: 26
+    relevant: 27
     partially_relevant: 0
-    unsure: 78
+    unsure: 76
     relevant_not_in_catalogue: 0
   relevant:
   - ds000120
@@ -1750,6 +1759,7 @@ requests:
   - ds005112
   - ds005234
   - ds005504
+  - ds005896
   - ds006010
   - ds006169
   - ds006267
@@ -1767,9 +1777,9 @@ requests:
   method: rule on recorded facts (files, sidecars, participants.tsv, licence)
   not_checked: Prospective motion correction is known only from sequence names and README text.
   counts:
-    relevant: 228
+    relevant: 233
     partially_relevant: 10
-    unsure: 60
+    unsure: 66
     relevant_not_in_catalogue: 0
 - id: qp05_rest_epi_t1w_same_session_tr
   ref: Taylor 2023 (FMRI QC)
@@ -1985,20 +1995,20 @@ requests:
   quote: we chose to restrict to three common BCI paradigms, namely MI, ERP, and SSVEP
   relevant_if: EEG with a motor imagery task, an SSVEP task, or a P300 / oddball-type ERP paradigm of the kind used
     for brain-computer interfaces.
-  partially_if: EEG with other event-related designs (cognitive ERP experiments) that are not one of the three BCI
-    paradigms.
+  partially_if: EEG from a BCI study with another paradigm (imagined or inner speech, motor execution, c-VEP, error
+    potentials, neurofeedback); frequency-tagged visual stimulation; or an oddball with attended targets that is
+    not framed as BCI. Other cognitive ERP experiments are not relevant.
   method: recorded facts where they decide; every other dataset screened by a first LLM reader, those it flagged
     read by an LLM judge, reviewed
-  not_checked: The partially relevant class (any event-related EEG experiment) is listed only for the datasets that
-    were judged.
+  not_checked: The partially relevant class is listed only for the datasets that were judged.
   counts:
     relevant: 43
-    partially_relevant: 170
+    partially_relevant: 28
     unsure: 0
     relevant_not_in_catalogue: 9
     read_by_judge: 303
     unread: 0
-    changed_in_review: 9
+    changed_in_review: 144
   relevant_not_in_catalogue:
   - ds007221
   - ds007720

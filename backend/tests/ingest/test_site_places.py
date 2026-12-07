@@ -79,6 +79,7 @@ def test_scan_file_noise_is_removed() -> None:
     assert clean("Freie UniversitÃ¤t Berlin") == "Freie Universität Berlin"
     assert clean("Freie_Universitaet") == "Freie Universität"
     assert clean("Hospital_Univ._of_Pennsylvania") == "Hospital University of Pennsylvania"
+    assert clean("univ tuebingen") == "university tübingen"
     # A word that only starts like an abbreviation stays.
     assert clean("Universe Institute") == "Universe Institute"
     for placeholder in ("anon", "deleted_by_bidsonym", "Research", "1234", "  "):

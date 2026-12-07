@@ -202,7 +202,8 @@ datasets = extend(
     # Uploader's research topic.
     _migration_column("study_domain", Text, _BASELINE, label_in_text=True, optional=True,
                       label="study domain"),
-    # Uploader's study design, e.g. 'Longitudinal'.
+    # Uploader's study design, e.g. 'Event-related', 'Within-subject';
+    # longitudinal or cross-sectional is study_longitudinal.
     _migration_column("study_design", Text, _BASELINE, label_in_text=True, optional=True,
                       label="study design", shown_as="Study design"),
     # Uploader's species, e.g. 'Human', 'Mouse'.
