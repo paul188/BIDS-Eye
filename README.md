@@ -231,6 +231,10 @@ Good contribution areas include:
 - improving the search UI and dataset cards,
 - benchmarking query quality on curated neuroimaging examples.
 
+## Citing BIDS-Eye
+
+If you use BIDS-Eye, or datasets you found with it, in a paper or a curated list, please cite it. [CITATION.cff](CITATION.cff) has the details, and GitHub's "Cite this repository" button turns them into APA or BibTeX. Each release is archived on Zenodo with its own DOI.
+
 ## License
 
-License information has not been finalized yet.
+MIT, see [LICENSE](LICENSE). The `BIDS-SQL` submodule is a separate repository with its own terms.
