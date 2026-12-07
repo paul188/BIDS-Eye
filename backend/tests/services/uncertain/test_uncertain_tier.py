@@ -39,6 +39,14 @@ def test_relax_keeps_the_rarer_half_and_drops_scope_labels() -> None:
     assert tier_text.relax_tsquery("children") is None
 
 
+def test_a_phrase_of_general_words_has_no_weaker_form() -> None:
+    # "resting state" anywhere in a README: 27 of 34 such rows not relevant
+    # (site gold replay, 2026-12-07).
+    assert tier_text.relax_tsquery("(resting:AB <-> state:AB)") is None
+    assert tier_text.relax_tsquery("state:AB") is None
+    assert tier_text.relax_tsquery("(phase:AB <-> encoding:AB)") == "(phase <-> encoding)"
+
+
 def test_age_range_and_group_words() -> None:
     sql = ("(EXISTS(SELECT 1 FROM bids_participants AS p2 WHERE p2.dataset_id = d.id "
            "AND p2.age BETWEEN 10 AND 19) OR d.age_min >= 10)")

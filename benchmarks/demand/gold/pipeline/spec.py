@@ -93,7 +93,7 @@ add(id="qf06_rest_fmri_healthy_patients", method="population", must=REST_BOLD, p
 add(id="qf07_decoding_block_design_sessions", method="mixed",
     must=lambda d: BOLD(d) and TASK_BOLD(d) and (d.get("n_sub_ge2ses") or 0) >= 4,
     relevant_if="Task fMRI with at least 4 subjects who each do the decoding task in 2 or more fMRI sessions, and a block-design task with several stimulus classes or conditions that can be decoded (not only resting state). Sessions with only rest, behaviour or anatomy do not count.",
-    partially_if="The same subjects and sessions with decodable conditions, but the task is event-related or its design is not stated.",
+    partially_if="The same subjects and sessions with decodable conditions, but the task is event-related (stated, or evident from the events files: single trials of a few seconds). A design that neither the text nor the events files settle is unsure.",
     pool_all_must=True)
 
 add(id="qf08_tof_swi", method="mixed",
@@ -158,26 +158,20 @@ add(id="qf17_language_fmri_and_dti", method="mixed", must=lambda d: BOLD(d) and 
     partially_if=None, pool_all_must=True)
 
 PREPROC_PIPES = {"fmriprep", "xcpd", "c-pac", "cpac", "halfpipe", "fmripost", "nilearn", "ciftify", "hcp", "aroma", "tedana"}
-# Derivative names that may hold processed fMRI; any of them keeps the MRIQC-only rule silent.
-MAYBE_PREPROC = re.compile(r"fmriprep|xcp|preproc|pre-proc|cpac|c-pac|halfpipe|aroma|tedana|fmripost|ciftify|hcp|denois|clean|nilearn|^func|bold|rs_fmri|timeseries|afni|spm_?pre|fsl|feat|^derivatives?$|^unspecified$")
-SAYS_PREPROC_T = r"pre-?processed|fmriprep|minimally processed|preproc\b|denois"
 
-def _preproc_label(d, text, must):
-    """relevant: a preprocessing pipeline's outputs; partial: only MRIQC, and the text never speaks of preprocessed data."""
-    if not must(d):
-        return None
-    pipes = DERIV(d)
-    if pipes & PREPROC_PIPES:
-        return "relevant"
-    qc_only = "mriqc" in pipes and not any(MAYBE_PREPROC.search(p) for p in pipes) and not d.get("n_desc_preproc_bold")
-    return "partial" if qc_only and not re.search(SAYS_PREPROC_T, text, re.I) else None
+def _preproc_label(d, must):
+    """relevant: a preprocessing pipeline's outputs. Quality control alone (MRIQC) is not relevant."""
+    return "relevant" if must(d) and DERIV(d) & PREPROC_PIPES else None
 
-for qid, extra_must, crit in (
-        ("qf18_preprocessed_fmri_ml", BOLD, "Preprocessed fMRI data are available for the dataset: the output of any fMRI preprocessing pipeline (fMRIPrep, XCP-D, AFNI, SPM, spynoza, own motion- or distortion-corrected BOLD), inside the dataset, as its OpenNeuro Derivatives companion or as a sibling accession."),
-        ("qf25_preprocessed_rs_fmri", REST_BOLD, "Resting-state fMRI for which preprocessed data are available: the output of any fMRI preprocessing pipeline, inside the dataset, as OpenNeuro Derivatives or as a sibling accession.")):
+NOT_PREPROC = "Only quality-control outputs (MRIQC), FreeSurfer surfaces, masks or anatomical derivatives are not relevant."
+for qid, extra_must, crit, partial in (
+        ("qf18_preprocessed_fmri_ml", BOLD, "Preprocessed fMRI data are available for the dataset: the output of any fMRI preprocessing pipeline (fMRIPrep, XCP-D, AFNI, SPM, spynoza, own motion- or distortion-corrected BOLD), inside the dataset, as its OpenNeuro Derivatives companion or as a sibling accession.",
+         "No preprocessed BOLD is shared, but something an ML user can use in its place or reach with little work: fMRIPrep's minimal outputs (transforms, confounds), first-level beta or contrast maps, parcellated time series or connectivity matrices; or preprocessed BOLD the README places elsewhere (OSF, figshare). " + NOT_PREPROC),
+        ("qf25_preprocessed_rs_fmri", REST_BOLD, "Resting-state fMRI for which preprocessed data are available: the output of any fMRI preprocessing pipeline, inside the dataset, as OpenNeuro Derivatives or as a sibling accession.",
+         "No preprocessed rest BOLD is shared, but fMRIPrep's minimal outputs (transforms, confounds to apply) are, or the README places preprocessed rest BOLD elsewhere (OSF, figshare). Analysis maps and connectivity matrices are not relevant (MELODIC needs volumes). " + NOT_PREPROC)):
     add(id=qid, method="mixed", must=extra_must,
-        exact=lambda d, text, m=extra_must: _preproc_label(d, text, m), exact_text=True,
-        relevant_if=crit, partially_if="The fMRI was preprocessed according to the README, but only raw data are shared; or only quality-control outputs (MRIQC), FreeSurfer surfaces or fMRIPrep's minimal outputs without preprocessed BOLD (masks, transforms, confounds) exist; or a derivatives folder exists that is not stated to hold preprocessed BOLD.",
+        exact=lambda d, m=extra_must: _preproc_label(d, m),
+        relevant_if=crit, partially_if=partial,
         text=[PREPROC_T], needs_deriv_review=True)
 
 add(id="qf19_videos_people_talking", method="mixed", must=BOLD, modality_text=FMRI_T,
@@ -255,7 +249,7 @@ add(id="qf31_brain_networks_phenotype", method="judged",
     text=CONN_T, on=[dict(keywords=["connectome"]), dict(keywords=["connectivity", "matrices"])])
 add(id="qf32_connectomes_consciousness", method="judged",
     relevant_if="Functional connectivity networks (matrices or graphs) are shared for a study of states of consciousness: disorders of consciousness, sleep, anaesthesia or sedation, psychedelics, or meditation.",
-    partially_if="A study of such a state of consciousness with shared functional recordings (fMRI, EEG) but no connectivity matrices.",
+    partially_if="A study of such a state of consciousness that shares region or channel time series, or preprocessed fMRI or EEG, from which matrices follow directly, but no matrices. Raw recordings alone are not relevant.",
     text=[r"disorders? of consciousness|\bDoC\b|coma\b|vegetative|minimally conscious|unresponsive wake", r"anesthe|anaesthe|sedat|propofol|ketamine|sevoflurane", r"\bsleep", r"meditat|mindful", r"psychedel|psilocybin|\bLSD\b|\bDMT\b|ayahuasca", r"conscious"],
     on=[dict(keywords=["consciousness"]), dict(keywords=["sleep"]), dict(keywords=["meditation"]), dict(keywords=["anesthesia"])])
 
@@ -297,9 +291,9 @@ add(id="qf40_mri_ct_paired", method="mixed",
 
 add(id="qf41_eeg_digitization", method="mixed", must=EEG, modality_text=EEG_T,
     relevant_if="EEG with measured (digitised) electrode positions shared per participant.",
-    partially_if="EEG with an electrodes file whose positions are a template or of unstated origin.",
+    partially_if="EEG with per-participant electrodes files whose origin neither the text nor the files settle. Template positions (the same coordinates for every participant, or one shared layout file) are not relevant.",
     text=[r"digiti[sz]", r"polhemus|captrak|fastrak|zebris|xensor|structure sensor|3d scan|photogramm", r"(individual|measured|subject-specific|recorded) electrode (position|location|coordinate)s?"],
-    exact=lambda d: "partial" if d.get("n_eeg_electrodes") else None,
+    exact=lambda d: "partial" if d.get("n_eeg_electrodes") and d.get("eeg_electrode_origin") != "template" else None,
     on=[dict(keywords=["digitized"], modality="eeg"), dict(keywords=["electrode", "positions"], modality="eeg")])
 
 add(id="qf42_eeg_image_pairs_scenes", method="mixed", must=EEG, modality_text=EEG_T,
@@ -418,7 +412,7 @@ add(id="qp12_normative_healthy", method="population", must=MRI, population="heal
     relevant_if="MRI of healthy people only. (Not scored: 'normative database' implies a size and curation the request does not define.)")
 add(id="qp13_bci_paradigms", method="mixed", must=EEG, modality_text=EEG_T,
     relevant_if="EEG with a motor imagery task, an SSVEP task, or a P300 / oddball-type ERP paradigm of the kind used for brain-computer interfaces.",
-    partially_if="EEG with other event-related designs (cognitive ERP experiments) that are not one of the three BCI paradigms.",
+    partially_if="EEG from a BCI study with another paradigm (imagined or inner speech, motor execution, c-VEP, error potentials, neurofeedback); frequency-tagged visual stimulation; or an oddball with attended targets that is not framed as BCI. Other cognitive ERP experiments are not relevant.",
     text=[r"motor imagery|imagined (movement|motor)|\bMI\b", r"SSVEP|steady[- ]state visual", r"P300|P3b?\b|oddball|speller", r"\bBCI\b|brain[- ]computer|brain[- ]machine"],
     on=[dict(keywords=["motor", "imagery"]), dict(keywords=["SSVEP"]), dict(keywords=["P300"]), dict(keywords=["BCI"]), dict(tasks=["oddball"], modality="eeg")])
 def _eeg200(d):

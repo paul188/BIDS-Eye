@@ -1,0 +1,104 @@
+# Settings for the Python checks that cover more than one folder: ruff (the
+# linter) and mypy (the type checker). CI runs both from the repository root
+# (.github/workflows/ci.yml, jobs "lint" and "typecheck").
+#
+# This file is not a package: nothing here is installed. The installable
+# packages each have their own pyproject.toml (backend/, backend/llm/,
+# backend/vocabulary/, BIDS-SQL/, ingest/openneuro-crawler/). None of those
+# has a [tool.ruff] or [tool.mypy] section, so ruff and mypy read this one.
+
+
+# ── ruff ─────────────────────────────────────────────────────────────────────
+# Run by CI on backend/ (with backend/llm/ and backend/vocabulary/). The VS
+# Code Ruff extension and a local `ruff check backend` read the same rules.
+#
+# Formatting (`ruff format`, with import sorting "I" and line length "E501")
+# is not on yet: it rewrites most files at once, so it goes in as one commit
+# when the open branches are merged.
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "F",   # pyflakes: unused imports, undefined names
+    "E",   # pycodestyle errors (PEP 8)
+    "W",   # pycodestyle warnings (PEP 8)
+    "N",   # pep8-naming: CapWords classes, lowercase functions, exceptions end in "Error"
+    "B",   # flake8-bugbear: common bug patterns
+    "C4",  # flake8-comprehensions: needless list()/dict() calls and comprehensions
+]
+ignore = [
+    "E501",  # line too long: left to the formatter
+    "B905",  # zip() without strict=: adding it changes behaviour, so decide per call
+]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI's Depends(...) and friends belong in argument defaults.
+extend-immutable-calls = [
+    "fastapi.Depends",
+    "fastapi.Query",
+    "fastapi.Body",
+    "fastapi.Header",
+    "fastapi.Cookie",
+    "fastapi.Path",
+    "fastapi.Security",
+]
+
+
+# ── mypy ─────────────────────────────────────────────────────────────────────
+# Run it from the repository root, with the backend installed as in CI and
+# types-PyYAML next to mypy:
+#     mypy
+# It checks backend/ (with llm/ and vocabulary/), the same folder ruff checks.
+# The tests and backend/vocabulary/tools/ are left out until they are clean;
+# ingest/ and benchmarks/ can be added after that.
+
+[tool.mypy]
+python_version = "3.12"
+files = ["backend"]
+exclude = [
+    '(^|/)tests/',
+    '^backend/vocabulary/tools/',
+]
+
+# The code imports these folders as top-level modules ("from services import
+# ...", "import preprocess", "from vocabulary.lookup import retriever"). backend/, backend/vocabulary/,
+# backend/llm/ and BIDS-SQL/ are pip-installed editable, but mypy cannot
+# follow the import hooks of setuptools' editable installs, so it is given the
+# folders here. The crawler is on the path for its tests and for
+# RUN_CRAWLER_IN_PROCESS.
+mypy_path = [
+    "$MYPY_CONFIG_FILE_DIR/backend",
+    "$MYPY_CONFIG_FILE_DIR/backend/llm",
+    "$MYPY_CONFIG_FILE_DIR/BIDS-SQL",
+    "$MYPY_CONFIG_FILE_DIR/ingest/openneuro-crawler",
+]
+explicit_package_bases = true
+
+# Settings classes (pydantic-settings) read their fields from the environment,
+# so calling them without arguments is fine.
+plugins = ["pydantic.mypy"]
+
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+show_error_codes = true
+
+# Code from elsewhere: use its types, don't report its errors here.
+
+[[tool.mypy.overrides]]
+# BIDS-SQL is its own repository (a git submodule).
+module = ["db.*", "settings", "rules", "utils", "input_pipeline"]
+follow_imports = "silent"
+
+[[tool.mypy.overrides]]
+# The crawler is outside the checked folders for now.
+module = ["remote.*", "post_crawl", "crawler_service"]
+follow_imports = "silent"
+
+[[tool.mypy.overrides]]
+# Libraries without type information.
+module = ["pandas.*", "starlette_csrf.*", "sentence_transformers.*", "psycopg2.*"]
+ignore_missing_imports = true
