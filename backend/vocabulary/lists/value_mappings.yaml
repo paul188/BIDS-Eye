@@ -7108,7 +7108,7 @@ task:
     - term: resting-state functional connectivity
       type: 5
     - term: eyes-closed rest
-      type: 4
+      type: 6
     - term: eyes-open rest
       type: 4
     - term: passive rest
@@ -7648,7 +7648,7 @@ task:
     - term: deepmreye resting-state EC
       type: 1
     - term: DeepMReye eyes-closed run
-      type: 1
+      type: 5
     - term: DeepMReye EC scan
       type: 1
     - term: DeepMReye eyes closed scan
@@ -9688,9 +9688,9 @@ task:
     - term: video recall
       type: 1
     - term: movie-clip recall
-      type: 1
+      type: 4
     - term: movie clip recall
-      type: 1
+      type: 4
     - term: post-movie recall
       type: 1
     - term: movie content memory
@@ -9772,7 +9772,7 @@ task:
     - term: naturalistic video viewing
       type: 4
     - term: naturalistic movie watching
-      type: 4
+      type: 1
     - term: passive movie watching
       type: 4
     - term: naturalistic free viewing
@@ -12423,7 +12423,7 @@ task:
     - term: VWM task
       type: 5
     - term: visual short-term memory task
-      type: 5
+      type: 6
     - term: vSTM task
       type: 5
     - term: delayed estimation task
@@ -13059,9 +13059,9 @@ task:
     - term: working memory scanning
       type: 1
     - term: item recognition paradigm
-      type: 1
+      type: 5
     - term: item-recognition paradigm
-      type: 1
+      type: 5
     - term: memory search task
       type: 1
     - term: memory search paradigm
@@ -13141,7 +13141,7 @@ task:
     - term: VWM with retention interval
       type: 5
     - term: visual delayed response task
-      type: 5
+      type: 6
     - term: VSTM task
       type: 5
     - term: VSWM task
@@ -13909,7 +13909,7 @@ task:
     - term: memorisation phase
       type: 1
     - term: study-test paradigm
-      type: 5
+      type: 6
     codes:
     - Encode
     - encode
@@ -14490,7 +14490,7 @@ task:
     - term: NOR task
       type: 4
     - term: object recognition task
-      type: 1
+      type: 6
     - term: object recognition memory
       type: 1
     - term: object working memory
@@ -14548,7 +14548,7 @@ task:
     - term: encoding/retrieval task
       type: 1
     - term: old-new recognition task
-      type: 4
+      type: 6
     - term: old/new recognition paradigm
       type: 4
     - term: old-new task
@@ -14560,7 +14560,7 @@ task:
     - term: SME paradigm
       type: 4
     - term: item recognition paradigm
-      type: 4
+      type: 6
     - term: episodic memory paradigm
       type: 5
     - term: study-recognition paradigm
@@ -14819,9 +14819,9 @@ task:
     - term: recognition memory
       type: 4
     - term: old-new recognition
-      type: 4
+      type: 6
     - term: remember-know paradigm
-      type: 4
+      type: 6
     - term: memory reactivation
       type: 6
     - term: neural reinstatement
@@ -15482,7 +15482,7 @@ task:
       study.
     synonyms:
     - term: face recognition task
-      type: 1
+      type: 5
     - term: facial recognition task
       type: 1
     - term: face recognition test
@@ -15551,13 +15551,13 @@ task:
     - term: cued-recall paradigm
       type: 1
     - term: paired associate learning
-      type: 4
+      type: 6
     - term: paired associates task
       type: 4
     - term: paired-associates task
       type: 4
     - term: verbal paired associates
-      type: 4
+      type: 6
     - term: PAL task
       type: 4
     - term: VPA task
@@ -15931,13 +15931,13 @@ task:
       presented words or verbal items in any order.
     synonyms:
     - term: Free recall task
-      type: 1
+      type: 5
     - term: Spontaneous retrieval
       type: 6
     - term: FRT
       type: 2
     - term: Free-recall task
-      type: 1
+      type: 5
     - term: Free word recall
       type: 1
     - term: List learning task
@@ -16392,9 +16392,9 @@ task:
     - term: semantic decision task
       type: 4
     - term: lexical-semantic processing
-      type: 4
+      type: 6
     - term: lexical semantic processing
-      type: 4
+      type: 6
     - term: category fluency
       type: 4
     - term: conceptual knowledge
@@ -16676,17 +16676,17 @@ task:
     - term: Delayed recognition paradigm
       type: 4
     - term: Old-new recognition task
-      type: 4
+      type: 6
     - term: Old/new recognition task
-      type: 4
+      type: 6
     - term: Old new recognition task
-      type: 4
+      type: 6
     - term: Remember-know task
-      type: 4
+      type: 6
     - term: Remember/know task
-      type: 4
+      type: 6
     - term: Remember-know paradigm
-      type: 4
+      type: 6
     - term: RK task
       type: 4
     - term: RK paradigm
@@ -16696,9 +16696,9 @@ task:
     - term: 2-AFC recognition
       type: 4
     - term: Yes-no recognition task
-      type: 4
+      type: 6
     - term: Yes no recognition task
-      type: 4
+      type: 6
     - term: Visual recognition task
       type: 4
     - term: Picture recognition task
@@ -16731,7 +16731,7 @@ task:
     - term: R/K paradigm
       type: 2
     - term: Remember/Know paradigm
-      type: 1
+      type: 5
     - term: Remember-Know task
       type: 1
     - term: Remember/Know procedure
@@ -16755,11 +16755,11 @@ task:
     - term: Dual-Process Recognition task
       type: 1
     - term: Old/New Recognition task
-      type: 5
+      type: 6
     - term: Old-New Recognition task
-      type: 5
+      type: 6
     - term: Yes/No Recognition task
-      type: 5
+      type: 6
     - term: Memory Search task
       type: 6
     - term: Retrieval Search paradigm
@@ -16785,7 +16785,7 @@ task:
     - term: Cambridge Face Memory Test
       type: 4
     - term: face recognition task
-      type: 5
+      type: 4
     - term: facial recognition task
       type: 5
     - term: face recognition test
@@ -16849,7 +16849,7 @@ task:
     - term: Feeling-of-knowing task
       type: 6
     - term: Old/new recognition task
-      type: 5
+      type: 6
     - term: Item recognition task
       type: 6
     - term: Subjective familiarity task
@@ -16878,11 +16878,11 @@ task:
     - term: object recognition paradigm
       type: 1
     - term: object categorization task
-      type: 4
+      type: 6
     - term: object classification task
       type: 4
     - term: object discrimination task
-      type: 4
+      type: 6
     - term: object decision task
       type: 4
     - term: visual object categorization
@@ -16892,7 +16892,7 @@ task:
     - term: visual object discrimination
       type: 4
     - term: object naming task
-      type: 4
+      type: 6
     - term: common object recognition
       type: 1
     - term: everyday object recognition
@@ -17076,7 +17076,7 @@ task:
     - term: face identity recognition
       type: 1
     - term: face matching task
-      type: 4
+      type: 6
     - term: face-matching
       type: 4
     - term: CFMT
@@ -17239,7 +17239,7 @@ task:
     - term: pattern recognition memory
       type: 4
     - term: delayed match-to-sample
-      type: 4
+      type: 6
     - term: visuospatial memory
       type: 1
     - term: visuo-spatial memory
@@ -17409,7 +17409,7 @@ task:
     - memory
     synonyms:
     - term: Paired-associate learning
-      type: 4
+      type: 6
     - term: stimulus-response linkage
       type: 4
     - term: relational encoding
@@ -17892,7 +17892,7 @@ task:
     - term: PAL task
       type: 5
     - term: Paired associate learning
-      type: 5
+      type: 6
     - term: S-S learning
       type: 1
     - term: Stimulus-stimulus association
@@ -18463,7 +18463,7 @@ task:
     - term: pre-intervention episodic memory
       type: 5
     - term: episodic memory pre-intervention
-      type: 5
+      type: 6
     - term: baseline episodic memory control
       type: 1
     - term: episodic memory control baseline
@@ -18600,13 +18600,13 @@ task:
     - term: CVLT-II
       type: 5
     - term: CVLT-3
-      type: 5
+      type: 6
     - term: CVLT2
       type: 5
     - term: CVLT II
       type: 5
     - term: CVLT 3
-      type: 5
+      type: 6
     - term: California Verbal Learning Test
       type: 5
     - term: CVLT Standard Form
@@ -20087,7 +20087,7 @@ task:
     - term: scene localizer
       type: 4
     - term: scene-selective localizer
-      type: 4
+      type: 6
     - term: spatial localiser
       type: 1
     - term: spatial localizer
@@ -22153,9 +22153,9 @@ task:
     - term: goal-tracking task
       type: 1
     - term: goal-directed control task
-      type: 5
+      type: 6
     - term: goal directed control task
-      type: 5
+      type: 6
     codes:
     - GoalAchievement
   guard_duty_task:
@@ -23560,7 +23560,7 @@ task:
     - term: temporal binding task
       type: 5
     - term: action-effect binding
-      type: 5
+      type: 6
     - term: free-choice agency
       type: 1
     - term: free choice agency task
@@ -24225,9 +24225,9 @@ task:
     - term: social attention paradigm
       type: 5
     - term: gaze following task
-      type: 5
+      type: 6
     - term: gaze-following task
-      type: 5
+      type: 6
     - term: directional cueing task
       type: 5
     - term: directional cuing task
@@ -24768,7 +24768,7 @@ task:
     - term: rare target detection
       type: 1
     - term: target detection task
-      type: 5
+      type: 6
     - term: visual oddball paradigm
       type: 4
     codes:
@@ -24971,6 +24971,47 @@ task:
       type: 4
     codes:
     - effort
+  frustrative_effort_doors_task:
+    label: frustrative effort doors task
+    standard_code: frustrative_effort_doors_task
+    measures:
+    - effort_valuation
+    - reward_processing
+    broader:
+    - social_emotional_reward
+    description: A doors guessing task with an effort requirement in which some correct
+      responses go unrewarded (frustrative non-reward).
+    synonyms:
+    - term: frustrative effort doors
+      type: 1
+    - term: FNR effort study
+      type: 2
+    - term: FNR effort task
+      type: 2
+    - term: FNR doors task
+      type: 2
+    - term: frustrative non-reward effort task
+      type: 1
+    - term: frustrative nonreward effort task
+      type: 1
+    - term: frustrative non-reward doors task
+      type: 1
+    - term: frustrative nonreward doors task
+      type: 1
+    - term: frustration doors task
+      type: 1
+    - term: effort doors task
+      type: 5
+    - term: doors task
+      type: 5
+    - term: frustration task
+      type: 5
+    - term: effort task
+      type: 5
+    - term: frustrative non-reward
+      type: 5
+    codes:
+    - FNReffortstudy
   effortful_goal_directed_behavior_1:
     label: effortful goal-directed behavior (variant 1)
     standard_code: effortful_goal_directed_behavior_1
@@ -24985,15 +25026,15 @@ task:
     - term: EEfRT task
       type: 4
     - term: effort-based decision-making
-      type: 1
+      type: 5
     - term: effort-based decision making
-      type: 1
+      type: 5
     - term: effort discounting
-      type: 4
+      type: 6
     - term: effort-discounting
-      type: 4
+      type: 6
     - term: effort discounting task
-      type: 4
+      type: 6
     - term: cognitive effort discounting
       type: 4
     - term: physical effort discounting
@@ -25036,9 +25077,9 @@ task:
     - term: effort-based goal-directed behavior
       type: 1
     - term: effort-based decision-making
-      type: 1
+      type: 5
     - term: effort discounting task
-      type: 4
+      type: 6
     - term: EEfRT
       type: 4
     - term: cognitive effort discounting task
@@ -25046,7 +25087,7 @@ task:
     - term: physical effort discounting task
       type: 4
     - term: goal-directed control task
-      type: 5
+      type: 6
     - term: effortful control task
       type: 6
     - term: effortful decision-making task
@@ -26203,9 +26244,9 @@ task:
     - term: free viewing visual search
       type: 1
     - term: eye-tracking visual search
-      type: 1
+      type: 5
     - term: eye tracking visual search
-      type: 1
+      type: 5
     - term: overt search task
       type: 1
     - term: active search task
@@ -29453,7 +29494,7 @@ task:
     - term: hand motion task
       type: 1
     - term: hand-motor task
-      type: 1
+      type: 5
     - term: hand-action task
       type: 1
     - term: motor task hand
@@ -36723,7 +36764,7 @@ task:
     - term: gating paradigm
       type: 4
     - term: spoken word recognition
-      type: 1
+      type: 5
     - term: auditory speech perception
       type: 5
     - term: auditory word recognition
@@ -36749,7 +36790,7 @@ task:
     - term: spoken word identification
       type: 1
     - term: spoken word processing
-      type: 1
+      type: 5
     - term: spoken word recognition task
       type: 1
     - term: word listening task
@@ -36774,7 +36815,7 @@ task:
     - term: auditory word recognition
       type: 1
     - term: spoken word recognition
-      type: 1
+      type: 5
     - term: speech perception task
       type: 5
     - term: auditory lexical processing
@@ -39353,13 +39394,13 @@ task:
       stimulus, typically a word or picture.
     synonyms:
     - term: object naming task
-      type: 4
+      type: 6
     - term: confrontation naming
       type: 4
     - term: reading aloud task
       type: 1
     - term: word reading task
-      type: 1
+      type: 6
     - term: lexical naming task
       type: 1
     - term: PNT
@@ -39381,9 +39422,9 @@ task:
     - term: picture-naming task
       type: 4
     - term: object-naming task
-      type: 4
+      type: 6
     - term: word-reading task
-      type: 1
+      type: 6
     - term: affective priming naming task
       type: 4
     dataset_codes:
@@ -40443,7 +40484,7 @@ task:
     - term: sensory processing
       type: 1
     - term: perceptual decision-making
-      type: 4
+      type: 6
     - term: sensory detection
       type: 4
     - term: stimulus processing
@@ -40498,13 +40539,13 @@ task:
     - term: point-light walker task
       type: 6
     - term: animate/inanimate task
-      type: 4
+      type: 6
     - term: animate vs inanimate task
       type: 4
     - term: living/non-living task
       type: 4
     - term: living/nonliving task
-      type: 4
+      type: 6
     - term: living vs nonliving task
       type: 4
     - term: animate event perception
@@ -42317,7 +42358,7 @@ task:
     - term: face discrimination task
       type: 4
     - term: face recognition task
-      type: 4
+      type: 6
     - term: facial recognition task
       type: 4
     - term: passive face viewing task
@@ -43502,7 +43543,7 @@ task:
     - term: coherent motion task
       type: 4
     - term: dot counting task
-      type: 4
+      type: 6
     - term: dot enumeration task
       type: 4
     - term: dot motion task
@@ -44237,7 +44278,7 @@ task:
     - term: motion coherence task
       type: 4
     - term: random dot motion task
-      type: 4
+      type: 6
     - term: RDK task
       type: 4
     - term: optic flow task
@@ -44245,7 +44286,7 @@ task:
     - term: optical flow task
       type: 4
     - term: structure-from-motion task
-      type: 4
+      type: 6
     - term: SFM task
       type: 4
     - term: point-light walker task
@@ -45196,7 +45237,7 @@ task:
     - term: action observation task
       type: 1
     - term: action observation paradigm
-      type: 1
+      type: 4
     - term: AOT
       type: 2
     - term: gesture recognition
@@ -48559,7 +48600,7 @@ task:
     - term: scene processing task
       type: 5
     - term: scene-selective localizer
-      type: 4
+      type: 6
     - term: TOS localizer
       type: 4
     - term: PPA localizer
@@ -48991,7 +49032,7 @@ task:
     - term: Necker cube task
       type: 4
     - term: structure-from-motion task
-      type: 4
+      type: 6
     - term: monocular rivalry
       type: 4
     - term: Rubin's vase task
@@ -49161,8 +49202,6 @@ task:
     - term: DMS task
       type: 4
     - term: DNMS task
-      type: 4
-    - term: delayed non-match-to-sample task
       type: 4
     - term: delayed feature discrimination
       type: 1
@@ -49351,7 +49390,7 @@ task:
     - term: parallel visual search
       type: 4
     - term: pop-out search
-      type: 4
+      type: 6
     - term: pop-out task
       type: 4
     - term: visual pop-out task
@@ -52047,6 +52086,12 @@ task:
       type: 1
     - term: Risky effort task
       type: 1
+    - term: effort-based decision making
+      type: 5
+    - term: effort-based decision-making
+      type: 5
+    - term: effort discounting
+      type: 6
     codes:
     - effortmixedgambles
   hcp_gambling_task:
@@ -52687,7 +52732,7 @@ task:
     - term: emotional stimuli
       type: 5
     - term: emotion processing
-      type: 5
+      type: 4
     - term: emotion regulation
       type: 1
     - term: implicit emotion regulation
@@ -52723,9 +52768,9 @@ task:
     - term: emotional response modulation
       type: 1
     - term: emotional self regulation
-      type: 1
+      type: 4
     - term: emotional self-regulation
-      type: 1
+      type: 4
     - term: expressive suppression
       type: 4
     codes:
@@ -53952,7 +53997,7 @@ task:
     - term: food rating paradigm
       type: 5
     - term: food rating task
-      type: 5
+      type: 6
     - term: health and taste rating task
       type: 5
     - term: self-control health task
@@ -54294,11 +54339,11 @@ task:
     - term: Reward Prediction Error Paradigm
       type: 4
     - term: Expectancy Violation Task
-      type: 1
+      type: 6
     - term: Expectation Violation Paradigm
-      type: 1
+      type: 6
     - term: Violation of Expectation Task
-      type: 1
+      type: 6
     - term: Surprise Task
       type: 1
     - term: Probabilistic Learning Task
@@ -55706,9 +55751,9 @@ task:
     - term: Pavlovian threat conditioning
       type: 1
     - term: aversive conditioning
-      type: 1
+      type: 5
     - term: aversive-conditioning
-      type: 1
+      type: 5
     - term: fear conditioning paradigm
       type: 1
     - term: threat conditioning paradigm
@@ -56033,7 +56078,7 @@ task:
     - term: gaze cueing
       type: 4
     - term: gaze cueing paradigm
-      type: 4
+      type: 6
     - term: social gaze cueing
       type: 4
     - term: joint attention task
@@ -59010,7 +59055,7 @@ task:
       based on EEG signals.
     synonyms:
     - term: MI-BCI
-      type: 2
+      type: 5
     - term: MI-BMI
       type: 2
     - term: motor imagery BCI
@@ -60212,9 +60257,9 @@ task:
     - term: breath holding task
       type: 5
     - term: breath-hold paradigm
-      type: 5
+      type: 4
     - term: breath hold paradigm
-      type: 5
+      type: 4
     - term: paced breathing CVR
       type: 4
     - term: controlled breathing CVR
@@ -60963,7 +61008,7 @@ task:
     - term: Null condition
       type: 4
     - term: resting-state baseline
-      type: 4
+      type: 6
     - term: scout scan
       type: 4
     - term: normalization task
@@ -61060,7 +61105,7 @@ task:
     - term: deepmreye closed-eye run
       type: 1
     - term: deepmreye eyes closed run
-      type: 1
+      type: 5
     - term: deepmreye eye-closed training
       type: 1
     - term: deepmreye eye closed training
@@ -64737,9 +64782,9 @@ task:
     - term: social evaluation task
       type: 4
     - term: social decision-making task
-      type: 4
+      type: 6
     - term: social decision making task
-      type: 4
+      type: 6
     - term: social interaction task
       type: 4
     - term: interpersonal paradigm
@@ -64819,15 +64864,15 @@ task:
     broader: []
     synonyms:
     - term: face perception
-      type: 4
+      type: 6
     - term: face processing
       type: 4
     - term: face recognition
-      type: 4
+      type: 6
     - term: emotion recognition
       type: 4
     - term: emotion processing
-      type: 4
+      type: 6
     - term: facial expression
       type: 4
     - term: emotional face
@@ -64873,13 +64918,13 @@ task:
     - cognitive_tasks
     synonyms:
     - term: trust game
-      type: 4
+      type: 6
     - term: ultimatum game
-      type: 4
+      type: 6
     - term: prisoner dilemma
       type: 4
     - term: dictator game
-      type: 4
+      type: 6
     - term: cooperation task
       type: 4
     - term: economic game
@@ -64899,7 +64944,7 @@ task:
     - term: moral judgment
       type: 4
     - term: moral dilemma
-      type: 4
+      type: 6
     - term: moral reasoning
       type: 1
     - term: moral decision
@@ -64929,9 +64974,9 @@ task:
     - term: risk decision
       type: 4
     - term: risky decision making
-      type: 4
+      type: 6
     - term: reward processing
-      type: 4
+      type: 6
     - term: reward task
       type: 4
     - term: monetary reward
@@ -65005,7 +65050,7 @@ task:
     - term: MRgFUS
       type: 4
     - term: direct cortical stimulation
-      type: 4
+      type: 6
     - term: electrical brain stimulation
       type: 4
   sleep:
@@ -65033,7 +65078,7 @@ task:
     - term: PSG
       type: 4
     - term: slow wave sleep
-      type: 4
+      type: 6
     - term: SWS
       type: 4
     - term: NREM sleep
@@ -65043,7 +65088,7 @@ task:
     - term: sleep deprivation
       type: 6
     - term: sleep state
-      type: 4
+      type: 6
     - term: sleep EEG
       type: 4
     - term: sleeping

@@ -328,6 +328,43 @@ def _fuzzy_form(text: str) -> str:
     return " ".join(re.sub(r"[-_/]+", " ", text.lower()).split())
 
 
+# {id(names): (names, len(names), {fuzzy form: [names written that way]})}
+_SPELLING_INDEX: Dict[int, tuple] = {}
+
+
+def _listed_spellings(names: Dict[str, Any], text: str) -> List[str]:
+    """The names in *names* that are *text* up to - _ / and spaces.
+
+    Vocabulary names keep their hyphens: "value based decision making" finds
+    "value-based decision making" only here (SYNONYM_TYPES.md: an exact match
+    ignores spaces and hyphens).
+    """
+    cached = _SPELLING_INDEX.get(id(names))
+    if cached is None or cached[0] is not names or cached[1] != len(names):
+        index: Dict[str, List[str]] = {}
+        for name in names:
+            index.setdefault(_fuzzy_form(name), []).append(name)
+        cached = (names, len(names), index)
+        _SPELLING_INDEX[id(names)] = cached
+    return cached[2].get(_fuzzy_form(text), [])
+
+
+def _with_listed_spellings(
+    terms: List[str], groups: Dict[str, Any], leaves: Dict[str, Any],
+) -> List[str]:
+    """*terms*, each followed by the names in *groups* and *leaves* that spell it with hyphens.
+
+    A group name with an underscore is the group's entry key ("language_speech"),
+    not a name anyone searches: it still matches only as typed.
+    """
+    out: List[str] = []
+    for term in terms:
+        out.append(term)
+        out.extend(name for name in _listed_spellings(groups, term) if "_" not in name)
+        out.extend(_listed_spellings(leaves, term))
+    return list(dict.fromkeys(out))
+
+
 # Words that say what kind of record or person the user wants, not which
 # concept. "iEEG recording" means the iEEG concept; fuzzy matching on the full
 # phrase prefers "MEG recording" (one letter apart) over it.
@@ -390,17 +427,24 @@ def _match_task_term(core: str) -> Optional[List[tuple[str, float]]]:
     spellings = list(dict.fromkeys([core, _fuzzy_form(core)]))
 
     def forms(suffix: str = "") -> List[str]:
-        return [t for spelling in spellings for t in _plural_variants(spelling + suffix)]
+        typed = [t for spelling in spellings for t in _plural_variants(spelling + suffix)]
+        return _with_listed_spellings(typed, cat_groups, cat_leaves)
+
+    def spelled_like(t: str, suffix: str = "") -> List[str]:
+        """*t* and the other listed spellings of it ("decision making", "decision-making")."""
+        return [s for s in forms(suffix) if _fuzzy_form(s) == _fuzzy_form(t)]
 
     scaffold_leaves: List[str] = []
     scaffold_groups: List[List[str]] = []
     for word in _TASK_SCAFFOLD_WORDS:
         for t in forms(f" {word}"):
             if t in cat_groups:
-                scaffold_groups.append(cat_groups[t])
+                scaffold_groups.append(
+                    [c for s in spelled_like(t, f" {word}") if s in cat_groups for c in cat_groups[s]])
                 break
             if t in cat_leaves:
-                scaffold_leaves.extend(cat_leaves[t])
+                scaffold_leaves.extend(
+                    c for s in spelled_like(t, f" {word}") for c in cat_leaves.get(s, []))
                 break
 
     def with_scaffold_leaves(named: List[str]) -> List[tuple[str, float]]:
@@ -408,14 +452,18 @@ def _match_task_term(core: str) -> Optional[List[tuple[str, float]]]:
 
     for t in forms():
         if t in cat_groups:
-            return with_scaffold_leaves(cat_groups[t])
+            return with_scaffold_leaves(
+                [c for s in spelled_like(t) if s in cat_groups for c in cat_groups[s]])
         if t in cat_leaves and t in cat_display:
-            return with_scaffold_leaves(list(cat_leaves[t]))
+            return with_scaffold_leaves(
+                [c for s in spelled_like(t) if s in cat_leaves and s in cat_display
+                 for c in cat_leaves[s]])
 
     codes: Dict[str, float] = {}
     for t in forms():
         if t in cat_leaves:
-            codes.update(dict.fromkeys(cat_leaves[t], 1.0))
+            for s in spelled_like(t):
+                codes.update(dict.fromkeys(cat_leaves.get(s, []), 1.0))
             break
     for code in scaffold_leaves:
         codes.setdefault(code, 1.0)
@@ -574,7 +622,7 @@ def _resolve_via_constructs(term: str, fuzzy: bool = True) -> List[tuple[str, fl
     score = 0.0
 
     # Exact match — prefer group (all construct descendants) over single leaf
-    for t in _plural_variants(term_lower):
+    for t in _with_listed_spellings(_plural_variants(term_lower), cat_groups, cat_leaves):
         if t in cat_groups:
             construct_codes = cat_groups[t]
             score = 1.0
