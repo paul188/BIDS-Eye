@@ -69,6 +69,7 @@ from rapidfuzz import fuzz as _fuzz
 from rapidfuzz import process as _process
 from rapidfuzz.distance import Levenshtein as _Levenshtein
 
+from vocabulary.text_search import phrase_terms
 from vocabulary.text_search.text_fold import fold
 from vocabulary.vocabulary_lists import LISTS_DIR
 
@@ -643,7 +644,7 @@ def _resolve_via_constructs(term: str, fuzzy: bool = True) -> List[tuple[str, fl
             # Same rules as the fuzzy step of _match_yaml_term: no match on a
             # single shared word ("stroop task" / "task set reconfiguration"
             # scored 85.5 and returned 51 unrelated tasks), and containment
-            # must line up with words.
+            # must line up with words and listed phrases.
             processed = _fuzzy_form(term_lower)
             whole_words = len(processed) < _MIN_PREFIX_TERM
             results = [
@@ -652,6 +653,7 @@ def _resolve_via_constructs(term: str, fuzzy: bool = True) -> List[tuple[str, fl
                     processor=_fuzzy_form, score_cutoff=_MIN_FUZZY_SCORE, limit=None,
                 )
                 if _aligned_to_words(processed, _fuzzy_form(hit[0]), whole_words)
+                and not phrase_terms.breaks_a_phrase(term_lower, hit[0])
             ]
             if results:
                 best_label = results[0][0]
@@ -815,6 +817,8 @@ def _match_yaml_term(field: str, term: str) -> List[tuple[str, float]]:
             if (hit[1] >= 100 or hit[0] in fuzzy_ok
                 or set(_fuzzy_form(hit[0]).split()) <= query_words)
             and _aligned_to_words(processed, _fuzzy_form(hit[0]), whole_words)
+            # "opposite phase encoding" is not "encoding", nor "encoding phase".
+            and not phrase_terms.breaks_a_phrase(query, hit[0])
         ][:20]
 
     results = fuzzy_hits(term_lower)

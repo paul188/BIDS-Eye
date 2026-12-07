@@ -8,6 +8,7 @@ blind passes, Paul's decisions where they differed). Every candidate
 labelled "term" is listed with each of its spellings, without a last word
 that only says it is a task, data or people ("stroop task" → not listed, "eye tracking
 data" → "eye tracking"): searches drop those words, a phrase must not keep them.
+Phrases labelled "closed" in the closed labels are listed again under closed:.
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 CANDIDATES = ROOT / "benchmarks" / "phrases" / "phrase_candidates.json"
 LABELS = ROOT / "benchmarks" / "phrases" / "labels" / "phrase_labels_2026-12-07.json"
+CLOSED_LABELS = ROOT / "benchmarks" / "phrases" / "labels" / "phrase_closed_2026-12-07.json"
 OUT = ROOT / "backend" / "vocabulary" / "lists" / "phrase_terms.yaml"
 
 sys.path.insert(0, str(ROOT / "backend"))
@@ -45,6 +47,13 @@ HEADER = """\
 # words, not stems), without a last word such as "task" or "patients" that
 # searches drop ("eye tracking data" → "eye tracking"). Edit the labels and
 # regenerate, not this file.
+#
+# closed: the phrases none of whose words or pieces names alone what the
+# phrase names ("phase encoding" is not encoding, "hearing loss" not hearing).
+# A vocabulary label may not match one word of a closed phrase; an open one
+# may ("sleep eeg" is still EEG). From
+# benchmarks/phrases/labels/phrase_closed_2026-12-07.json (two blind passes,
+# Paul where they differed).
 """
 
 
@@ -61,9 +70,12 @@ def main() -> None:
                 words.pop()
             if len(words) > 1:
                 phrases.add(" ".join(words))
+    closed_labels = json.loads(CLOSED_LABELS.read_text(encoding="utf-8"))["labels"]
+    closed = sorted(p for p in phrases if closed_labels.get(p, {}).get("label") == "closed")
     lines = [HEADER, "terms:"] + [f"  - {json.dumps(p)}" for p in sorted(phrases)]
+    lines += ["", "closed:"] + [f"  - {json.dumps(p)}" for p in closed]
     OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"{len(phrases)} phrases -> {OUT.relative_to(ROOT)}")
+    print(f"{len(phrases)} phrases, {len(closed)} closed -> {OUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
