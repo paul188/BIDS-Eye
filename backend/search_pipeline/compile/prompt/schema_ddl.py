@@ -83,8 +83,9 @@ _DATASET_NOTES: Dict[str, List[str]] = {
         "e.g. 'Basal Ganglia in Parkinson', 'Language'. Covered by text_match('term').",
     ],
     "study_design": [
-        "study design as typed by the uploader (free text), e.g. 'Longitudinal',",
-        "'Cross-Sectional'. Search with ILIKE '%term%'.",
+        "study design as typed by the uploader (free text, NULL for about three quarters),",
+        "e.g. 'Event-related', 'Within-subject', 'Observational', 'Block'. Search with",
+        "ILIKE '%term%'. Longitudinal or cross-sectional: use study_longitudinal instead.",
     ],
     "species": [
         "species as typed by the uploader on OpenNeuro (free text, NULL for about 40%",
