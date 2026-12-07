@@ -1,0 +1,7797 @@
+{
+ "set_id": "phrases-fbab05506405",
+ "made": "2026-12-07",
+ "how": "two blind label passes (A: Opus, B: Sonnet; kappa 0.78) on benchmarks/phrases/phrase_candidates.json; where they agreed their label stands, the 140 disagreements were decided by Paul (review page set phrases-disagreements-2026-12-06).",
+ "labels": {
+  "c0000": {
+   "phrase": "session 2",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0001": {
+   "phrase": "functional mri",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0002": {
+   "phrase": "resting state",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0003": {
+   "phrase": "et al",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0004": {
+   "phrase": "t1 weighted",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0005": {
+   "phrase": "healthy participant",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0006": {
+   "phrase": "study session",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0007": {
+   "phrase": "control task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0008": {
+   "phrase": "fmri run",
+   "label": "not_term",
+   "decided_by": "paul",
+   "note": "generic run reference; nobody searches it (cf. test run)"
+  },
+  "c0009": {
+   "phrase": "different task",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0010": {
+   "phrase": "imaging data structure",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0011": {
+   "phrase": "please cite",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0012": {
+   "phrase": "high resolution",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "acquisition setting"
+  },
+  "c0013": {
+   "phrase": "healthy subject",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0014": {
+   "phrase": "experimental task",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0015": {
+   "phrase": "resting state fmri",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0016": {
+   "phrase": "task rest",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "task label (task-rest / Task/Rest)"
+  },
+  "c0017": {
+   "phrase": "bold mri",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0018": {
+   "phrase": "fmri scan",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0019": {
+   "phrase": "control subjects",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0020": {
+   "phrase": "design task",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0021": {
+   "phrase": "field map",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0022": {
+   "phrase": "memory task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0023": {
+   "phrase": "cognitive task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0024": {
+   "phrase": "head coil",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0025": {
+   "phrase": "mp rage",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0026": {
+   "phrase": "healthy control",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0027": {
+   "phrase": "task condition",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0028": {
+   "phrase": "second session",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0029": {
+   "phrase": "fixation task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0030": {
+   "phrase": "channel head coil",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0031": {
+   "phrase": "flip angle",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0032": {
+   "phrase": "functional epi",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0033": {
+   "phrase": "magnetic resonance",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0034": {
+   "phrase": "eyes open",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0035": {
+   "phrase": "bold acquisition",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0036": {
+   "phrase": "stimulus presentation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0037": {
+   "phrase": "informed consent",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0038": {
+   "phrase": "gradient echo",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0039": {
+   "phrase": "resting state scan",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0040": {
+   "phrase": "magnetic resonance imaging",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0041": {
+   "phrase": "auditory task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0042": {
+   "phrase": "mne bids",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0043": {
+   "phrase": "encoding task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0044": {
+   "phrase": "pre print",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0045": {
+   "phrase": "healthy individual",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0046": {
+   "phrase": "voxel size",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0047": {
+   "phrase": "fixation cross",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0048": {
+   "phrase": "multi band",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0049": {
+   "phrase": "journal of open",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0050": {
+   "phrase": "mm isotropic",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0051": {
+   "phrase": "stimulation task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0052": {
+   "phrase": "resting state run",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0053": {
+   "phrase": "bold scan",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0054": {
+   "phrase": "study phase",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "paradigm phase (cf. encoding/recognition phase)"
+  },
+  "c0055": {
+   "phrase": "right handed",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0056": {
+   "phrase": "functional magnetic resonance imaging",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0057": {
+   "phrase": "stimulus block",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0058": {
+   "phrase": "visual fixation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0059": {
+   "phrase": "open source software",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0060": {
+   "phrase": "post task",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0061": {
+   "phrase": "brain stimulation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0062": {
+   "phrase": "button press",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0063": {
+   "phrase": "bold sequence",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0064": {
+   "phrase": "multi modal",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0065": {
+   "phrase": "organizing electrophysiological data",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0066": {
+   "phrase": "sampling rate",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0067": {
+   "phrase": "multi echo",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0068": {
+   "phrase": "cue task",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "task type (food cue task; cf. cue reactivity task)"
+  },
+  "c0069": {
+   "phrase": "phase encoding",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0070": {
+   "phrase": "encoding phase",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0071": {
+   "phrase": "eyes open resting state",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0072": {
+   "phrase": "resting state with eyes open",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0073": {
+   "phrase": "please refer",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0074": {
+   "phrase": "cognitive control",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0075": {
+   "phrase": "motor task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0076": {
+   "phrase": "echo planar",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0077": {
+   "phrase": "bold epi",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0078": {
+   "phrase": "epi bold",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0079": {
+   "phrase": "public domain",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0080": {
+   "phrase": "localizer task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0081": {
+   "phrase": "ses 02",
+   "label": "boilerplate",
+   "decided_by": "paul",
+   "note": "BIDS session label in file layout"
+  },
+  "c0082": {
+   "phrase": "1 back",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0083": {
+   "phrase": "test run",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0084": {
+   "phrase": "counter balanced",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0085": {
+   "phrase": "working memory",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0086": {
+   "phrase": "slice thickness",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0087": {
+   "phrase": "visual angle",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0088": {
+   "phrase": "known issues",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0089": {
+   "phrase": "written informed consent",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0090": {
+   "phrase": "eyes closed",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0091": {
+   "phrase": "organized according",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0092": {
+   "phrase": "matrix size",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0093": {
+   "phrase": "localizer run",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0094": {
+   "phrase": "movement task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0095": {
+   "phrase": "creative commons",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0096": {
+   "phrase": "eye tracking",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0097": {
+   "phrase": "right hand",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0098": {
+   "phrase": "functional localizer",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0099": {
+   "phrase": "full text",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0100": {
+   "phrase": "poldracklab pydeface",
+   "label": "not_term",
+   "decided_by": "paul",
+   "note": "URL piece"
+  },
+  "c0101": {
+   "phrase": "national institute",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0102": {
+   "phrase": "motion correction",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0103": {
+   "phrase": "visual attention",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0104": {
+   "phrase": "reaction time",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0105": {
+   "phrase": "working memory task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0106": {
+   "phrase": "inclusion criteria",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0107": {
+   "phrase": "echo planar imaging",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0108": {
+   "phrase": "neurological disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0109": {
+   "phrase": "control group",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0110": {
+   "phrase": "1 back task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0111": {
+   "phrase": "resting state functional connectivity",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0112": {
+   "phrase": "exclusion criteria",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0113": {
+   "phrase": "re test",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0114": {
+   "phrase": "eye tracking data",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0115": {
+   "phrase": "detection task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0116": {
+   "phrase": "mapping run",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0117": {
+   "phrase": "accession number",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0118": {
+   "phrase": "baseline session",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "study timepoint (baseline vs follow-up)"
+  },
+  "c0119": {
+   "phrase": "active task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0120": {
+   "phrase": "naturalistic fmri",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0121": {
+   "phrase": "white matter",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0122": {
+   "phrase": "derivatives mriqc",
+   "label": "boilerplate",
+   "decided_by": "paul",
+   "note": "file layout"
+  },
+  "c0123": {
+   "phrase": "faces task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0124": {
+   "phrase": "fixation block",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0125": {
+   "phrase": "functional localizer task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0126": {
+   "phrase": "learning trial",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0127": {
+   "phrase": "eyes open rest",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0128": {
+   "phrase": "rest eyes open",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0129": {
+   "phrase": "neural mechanisms",
+   "label": "not_term",
+   "decided_by": "paul",
+   "note": "generic research phrasing (cf. mechanisms underlying)"
+  },
+  "c0130": {
+   "phrase": "axial slices",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0131": {
+   "phrase": "2 back task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0132": {
+   "phrase": "siemens magnetom",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0133": {
+   "phrase": "multiband factor",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0134": {
+   "phrase": "sleep data",
+   "label": "not_term",
+   "decided_by": "paul",
+   "note": "the term is \"sleep\"; requiring \"data\" next to it only hurts recall"
+  },
+  "c0135": {
+   "phrase": "baseline run",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "condition run (cf. localizer run)"
+  },
+  "c0136": {
+   "phrase": "public domain dedication",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0137": {
+   "phrase": "ethics committee",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0138": {
+   "phrase": "contact person",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0139": {
+   "phrase": "encoding direction",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0140": {
+   "phrase": "memory encoding",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0141": {
+   "phrase": "distortion correction",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0142": {
+   "phrase": "provided written informed",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0143": {
+   "phrase": "self control",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0144": {
+   "phrase": "baseline state",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0145": {
+   "phrase": "field of view",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0146": {
+   "phrase": "experimental location",
+   "label": "boilerplate",
+   "decided_by": "paul",
+   "note": "README template heading"
+  },
+  "c0147": {
+   "phrase": "bids validator",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0148": {
+   "phrase": "counterbalanced across",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0149": {
+   "phrase": "rating scale",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "instrument type (e.g. Pediatric Anxiety Rating Scale)"
+  },
+  "c0150": {
+   "phrase": "social brain",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "construct; also dataset/lab name"
+  },
+  "c0151": {
+   "phrase": "mental health",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0152": {
+   "phrase": "young adult",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0153": {
+   "phrase": "corrected to normal",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0154": {
+   "phrase": "comments added",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0155": {
+   "phrase": "phase encoding direction",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0156": {
+   "phrase": "self reported",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "hyphenated compound; measure type"
+  },
+  "c0157": {
+   "phrase": "psychiatric disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0158": {
+   "phrase": "choice task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0159": {
+   "phrase": "perception task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0160": {
+   "phrase": "healthy volunteer",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0161": {
+   "phrase": "journal of neuroscience",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0162": {
+   "phrase": "reference scan",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0163": {
+   "phrase": "reward task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0164": {
+   "phrase": "openfmri curators",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0165": {
+   "phrase": "rapid gradient echo",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0166": {
+   "phrase": "comments section",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0167": {
+   "phrase": "event markers",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0168": {
+   "phrase": "brief overview",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0169": {
+   "phrase": "recognition task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0170": {
+   "phrase": "resting baseline",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0171": {
+   "phrase": "whose full text",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0172": {
+   "phrase": "general comments",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0173": {
+   "phrase": "sequence learning",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0174": {
+   "phrase": "reaction time task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0175": {
+   "phrase": "probe task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0176": {
+   "phrase": "movie fmri",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0177": {
+   "phrase": "auditory presentation",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "stimulus modality condition"
+  },
+  "c0178": {
+   "phrase": "auditory processing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0179": {
+   "phrase": "magnetization prepared",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0180": {
+   "phrase": "please tag",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0181": {
+   "phrase": "inter stimulus interval",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0182": {
+   "phrase": "inter trial interval",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0183": {
+   "phrase": "n back",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0184": {
+   "phrase": "event related design",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0185": {
+   "phrase": "band pass",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0186": {
+   "phrase": "normal vision",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0187": {
+   "phrase": "magnetization prepared rapid",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0188": {
+   "phrase": "prepared rapid gradient",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0189": {
+   "phrase": "memory test",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0190": {
+   "phrase": "test phase",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "paradigm phase"
+  },
+  "c0191": {
+   "phrase": "follow up session",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "study timepoint"
+  },
+  "c0192": {
+   "phrase": "spin echo",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0193": {
+   "phrase": "dependent variables",
+   "label": "boilerplate",
+   "decided_by": "paul",
+   "note": "README template heading"
+  },
+  "c0194": {
+   "phrase": "large scale",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0195": {
+   "phrase": "acceleration factor",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0196": {
+   "phrase": "brainvision format",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0197": {
+   "phrase": "slice gap",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0198": {
+   "phrase": "localizer scan",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0199": {
+   "phrase": "response mapping",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "stimulus-response mapping"
+  },
+  "c0200": {
+   "phrase": "discussion topics",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0201": {
+   "phrase": "email to submissions",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0202": {
+   "phrase": "tags openfmri",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0203": {
+   "phrase": "decision making",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0204": {
+   "phrase": "test retest",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0205": {
+   "phrase": "independent variables",
+   "label": "boilerplate",
+   "decided_by": "paul",
+   "note": "README template heading"
+  },
+  "c0206": {
+   "phrase": "data structure extended",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0207": {
+   "phrase": "initial release",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0208": {
+   "phrase": "rest period",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "condition (cf. fixation block)"
+  },
+  "c0209": {
+   "phrase": "baseline scan",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "timepoint/condition scan (cf. localizer scan)"
+  },
+  "c0210": {
+   "phrase": "institutional review board",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0211": {
+   "phrase": "licenses pddl",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0212": {
+   "phrase": "due to privacy",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0213": {
+   "phrase": "electrode locations",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0214": {
+   "phrase": "movie watching",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0215": {
+   "phrase": "release history",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0216": {
+   "phrase": "face stimuli",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0217": {
+   "phrase": "listening task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0218": {
+   "phrase": "baseline condition",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "condition"
+  },
+  "c0219": {
+   "phrase": "neurological conditions",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "condition class (cf. brain injury)"
+  },
+  "c0220": {
+   "phrase": "visual perception",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0221": {
+   "phrase": "attention control",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "construct; Attention Control Scale"
+  },
+  "c0222": {
+   "phrase": "word order",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "linguistic construct (word-order violations)"
+  },
+  "c0223": {
+   "phrase": "prefrontal cortex",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0224": {
+   "phrase": "openfmri project",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0225": {
+   "phrase": "years old",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0226": {
+   "phrase": "randomly assigned",
+   "label": "not_term",
+   "decided_by": "paul",
+   "note": "methods phrasing; names nothing"
+  },
+  "c0227": {
+   "phrase": "questions regarding",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0228": {
+   "phrase": "pass filter",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0229": {
+   "phrase": "imagery task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0230": {
+   "phrase": "took place",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0231": {
+   "phrase": "isotropic voxels",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0232": {
+   "phrase": "technical issue",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0233": {
+   "phrase": "listed below",
+   "label": "not_term",
+   "decided_by": "paul",
+   "note": "generic phrasing (cf. kept below)"
+  },
+  "c0234": {
+   "phrase": "language processing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0235": {
+   "phrase": "fixation period",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "condition"
+  },
+  "c0236": {
+   "phrase": "n back task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0237": {
+   "phrase": "active control",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0238": {
+   "phrase": "attribution share alike",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0239": {
+   "phrase": "legally required",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0240": {
+   "phrase": "norms odc",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0241": {
+   "phrase": "magnetom prisma",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0242": {
+   "phrase": "odc attribution share",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0243": {
+   "phrase": "alike community norms",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0244": {
+   "phrase": "share alike community",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0245": {
+   "phrase": "neural correlates",
+   "label": "not_term",
+   "decided_by": "paul",
+   "note": "generic research phrasing"
+  },
+  "c0246": {
+   "phrase": "re referenced",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0247": {
+   "phrase": "ieeg recordings",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0248": {
+   "phrase": "go no go",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0249": {
+   "phrase": "memory recall",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0250": {
+   "phrase": "comparison task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0251": {
+   "phrase": "resting period",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "condition"
+  },
+  "c0252": {
+   "phrase": "siemens magnetom prisma",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0253": {
+   "phrase": "self report",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0254": {
+   "phrase": "corresponding author",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0255": {
+   "phrase": "research purposes",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0256": {
+   "phrase": "visual stimulation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0257": {
+   "phrase": "preprocessing steps",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0258": {
+   "phrase": "baseline block",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "condition block (cf. practice block)"
+  },
+  "c0259": {
+   "phrase": "previously accessible",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0260": {
+   "phrase": "privacy considerations",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0261": {
+   "phrase": "high density",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0262": {
+   "phrase": "converted to nifti",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0263": {
+   "phrase": "bad channels",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0264": {
+   "phrase": "plane acceleration",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0265": {
+   "phrase": "oddball task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0266": {
+   "phrase": "practice session",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "paradigm component"
+  },
+  "c0267": {
+   "phrase": "emotional stimuli",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0268": {
+   "phrase": "sleep study",
+   "label": "not_term",
+   "decided_by": "paul",
+   "note": "the term is \"sleep\"; requiring \"study\" next to it only hurts recall"
+  },
+  "c0269": {
+   "phrase": "reuploaded due",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0270": {
+   "phrase": "index finger",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0271": {
+   "phrase": "cortical surface",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0272": {
+   "phrase": "sagittal slices",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0273": {
+   "phrase": "learning phase",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "paradigm phase"
+  },
+  "c0274": {
+   "phrase": "baseline period",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "condition"
+  },
+  "c0275": {
+   "phrase": "learning and memory",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0276": {
+   "phrase": "motor control",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0277": {
+   "phrase": "word processing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0278": {
+   "phrase": "openneuro curator note",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0279": {
+   "phrase": "co registration",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0280": {
+   "phrase": "bids validator output",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0281": {
+   "phrase": "formatted according",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0282": {
+   "phrase": "mm isotropic voxels",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0283": {
+   "phrase": "learning block",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "paradigm block (cf. practice block)"
+  },
+  "c0284": {
+   "phrase": "sleep eeg",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0285": {
+   "phrase": "institutes of health",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0286": {
+   "phrase": "older adult",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0287": {
+   "phrase": "ultra high",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0288": {
+   "phrase": "temporal lobe",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0289": {
+   "phrase": "event related potential",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0290": {
+   "phrase": "quality metrics",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0291": {
+   "phrase": "received feedback",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0292": {
+   "phrase": "contains intracranial eeg",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0293": {
+   "phrase": "decision making task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0294": {
+   "phrase": "psychiatric conditions",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0295": {
+   "phrase": "deindentification of subjects",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0296": {
+   "phrase": "ensure deindentification",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0297": {
+   "phrase": "spinal cord",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0298": {
+   "phrase": "initial setup",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0299": {
+   "phrase": "science foundation",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0300": {
+   "phrase": "anxiety disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0301": {
+   "phrase": "visual working memory",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0302": {
+   "phrase": "medical conditions",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0303": {
+   "phrase": "evaluation task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0304": {
+   "phrase": "perceptual task",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "task type (cf. perception task)"
+  },
+  "c0305": {
+   "phrase": "extended to magnetoencephalography",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0306": {
+   "phrase": "skull stripped",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0307": {
+   "phrase": "e prime",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0308": {
+   "phrase": "eye movements",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0309": {
+   "phrase": "technical validation",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0310": {
+   "phrase": "bipolar channels",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0311": {
+   "phrase": "selection task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0312": {
+   "phrase": "spatial memory",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0313": {
+   "phrase": "memory retrieval",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0314": {
+   "phrase": "parkinson disease",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0315": {
+   "phrase": "feedback processing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0316": {
+   "phrase": "awake state",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0317": {
+   "phrase": "institute of mental",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0318": {
+   "phrase": "low pass",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0319": {
+   "phrase": "tree main",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0320": {
+   "phrase": "lasted approximately",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0321": {
+   "phrase": "blank screen",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0322": {
+   "phrase": "fixation dot",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0323": {
+   "phrase": "mental disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0324": {
+   "phrase": "post test",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "pre/post-test design timepoint"
+  },
+  "c0325": {
+   "phrase": "bids compliant",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0326": {
+   "phrase": "creative commons attribution",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0327": {
+   "phrase": "nsf grant oci",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0328": {
+   "phrase": "project ran",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0329": {
+   "phrase": "long term",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "hyphenated compound; flip agreed \"short term\" to match"
+  },
+  "c0330": {
+   "phrase": "described in detail",
+   "label": "not_term",
+   "decided_by": "paul",
+   "note": "generic phrasing"
+  },
+  "c0331": {
+   "phrase": "electrical stimulation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0332": {
+   "phrase": "b0 field",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0333": {
+   "phrase": "template space",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0334": {
+   "phrase": "face processing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0335": {
+   "phrase": "continuous performance task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0336": {
+   "phrase": "visual working memory task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0337": {
+   "phrase": "movie watching task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0338": {
+   "phrase": "eyes open condition",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0339": {
+   "phrase": "pain task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0340": {
+   "phrase": "social processing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0341": {
+   "phrase": "diffusion tensor imaging",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0342": {
+   "phrase": "normal hearing",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "participant attribute (cf. hearing loss)"
+  },
+  "c0343": {
+   "phrase": "change detection",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0344": {
+   "phrase": "international license",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0345": {
+   "phrase": "data collection took",
+   "label": "not_term",
+   "decided_by": "paul",
+   "note": "phrasing (cf. collection took place)"
+  },
+  "c0346": {
+   "phrase": "black background",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "stimulus setting"
+  },
+  "c0347": {
+   "phrase": "healthy young adults",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0348": {
+   "phrase": "visual search",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0349": {
+   "phrase": "change detection task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0350": {
+   "phrase": "practice trials",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "trial type (cf. catch trials)"
+  },
+  "c0351": {
+   "phrase": "stimulation protocol",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0352": {
+   "phrase": "motor activity",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0353": {
+   "phrase": "finger press",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "response type (cf. button press)"
+  },
+  "c0354": {
+   "phrase": "visual orientation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0355": {
+   "phrase": "wide range",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0356": {
+   "phrase": "standard deviation",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0357": {
+   "phrase": "gray matter",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0358": {
+   "phrase": "usage notes",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0359": {
+   "phrase": "whole body",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "hyphenated compound; region/acquisition (whole-body mapping)"
+  },
+  "c0360": {
+   "phrase": "multimodal neuroimaging",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0361": {
+   "phrase": "non linear",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "hyphenated compound; method (non-linear registration)"
+  },
+  "c0362": {
+   "phrase": "opposite phase",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "part of opposite phase-encoding (agreed term)"
+  },
+  "c0363": {
+   "phrase": "susceptibility distortion correction",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0364": {
+   "phrase": "root directory",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0365": {
+   "phrase": "designed to investigate",
+   "label": "not_term",
+   "decided_by": "paul",
+   "note": "phrasing (cf. aimed to investigate)"
+  },
+  "c0366": {
+   "phrase": "brain injury",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0367": {
+   "phrase": "naturalistic viewing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0368": {
+   "phrase": "emotion processing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0369": {
+   "phrase": "target detection task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0370": {
+   "phrase": "auditory attention",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0371": {
+   "phrase": "go no go task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0372": {
+   "phrase": "imagery trial",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "trial type"
+  },
+  "c0373": {
+   "phrase": "visual imagery",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0374": {
+   "phrase": "memory testing",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "paradigm phase"
+  },
+  "c0375": {
+   "phrase": "james f cavanagh",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0376": {
+   "phrase": "single shot",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0377": {
+   "phrase": "button presses",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "response type (cf. button press)"
+  },
+  "c0378": {
+   "phrase": "mechanisms underlying",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0379": {
+   "phrase": "kept below",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0380": {
+   "phrase": "pass filtering",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0381": {
+   "phrase": "slightly different",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0382": {
+   "phrase": "semantic information",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0383": {
+   "phrase": "cognitive symptom",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0384": {
+   "phrase": "declaration of helsinki",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0385": {
+   "phrase": "heart rate",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0386": {
+   "phrase": "motor imagery",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0387": {
+   "phrase": "nature communications",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0388": {
+   "phrase": "available upon request",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0389": {
+   "phrase": "central fixation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0390": {
+   "phrase": "test retest reliability",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0391": {
+   "phrase": "excessive head",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0392": {
+   "phrase": "stop signal",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0393": {
+   "phrase": "line noise",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0394": {
+   "phrase": "middle finger",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0395": {
+   "phrase": "university of california",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0396": {
+   "phrase": "recognition memory",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0397": {
+   "phrase": "university medical center",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0398": {
+   "phrase": "post intervention",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0399": {
+   "phrase": "fixation point",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0400": {
+   "phrase": "arithmetic task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0401": {
+   "phrase": "dual task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0402": {
+   "phrase": "semantic processing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0403": {
+   "phrase": "mood disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0404": {
+   "phrase": "movie watching fmri",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0405": {
+   "phrase": "verbal memory",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0406": {
+   "phrase": "new york",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0407": {
+   "phrase": "non invasive",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0408": {
+   "phrase": "montreal neurological institute",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0409": {
+   "phrase": "philips achieva",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0410": {
+   "phrase": "due to excessive",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0411": {
+   "phrase": "visual analog",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0412": {
+   "phrase": "cerebral cortex",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0413": {
+   "phrase": "executive function",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0414": {
+   "phrase": "pseudo random",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0415": {
+   "phrase": "ultra high field",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0416": {
+   "phrase": "trio 3t",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0417": {
+   "phrase": "auditory stimulation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0418": {
+   "phrase": "cognitive training",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0419": {
+   "phrase": "emotional processing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0420": {
+   "phrase": "event related paradigm",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0421": {
+   "phrase": "physical activity",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0422": {
+   "phrase": "speech processing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0423": {
+   "phrase": "visual search task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0424": {
+   "phrase": "back condition",
+   "label": "not_term",
+   "decided_by": "paul",
+   "note": "fragment of n-back condition"
+  },
+  "c0425": {
+   "phrase": "classification task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0426": {
+   "phrase": "motor learning",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0427": {
+   "phrase": "retrieval task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0428": {
+   "phrase": "machine learning",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0429": {
+   "phrase": "visual inspection",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0430": {
+   "phrase": "biosemi activetwo",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0431": {
+   "phrase": "co registered",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "hyphenated compound; processing step"
+  },
+  "c0432": {
+   "phrase": "independent component analysis",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0433": {
+   "phrase": "collection took place",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0434": {
+   "phrase": "university of pennsylvania",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0435": {
+   "phrase": "video clip",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0436": {
+   "phrase": "mental imagery",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0437": {
+   "phrase": "electrode placement",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0438": {
+   "phrase": "facial features",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0439": {
+   "phrase": "hierarchical event",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0440": {
+   "phrase": "national science foundation",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0441": {
+   "phrase": "object recognition",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0442": {
+   "phrase": "spatial smoothing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0443": {
+   "phrase": "judgment task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0444": {
+   "phrase": "mr compatible",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0445": {
+   "phrase": "conducted in accordance",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0446": {
+   "phrase": "gray background",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "stimulus setting"
+  },
+  "c0447": {
+   "phrase": "participants gave written",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0448": {
+   "phrase": "mm fwhm",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "smoothing setting (cf. mm isotropic)"
+  },
+  "c0449": {
+   "phrase": "stop signal task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0450": {
+   "phrase": "auditory perception",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0451": {
+   "phrase": "psychiatric diagnosis",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0452": {
+   "phrase": "parkinson patients",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0453": {
+   "phrase": "cognitive development",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0454": {
+   "phrase": "face localizer",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0455": {
+   "phrase": "object localizer",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0456": {
+   "phrase": "off block",
+   "label": "not_term",
+   "decided_by": "paul",
+   "note": "fragment of on-off block"
+  },
+  "c0457": {
+   "phrase": "recognition memory task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0458": {
+   "phrase": "publicdomain zero",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0459": {
+   "phrase": "re referencing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0460": {
+   "phrase": "brain computer interface",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0461": {
+   "phrase": "creative commons zero",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0462": {
+   "phrase": "gaussian kernel",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0463": {
+   "phrase": "gave written informed",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0464": {
+   "phrase": "methodological details",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0465": {
+   "phrase": "episodic memory",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0466": {
+   "phrase": "hed annotation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0467": {
+   "phrase": "multi shell",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0468": {
+   "phrase": "reverse phase",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0469": {
+   "phrase": "right hemisphere",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0470": {
+   "phrase": "auditory oddball",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0471": {
+   "phrase": "clinical interview",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0472": {
+   "phrase": "electrode positions",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0473": {
+   "phrase": "neural mechanisms underlying",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0474": {
+   "phrase": "slow event related",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0475": {
+   "phrase": "biosemi activetwo system",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0476": {
+   "phrase": "ethical committee",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0477": {
+   "phrase": "linear model",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0478": {
+   "phrase": "additional information regarding",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0479": {
+   "phrase": "prior to participation",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0480": {
+   "phrase": "visual oddball",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0481": {
+   "phrase": "eyes closed condition",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0482": {
+   "phrase": "comprehension task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0483": {
+   "phrase": "executive control",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0484": {
+   "phrase": "stimulation paradigm",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0485": {
+   "phrase": "face memory",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0486": {
+   "phrase": "number comparison",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0487": {
+   "phrase": "social neuroscience",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "field of study"
+  },
+  "c0488": {
+   "phrase": "visual oddball task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0489": {
+   "phrase": "cut off",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0490": {
+   "phrase": "noise ratio",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0491": {
+   "phrase": "programming language",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0492": {
+   "phrase": "receptive field",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0493": {
+   "phrase": "san diego",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0494": {
+   "phrase": "human connectome",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0495": {
+   "phrase": "better understanding",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0496": {
+   "phrase": "neck coil",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0497": {
+   "phrase": "visual analog scale",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0498": {
+   "phrase": "intracranial electrophysiology",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0499": {
+   "phrase": "opposite phase encoding",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0500": {
+   "phrase": "pseudo randomized",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0501": {
+   "phrase": "catch trials",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0502": {
+   "phrase": "cerebral blood",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0503": {
+   "phrase": "instructed to focus",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0504": {
+   "phrase": "instructed to watch",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0505": {
+   "phrase": "region of interest",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0506": {
+   "phrase": "blood samples",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0507": {
+   "phrase": "younger adult",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0508": {
+   "phrase": "language comprehension",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0509": {
+   "phrase": "left hemisphere",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0510": {
+   "phrase": "multi band echo",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0511": {
+   "phrase": "emotional face",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0512": {
+   "phrase": "task difficulty",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0513": {
+   "phrase": "feedback phase",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0514": {
+   "phrase": "practice block",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0515": {
+   "phrase": "word repetition",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0516": {
+   "phrase": "academy of sciences",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0517": {
+   "phrase": "naming convention",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0518": {
+   "phrase": "neuro feedback",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0519": {
+   "phrase": "self paced",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0520": {
+   "phrase": "hemodynamic response",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0521": {
+   "phrase": "research council",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0522": {
+   "phrase": "tim trio",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0523": {
+   "phrase": "voxel wise",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0524": {
+   "phrase": "xls sheet",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0525": {
+   "phrase": "refresh rate",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0526": {
+   "phrase": "siemens skyra",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0527": {
+   "phrase": "blood flow",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0528": {
+   "phrase": "flickering checkerboard",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0529": {
+   "phrase": "image quality metrics",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0530": {
+   "phrase": "instructed to stay",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0531": {
+   "phrase": "siemens tim",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0532": {
+   "phrase": "technical error",
+   "label": "boilerplate",
+   "decided_by": "paul",
+   "note": "data-issue note; keep \"error\" from matching ERN searches"
+  },
+  "c0533": {
+   "phrase": "high density eeg",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0534": {
+   "phrase": "alcohol use disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0535": {
+   "phrase": "social interaction",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0536": {
+   "phrase": "conflict task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0537": {
+   "phrase": "spatial working memory",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0538": {
+   "phrase": "word recognition",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0539": {
+   "phrase": "auditory oddball task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0540": {
+   "phrase": "wm task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0541": {
+   "phrase": "category learning",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0542": {
+   "phrase": "category localizer",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0543": {
+   "phrase": "motor imagery task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0544": {
+   "phrase": "face localizer task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0545": {
+   "phrase": "healthy human volunteer",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0546": {
+   "phrase": "orientation test",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0547": {
+   "phrase": "pain stimulation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0548": {
+   "phrase": "spatial working memory task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0549": {
+   "phrase": "structured interview",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0550": {
+   "phrase": "blood oxygen level",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0551": {
+   "phrase": "brain products gmbh",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0552": {
+   "phrase": "computational memory lab",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0553": {
+   "phrase": "executive functioning",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0554": {
+   "phrase": "finger tapping",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0555": {
+   "phrase": "inhibitory control",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0556": {
+   "phrase": "neuro typical",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0557": {
+   "phrase": "oxygen level dependent",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0558": {
+   "phrase": "population receptive field",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0559": {
+   "phrase": "future releases",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0560": {
+   "phrase": "spectrum disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0561": {
+   "phrase": "viewing distance",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0562": {
+   "phrase": "emotion regulation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0563": {
+   "phrase": "free recall",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0564": {
+   "phrase": "theory of mind",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0565": {
+   "phrase": "head neck coil",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0566": {
+   "phrase": "music listening",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0567": {
+   "phrase": "ge discovery",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0568": {
+   "phrase": "social cognition",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0569": {
+   "phrase": "patients undergoing",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0570": {
+   "phrase": "remain still",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0571": {
+   "phrase": "semantic category",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0572": {
+   "phrase": "through advertisements",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0573": {
+   "phrase": "year old",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0574": {
+   "phrase": "button whenever",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0575": {
+   "phrase": "open loop",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0576": {
+   "phrase": "power line",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0577": {
+   "phrase": "processing speed",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0578": {
+   "phrase": "3t philips achieva",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0579": {
+   "phrase": "human auditory cortex",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0580": {
+   "phrase": "language localizer",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0581": {
+   "phrase": "varied randomly",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0582": {
+   "phrase": "auditory naming task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0583": {
+   "phrase": "monetary reward",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0584": {
+   "phrase": "language learning",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0585": {
+   "phrase": "oddball experiment",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0586": {
+   "phrase": "visual discrimination task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0587": {
+   "phrase": "recognition phase",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0588": {
+   "phrase": "video viewing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0589": {
+   "phrase": "anxiety inventory",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0590": {
+   "phrase": "discovery mr750",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0591": {
+   "phrase": "double blind",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0592": {
+   "phrase": "phased array",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0593": {
+   "phrase": "positron emission tomography",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0594": {
+   "phrase": "steady state",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0595": {
+   "phrase": "upon arrival",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0596": {
+   "phrase": "anterior cingulate",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0597": {
+   "phrase": "data collected circa",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0598": {
+   "phrase": "db spl",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "stimulus level unit (cf. mm isotropic)"
+  },
+  "c0599": {
+   "phrase": "monetary incentive",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0600": {
+   "phrase": "open science framework",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0601": {
+   "phrase": "related potentials",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0602": {
+   "phrase": "structured clinical interview",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0603": {
+   "phrase": "contrast change detection",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0604": {
+   "phrase": "department of psychology",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0605": {
+   "phrase": "non dominant",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0606": {
+   "phrase": "mg kg",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0607": {
+   "phrase": "pseudo continuous",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0608": {
+   "phrase": "trait anxiety",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0609": {
+   "phrase": "affective states",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0610": {
+   "phrase": "dominant hand",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0611": {
+   "phrase": "dsxxxxxx accession number",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0612": {
+   "phrase": "field strength",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0613": {
+   "phrase": "medical sciences",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0614": {
+   "phrase": "adolescent development",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0615": {
+   "phrase": "contains high density",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0616": {
+   "phrase": "parietal cortex",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0617": {
+   "phrase": "siemens tim trio",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0618": {
+   "phrase": "flanker task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0619": {
+   "phrase": "quality control metrics",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0620": {
+   "phrase": "single pulse electrical stimulation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0621": {
+   "phrase": "psychiatric illness",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0622": {
+   "phrase": "social decision",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0623": {
+   "phrase": "interference task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0624": {
+   "phrase": "social reward",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0625": {
+   "phrase": "comprehension questions",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0626": {
+   "phrase": "sensory processing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0627": {
+   "phrase": "spatial attention",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0628": {
+   "phrase": "visual object recognition",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0629": {
+   "phrase": "cross modality",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0630": {
+   "phrase": "emotional arousal",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0631": {
+   "phrase": "epilepsy monitoring",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0632": {
+   "phrase": "high frequency noise",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0633": {
+   "phrase": "scrambled faces",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0634": {
+   "phrase": "story listening",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0635": {
+   "phrase": "checkerboard stimulus",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0636": {
+   "phrase": "decision making under risk",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0637": {
+   "phrase": "naturalistic paradigm",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0638": {
+   "phrase": "passive movie watching",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0639": {
+   "phrase": "training phase",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0640": {
+   "phrase": "word repetition task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0641": {
+   "phrase": "autism spectrum disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0642": {
+   "phrase": "blood oxygenation level",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0643": {
+   "phrase": "cross sectional",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0644": {
+   "phrase": "mind wandering",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0645": {
+   "phrase": "pulse width",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0646": {
+   "phrase": "reinforcement learning",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0647": {
+   "phrase": "surround suppression",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0648": {
+   "phrase": "custom built",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0649": {
+   "phrase": "eye tracker",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0650": {
+   "phrase": "mt m",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0651": {
+   "phrase": "representational similarity",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0652": {
+   "phrase": "school of medicine",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0653": {
+   "phrase": "shielded room",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0654": {
+   "phrase": "sleepiness scale",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0655": {
+   "phrase": "activation patterns",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0656": {
+   "phrase": "data user agreement",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0657": {
+   "phrase": "english speakers",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "participant attribute"
+  },
+  "c0658": {
+   "phrase": "ethical approval",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0659": {
+   "phrase": "grey matter",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0660": {
+   "phrase": "question regarding",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0661": {
+   "phrase": "channel phased array",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0662": {
+   "phrase": "echo spacing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0663": {
+   "phrase": "elekta neuromag",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0664": {
+   "phrase": "reverse phase encoding",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0665": {
+   "phrase": "source localization",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0666": {
+   "phrase": "cmrr multiband",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0667": {
+   "phrase": "ctf meg",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0668": {
+   "phrase": "default mode",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0669": {
+   "phrase": "dummy volumes",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0670": {
+   "phrase": "free recall task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0671": {
+   "phrase": "instructed to relax",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0672": {
+   "phrase": "reward processing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0673": {
+   "phrase": "whole brain coverage",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0674": {
+   "phrase": "affective disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0675": {
+   "phrase": "chronic pain",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0676": {
+   "phrase": "finger tapping task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0677": {
+   "phrase": "quiet room",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "recording setting (cf. shielded room)"
+  },
+  "c0678": {
+   "phrase": "self rated",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0679": {
+   "phrase": "surface reconstruction",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0680": {
+   "phrase": "tapping task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0681": {
+   "phrase": "3t siemens skyra",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0682": {
+   "phrase": "depth electrodes",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0683": {
+   "phrase": "discovery mr750 scanner",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0684": {
+   "phrase": "movie viewing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0685": {
+   "phrase": "registered report",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "study type"
+  },
+  "c0686": {
+   "phrase": "speech perception",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0687": {
+   "phrase": "speech production",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0688": {
+   "phrase": "tissue segmentation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0689": {
+   "phrase": "bipolar disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0690": {
+   "phrase": "recognition memory test",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0691": {
+   "phrase": "sensory stimulation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0692": {
+   "phrase": "switching task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0693": {
+   "phrase": "task switching",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0694": {
+   "phrase": "auditory feedback",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0695": {
+   "phrase": "naturalistic scenes",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0696": {
+   "phrase": "auditory imagery",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0697": {
+   "phrase": "emotional faces task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0698": {
+   "phrase": "social context",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0699": {
+   "phrase": "verbal working memory task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0700": {
+   "phrase": "number discrimination task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0701": {
+   "phrase": "reward learning",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0702": {
+   "phrase": "semantic memory",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0703": {
+   "phrase": "source memory",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0704": {
+   "phrase": "vehicle control",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "task variable in driving/autonomy studies"
+  },
+  "c0705": {
+   "phrase": "arterial spin labeling",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0706": {
+   "phrase": "cerebrospinal fluid",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0707": {
+   "phrase": "counter balancing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0708": {
+   "phrase": "ex vivo",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0709": {
+   "phrase": "framewise displacement",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0710": {
+   "phrase": "hbn eeg dataset",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0711": {
+   "phrase": "make sure",
+   "label": "not_term",
+   "decided_by": "paul",
+   "note": "generic phrasing"
+  },
+  "c0712": {
+   "phrase": "medial temporal lobe",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0713": {
+   "phrase": "modality agnostic",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "names a concept (modality-agnostic decoding); BIDS-spec URL hits are harmless"
+  },
+  "c0714": {
+   "phrase": "new mexico",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0715": {
+   "phrase": "pennlinc affective instability",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0716": {
+   "phrase": "principal investigator",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0717": {
+   "phrase": "s3 uri",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0718": {
+   "phrase": "symbol search task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0719": {
+   "phrase": "month old",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0720": {
+   "phrase": "phased array head",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0721": {
+   "phrase": "selective attention",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0722": {
+   "phrase": "bruker biospec",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0723": {
+   "phrase": "empty room",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0724": {
+   "phrase": "facial expression",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0725": {
+   "phrase": "general linear",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0726": {
+   "phrase": "projected onto",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0727": {
+   "phrase": "state trait anxiety",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0728": {
+   "phrase": "susceptibility induced",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0729": {
+   "phrase": "band echo planar",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0730": {
+   "phrase": "bandpass filter",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0731": {
+   "phrase": "beta estimates",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0732": {
+   "phrase": "artifact rejection",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0733": {
+   "phrase": "connectome project",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0734": {
+   "phrase": "emotional states",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0735": {
+   "phrase": "english speaking",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "participant attribute"
+  },
+  "c0736": {
+   "phrase": "music clip",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0737": {
+   "phrase": "passively viewed",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0738": {
+   "phrase": "reversed phase",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0739": {
+   "phrase": "scientific reports",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0740": {
+   "phrase": "short breaks",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0741": {
+   "phrase": "simultaneous eye tracking",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0742": {
+   "phrase": "band pass filtered",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0743": {
+   "phrase": "dynamics underlying",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0744": {
+   "phrase": "participants passively viewed",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0745": {
+   "phrase": "pd patients",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0746": {
+   "phrase": "precision functional mapping",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0747": {
+   "phrase": "tumor patients",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0748": {
+   "phrase": "value pair",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0749": {
+   "phrase": "false memory",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0750": {
+   "phrase": "sleep monitoring",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0751": {
+   "phrase": "sternberg task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0752": {
+   "phrase": "head injury",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0753": {
+   "phrase": "color change task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0754": {
+   "phrase": "experience sampling",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0755": {
+   "phrase": "horizontal eye movements",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0756": {
+   "phrase": "receptive field mapping",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0757": {
+   "phrase": "word comprehension",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0758": {
+   "phrase": "basal ganglia",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0759": {
+   "phrase": "edinburgh handedness inventory",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0760": {
+   "phrase": "insert earphones",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0761": {
+   "phrase": "partial fourier",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0762": {
+   "phrase": "pre auricular",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0763": {
+   "phrase": "1mm isotropic",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0764": {
+   "phrase": "beck depression inventory",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0765": {
+   "phrase": "closed loop",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0766": {
+   "phrase": "forced choice",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0767": {
+   "phrase": "human spinal cord",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0768": {
+   "phrase": "passive viewing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0769": {
+   "phrase": "real world",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "hyphenated compound; condition"
+  },
+  "c0770": {
+   "phrase": "representational similarity analysis",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0771": {
+   "phrase": "respiration belt",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0772": {
+   "phrase": "superior temporal",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0773": {
+   "phrase": "supplementary materials",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0774": {
+   "phrase": "3d flair",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0775": {
+   "phrase": "aimed to investigate",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0776": {
+   "phrase": "consecutive days",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0777": {
+   "phrase": "fmri neurofeedback",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0778": {
+   "phrase": "ge discovery mr750",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0779": {
+   "phrase": "general linear model",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0780": {
+   "phrase": "nerve stimulation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0781": {
+   "phrase": "sound card",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0782": {
+   "phrase": "university of florida",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0783": {
+   "phrase": "allowed us",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0784": {
+   "phrase": "articles s41597",
+   "label": "not_term",
+   "decided_by": "paul",
+   "note": "URL piece"
+  },
+  "c0785": {
+   "phrase": "computational models",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0786": {
+   "phrase": "local ethics committee",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0787": {
+   "phrase": "passive listening",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0788": {
+   "phrase": "passive viewing task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0789": {
+   "phrase": "pet mr",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0790": {
+   "phrase": "resonance in medicine",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0791": {
+   "phrase": "users must",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0792": {
+   "phrase": "dir ap",
+   "label": "boilerplate",
+   "decided_by": "paul",
+   "note": "BIDS file-name entity"
+  },
+  "c0793": {
+   "phrase": "emotion recognition",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0794": {
+   "phrase": "human connectome project",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0795": {
+   "phrase": "jittered inter trial",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0796": {
+   "phrase": "lasting approximately",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0797": {
+   "phrase": "magnetic resonance spectroscopy",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0798": {
+   "phrase": "oblique axial",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0799": {
+   "phrase": "pain ratings",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0800": {
+   "phrase": "passively listened",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0801": {
+   "phrase": "pulse count",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0802": {
+   "phrase": "race ethnicity",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0803": {
+   "phrase": "williams et al",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0804": {
+   "phrase": "correct answer",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0805": {
+   "phrase": "cross sectional study",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "study design"
+  },
+  "c0806": {
+   "phrase": "diagnostic criteria",
+   "label": "boilerplate",
+   "decided_by": "paul",
+   "note": "participant-criteria phrasing (cf. inclusion criteria)"
+  },
+  "c0807": {
+   "phrase": "dot probe",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0808": {
+   "phrase": "health sciences center",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0809": {
+   "phrase": "little finger",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0810": {
+   "phrase": "mm3 isotropic",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "acquisition setting (cf. mm isotropic)"
+  },
+  "c0811": {
+   "phrase": "participants viewed rapid",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0812": {
+   "phrase": "pet radioligand",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0813": {
+   "phrase": "risky choice",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0814": {
+   "phrase": "vary across participants",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0815": {
+   "phrase": "vigilance task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0816": {
+   "phrase": "music listening task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0817": {
+   "phrase": "reaching task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0818": {
+   "phrase": "self regulation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0819": {
+   "phrase": "healthy adult volunteer",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0820": {
+   "phrase": "drawing task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0821": {
+   "phrase": "face recognition",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0822": {
+   "phrase": "naturalistic movie watching",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0823": {
+   "phrase": "risky choice task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0824": {
+   "phrase": "rotation task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0825": {
+   "phrase": "video watching",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0826": {
+   "phrase": "written language processing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0827": {
+   "phrase": "blob master",
+   "label": "not_term",
+   "decided_by": "paul",
+   "note": "URL piece"
+  },
+  "c0828": {
+   "phrase": "convolutional neural",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0829": {
+   "phrase": "desc preproc",
+   "label": "boilerplate",
+   "decided_by": "paul",
+   "note": "BIDS file-name entity (cf. desc confounds)"
+  },
+  "c0830": {
+   "phrase": "donders institute",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0831": {
+   "phrase": "driving simulator",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0832": {
+   "phrase": "eishi asano",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0833": {
+   "phrase": "evoked potentials",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0834": {
+   "phrase": "hippocampal subfield",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0835": {
+   "phrase": "karolinska sleepiness scale",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0836": {
+   "phrase": "response pad",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0837": {
+   "phrase": "trait anxiety inventory",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0838": {
+   "phrase": "virtual reality",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0839": {
+   "phrase": "baseline driving",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0840": {
+   "phrase": "comfortable chair",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0841": {
+   "phrase": "current biology",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0842": {
+   "phrase": "department of neurology",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0843": {
+   "phrase": "dora hermes",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0844": {
+   "phrase": "inplane t2",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0845": {
+   "phrase": "interstimulus interval",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0846": {
+   "phrase": "radio frequency",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0847": {
+   "phrase": "stroop task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0848": {
+   "phrase": "turbo spin echo",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0849": {
+   "phrase": "abcd protocol",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "named protocol; search must keep words together"
+  },
+  "c0850": {
+   "phrase": "convert in freesurfer",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0851": {
+   "phrase": "diagnostic interview",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0852": {
+   "phrase": "diego state university",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0853": {
+   "phrase": "fdg pet",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0854": {
+   "phrase": "institute of technology",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0855": {
+   "phrase": "loop stimulation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0856": {
+   "phrase": "nih toolbox",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0857": {
+   "phrase": "rem sleep",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0858": {
+   "phrase": "retinotopic mapping",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0859": {
+   "phrase": "san diego state",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0860": {
+   "phrase": "second pause",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0861": {
+   "phrase": "brain tumor",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0862": {
+   "phrase": "computer mouse",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0863": {
+   "phrase": "cortical parcellation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0864": {
+   "phrase": "even though",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0865": {
+   "phrase": "ex vivo mri",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0866": {
+   "phrase": "focal epilepsy",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0867": {
+   "phrase": "future updates",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0868": {
+   "phrase": "gambling task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0869": {
+   "phrase": "head trauma",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0870": {
+   "phrase": "hz notch",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0871": {
+   "phrase": "negative affect",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0872": {
+   "phrase": "power line frequency",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0873": {
+   "phrase": "1s fixation",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0874": {
+   "phrase": "affective music",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0875": {
+   "phrase": "cited above",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0876": {
+   "phrase": "depressive disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0877": {
+   "phrase": "instructed to listen",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0878": {
+   "phrase": "mentioned above",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0879": {
+   "phrase": "non dominant hand",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0880": {
+   "phrase": "oblique axial slices",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0881": {
+   "phrase": "perceptual decision",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0882": {
+   "phrase": "primary visual cortex",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0883": {
+   "phrase": "probabilistic learning",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0884": {
+   "phrase": "recorder software",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "software (BrainVision Recorder)"
+  },
+  "c0885": {
+   "phrase": "reinforcement learning task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0886": {
+   "phrase": "stroke patients",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0887": {
+   "phrase": "supplementary motor",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0888": {
+   "phrase": "dot probe task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0889": {
+   "phrase": "tms eeg",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0890": {
+   "phrase": "animal model",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0891": {
+   "phrase": "developmental disorders",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0892": {
+   "phrase": "creative cognition",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0893": {
+   "phrase": "empty room meg",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0894": {
+   "phrase": "movement disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0895": {
+   "phrase": "narrative listening",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0896": {
+   "phrase": "reading comprehension",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0897": {
+   "phrase": "working memory maintenance",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0898": {
+   "phrase": "ag agcl",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0899": {
+   "phrase": "alternative forced choice",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0900": {
+   "phrase": "award number",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0901": {
+   "phrase": "calibration driving",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0902": {
+   "phrase": "department of radiology",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0903": {
+   "phrase": "donders institute bidscoin",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0904": {
+   "phrase": "erp core",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "named task battery/resource"
+  },
+  "c0905": {
+   "phrase": "general electric",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "scanner vendor (cf. siemens magnetom)"
+  },
+  "c0906": {
+   "phrase": "hemodynamic response function",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0907": {
+   "phrase": "hiroshi uda",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0908": {
+   "phrase": "irb guidelines",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0909": {
+   "phrase": "laser stimulation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0910": {
+   "phrase": "long axis",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "anatomy (hippocampal long axis)"
+  },
+  "c0911": {
+   "phrase": "pay attention",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0912": {
+   "phrase": "penn lead",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "study name; \"lead\" alone is too common"
+  },
+  "c0913": {
+   "phrase": "perceived stress",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0914": {
+   "phrase": "rapid serial",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0915": {
+   "phrase": "rigid body",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "method (rigid-body transform)"
+  },
+  "c0916": {
+   "phrase": "steering wheel",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0917": {
+   "phrase": "task induced fatigue",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0918": {
+   "phrase": "united states",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0919": {
+   "phrase": "ventromedial prefrontal cortex",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0920": {
+   "phrase": "vice versa",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0921": {
+   "phrase": "wild type",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0922": {
+   "phrase": "3mm isotropic",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "acquisition setting"
+  },
+  "c0923": {
+   "phrase": "adult lifespan",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0924": {
+   "phrase": "bcit calibration driving",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0925": {
+   "phrase": "cerebral blood flow",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0926": {
+   "phrase": "coordinate system",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "acquisition/registration concept (coordsystem)"
+  },
+  "c0927": {
+   "phrase": "cued recall",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0928": {
+   "phrase": "deep brain stimulation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0929": {
+   "phrase": "dir pa",
+   "label": "boilerplate",
+   "decided_by": "paul",
+   "note": "BIDS file-name entity"
+  },
+  "c0930": {
+   "phrase": "epilepsy surgery",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0931": {
+   "phrase": "identifiable facial features",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0932": {
+   "phrase": "incentive delay",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0933": {
+   "phrase": "international conference",
+   "label": "boilerplate",
+   "decided_by": "paul",
+   "note": "citation piece (cf. journal of neuroscience)"
+  },
+  "c0934": {
+   "phrase": "medial prefrontal cortex",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0935": {
+   "phrase": "monetary incentive delay",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0936": {
+   "phrase": "output spaces",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "processing concept (cf. template space)"
+  },
+  "c0937": {
+   "phrase": "philips ingenia",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0938": {
+   "phrase": "rapid serial visual",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0939": {
+   "phrase": "sharing team",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0940": {
+   "phrase": "spatial navigation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0941": {
+   "phrase": "university of amsterdam",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0942": {
+   "phrase": "video monitor",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0943": {
+   "phrase": "auditory brainstem",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0944": {
+   "phrase": "cingulate cortex",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0945": {
+   "phrase": "emotiv epoc",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0946": {
+   "phrase": "fs license file",
+   "label": "boilerplate",
+   "decided_by": "paul",
+   "note": "command-line/software housekeeping"
+  },
+  "c0947": {
+   "phrase": "grey background",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "stimulus setting"
+  },
+  "c0948": {
+   "phrase": "incentive delay task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0949": {
+   "phrase": "matter microstructure",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0950": {
+   "phrase": "minimally preprocessed",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "processing level"
+  },
+  "c0951": {
+   "phrase": "minute driving task",
+   "label": "not_term",
+   "decided_by": "paul",
+   "note": "duration fragment; the term is \"driving task\""
+  },
+  "c0952": {
+   "phrase": "monetary incentive delay task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0953": {
+   "phrase": "notch filter",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0954": {
+   "phrase": "phase encode",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0955": {
+   "phrase": "picture naming",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0956": {
+   "phrase": "picture vocabulary",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0957": {
+   "phrase": "propofol anesthesia",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0958": {
+   "phrase": "recruitment procedure",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0959": {
+   "phrase": "short term",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0960": {
+   "phrase": "slow event related design",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0961": {
+   "phrase": "stimulation occurs",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0962": {
+   "phrase": "washington university",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0963": {
+   "phrase": "ag agcl electrodes",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0964": {
+   "phrase": "associative learning",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0965": {
+   "phrase": "date of birth",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c0966": {
+   "phrase": "epileptic seizure",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0967": {
+   "phrase": "grade education",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0968": {
+   "phrase": "ica decomposition",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0969": {
+   "phrase": "immediately preceding",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0970": {
+   "phrase": "incidental encoding",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0971": {
+   "phrase": "judged whether",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0972": {
+   "phrase": "likert scale",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0973": {
+   "phrase": "magnetom prisma fit",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0974": {
+   "phrase": "memory reactivation",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "construct/method (targeted memory reactivation)"
+  },
+  "c0975": {
+   "phrase": "mood states",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0976": {
+   "phrase": "neuropsychological tests",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0977": {
+   "phrase": "patients diagnosed",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0978": {
+   "phrase": "pc line",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "AC-PC line; acquisition setting"
+  },
+  "c0979": {
+   "phrase": "picture sequence memory",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0980": {
+   "phrase": "placebo controlled",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0981": {
+   "phrase": "pmc articles",
+   "label": "not_term",
+   "decided_by": "paul",
+   "note": "URL piece"
+  },
+  "c0982": {
+   "phrase": "seizure onset",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0983": {
+   "phrase": "surgical resection",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0984": {
+   "phrase": "top down",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0985": {
+   "phrase": "turned red",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0986": {
+   "phrase": "vocabulary test",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0987": {
+   "phrase": "behavioral inhibition",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0988": {
+   "phrase": "free recall of word lists",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0989": {
+   "phrase": "narrative comprehension",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0990": {
+   "phrase": "context dependent",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "hyphenated compound; construct"
+  },
+  "c0991": {
+   "phrase": "lexical processing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0992": {
+   "phrase": "auditory working memory",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0993": {
+   "phrase": "brain tumor patients",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0994": {
+   "phrase": "brief psychiatric rating scale",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0995": {
+   "phrase": "cognitive load",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0996": {
+   "phrase": "emotional reactivity",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0997": {
+   "phrase": "general anxiety disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0998": {
+   "phrase": "neurofeedback task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c0999": {
+   "phrase": "probabilistic learning task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1000": {
+   "phrase": "simon task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1001": {
+   "phrase": "spelling task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1002": {
+   "phrase": "word naming",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1003": {
+   "phrase": "3d printed",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1004": {
+   "phrase": "attention deficit",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1005": {
+   "phrase": "below 5k",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1006": {
+   "phrase": "bids formatting",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c1007": {
+   "phrase": "blood pressure",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1008": {
+   "phrase": "cooperative agreement",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c1009": {
+   "phrase": "cue reactivity",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1010": {
+   "phrase": "diffuse optical tomography",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1011": {
+   "phrase": "first degree relatives",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1012": {
+   "phrase": "heart rate variability",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1013": {
+   "phrase": "hidenori endo",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1014": {
+   "phrase": "household income",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1015": {
+   "phrase": "hz px",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1016": {
+   "phrase": "images sha256",
+   "label": "not_term",
+   "decided_by": "paul",
+   "note": "URL piece"
+  },
+  "c1017": {
+   "phrase": "intramural research program",
+   "label": "boilerplate",
+   "decided_by": "paul",
+   "note": "provenance text in repeated NIMH template"
+  },
+  "c1018": {
+   "phrase": "inversion recovery",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1019": {
+   "phrase": "keisuke hatano",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1020": {
+   "phrase": "la recherche",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1021": {
+   "phrase": "manuscript entitled",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c1022": {
+   "phrase": "martinos center",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1023": {
+   "phrase": "mcknight brain institute",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1024": {
+   "phrase": "multivariate pattern",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1025": {
+   "phrase": "neurodevelopmental disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1026": {
+   "phrase": "orbitofrontal cortex",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1027": {
+   "phrase": "pulse oximetry",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1028": {
+   "phrase": "quantitative susceptibility mapping",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1029": {
+   "phrase": "r01 mh122258",
+   "label": "boilerplate",
+   "decided_by": "paul",
+   "note": "grant number"
+  },
+  "c1030": {
+   "phrase": "siemens healthineers",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "scanner vendor"
+  },
+  "c1031": {
+   "phrase": "turned off",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1032": {
+   "phrase": "amplitude modulated",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1033": {
+   "phrase": "background suppression",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1034": {
+   "phrase": "bdi ii",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1035": {
+   "phrase": "cognitive impairment",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1036": {
+   "phrase": "evidence accumulation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1037": {
+   "phrase": "frontal gyrus",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1038": {
+   "phrase": "goal directed",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "hyphenated compound; construct"
+  },
+  "c1039": {
+   "phrase": "ground truth",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1040": {
+   "phrase": "instructed to lie",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1041": {
+   "phrase": "medical records",
+   "label": "boilerplate",
+   "decided_by": "paul",
+   "note": "screening text in repeated NIMH template"
+  },
+  "c1042": {
+   "phrase": "memory formation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1043": {
+   "phrase": "pain perception",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1044": {
+   "phrase": "plain text",
+   "label": "boilerplate",
+   "decided_by": "paul",
+   "note": "file-format note"
+  },
+  "c1045": {
+   "phrase": "psychology software tools",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "software vendor (E-Prime; cf. brain products gmbh)"
+  },
+  "c1046": {
+   "phrase": "rapid serial visual presentation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1047": {
+   "phrase": "reversed phase encoding",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1048": {
+   "phrase": "sample sizes",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1049": {
+   "phrase": "siemens healthcare",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "scanner vendor"
+  },
+  "c1050": {
+   "phrase": "somatosensory cortex",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1051": {
+   "phrase": "technical problems",
+   "label": "boilerplate",
+   "decided_by": "paul",
+   "note": "data-issue note"
+  },
+  "c1052": {
+   "phrase": "tree master",
+   "label": "not_term",
+   "decided_by": "paul",
+   "note": "URL piece (cf. tree main)"
+  },
+  "c1053": {
+   "phrase": "visual analogue",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1054": {
+   "phrase": "went through",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1055": {
+   "phrase": "wistar rats",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1056": {
+   "phrase": "z scored",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "hyphenated compound; method"
+  },
+  "c1057": {
+   "phrase": "additional usage notes",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c1058": {
+   "phrase": "anterior cingulate cortex",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1059": {
+   "phrase": "auxiliary channels",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1060": {
+   "phrase": "basic demographic",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1061": {
+   "phrase": "categorization task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1062": {
+   "phrase": "drug abuse",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "condition (cf. substance abuse); shown hits are NIDA funder name"
+  },
+  "c1063": {
+   "phrase": "generalized anxiety",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1064": {
+   "phrase": "judge whether",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1065": {
+   "phrase": "k bit",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "instrument (KBIT)"
+  },
+  "c1066": {
+   "phrase": "lateral occipital",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1067": {
+   "phrase": "layers pennlinc",
+   "label": "not_term",
+   "decided_by": "paul",
+   "note": "URL piece"
+  },
+  "c1068": {
+   "phrase": "left hemifield",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1069": {
+   "phrase": "left right determination",
+   "label": "boilerplate",
+   "decided_by": "paul",
+   "note": "OpenNeuro changelog note"
+  },
+  "c1070": {
+   "phrase": "moving dots",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1071": {
+   "phrase": "nuisance regressors",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1072": {
+   "phrase": "pediatric patients",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1073": {
+   "phrase": "person screening",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1074": {
+   "phrase": "picture naming task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1075": {
+   "phrase": "psychotropic medication",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1076": {
+   "phrase": "real time fmri neurofeedback",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1077": {
+   "phrase": "spatially normalized",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "processing step"
+  },
+  "c1078": {
+   "phrase": "statistical learning",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1079": {
+   "phrase": "t1 equilibration",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "acquisition/processing concept"
+  },
+  "c1080": {
+   "phrase": "thirty five",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1081": {
+   "phrase": "undergoing fmri scanning",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1082": {
+   "phrase": "youth completed",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1083": {
+   "phrase": "cued recall task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1084": {
+   "phrase": "face perception",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1085": {
+   "phrase": "finger movements",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1086": {
+   "phrase": "silent reading",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1087": {
+   "phrase": "temporal lobe epilepsy",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1088": {
+   "phrase": "attention deficit disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1089": {
+   "phrase": "cue reactivity task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1090": {
+   "phrase": "generalized anxiety disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1091": {
+   "phrase": "incidental encoding task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1092": {
+   "phrase": "language production",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1093": {
+   "phrase": "local global task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1094": {
+   "phrase": "neural adaptation",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "construct"
+  },
+  "c1095": {
+   "phrase": "response conflict",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "construct"
+  },
+  "c1096": {
+   "phrase": "retrieval phase",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "paradigm phase"
+  },
+  "c1097": {
+   "phrase": "visuomotor task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1098": {
+   "phrase": "adhd symptoms",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1099": {
+   "phrase": "anti aliasing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1100": {
+   "phrase": "arnaud delorme",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1101": {
+   "phrase": "audiometric thresholds",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1102": {
+   "phrase": "background suppressed",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1103": {
+   "phrase": "bis bas",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1104": {
+   "phrase": "body mass index",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1105": {
+   "phrase": "brainvision analyzer",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "software"
+  },
+  "c1106": {
+   "phrase": "clinically significant",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1107": {
+   "phrase": "course credit",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c1108": {
+   "phrase": "daly et",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1109": {
+   "phrase": "default settings",
+   "label": "not_term",
+   "decided_by": "paul",
+   "note": "generic phrasing"
+  },
+  "c1110": {
+   "phrase": "densely sampled",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1111": {
+   "phrase": "depression inventory ii",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1112": {
+   "phrase": "descriptor article",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c1113": {
+   "phrase": "digital sound card",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1114": {
+   "phrase": "dimly lit",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1115": {
+   "phrase": "environmental enrichment",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1116": {
+   "phrase": "extension proposal",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c1117": {
+   "phrase": "fat saturation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1118": {
+   "phrase": "fractional anisotropy",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1119": {
+   "phrase": "ge signa",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1120": {
+   "phrase": "get in touch",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c1121": {
+   "phrase": "go nogo",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1122": {
+   "phrase": "gradient recalled",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1123": {
+   "phrase": "grand budapest hotel",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1124": {
+   "phrase": "high fidelity",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1125": {
+   "phrase": "ida gobbini",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1126": {
+   "phrase": "initial upload",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c1127": {
+   "phrase": "kiddie schedule",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1128": {
+   "phrase": "lab streaming layer",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1129": {
+   "phrase": "lexical decision",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1130": {
+   "phrase": "locus coeruleus",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1131": {
+   "phrase": "long term ieeg",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1132": {
+   "phrase": "magnetically shielded",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "recording setting (cf. shielded room)"
+  },
+  "c1133": {
+   "phrase": "matched healthy controls",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1134": {
+   "phrase": "molly g",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1135": {
+   "phrase": "monetary compensation",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c1136": {
+   "phrase": "neurobehavioral systems",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "software vendor (Presentation)"
+  },
+  "c1137": {
+   "phrase": "nih brain initiative",
+   "label": "boilerplate",
+   "decided_by": "paul",
+   "note": "funding"
+  },
+  "c1138": {
+   "phrase": "noise covariance",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1139": {
+   "phrase": "ojeda valencia",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1140": {
+   "phrase": "post labeling delay",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1141": {
+   "phrase": "publishing work",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c1142": {
+   "phrase": "siemens biograph",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1143": {
+   "phrase": "skull stripping",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1144": {
+   "phrase": "sound pressure level",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1145": {
+   "phrase": "straight road",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1146": {
+   "phrase": "sustained attention",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1147": {
+   "phrase": "teledyne corporation",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1148": {
+   "phrase": "through er",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1149": {
+   "phrase": "traumatic brain injury",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1150": {
+   "phrase": "week apart",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1151": {
+   "phrase": "xcp d",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1152": {
+   "phrase": "2d flair",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1153": {
+   "phrase": "2mm isotropic",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1154": {
+   "phrase": "analytic scripts",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c1155": {
+   "phrase": "asked to judge",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1156": {
+   "phrase": "bias field correction",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1157": {
+   "phrase": "blood count",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1158": {
+   "phrase": "brain computer music",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1159": {
+   "phrase": "current illicit",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1160": {
+   "phrase": "daly et al",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1161": {
+   "phrase": "data descriptor article",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c1162": {
+   "phrase": "days apart",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1163": {
+   "phrase": "department of computer",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1164": {
+   "phrase": "depressive symptoms",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1165": {
+   "phrase": "false alarm",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1166": {
+   "phrase": "findings highlight",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1167": {
+   "phrase": "fmriprep v23",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "software version"
+  },
+  "c1168": {
+   "phrase": "geometric shape",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1169": {
+   "phrase": "made publicly available",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c1170": {
+   "phrase": "major depression",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1171": {
+   "phrase": "mandarin chinese",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1172": {
+   "phrase": "menstrual cycle",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1173": {
+   "phrase": "mini mental state",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1174": {
+   "phrase": "mnemonic discrimination",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1175": {
+   "phrase": "motion coherence",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1176": {
+   "phrase": "music induced",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1177": {
+   "phrase": "native french",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1178": {
+   "phrase": "nih toolbox cognition",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1179": {
+   "phrase": "paired associates",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1180": {
+   "phrase": "pattern separation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1181": {
+   "phrase": "principal components",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1182": {
+   "phrase": "protect participant privacy",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c1183": {
+   "phrase": "psychophysics toolbox",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1184": {
+   "phrase": "pure tone",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1185": {
+   "phrase": "received monetary compensation",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c1186": {
+   "phrase": "response inhibition",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1187": {
+   "phrase": "science article pii",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1188": {
+   "phrase": "simple reaction",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1189": {
+   "phrase": "stop signal delay",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1190": {
+   "phrase": "susceptibility induced distortions",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1191": {
+   "phrase": "technical difficulties",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1192": {
+   "phrase": "theory of mind localizer",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1193": {
+   "phrase": "twenty nine",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1194": {
+   "phrase": "united kingdom",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1195": {
+   "phrase": "affective reactivity",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1196": {
+   "phrase": "categorisation task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1197": {
+   "phrase": "escape task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1198": {
+   "phrase": "psychiatric diagnoses",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1199": {
+   "phrase": "simple reaction time",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1200": {
+   "phrase": "simple reaction time task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1201": {
+   "phrase": "stimulus delivery",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1202": {
+   "phrase": "substance abuse",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1203": {
+   "phrase": "emotion regulation questionnaire",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1204": {
+   "phrase": "focal seizure",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1205": {
+   "phrase": "neurofeedback training",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1206": {
+   "phrase": "repetition suppression",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1207": {
+   "phrase": "schizophrenia spectrum",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1208": {
+   "phrase": "3 stimulus auditory oddball",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1209": {
+   "phrase": "active auditory oddball",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1210": {
+   "phrase": "active auditory oddball task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1211": {
+   "phrase": "affective music listening",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1212": {
+   "phrase": "alcohol dependence",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1213": {
+   "phrase": "communication disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1214": {
+   "phrase": "exposure phase",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1215": {
+   "phrase": "long term memory",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1216": {
+   "phrase": "mental illness",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1217": {
+   "phrase": "sensory modality",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1218": {
+   "phrase": "stimulus auditory oddball",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1219": {
+   "phrase": "stop signal delay task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1220": {
+   "phrase": "visual word recognition",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1221": {
+   "phrase": "00mm x",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1222": {
+   "phrase": "2nd edition",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1223": {
+   "phrase": "adverse childhood",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "construct (ACEs)"
+  },
+  "c1224": {
+   "phrase": "air puff",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1225": {
+   "phrase": "alternating polarity",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1226": {
+   "phrase": "attention deficit hyperactivity disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1227": {
+   "phrase": "award number r01mh122258",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c1228": {
+   "phrase": "axial gradiometers",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1229": {
+   "phrase": "blood draw",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1230": {
+   "phrase": "boundary based registration",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1231": {
+   "phrase": "c reactive protein",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1232": {
+   "phrase": "c57bl 6j",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1233": {
+   "phrase": "card sort",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1234": {
+   "phrase": "cognitive decline",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1235": {
+   "phrase": "college students",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "participant group"
+  },
+  "c1236": {
+   "phrase": "computer music interface",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1237": {
+   "phrase": "cross cutting",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1238": {
+   "phrase": "cutting symptom measure",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "instrument (Cross-Cutting Symptom Measure)"
+  },
+  "c1239": {
+   "phrase": "delayed free recall",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1240": {
+   "phrase": "desc confounds",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c1241": {
+   "phrase": "descriptive statistics",
+   "label": "boilerplate",
+   "decided_by": "paul",
+   "note": "README template / code-reproduction note"
+  },
+  "c1242": {
+   "phrase": "desikan killiany",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1243": {
+   "phrase": "di oleggio castello",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1244": {
+   "phrase": "duty cycle",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1245": {
+   "phrase": "eddy current",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1246": {
+   "phrase": "effects of propofol",
+   "label": "not_term",
+   "decided_by": "paul",
+   "note": "title phrasing; the term is \"propofol\""
+  },
+  "c1247": {
+   "phrase": "electrical geodesics",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1248": {
+   "phrase": "epoc x",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1249": {
+   "phrase": "european research council",
+   "label": "boilerplate",
+   "decided_by": "agreed_A_B"
+  },
+  "c1250": {
+   "phrase": "factorial design",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1251": {
+   "phrase": "falling asleep",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1252": {
+   "phrase": "fast enough",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1253": {
+   "phrase": "fear conditioning",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1254": {
+   "phrase": "focused ultrasound",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1255": {
+   "phrase": "galvanic skin response",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1256": {
+   "phrase": "gold standard",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1257": {
+   "phrase": "hearing loss",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1258": {
+   "phrase": "high density diffuse",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1259": {
+   "phrase": "inferior frontal gyrus",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1260": {
+   "phrase": "inner speech",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1261": {
+   "phrase": "lateral prefrontal",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1262": {
+   "phrase": "le petit prince",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1263": {
+   "phrase": "list sorting",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1264": {
+   "phrase": "maastricht university",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1265": {
+   "phrase": "magn reson",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1266": {
+   "phrase": "mayo clinic",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1267": {
+   "phrase": "median nerve stimulation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1268": {
+   "phrase": "month old infants",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1269": {
+   "phrase": "multiple demand",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1270": {
+   "phrase": "multivariate pattern analysis",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1271": {
+   "phrase": "near infrared spectroscopy",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1272": {
+   "phrase": "nervous system",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "anatomy"
+  },
+  "c1273": {
+   "phrase": "neurobiology of language",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1274": {
+   "phrase": "oxygen saturation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1275": {
+   "phrase": "planar gradiometers",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1276": {
+   "phrase": "plos computational biology",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1277": {
+   "phrase": "proton density",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1278": {
+   "phrase": "radial checkerboard",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1279": {
+   "phrase": "regional distribution",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1280": {
+   "phrase": "reward positivity",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1281": {
+   "phrase": "rogue research",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "equipment vendor (Brainsight)"
+  },
+  "c1282": {
+   "phrase": "root mean square",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1283": {
+   "phrase": "s college london",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1284": {
+   "phrase": "san francisco",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1285": {
+   "phrase": "siemens biograph mmr",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1286": {
+   "phrase": "slew rate",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1287": {
+   "phrase": "statistical parametric mapping",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1288": {
+   "phrase": "syngo mr",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "scanner software"
+  },
+  "c1289": {
+   "phrase": "time of flight",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1290": {
+   "phrase": "transcranial magnetic stimulation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1291": {
+   "phrase": "turk browne",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1292": {
+   "phrase": "typically developing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1293": {
+   "phrase": "van blooijs",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1294": {
+   "phrase": "van der",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1295": {
+   "phrase": "visconti di oleggio",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1296": {
+   "phrase": "vowel consonant",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1297": {
+   "phrase": "water suppression",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1298": {
+   "phrase": "youth aged",
+   "label": "not_term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1299": {
+   "phrase": "active escape task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1300": {
+   "phrase": "delayed free recall task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1301": {
+   "phrase": "false belief",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1302": {
+   "phrase": "kaufman brief intelligence test",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1303": {
+   "phrase": "lexical decision task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1304": {
+   "phrase": "mental arithmetic",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1305": {
+   "phrase": "nih toolbox cognition battery",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1306": {
+   "phrase": "post traumatic",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1307": {
+   "phrase": "rs fc",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1308": {
+   "phrase": "sleep staging",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1309": {
+   "phrase": "verbal fluency",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1310": {
+   "phrase": "autobiographical memory",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1311": {
+   "phrase": "digit span task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1312": {
+   "phrase": "major depressive disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1313": {
+   "phrase": "memory trace",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "construct"
+  },
+  "c1314": {
+   "phrase": "panic disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1315": {
+   "phrase": "perceptual decision making",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1316": {
+   "phrase": "problem solving",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1317": {
+   "phrase": "psychiatric illnesses",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1318": {
+   "phrase": "similarity judgment task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1319": {
+   "phrase": "typically developing children",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1320": {
+   "phrase": "associative learning task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1321": {
+   "phrase": "chronic aphasia",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1322": {
+   "phrase": "down regulation",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "hyphenated compound; condition"
+  },
+  "c1323": {
+   "phrase": "empty room recording",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1324": {
+   "phrase": "face perception task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1325": {
+   "phrase": "incidental learning",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1326": {
+   "phrase": "interference control",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1327": {
+   "phrase": "mental arithmetic task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1328": {
+   "phrase": "mnemonic discrimination task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1329": {
+   "phrase": "n back working memory",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1330": {
+   "phrase": "n3 sleep",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1331": {
+   "phrase": "paired associates learning",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1332": {
+   "phrase": "retinotopy mapping",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1333": {
+   "phrase": "social perception",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1334": {
+   "phrase": "spatial span",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1335": {
+   "phrase": "verbal fluency task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1336": {
+   "phrase": "word production",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1337": {
+   "phrase": "ax cpt",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1338": {
+   "phrase": "competing speaker paradigm",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1339": {
+   "phrase": "compulsive disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1340": {
+   "phrase": "delay discounting",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1341": {
+   "phrase": "feature extraction",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "method"
+  },
+  "c1342": {
+   "phrase": "fragile x",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1343": {
+   "phrase": "fragile x syndrome",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1344": {
+   "phrase": "grad cpt",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1345": {
+   "phrase": "incentivized reaching",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1346": {
+   "phrase": "letter number sequencing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1347": {
+   "phrase": "mini mental state examination",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1348": {
+   "phrase": "obsessive compulsive",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1349": {
+   "phrase": "obsessive compulsive disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1350": {
+   "phrase": "open loop stimulation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1351": {
+   "phrase": "parkinsons disease",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1352": {
+   "phrase": "peabody picture vocabulary test",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1353": {
+   "phrase": "posttraumatic stress",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1354": {
+   "phrase": "posttraumatic stress disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1355": {
+   "phrase": "pre conditioning",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "paradigm phase"
+  },
+  "c1356": {
+   "phrase": "probabilistic selection",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1357": {
+   "phrase": "probabilistic selection task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1358": {
+   "phrase": "psychomotor vigilance task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1359": {
+   "phrase": "separation anxiety",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1360": {
+   "phrase": "separation anxiety disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1361": {
+   "phrase": "wechsler abbreviated scale of intelligence",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1362": {
+   "phrase": "closed loop stimulation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1363": {
+   "phrase": "cognitively normal",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1364": {
+   "phrase": "cued task switching",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1365": {
+   "phrase": "drug resistant epilepsy",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1366": {
+   "phrase": "gradual onset continuous performance task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1367": {
+   "phrase": "guard duty task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1368": {
+   "phrase": "imagined speech",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1369": {
+   "phrase": "meditation block",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1370": {
+   "phrase": "multi source interference task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1371": {
+   "phrase": "non rem sleep",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1372": {
+   "phrase": "rule learning",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1373": {
+   "phrase": "semantic judgment",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1374": {
+   "phrase": "taste perception",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1375": {
+   "phrase": "associative memory",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1376": {
+   "phrase": "attention shift",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1377": {
+   "phrase": "av scenes",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "task/dataset name (AVScenes)"
+  },
+  "c1378": {
+   "phrase": "ax cpt task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1379": {
+   "phrase": "brain response to food cues",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1380": {
+   "phrase": "cognitive flexibility",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1381": {
+   "phrase": "emerging adult",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1382": {
+   "phrase": "food cue reactivity",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1383": {
+   "phrase": "judgement task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1384": {
+   "phrase": "matrix reasoning",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1385": {
+   "phrase": "memory integration",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1386": {
+   "phrase": "multiple demand localizer",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1387": {
+   "phrase": "neuropsychiatric disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1388": {
+   "phrase": "oddball detection",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1389": {
+   "phrase": "saccade task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1390": {
+   "phrase": "semantic decision",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1391": {
+   "phrase": "semantic judgment task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1392": {
+   "phrase": "stop signal reaction time",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1393": {
+   "phrase": "ultimatum game",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1394": {
+   "phrase": "visual illusion",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1395": {
+   "phrase": "visual statistical learning",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1396": {
+   "phrase": "breath hold",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1397": {
+   "phrase": "categorized free recall",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1398": {
+   "phrase": "ces d",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1399": {
+   "phrase": "color blindness",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1400": {
+   "phrase": "cortical entrainment",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1401": {
+   "phrase": "cortico cortical evoked potential",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1402": {
+   "phrase": "dictator game",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1403": {
+   "phrase": "digit symbol",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1404": {
+   "phrase": "emotion processing and regulation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1405": {
+   "phrase": "intractable epilepsy",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1406": {
+   "phrase": "mild cognitive impairment",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1407": {
+   "phrase": "mild tbi",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1408": {
+   "phrase": "montreal cognitive assessment",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1409": {
+   "phrase": "moral judgment",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1410": {
+   "phrase": "paced breathing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1411": {
+   "phrase": "pervasive developmental disorders",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1412": {
+   "phrase": "photic stimulation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1413": {
+   "phrase": "pittsburgh sleep quality index",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1414": {
+   "phrase": "risk taking",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1415": {
+   "phrase": "slow wave sleep",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1416": {
+   "phrase": "somatotopic mapping",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1417": {
+   "phrase": "tower of hanoi",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1418": {
+   "phrase": "transcranial alternating current stimulation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1419": {
+   "phrase": "transgenic mice",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1420": {
+   "phrase": "word generation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1421": {
+   "phrase": "auditory lexical decision",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1422": {
+   "phrase": "autobiographical memory retrieval",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1423": {
+   "phrase": "breath hold task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1424": {
+   "phrase": "card guessing task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1425": {
+   "phrase": "deception task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1426": {
+   "phrase": "emotional intelligence",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1427": {
+   "phrase": "free viewing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1428": {
+   "phrase": "heart rate variability biofeedback",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1429": {
+   "phrase": "heat stimulation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1430": {
+   "phrase": "international affective picture system",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1431": {
+   "phrase": "kinesthetic motor imagery",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1432": {
+   "phrase": "learning difficulties",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1433": {
+   "phrase": "memory loss",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1434": {
+   "phrase": "mi bci",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1435": {
+   "phrase": "mood induction task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1436": {
+   "phrase": "moral judgment task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1437": {
+   "phrase": "multiple sclerosis",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1438": {
+   "phrase": "multisensory integration",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1439": {
+   "phrase": "navigation learning",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1440": {
+   "phrase": "non invasive brain stimulation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1441": {
+   "phrase": "oddball paradigm",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1442": {
+   "phrase": "optical flow",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1443": {
+   "phrase": "optogenetic stimulation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1444": {
+   "phrase": "oral reading",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1445": {
+   "phrase": "orientation discrimination",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1446": {
+   "phrase": "orientation discrimination task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1447": {
+   "phrase": "passive auditory oddball task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1448": {
+   "phrase": "propofol sedation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1449": {
+   "phrase": "psychotic disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1450": {
+   "phrase": "refractory epilepsy",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1451": {
+   "phrase": "retrieval practice",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1452": {
+   "phrase": "sense of agency",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1453": {
+   "phrase": "sensorimotor mapping",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1454": {
+   "phrase": "sequential finger tapping",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1455": {
+   "phrase": "sequential finger tapping task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1456": {
+   "phrase": "serial reaction time task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1457": {
+   "phrase": "single pulse tms",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1458": {
+   "phrase": "social phobia",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1459": {
+   "phrase": "spoken narrative comprehension",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1460": {
+   "phrase": "spoken word production",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1461": {
+   "phrase": "tibial nerve stimulation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1462": {
+   "phrase": "ultrasound stimulation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1463": {
+   "phrase": "visuomotor adaptation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1464": {
+   "phrase": "action recognition",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1465": {
+   "phrase": "adi r",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1466": {
+   "phrase": "alternating serial reaction time",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1467": {
+   "phrase": "anti saccade task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1468": {
+   "phrase": "autism diagnostic interview revised",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1469": {
+   "phrase": "autism diagnostic observation schedule",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1470": {
+   "phrase": "autistic disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1471": {
+   "phrase": "av srt",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1472": {
+   "phrase": "balloon analogue risk task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1473": {
+   "phrase": "bilingual speech production",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1474": {
+   "phrase": "cambridge neuropsychological test automated battery",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1475": {
+   "phrase": "cervical dystonia",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1476": {
+   "phrase": "clonic seizure",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1477": {
+   "phrase": "co2 inhalation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1478": {
+   "phrase": "contextual trajectory paradigm",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1479": {
+   "phrase": "cortical evoked potentials",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1480": {
+   "phrase": "cyber ball",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1481": {
+   "phrase": "daytime sleepiness",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1482": {
+   "phrase": "deductive reasoning",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1483": {
+   "phrase": "delay discounting task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1484": {
+   "phrase": "emotion elicitation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1485": {
+   "phrase": "episodic future thinking",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1486": {
+   "phrase": "eriksen flanker task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1487": {
+   "phrase": "fear conditioning paradigm",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1488": {
+   "phrase": "finger opposition task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1489": {
+   "phrase": "fmri nf",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1490": {
+   "phrase": "frontotemporal dementia",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1491": {
+   "phrase": "haptic task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1492": {
+   "phrase": "inner speech recognition",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1493": {
+   "phrase": "interblock interval",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1494": {
+   "phrase": "intertemporal choice",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1495": {
+   "phrase": "ischemic stroke",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1496": {
+   "phrase": "loss aversion",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1497": {
+   "phrase": "mixed gambles task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1498": {
+   "phrase": "motor adaptation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1499": {
+   "phrase": "motor neuron disease",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1500": {
+   "phrase": "motor planning",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1501": {
+   "phrase": "multi tasking",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1502": {
+   "phrase": "optogenetic fmri",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1503": {
+   "phrase": "phantom limb",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1504": {
+   "phrase": "phantom limb pain",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1505": {
+   "phrase": "phonological processing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1506": {
+   "phrase": "random dot kinematogram",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1507": {
+   "phrase": "release from adaptation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1508": {
+   "phrase": "schizoaffective disorder",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1509": {
+   "phrase": "skewed gambling task",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1510": {
+   "phrase": "sleep deprivation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1511": {
+   "phrase": "slow paced breathing",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1512": {
+   "phrase": "social doors",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "task name (socialdoors)"
+  },
+  "c1513": {
+   "phrase": "somatosensory evoked potentials",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1514": {
+   "phrase": "suicidal ideation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1515": {
+   "phrase": "targeted memory reactivation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1516": {
+   "phrase": "tendon vibration",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1517": {
+   "phrase": "tonic clonic seizure",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1518": {
+   "phrase": "tonotopic mapping",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1519": {
+   "phrase": "transcranial direct current stimulation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1520": {
+   "phrase": "treatment resistant depression",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1521": {
+   "phrase": "ug dg",
+   "label": "term",
+   "decided_by": "paul",
+   "note": "task name (ultimatum/dictator game)"
+  },
+  "c1522": {
+   "phrase": "ultimatum and dictator game",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1523": {
+   "phrase": "upps p",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1524": {
+   "phrase": "upps p impulsive behavior scale",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1525": {
+   "phrase": "visual acuity",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1526": {
+   "phrase": "visual shape completion",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1527": {
+   "phrase": "visuo spatial working memory",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1528": {
+   "phrase": "visuomotor rotation",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  },
+  "c1529": {
+   "phrase": "visuospatial working memory",
+   "label": "term",
+   "decided_by": "agreed_A_B"
+  }
+ }
+}
