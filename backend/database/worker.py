@@ -43,6 +43,17 @@ log = logging.getLogger(__name__)
 class WorkerDbError(Exception):
     """The database is down or too slow to answer (not a bug)."""
 
+    @classmethod
+    def from_cause(cls, exc: BaseException, timeout: float | None = None) -> WorkerDbError:
+        """Names *exc*'s class, then its message. A timeout's own text is empty,
+        so with the *timeout* that ran out the message says how long it waited."""
+        name = type(exc).__name__
+        text = str(exc)
+        if timeout is not None and isinstance(exc, _TIMEOUTS):
+            waited = f"no answer within {timeout:g} s"
+            text = f"{waited} ({text})" if text else waited
+        return cls(f"{name}: {text}" if text else name)
+
 
 class OnEventLoopError(Exception):
     """A bug: called from an event loop, where waiting would block it."""
@@ -73,17 +84,6 @@ def _is_outage(exc: Exception) -> bool:
     sqlstate = getattr(exc.orig, "sqlstate", None) or ""
     return (exc.connection_invalidated or isinstance(exc, OperationalError)
             or sqlstate[:2] in _OUTAGE_SQLSTATE_CLASSES)
-
-
-def _error(exc: BaseException, timeout: float | None = None) -> WorkerDbError:
-    """The WorkerDbError for *exc*. A timeout's own text is empty, so with the
-    *timeout* that ran out the message says how long it waited."""
-    name = type(exc).__name__
-    text = str(exc)
-    if timeout is not None and isinstance(exc, _TIMEOUTS):
-        waited = f"no answer within {timeout:g} s"
-        text = f"{waited} ({text})" if text else waited
-    return WorkerDbError(f"{name}: {text}" if text else name)
 
 
 class WorkerDb(ABC):
@@ -127,7 +127,7 @@ class PooledWorkerDb(WorkerDb):
             future.cancel()
             if not _is_outage(exc):
                 raise
-            raise _error(exc, timeout) from exc
+            raise WorkerDbError.from_cause(exc, timeout) from exc
 
 
 class OwnConnectionWorkerDb(WorkerDb):
@@ -146,13 +146,13 @@ class OwnConnectionWorkerDb(WorkerDb):
         # Only the settings' own error: any other ValueError while importing
         # db.db is a bug and is raised as it is.
         except ValidationError as exc:
-            raise _error(exc) from exc
+            raise WorkerDbError.from_cause(exc) from exc
         # No asyncpg driver installed: db.db's create_async_engine imports it.
         # Any other missing module is a bug (a rename, a broken install).
         except ModuleNotFoundError as exc:
             if exc.name != "asyncpg":
                 raise
-            raise _error(exc) from exc
+            raise WorkerDbError.from_cause(exc) from exc
         from sqlalchemy.ext.asyncio import create_async_engine
         from sqlalchemy.pool import NullPool
 
@@ -170,7 +170,7 @@ class OwnConnectionWorkerDb(WorkerDb):
         except Exception as exc:
             if not _is_outage(exc):
                 raise
-            raise _error(exc, timeout) from exc
+            raise WorkerDbError.from_cause(exc, timeout) from exc
 
 
 # Until main.py installs a PooledWorkerDb at startup (and in scripts and

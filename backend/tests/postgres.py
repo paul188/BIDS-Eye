@@ -85,7 +85,8 @@ def _text_search_sql() -> list[str]:
     from pathlib import Path
 
     statements: list[str] = []
-    for name in ("0006_unaccent_search_vectors", "0007_stored_text_keeps_stop_words"):
+    for name in ("0006_unaccent_search_vectors", "0007_stored_text_keeps_stop_words",
+                 "0013_hyphenated_words_as_parts"):
         path = Path(__file__).resolve().parents[1] / "migrations" / "versions" / f"{name}.py"
         spec = importlib.util.spec_from_file_location(f"migration_{name[:4]}", path)
         assert spec and spec.loader

@@ -80,7 +80,7 @@ def verify_codes(field: str, codes: list[str], retriever: Any = None) -> tuple[l
         values = value_counts()
     except ImportError:  # outside the backend
         values = None
-    if values is not None and values.loaded(field):
+    if values is not None and values.has_field(field):
         present = [code for code in codes if values.dataset_count(field, code) > 0]
         return present, [code for code in codes if code not in present]
     if retriever is not None and hasattr(retriever, "db_verify_codes"):
