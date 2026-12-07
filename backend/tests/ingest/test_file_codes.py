@@ -62,9 +62,10 @@ _LEFT_AS_TYPED = {
     "PD": "the shorthand is Parkinson's disease (see proton_density_mri)",
     "trace": "an ordinary word: 'trace conditioning', 'eye trace'",
     "markers": "an ordinary word: 'biomarkers', 'event markers'",
-    **{s: "microscopy abbreviation (PC, SEM, SR, ...); no microscopy on OpenNeuro"
-       for s in ("2PE", "BF", "CARS", "CONF", "DF", "DIC", "FLUO", "MPE", "NLO", "OCT",
-                 "PC", "PLI", "SEM", "SPIM", "SR", "TEM", "XPCT", "uCT")},
+    **dict.fromkeys(
+        ("2PE", "BF", "CARS", "CONF", "DF", "DIC", "FLUO", "MPE", "NLO", "OCT",
+         "PC", "PLI", "SEM", "SPIM", "SR", "TEM", "XPCT", "uCT"),
+        "microscopy abbreviation (PC, SEM, SR, ...); no microscopy on OpenNeuro"),
 }
 # Sidecar tables and masks: bookkeeping, not recordings.
 _BOOKKEEPING = {"channels", "coordsystem", "electrodes", "defacemask"}
