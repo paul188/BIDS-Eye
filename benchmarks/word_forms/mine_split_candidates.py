@@ -31,7 +31,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parents[1] / "backend" / "vocabulary")]
 
-import stem_collisions as wf  # noqa: E402
+try:
+    from vocabulary.text_search import stem_collisions as wf  # noqa: E402
+except ImportError:  # before the vocabulary folders
+    import stem_collisions as wf  # noqa: E402
 
 MIN_OTHER = wf.MIN_EXTRA
 MIN_ASKED = 5

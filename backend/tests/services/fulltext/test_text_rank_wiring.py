@@ -9,16 +9,18 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+from preprocess import Filters
+
 import pytest
 
 import preprocess
-import retriever
+from vocabulary.lookup import retriever
 from services.database_stats.database_stats import database_stats
 from tests.helpers import full_coverage
 from services.fulltext import word_frequencies
-from services.translate import text_to_sql
-from services.translate.sql_rewriter import build_page_sql
-from services.fulltext.ranking import RankQuery
+from search_pipeline.compile import text_to_sql
+from search_pipeline.rank.page_sql import build_page_sql
+from contracts.rank_query import RankQuery
 
 BASE = (
     "SELECT {{COLS}} FROM bids_datasets d "
@@ -46,7 +48,7 @@ def _fake_pipeline(monkeypatch, generated_sql: str, **plan_overrides) -> None:
         setattr(plan, name, value)
     augmented = SimpleNamespace(
         plan=plan, augmented_question="datasets mentioning ketamine", scored_filters=[],
-        resolved=[],
+        resolved=[], filters=Filters(),
     )
     monkeypatch.setattr(preprocess, "run_pipeline", lambda *args, **kwargs: augmented)
     monkeypatch.setattr(retriever, "MetadataRetriever", lambda *args, **kwargs: None)

@@ -1,8 +1,9 @@
 """
 services/schema/tables.py
 -------------------------
-The catalogue tables the search reads, declared once, so code names them
-through these objects instead of writing table and column names as strings.
+The catalogue tables the search reads, and the two the indexing runs write,
+declared once, so code names them through these objects instead of writing
+table and column names as strings.
 
 The database gets all of them from the Alembic migrations
 (backend/migrations/). They are declared in two places:
@@ -22,6 +23,15 @@ The database gets all of them from the Alembic migrations
   (services/schema/check.py) compares them with the database at
   startup.
 
+  Also here: bids_dataset_facts and bids_text_embeddings (INDEXING_TABLES),
+  which services/indexing/ writes and the search does not read. They are
+  checked like the others, at startup and before an indexing run, but are
+  not CATALOGUE_TABLES: no evidence, chips or SQL-model schema names them.
+
+  And bids_sidecar_values (REWRITE_TABLES): the search reads it, but only
+  where sql_rewriter._use_precomputed puts it in place of bids_objects. The
+  SQL model, the chips and the evidence see the file conditions as written.
+
 A flag is a switch (services/switches.py) that turns an optional search
 feature on. Two matter here, PAPERS_FLAG and EXACT_FLAG. A column or table that
 names a flag is needed only while that flag is on; the others are always
@@ -35,7 +45,7 @@ A column of bids_datasets also records whether it is optional (a database
 may have it nearly empty, so the search uses it only where it is filled:
 OPTIONAL_DATASET_COLUMNS) and how a result card names one of its values
 (card_label). What the SQL model is told about a column is in
-services/translate/prompt/schema_ddl.py, which fails on a column not declared
+search_pipeline/compile/prompt/schema_ddl.py, which fails on a column not declared
 here.
 """
 
@@ -46,7 +56,7 @@ from typing import Any, NamedTuple, cast
 
 from sqlalchemy import (BigInteger, Boolean, Column, DateTime, Double, Integer, MetaData,
                         Table, Text)
-from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR, UUID
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, REAL, TSVECTOR, UUID
 from sqlalchemy.types import TypeEngine
 
 from db.extensions import extend
@@ -113,6 +123,12 @@ class TextKind(str, Enum):
 _BASELINE = "0001"
 # 0003_dataset_snapshot.py: the snapshot each dataset was indexed from.
 _SNAPSHOT = "0003"
+# 0009_text_embeddings.py: bids_text_embeddings.
+_TEXT_EMBEDDINGS = "0009"
+# 0010_sidecar_values.py: bids_sidecar_values.
+_SIDECAR_VALUES = "0010"
+# 0011_subject_recordings.py: bids_subject_recordings.
+_SUBJECT_RECORDINGS = "0011"
 
 
 def _created_by(migration: str, flag: str | None = None) -> dict[str, str]:
@@ -169,7 +185,10 @@ datasets = extend(
     # search_tsv_papers unstemmed.
     _migration_column("search_tsv_exact_papers", TSVECTOR, _BASELINE, EXACT_FLAG, TextKind.TEXT_AND_PAPERS),
 
-    # Distinct subjects in bids_objects, refreshed after each crawl (dataset_facets.py).
+    # Per-dataset summary of bids_objects: its number of distinct subjects, so
+    # "How many subjects does this dataset have?" needs no count over its files.
+    # Filled by post_crawl.py after each crawl (ingest/openneuro-crawler/remote/
+    # dataset_facets.py); startup checks it (services/schema/precomputed.py).
     _migration_column("n_subjects", Integer, _BASELINE),
 
     # From the OpenNeuro API; "uploader" fields are free text, often empty.
@@ -215,6 +234,9 @@ datasets = extend(
     _migration_column("llm_profile", Text, _BASELINE),
     # The studied conditions named in the README, comma-separated; in search_tsv at weight B.
     _migration_column("llm_conditions", Text, _BASELINE),
+    # What the profile was made from (prompt version, model, source hash), so a
+    # rerun skips a dataset whose input is unchanged (services/indexing/readme_profile.py).
+    _migration_column("llm_profile_meta", JSONB, _BASELINE),
     # Title, abstract and keywords of the dataset's own papers; only in search_tsv_papers.
     _migration_column("paper_text", Text, _BASELINE, PAPERS_FLAG),
     # How the primary paper relates to the dataset, with evidence quote and shown flag.
@@ -277,9 +299,12 @@ def referred_column(column: Column[Any]) -> Column[Any] | None:
     return cast("Column[Any] | None", column.info.get(REFERS_TO))
 
 
-# One row per dataset and (datatype, suffix, task) it has files for: a small
-# summary of bids_objects that the executed SQL reads instead
-# (sql_rewriter._use_summaries). Refreshed after each crawl.
+# Per-dataset summary of bids_objects: one row per dataset and (datatype,
+# suffix, task) it has files for, ~21,000 rows instead of 2.7 million. The
+# search reads it instead of the files ("Which datasets have BOLD fMRI
+# files?"; sql_rewriter._use_precomputed). Filled by post_crawl.py after each
+# crawl (ingest/openneuro-crawler/remote/dataset_facets.py); startup checks it
+# (services/schema/precomputed.py).
 dataset_facets = Table(
     "bids_dataset_facets", metadata,
     _dataset_id(),
@@ -416,12 +441,107 @@ site_places = Table(
     info=_created_by(_BASELINE) | {ABOUT: About.SITES},
 )
 
-# What check_schema checks: in each table, the columns a migration creates.
-MIGRATED_TABLES = (datasets, dataset_facets, word_forms, papers, dataset_papers, derivatives,
-                   dataset_sites, site_places)
 
-# Every table declared here or taken from BIDS-SQL.
-CATALOGUE_TABLES = (objects, participants, *MIGRATED_TABLES)
+# ── Tables the indexing runs write ────────────────────────────────────────────
+
+# The conditions and paradigms the README profile names, one row per (fact,
+# code), or one without a code. Written by
+# services/indexing/readme_profile_runner.py, with llm_profile.
+dataset_facts = Table(
+    "bids_dataset_facts", metadata,
+    Column("id", BigInteger, primary_key=True),
+    _dataset_id(),
+    # 'condition', 'paradigm', 'stimulus' or 'design' (readme_profile.FactKind; 0012
+    # added the last two).
+    Column("kind", Text),
+    # The fact as the README names it.
+    Column("term", Text),
+    # Of a condition: 'patients', 'controls', 'measured', ... (readme_profile.ROLES).
+    Column("role", Text),
+    # The vocabulary code the term resolved to; NULL when none.
+    Column("code", Text),
+    Column("score", REAL),
+    # The README quote the fact was read from; verified when it was found there.
+    Column("evidence", Text),
+    Column("verified", Boolean),
+    info=_created_by(_BASELINE),
+)
+
+# One vector per dataset, text source and model. Written by
+# services/indexing/text_embeddings.py; a sketch, nothing reads it yet.
+text_embeddings = Table(
+    "bids_text_embeddings", metadata,
+    _dataset_id(primary_key=True),
+    # The bids_datasets column the text comes from, e.g. 'llm_profile'.
+    Column("source", Text, primary_key=True),
+    # The embedding model, e.g. 'BAAI/bge-small-en-v1.5'.
+    Column("model", Text, primary_key=True),
+    # Hash of model and text: a rerun embeds only what changed.
+    Column("text_sha", Text),
+    # Of unit length.
+    Column("vector", ARRAY(REAL)),
+    Column("embedded_at", DateTime(timezone=True)),
+    info=_created_by(_TEXT_EMBEDDINGS),
+)
+
+# The sidecar values of the files, one row per distinct (dataset, datatype,
+# suffix, task, key, value), for the keys the search compares
+# (services/schema/sidecar_fields.py). A condition on one sidecar key reads
+# these rows instead of the JSON of every file (sql_rewriter._use_precomputed).
+# Filled by services/schema/sidecar_values.py after each crawl.
+sidecar_values = Table(
+    "bids_sidecar_values", metadata,
+    _dataset_id(),
+    Column("datatype", Text),
+    Column("suffix", Text),
+    Column("task", Text),
+    # The sidecar key as the files write it, e.g. 'RecordingDuration'.
+    Column("key", Text),
+    # other_entities ->> key of the file, e.g. '3600.5'.
+    Column("value", Text),
+    info=_created_by(_SIDECAR_VALUES),
+)
+
+# What each participant was recorded with: one row per dataset, subject,
+# session and kind of recording, with the number of recordings and their
+# total length. Filled by services/schema/subject_recordings.py after each
+# crawl; read by the recording criteria (docs/plans/Recording inventory plan.md).
+subject_recordings = Table(
+    "bids_subject_recordings", metadata,
+    _dataset_id(),
+    # bids_objects.subject: the label without 'sub-'.
+    Column("subject", Text),
+    # NULL when the dataset has no sessions.
+    Column("session", Text),
+    Column("datatype", Text),
+    Column("suffix", Text),
+    Column("task", Text),
+    # Recordings of this kind in the session.
+    Column("runs", Integer),
+    # Their total length; NULL when one of them gives none.
+    Column("seconds", Double),
+    info=_created_by(_SUBJECT_RECORDINGS),
+)
+
+
+# The tables the search reads that a migration creates or extends.
+_SEARCHED_TABLES = (datasets, dataset_facets, word_forms, papers, dataset_papers, derivatives,
+                    dataset_sites, site_places)
+
+# Written by services/indexing/ and not read by the search.
+INDEXING_TABLES = (dataset_facts, text_embeddings)
+
+# Read only in place of bids_objects (sql_rewriter._use_precomputed).
+REWRITE_TABLES = (sidecar_values,)
+
+# Summaries of bids_objects per participant, not yet read by the search.
+RECORDING_TABLES = (subject_recordings,)
+
+# What check_schema checks: in each table, the columns a migration creates.
+MIGRATED_TABLES = (*_SEARCHED_TABLES, *INDEXING_TABLES, *REWRITE_TABLES, *RECORDING_TABLES)
+
+# Every table the search reads, declared here or taken from BIDS-SQL.
+CATALOGUE_TABLES = (objects, participants, *_SEARCHED_TABLES)
 
 # Table name -> what its rows describe. A table without an About fails here.
 TABLE_ABOUT: dict[str, About] = {table.name: table.info[ABOUT] for table in CATALOGUE_TABLES}

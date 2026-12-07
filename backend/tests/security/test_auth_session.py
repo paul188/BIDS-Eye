@@ -18,11 +18,11 @@ from pydantic import ValidationError
 
 from security import middleware
 from security import sessions
-from deps import require_auth
+from routers.deps import require_auth
 from exceptions.handlers import add_error_handlers
 from routers import auth
-from config.settings import Settings
-from services import github_oauth
+from config.settings import Settings, settings_obj
+from security import github_oauth
 
 SECRET = "test-secret-" + "x" * 40
 CLIENT_ID = "test-client-id"
@@ -59,6 +59,18 @@ def _set_github_env(monkeypatch: pytest.MonkeyPatch, org: str | None = None) -> 
         monkeypatch.delenv("ALLOW_ANY_GITHUB_USER", raising=False)
 
 
+def _install(app: FastAPI, monkeypatch: pytest.MonkeyPatch) -> None:
+    """install_security_middleware with the settings the environment holds now.
+
+    The middleware and routers/auth.py read settings_obj, which was built when
+    config.settings was first imported, so copy a fresh read onto it.
+    """
+    fresh = Settings()
+    for name in Settings.model_fields:
+        monkeypatch.setattr(settings_obj, name, getattr(fresh, name))
+    middleware.install_security_middleware(app)
+
+
 def _answer_with(monkeypatch: pytest.MonkeyPatch, answer) -> list[httpx.Request]:
     """Let ``answer`` play GitHub; returns the requests it gets, in order."""
     seen: list[httpx.Request] = []
@@ -89,7 +101,7 @@ def _build_app(
     monkeypatch.setenv("FRONTEND_URL", frontend_url)
 
     app = FastAPI()
-    middleware.install_security_middleware(app, Settings())
+    _install(app, monkeypatch)
     add_error_handlers(app)
     app.include_router(auth.auth_router, prefix="/api")
 
@@ -180,9 +192,10 @@ def test_sign_in_asks_and_keeps_only_the_login(client: TestClient, github_calls:
     # address is asked for, and the session holds the login, GitHub's number
     # for the account and the sign-in time only.
     # Nothing is written to the database (auth.py has no database code at all).
+    # Open to every account: no scope at all, so GitHub asks for nothing
+    # beyond public information.
     resp = client.get("/api/auth/github", follow_redirects=False)
-    scope = parse_qs(urlsplit(resp.headers["location"]).query)["scope"][0]
-    assert scope == "read:org"
+    assert "scope" not in parse_qs(urlsplit(resp.headers["location"]).query)
 
     _callback(client, parse_qs(urlsplit(resp.headers["location"]).query)["state"][0])
     # The last call has GitHub delete the access token again.
@@ -495,7 +508,7 @@ def test_missing_or_placeholder_secret_refuses_to_start(
     else:
         monkeypatch.setenv("SESSION_SECRET", value)
     with pytest.raises(ValidationError, match="SESSION_SECRET") as refused:
-        middleware.install_security_middleware(FastAPI(), Settings())
+        _install(FastAPI(), monkeypatch)
     # A rejected value never reaches the logs.
     if value and value.strip():
         assert value not in str(refused.value)
@@ -503,7 +516,7 @@ def test_missing_or_placeholder_secret_refuses_to_start(
 
 def test_real_secret_is_used(monkeypatch: pytest.MonkeyPatch) -> None:
     _set_github_env(monkeypatch)
-    assert Settings().sign_in().SESSION_SECRET.get_secret_value() == SECRET
+    assert Settings().sign_in.checked().SESSION_SECRET.get_secret_value() == SECRET
 
 
 # ── Who may sign in ──────────────────────────────────────────────────────────
@@ -522,16 +535,16 @@ def test_missing_org_refuses_to_start_unless_open_is_asked_for(
         else:
             monkeypatch.setenv(name, value)
     with pytest.raises(ValidationError, match="ALLOW_ANY_GITHUB_USER"):
-        middleware.install_security_middleware(FastAPI(), Settings())
+        _install(FastAPI(), monkeypatch)
 
 
 def test_org_or_explicit_open_starts(monkeypatch: pytest.MonkeyPatch) -> None:
     _set_github_env(monkeypatch)
-    settings = Settings().sign_in()
+    settings = Settings().sign_in.checked()
     assert (settings.GITHUB_ORG, settings.ALLOW_ANY_GITHUB_USER) == ("", True)
 
     _set_github_env(monkeypatch, org=" my-lab ")
-    settings = Settings().sign_in()
+    settings = Settings().sign_in.checked()
     assert (settings.GITHUB_ORG, settings.ALLOW_ANY_GITHUB_USER) == ("my-lab", False)
 
 
@@ -539,7 +552,7 @@ def test_org_together_with_open_refuses_to_start(monkeypatch: pytest.MonkeyPatch
     _set_github_env(monkeypatch, org="my-lab")
     monkeypatch.setenv("ALLOW_ANY_GITHUB_USER", "true")
     with pytest.raises(ValidationError, match="contradict"):
-        Settings().sign_in()
+        Settings().sign_in.checked()
 
 
 @pytest.mark.parametrize("name", ["GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET"])
@@ -553,10 +566,16 @@ def test_missing_oauth_app_credentials_refuse_to_start(
     else:
         monkeypatch.setenv(name, value)
     with pytest.raises(ValidationError, match=name):
-        middleware.install_security_middleware(FastAPI(), Settings())
+        _install(FastAPI(), monkeypatch)
 
 
 def test_client_secret_stays_out_of_error_and_repr(monkeypatch: pytest.MonkeyPatch) -> None:
     _set_github_env(monkeypatch)
     assert CLIENT_SECRET not in repr(Settings())
-    assert CLIENT_SECRET not in repr(Settings().sign_in())
+    assert CLIENT_SECRET not in repr(Settings().sign_in.checked())
+
+
+def test_only_an_organization_check_asks_for_read_org(monkeypatch: pytest.MonkeyPatch) -> None:
+    client = _browser(_build_app(monkeypatch, org=ORG))
+    resp = client.get("/api/auth/github", follow_redirects=False)
+    assert parse_qs(urlsplit(resp.headers["location"]).query)["scope"] == ["read:org"]

@@ -4,7 +4,7 @@ Revision: 0004
 After:    0003
 
 A scan term such as "dir-AP" is a condition on the files' entity
-(backend/vocabulary/bids_entities.py, entity_condition):
+(backend/vocabulary/words/bids_entities.py, entity_condition):
 
     LOWER(o2.other_entities ->> 'direction') = 'ap'
 

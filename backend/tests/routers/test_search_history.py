@@ -21,13 +21,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from security import rate_limits
 import routers.history as history_router
 import routers.search as query_router
-from deps import get_db, require_auth, user_id
+from routers.deps import get_db, require_auth, user_id
 from exceptions.handlers import add_error_handlers
 from database.tables.query_log import QueryLog
 from database.tables.search_history import SearchHistoryConsent, SearchHistoryEntry
+from contracts.rerank import RerankOrder
 from routers.schemas import QueryRequest, QueryResponse
-from services.search import search
-from services.fulltext.ranking import RankQuery
+from search_pipeline.retrieve import search
+from contracts.rank_query import RankQuery
 from services.stores import query_log, search_history
 from services.stores.open_searches import OpenSearch, SavedQuery, open_search_store
 from services.stores.saved_sql import SavedSql
@@ -97,16 +98,18 @@ def _first_page_done(total: int = 7) -> OpenSearch:
     """A cached query as its first page leaves it: counted and re-ranked."""
     return OpenSearch(base_sql="SELECT 1", params={"p": 1}, scored_filters=[],
                        apply_relevance=True, rank_query=RankQuery(stemmed="fmri & child"),
-                       total=total, rerank_done=True,
-                       rerank_ordered=["ds2", "ds1"], rerank_demoted=["ds9"],
+                       total=total, rerank=RerankOrder(ordered=["ds2", "ds1"], demoted=["ds9"]),
                        relaxed=True, ranking_skipped=True)
 
 
 def test_a_saved_query_serves_its_pages_as_they_were() -> None:
     cached = _first_page_done()
-    again = SavedQuery.model_validate_json(SavedQuery.of(cached, "v1").model_dump_json()).to_cached()
-    for name in ("base_sql", "params", "apply_relevance", "rank_query", "total", "rerank_done",
-                 "rerank_ordered", "rerank_demoted", "relaxed", "ranking_skipped"):
+    saved = SavedQuery.of(cached, "v1").model_dump_json()
+    # The stored form keeps its flat fields: entries saved before RerankOrder still load.
+    assert '"rerank_ordered":["ds2","ds1"]' in saved
+    again = SavedQuery.model_validate_json(saved).to_cached()
+    for name in ("base_sql", "params", "apply_relevance", "rank_query", "total", "rerank",
+                 "relaxed", "ranking_skipped"):
         assert getattr(again, name) == getattr(cached, name), name
 
 
@@ -280,7 +283,7 @@ def test_a_reopened_search_gets_a_new_query_id_for_its_later_pages(monkeypatch) 
 
         reopened = (await search_history.get_entry(session, ANA, entry_id)).answer
         assert reopened.query_id not in (None, answer.query_id)
-        assert open_search_store.get(reopened.query_id).rerank_ordered == ["ds2", "ds1"]
+        assert open_search_store.get(reopened.query_id).rerank.ordered == ["ds2", "ds1"]
 
         # Saved by another version of the translating code: the old id stays.
         monkeypatch.setattr(search_history, "pipeline_version", lambda: "another")

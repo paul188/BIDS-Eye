@@ -2,7 +2,7 @@
 services/stores/query_log.py
 ----------------------------
 One anonymous query_log row for every search request, whatever it found,
-whether it failed, and whether or not INTERPRETATION_CACHE is on. Nothing
+whether it failed, and whether or not SAVED_SQL is on. Nothing
 here says who asked (services/stores/search_history.py keeps that, only with
 consent).
 
@@ -11,7 +11,7 @@ Three parts fill a row:
 - The search route marks itself as a search by asking for an Entry
   (EntryDep). Routes that do not ask for one write no row.
 - The route fills the entry: the question, then what the search found
-  (SearchFacts, returned by services/search/search.py with its answer), or
+  (SearchFacts, returned by search_pipeline/retrieve/search.py with its answer), or
   the class of the error it raised.
 - The request middleware (request_log.py) hands write() the request's ID,
   start, status and duration once the answer is sent, so the row costs the
@@ -60,7 +60,7 @@ class Entry:
     question: str | None = None
     facts: SearchFacts | None = None
     # Answered by another request's search for the same question
-    # (services/search/search.py ask): that request has a row of its own.
+    # (search_pipeline/retrieve/search.py ask): that request has a row of its own.
     shared: bool = False
     error: str | None = None
 

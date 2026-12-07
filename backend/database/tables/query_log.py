@@ -47,7 +47,7 @@ class QueryLog(Base):
     fallback: Mapped[bool] = mapped_column(default=False)
     # Since migration 0007; NULL in older rows (shared: false).
     # Answered by another request's search for the same question, running
-    # at the same time (services/search/search.py ask).
+    # at the same time (search_pipeline/retrieve/search.py ask).
     shared: Mapped[bool] = mapped_column(default=False, server_default=false())
     # The class of the exception the search raised, never its message.
     error: Mapped[str | None] = mapped_column(String(64), nullable=True)

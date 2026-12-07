@@ -22,12 +22,12 @@ from fastapi import FastAPI
 
 import request_log
 import routers.search as query_router
-from deps import get_db, github_id, require_auth
+from routers.deps import get_db, github_id, require_auth
 from exceptions.handlers import add_error_handlers
 from routers.schemas import TextToSQLResult
 from security import rate_limits
 from services import query_guard
-from services.search import search, search_runner
+from search_pipeline.retrieve import search, search_runner
 from services.stores import query_log
 
 

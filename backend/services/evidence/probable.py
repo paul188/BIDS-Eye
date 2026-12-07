@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import List, Optional, Sequence, Tuple
 
-from services.evidence.base import Source, Strength, UncertainEvidence
+from services.evidence.base import PieceOfEvidence, Source, Strength
 from sqlglot import exp
 
 from services.sources import papers, query, search_index
@@ -37,14 +37,25 @@ def _any_of(conditions) -> str:
 
 
 @dataclass(frozen=True)
-class ProbablePaperOnlyEvidence(UncertainEvidence):
+class ProbableEvidence(PieceOfEvidence):
+    """Probable: something close to the condition holds. Base of the
+    probable kinds. Every dataset at this level gets the same card sentence
+    (ClauseEvidence.reason_sql), so reason() takes no dataset."""
+    strength: Strength = field(default=Strength.PROBABLE, kw_only=True)
+
+    @abstractmethod
+    def reason(self) -> str:
+        """What the result card says when this evidence decides; "" says nothing."""
+
+
+@dataclass(frozen=True)
+class ProbablePaperOnlyEvidence(ProbableEvidence):
     """Probable: the text searches match only a paper the dataset names,
     not its own text: "found only in a paper the dataset names". *searches* are without weight labels: paper text carries the
     lowest weight, so a search scoped to the name could never reach it."""
     searches: Tuple[TextSearch, ...]
     alias: str = field(kw_only=True)   # the dataset row of the query
     source: Source = field(default=Source.PAPERS, kw_only=True)
-    strength: Strength = field(default=Strength.PROBABLE, kw_only=True)
 
     def sql(self) -> Optional[str]:
         # Exact word forms count in the paper as in the dataset's text.
@@ -106,13 +117,12 @@ class WeakenedSearch:
 
 
 @dataclass(frozen=True)
-class ProbableWeakerSearchEvidence(UncertainEvidence):
+class ProbableWeakerSearchEvidence(ProbableEvidence):
     """Probable: a text search matches only in a weaker form (Weakening):
     "matches only part of the search; missing: …"."""
     searches: Tuple[WeakenedSearch, ...]
     alias: str = field(kw_only=True)   # the dataset row of the query
     source: Source = field(default=Source.TEXT, kw_only=True)
-    strength: Strength = field(default=Strength.PROBABLE, kw_only=True)
 
     def sql(self) -> Optional[str]:
         return _any_of(search.condition(self.alias) for search in self.searches)
@@ -148,14 +158,13 @@ class ProbableWeakerSearchEvidence(UncertainEvidence):
 
 
 @dataclass(frozen=True)
-class ProbableCoreOfTermEvidence(UncertainEvidence):
+class ProbableCoreOfTermEvidence(ProbableEvidence):
     """Probable: the generated query shortened a term to its core ("physical
     exercise" searched as "exercise", services/fulltext/text_search.py), and
     the dataset has the core but not the *missing* words."""
     core: str   # the SQL of the core search, as generated
     missing: Tuple[str, ...] = ()
     source: Source = field(default=Source.TEXT, kw_only=True)
-    strength: Strength = field(default=Strength.PROBABLE, kw_only=True)
 
     def sql(self) -> Optional[str]:
         return self.core
@@ -165,13 +174,12 @@ class ProbableCoreOfTermEvidence(UncertainEvidence):
 
 
 @dataclass(frozen=True)
-class ProbableNamedInTextEvidence(UncertainEvidence):
+class ProbableNamedInTextEvidence(ProbableEvidence):
     """Probable: the field is not recorded, but the dataset's name,
     description or README names the asked value: "22 women", "infants", "7T". Each field has its subclass,
     which holds the asked value and writes sql() and reason()."""
     alias: str = field(kw_only=True)   # the dataset row of the query
     source: Source = field(default=Source.TEXT, kw_only=True)
-    strength: Strength = field(default=Strength.PROBABLE, kw_only=True)
 
     @abstractmethod
     def reason(self) -> str:

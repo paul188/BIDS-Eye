@@ -5,7 +5,7 @@ Embeddings of dataset texts, to find a dataset by meaning where it shares no
 word with the question: "memory problems in old age" and a profile that says
 "mild cognitive impairment".
 
-Which texts: backend/vocabulary/text_sources.py, EMBEDDED_TEXT (the title and
+Which texts: backend/vocabulary/text_search/text_sources.py, EMBEDDED_TEXT (the title and
 the LLM's README profile). Stored in bids_text_embeddings (migration 0009),
 one vector per dataset, text and model, of unit length.
 
@@ -36,13 +36,16 @@ from dataclasses import dataclass
 from typing import Any, List, Optional, Protocol, Sequence, Tuple
 
 import numpy as np
-import text_sources
+from vocabulary.text_search import text_sources
 from sqlalchemy import bindparam, text
 from sqlalchemy.dialects.postgresql import ARRAY, REAL
 
+from services.schema import tables
+from services.schema.check import check_schema
+
 log = logging.getLogger(__name__)
 
-TABLE = "bids_text_embeddings"
+TABLE = tables.text_embeddings.name
 
 # A small general sentence model (384 dimensions). BioLORD and SapBERT, which
 # the vocabulary retriever uses, are trained on concept names, not sentences.
@@ -74,10 +77,6 @@ class SentenceTransformerEmbedder:
         return np.asarray(vectors, dtype=np.float32)
 
 
-class SchemaMissingError(Exception):
-    """bids_text_embeddings does not exist yet: run `alembic upgrade head`."""
-
-
 def text_sha(model: str, value: str) -> str:
     """What a stored vector was made from: the model and the text."""
     return hashlib.sha256(f"{model}\n{value}".encode("utf-8")).hexdigest()
@@ -104,10 +103,6 @@ class _Pending:
     sha: str
 
 
-async def _table_exists(conn: Any) -> bool:
-    return bool((await conn.execute(text(f"SELECT to_regclass('{TABLE}') IS NOT NULL"))).scalar())
-
-
 async def run(conn: Any, embedder: Embedder, accessions: Optional[Sequence[str]] = None, *,
               force: bool = False, batch_size: int = 64) -> Counter:
     """Embed the texts of EMBEDDED_TEXT whose stored vector is missing or was
@@ -116,8 +111,7 @@ async def run(conn: Any, embedder: Embedder, accessions: Optional[Sequence[str]]
 
     Returns counts: embedded, unchanged, removed, empty.
     """
-    if not await _table_exists(conn):
-        raise SchemaMissingError(f"missing table {TABLE}: run `alembic upgrade head` in backend/ first")
+    await check_schema(conn, (tables.text_embeddings,))
     sources = [source.column for source in text_sources.EMBEDDED_TEXT]
     where, params = "", {}
     if accessions:

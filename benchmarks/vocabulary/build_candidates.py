@@ -42,12 +42,12 @@ OLD_FIELD = {"diagnosis": "diagnosis", "task": "scan", "datatype": "scan", "suff
 
 
 def vocabulary() -> Dict[str, Dict[str, dict]]:
-    return yaml.safe_load((REPO / "backend/vocabulary/value_mappings.yaml").read_text())
+    return yaml.safe_load((REPO / "backend/vocabulary/lists/value_mappings.yaml").read_text())
 
 
 def reference() -> Dict[str, Dict[str, dict]]:
     """Official names (MeSH, Cognitive Atlas): the lookup's second source."""
-    return yaml.safe_load((REPO / "backend/vocabulary/reference_vocabulary.yaml").read_text())
+    return yaml.safe_load((REPO / "backend/vocabulary/lists/reference_vocabulary.yaml").read_text())
 
 
 def names(entry: dict) -> List[str]:

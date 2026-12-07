@@ -6,14 +6,11 @@ hand-added synonym).
 """
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 import yaml
 
-import yaml_to_llamaindex as kb
-
-VOCABULARY = Path(kb.__file__).parent
+from vocabulary.concepts import yaml_to_llamaindex as kb
+from vocabulary.vocabulary_lists import LISTS_DIR as VOCABULARY
 FILES = ["value_mappings.yaml", "cognitive_atlas_constructs.yaml"]
 
 
