@@ -9,6 +9,12 @@
 #              deadline and the task's defaults (temperature, max_tokens,
 #              thinking_level); a tier may set its own values for its model
 #
+# max_tokens caps what a model writes, thinking included on models that think.
+# It is taken from the tier, else the profile, else the model; when none sets
+# it, no limit is sent and the model's own applies (Gemini's is large enough
+# for free text). The Anthropic API needs one on every call, so each Claude
+# model sets its own.
+#
 # Switching a use case to another model: define the model under `models`
 # (and its provider under `providers` if it is new), then name it in the
 # profile's tiers. No code changes. A local model behind Ollama, vLLM,
@@ -62,15 +68,16 @@ models:
   gemini-3.8-flash:       {provider: gemini, seed: true, json_schema: native, thinking: level}
   gemini-3-deep-think:    {provider: gemini, seed: true, json_schema: native}
   # The Anthropic API takes no seed and here gets the schema as an instruction.
-  claude-haiku-4-5:       {provider: anthropic}
-  claude-sonnet-4-6:      {provider: anthropic}
+  # Its max_tokens is used where neither the tier nor the profile sets one.
+  claude-haiku-4-5:       {provider: anthropic, max_tokens: 4096}
+  claude-sonnet-4-6:      {provider: anthropic, max_tokens: 4096}
   # These reject `temperature` (HTTP 400); it is left out.
-  claude-opus-4-7:        {provider: anthropic, temperature: false}
-  claude-opus-4-8:        {provider: anthropic, temperature: false}
-  claude-fable-5:         {provider: anthropic, temperature: false}
+  claude-opus-4-7:        {provider: anthropic, max_tokens: 4096, temperature: false}
+  claude-opus-4-8:        {provider: anthropic, max_tokens: 4096, temperature: false}
+  claude-fable-5:         {provider: anthropic, max_tokens: 4096, temperature: false}
 
 profiles:
-  # ── the search pipeline: intent extraction, SQL generation and correction ──
+  # ── the search pipeline: initial plan, SQL generation and correction ──
   # The production settings (server .env until 2026-11-27: GEMINI_MODEL_CASCADE
   # without gemini-2.0-flash, GEMINI_CALL_TIMEOUT_SECONDS=25,
   # GEMINI_BUDGET_SECONDS=35, the default 12 s reserve attempt, Claude 20 s):
@@ -79,11 +86,10 @@ profiles:
   # started (worst case ~84 s per stage); the deadline is checked before
   # every attempt. The Gemini models share Google capacity: when one 503s the
   # others usually do too, so retries are few and short.
-  intent:
+  initial_plan:
     deadline_seconds: 67
     temperature: 0.0
-    # With a schema the Gemini call is capped at max_tokens, and the model's
-    # thinking counts toward it. At 2,048 the plan of 18 of 167 development
+    # The model's thinking counts toward max_tokens. At 2,048 the plan of 18 of 167 development
     # questions was cut off (2026-11-15); none of them at 8,192.
     max_tokens: 8192
     tiers: &search_tiers
@@ -97,10 +103,12 @@ profiles:
   sql:
     deadline_seconds: 67
     temperature: 0.0
-    max_tokens: 2048
+    # No max_tokens: the SQL answer is free text and Gemini thinks before it
+    # writes, so a cap of a few thousand tokens could cut it off. Each model
+    # uses its own limit (Haiku: its 4,096 above).
     tiers: *search_tiers
 
-  # ── re-ranking the results (services/results/rerank.py) ──
+  # ── re-ranking the results (search_pipeline/rerank/rerank.py) ──
   # Dataset descriptions go to Gemini only. RERANK_MODEL and RERANK_THINKING
   # still override the models and the thinking level.
   rerank:
@@ -154,10 +162,9 @@ profiles:
   synonym_expansion:
     deadline_seconds: 900
     temperature: 0.0
-    max_tokens: 1024
     tiers:
-      - {model: claude-sonnet-4-6, timeout: 120, optional: true}
-      # Gemini 2.5 Pro always thinks, and thinking counts toward the output
-      # limit: this model gets more room than the profile's 1,024.
+      - {model: claude-sonnet-4-6, timeout: 120, optional: true, max_tokens: 1024}
+      # No max_tokens: Gemini 2.5 Pro always thinks, and thinking counts
+      # toward the limit, so it keeps its own (large) one.
       - {model: gemini-2.5-pro, attempts: 5, waits: [15, 30, 60, 120], timeout: 120,
-         max_tokens: 8192, reserve_seconds: 120}
+         reserve_seconds: 120}

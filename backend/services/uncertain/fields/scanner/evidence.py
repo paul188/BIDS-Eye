@@ -20,7 +20,7 @@ try:  # sqlglot is a backend dependency; keep the module importable without it
 except ImportError:  # pragma: no cover
     exp = None  # type: ignore[assignment]
 
-from code_names import sidecar_key_name  # backend/vocabulary/ is on the path wherever the backend runs
+from vocabulary.concepts.code_names import sidecar_key_name  # backend/vocabulary/ is on the path wherever the backend runs
 
 from services import asked
 from services.evidence.branches import confirming_evidence

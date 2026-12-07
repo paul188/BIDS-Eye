@@ -10,6 +10,7 @@ README = (
     "# Bipolar disorder and reward\n"
     "We recorded EEG from 30 patients with **bipolar disorder** and 30 healthy controls "
     "during a monetary incentive delay task.\n"
+    "Cues were photographs of coins, shown in an event-related design.\n"
     "Exclusion criteria: history of stroke or epilepsy.\n"
     "Depressive symptoms were measured with the Beck Depression Inventory.\n"
     "EOG was recorded with bipolar electrodes."
@@ -34,6 +35,11 @@ def _answer(**overrides):
         "topics": ["reward processing", "reward processing", "mood disorders"],
         "paradigms": [{"term": "monetary incentive delay task",
                        "evidence": "during a monetary incentive delay task"}],
+        "stimulus": [{"code": "natural_photographs", "evidence": "Cues were photographs of coins"},
+                     {"code": "natural_photographs", "evidence": "photographs"},
+                     {"code": "faces", "evidence": "pictures of faces"},
+                     {"code": "holograms", "evidence": "Cues were photographs of coins"}],
+        "design": [{"code": "event_related", "evidence": "shown in an event-related design"}],
     }
     data.update(overrides)
     return json.dumps(data)
@@ -66,6 +72,35 @@ def test_parse_keeps_roles_and_uses_only_verified_studied_conditions() -> None:
     assert "Paradigms: monetary incentive delay task" in text
     assert "Conditions studied: bipolar disorder" in text
     assert "stroke" not in text and "schizophrenia" not in text
+    # Coded facts: named by their label; an unverified one stays out of the text.
+    assert "Stimuli: natural photographs\n" in text + "\n"
+    assert "Design: event-related design" in text
+    assert "faces" not in text
+
+
+def test_stimulus_and_design_are_codes_of_the_vocabulary() -> None:
+    profile = rp.parse_response(_answer(), SOURCE)
+    coded = {(f.kind, f.codes[0][0], f.verified) for f in profile.facts
+             if f.kind in rp.CODED_KINDS}
+    # One fact per code, the first quote; an unknown code is dropped.
+    assert coded == {("stimulus", "natural_photographs", True), ("stimulus", "faces", False),
+                     ("design", "event_related", True)}
+    schema = rp.response_schema()
+    assert "natural_photographs" in schema["properties"]["stimulus"]["items"]["properties"]["code"]["enum"]
+    assert {"stimulus", "design"} <= set(schema["required"])
+    prompt = rp.build_prompt(SOURCE)
+    assert "rest_before_and_after_task: " in prompt and "{coded}" not in prompt
+
+
+def test_a_fact_keeps_the_codes_its_term_names() -> None:
+    paths = {"epilepsy": ["epilepsy"], "west_syndrome": ["west_syndrome", "epilepsy"],
+             "focal_epilepsy": ["focal_epilepsy", "epilepsy"], "migraine": ["migraine"]}
+    path_of = lambda code: paths.get(code, [code])  # noqa: E731
+    # Narrower codes of a matched code go; so do weak matches.
+    assert rp.own_codes([("epilepsy", 1.0), ("west_syndrome", 1.0), ("focal_epilepsy", 1.0),
+                         ("migraine", 0.9)], path_of) == [("epilepsy", 1.0)]
+    # A term that reads as many concepts names none.
+    assert rp.own_codes([(f"task_{n}", 1.0) for n in range(rp.OWN_CODES_MAX + 1)], path_of) == []
 
 
 def test_parse_rejects_unusable_answers_and_drops_unknown_roles() -> None:
@@ -82,22 +117,30 @@ def test_codes_and_rows_for_the_facts_table() -> None:
     profile = rp.parse_response(_answer(), SOURCE)
     asked = []
 
-    def lookup(term):
-        asked.append(term)
+    def diagnosis(term):
+        asked.append(("diagnosis", term))
         return [("bipolar_disorder", 0.97), ("bipolar_i_disorder", 0.9)]
 
-    rp.attach_codes(profile, lookup)
-    assert asked == ["bipolar disorder"]                 # only verified studied conditions
+    def task(term):
+        asked.append(("task", term))
+        return [("monetary_incentive_delay", 1.0)]
+
+    rp.attach_codes(profile, {rp.FactKind.CONDITION: diagnosis, rp.FactKind.PARADIGM: task})
+    # Only verified studied conditions and verified paradigms are looked up.
+    assert asked == [("diagnosis", "bipolar disorder"), ("task", "monetary incentive delay task")]
     rows = rp.fact_rows(profile)
     bipolar = [r for r in rows if r["term"] == "bipolar disorder"]
     assert [r["code"] for r in bipolar] == ["bipolar_disorder", "bipolar_i_disorder"]
     assert all(r["verified"] for r in bipolar)
     assert any(r["term"] == "stroke" and r["code"] is None and r["role"] == "excluded" for r in rows)
-    assert any(r["kind"] == "paradigm" for r in rows)
+    assert {"kind": "paradigm", "code": "monetary_incentive_delay"}.items() <= next(
+        r for r in rows if r["kind"] == "paradigm").items()
+    assert {"kind": "stimulus", "term": "natural photographs", "code": "natural_photographs",
+            "score": 1.0}.items() <= next(r for r in rows if r["kind"] == "stimulus").items()
 
     meta = rp.meta_record(profile, SOURCE, "gemini-test", "2026-11-13T00:00:00Z")
     assert meta["source_hash"] == SOURCE.source_hash()
-    assert meta["unverified_facts"] == 1
+    assert meta["unverified_facts"] == 2
 
 
 def test_only_changed_or_missing_profiles_are_redone() -> None:

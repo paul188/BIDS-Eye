@@ -1,4 +1,4 @@
-"""The search vectors' SQL is built from backend/vocabulary/text_sources.py.
+"""The search vectors' SQL is built from backend/vocabulary/text_search/text_sources.py.
 
 Generating it must not change it: the migrations created the columns from
 the strings the crawler held before (pinned below), and
@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from sqlalchemy import Text
 
-import text_sources
+from vocabulary.text_search import text_sources
 from services.schema.tables import LABELS_IN_TEXT, datasets
 
 # SEARCH_VECTOR_EXPRESSION as the crawler wrote it out by hand until 2026-11-30,
@@ -93,3 +93,9 @@ def test_labels_in_text_are_text_sources():
     sources a card calls labels."""
     labels = {s.column for s in text_sources.DATASET_TEXT if s.shown_as == "labels"}
     assert LABELS_IN_TEXT == labels
+
+
+def test_embedded_texts():
+    """The title and the LLM's README profile: short texts in standard terms."""
+    assert text_sources.columns(text_sources.EMBEDDED_TEXT) == ("name", "llm_profile")
+    assert text_sources.source_named("llm_profile").shown_as == "README summary"

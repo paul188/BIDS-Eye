@@ -29,7 +29,8 @@ def declared_only(obj: Any, name: str | None, type_: str, reflected: bool,
     """For Alembic's comparison of models and database: leave out what only
     the database has.
 
-    The database holds more than the code declares (most indexes, the table
+    The database holds more than the models declare (most indexes, and the
+    tables services/schema/tables.py declares outside Base.metadata, such as
     bids_dataset_facts). --autogenerate must not propose to drop it; a drop
     is written by hand.
     """

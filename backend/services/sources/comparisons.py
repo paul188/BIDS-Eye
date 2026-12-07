@@ -2,7 +2,7 @@
 services/sources/comparisons.py
 -------------------------------
 How a caller compares a column, without writing SQL: with a value ("female"),
-a bound (AtLeast(18)), a set of values (OneOf), or whether it is recorded at all
+a bound (AtLeast(18)), a word in a text (Contains), a set of values (OneOf), or whether it is recorded at all
 (RECORDED) or not (NOT_RECORDED). compare() turns one into a condition on a column.
 """
 
@@ -37,6 +37,12 @@ class Below:
 
 
 @dataclass(frozen=True)
+class Contains:
+    """A text that contains *word*, in any case."""
+    word: str
+
+
+@dataclass(frozen=True)
 class OneOf:
     values: Tuple[Union[str, float], ...]
 
@@ -60,10 +66,10 @@ class _NotRecorded:
 
 NOT_RECORDED = _NotRecorded()
 
-Comparison = Union[str, int, float, AtLeast, AtMost, Above, Below, OneOf, _Recorded, _NotRecorded]
+Comparison = Union[str, int, float, AtLeast, AtMost, Above, Below, Contains, OneOf, _Recorded, _NotRecorded]
 
 
-def compare(column: exp.Column, comparison: Comparison) -> exp.Condition:
+def compare(column: exp.Expr, comparison: Comparison) -> exp.Condition:
     """The condition that *column* passes *comparison*."""
     if comparison is RECORDED:
         return exp.not_(column.is_(exp.null()))
@@ -77,6 +83,8 @@ def compare(column: exp.Column, comparison: Comparison) -> exp.Condition:
         return exp.GT(this=column, expression=literal(comparison.value))
     if isinstance(comparison, Below):
         return exp.LT(this=column, expression=literal(comparison.value))
+    if isinstance(comparison, Contains):
+        return exp.ILike(this=column, expression=literal(f"%{comparison.word}%"))
     if isinstance(comparison, OneOf):
         return column.isin(*(literal(value) for value in comparison.values))
     if isinstance(comparison, (str, int, float)):

@@ -1,0 +1,55 @@
+# Age groups: the ages each covers, the words that name it and what the planner
+# may write for it. criteria.py builds the age filter from this file;
+# text_evidence.py gives the words to the README evidence (services/uncertain/).
+#
+# from, to:  ages in years, from inclusive, to exclusive; no `to` = no upper bound
+# words:     what a dataset's name, description or README calls the group
+# synonyms:  what the planner may write instead of the code
+# covers:    groups inside this one: asking for both means this one
+# evidence_only: a README word, never an age filter of its own
+#
+# Not "aging" / "ageing" / "aged" as words: the stemmer turns them into "age",
+# which every README with an age range contains. Not "older" alone either.
+#
+# Before the filter, "impulse control in children" searched the word "children"
+# (2026-11-15): Postgres stems it to "children", not "child", so "youth",
+# "adolescents" and "pediatric" were missed and recorded ages were never read.
+
+infants:
+  from: 0
+  to: 3
+  words: [infant, infants, newborn, newborns, neonate, neonates, neonatal, toddler, toddlers,
+    baby, babies]
+  synonyms: [infant, babies, baby, newborns, newborn, neonates, neonatal, toddlers, toddler]
+
+# "children" includes adolescents (Paul, 2026-11-17): a request for children
+# wants every dataset with participants under 18.
+children:
+  from: 0
+  to: 18
+  words: [child, children, kids, pediatric, paediatric, preschool, preschoolers, school-age,
+    schoolchildren, preadolescent, preadolescents, minors, adolescent, adolescents,
+    adolescence, teen, teens, teenager, teenagers, youth, youths]
+  synonyms: [child, kids, kid, pediatric, paediatric, youth, youths, minors, young people,
+    school age, school-age, schoolchildren, preschoolers, preschool, preadolescents]
+  covers: [infants, adolescents]
+
+# Below 18: with 19, every adult study of 18-year-old students counted (401 datasets).
+adolescents:
+  from: 12
+  to: 18
+  words: [adolescent, adolescents, adolescence, teen, teens, teenager, teenagers, youth, youths]
+  synonyms: [adolescent, adolescence, teens, teen, teenagers, teenager]
+
+# A request for adults is answered by the participant lines (age 18 and over).
+adults:
+  from: 18
+  to: 65
+  words: [adult, adults]
+  evidence_only: true
+
+older_adults:
+  from: 60
+  words: [elderly, older-adults, older-adult, older-participants, older-people, geriatric,
+    seniors, old-age]
+  synonyms: [elderly, older adults, older adult, seniors, geriatric, older people, aged, old age]

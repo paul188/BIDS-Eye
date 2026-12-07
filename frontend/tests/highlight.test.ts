@@ -1,5 +1,5 @@
 // What the page marks in descriptions and generated summaries (src/highlight.ts).
-// The README excerpt is marked by the backend (backend/services/results/
+// The README excerpt is marked by the backend (backend/search_pipeline/present/
 // highlights.py, highlight_terms); both follow the same rules:
 // every chip that is not negated, whatever its kind. Run: npm test.
 import assert from 'node:assert/strict'

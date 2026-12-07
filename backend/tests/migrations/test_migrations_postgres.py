@@ -51,8 +51,8 @@ def test_an_empty_database_is_refused_at_startup(empty_database: str) -> None:
 
 @needs_postgres
 def test_a_migrated_database_passes_the_startup_checks(migrated_database: str, monkeypatch) -> None:
-    monkeypatch.setattr(settings_obj, tables.EXACT_FLAG, True)
-    monkeypatch.setattr(settings_obj, tables.PAPERS_FLAG, True)
+    monkeypatch.setattr(settings_obj.switches, tables.EXACT_FLAG, True)
+    monkeypatch.setattr(settings_obj.switches, tables.PAPERS_FLAG, True)
 
     async def checks(engine):
         await check_revision(engine)

@@ -17,8 +17,13 @@ has its own windows instead of one shared quota:
 Requests are counted per signed-in user, or per client address for the few
 public routes. ADMIN_GITHUB_LOGINS are exempt from the daily search cap only.
 
+Guests (signed out, GUEST_SEARCH on; security/middleware.py) get the same
+windows, counted per client address, and one more: GUEST_DAILY_SEARCH_LIMIT_ALL
+(300) searches per UTC day for all guests together, so many addresses cannot
+run up the language-model bill. Signed-in users do not count against it.
+
 Counts live in memory: one uvicorn process serves the API (backend/Dockerfile,
-like the query cache and the in-flight searches in services/search/search.py), so a
+like the query cache and the in-flight searches in search_pipeline/retrieve/search.py), so a
 dict sees every request (tests/test_single_process.py fails if the Dockerfile or
 a Compose file would start more). A restart starts all counts from zero.
 """
@@ -50,6 +55,8 @@ class Window:
     limit: int
     seconds: int
     admins_exempt: bool = False
+    # Counted once for all guests together, not per client; guests only.
+    shared: bool = False
 
     @property
     def name(self) -> str:
@@ -64,6 +71,10 @@ def _admin_logins() -> frozenset[str]:
     return settings_obj.admin_logins
 
 
+def _guest_daily_search_limit_all() -> int:
+    return settings_obj.GUEST_DAILY_SEARCH_LIMIT_ALL
+
+
 LIMITS: dict[Category, tuple[Window, ...]] = {
     Category.LIGHT: (Window(120, MINUTE),),
     Category.LOGIN: (Window(10, MINUTE),),
@@ -71,9 +82,11 @@ LIMITS: dict[Category, tuple[Window, ...]] = {
     Category.SEARCH: (
         Window(10, MINUTE),
         Window(_daily_search_limit(), DAY, admins_exempt=True),
+        Window(_guest_daily_search_limit_all(), DAY, shared=True),
     ),
 }
 ADMIN_LOGINS = _admin_logins()
+ALL_GUESTS = "guests"
 
 
 class RateLimitError(DomainError, status_code=429, detail={"code": "rate_limit_exceeded"}):
@@ -92,15 +105,33 @@ _PRUNE_EVERY = 1000
 _calls_since_prune = 0
 
 
-def _client(request: Request) -> tuple[str, bool]:
-    """Who to count against, and whether that is an admin."""
+@dataclass(frozen=True)
+class _Client:
+    """Who a request is counted against."""
+    key: str
+    is_admin: bool = False
+    is_guest: bool = False
+
+
+def _client(request: Request) -> _Client:
     user = getattr(request.state, "user", None)
     if isinstance(user, dict) and user.get("sub"):
-        return f"user:{user['sub']}", user["sub"] in ADMIN_LOGINS
+        return _Client(f"user:{user['sub']}", is_admin=user["sub"] in ADMIN_LOGINS)
     # nginx overwrites X-Real-IP with the real address; the backend's port is
     # not published, so nothing else can reach it to set the header.
     address = request.headers.get("x-real-ip") or (request.client.host if request.client else "?")
-    return f"ip:{address}", False
+    return _Client(f"ip:{address}", is_guest=True)
+
+
+def _windows(category: Category, client: _Client) -> list[Window]:
+    return [
+        w for w in LIMITS[category]
+        if not (client.is_admin and w.admins_exempt) and (client.is_guest or not w.shared)
+    ]
+
+
+def _key(client: _Client, category: Category, window: Window) -> tuple[str, Category, int]:
+    return (ALL_GUESTS if window.shared else client.key, category, window.seconds)
 
 
 def _prune(now: float) -> None:
@@ -118,31 +149,35 @@ class RateLimit:
 
     async def __call__(self, request: Request) -> None:
         global _calls_since_prune
-        client, is_admin = _client(request)
+        client = _client(request)
         now = time.time()
-        windows = [w for w in LIMITS[self.category] if not (is_admin and w.admins_exempt)]
+        windows = _windows(self.category, client)
 
         # Check every window before counting, so a refused request uses nothing.
         for window in windows:
             number = int(now // window.seconds)
-            seen_number, count = _counts.get((client, self.category, window.seconds), (number, 0))
+            key = _key(client, self.category, window)
+            seen_number, count = _counts.get(key, (number, 0))
             if seen_number == number and count >= window.limit:
                 reset_at = (number + 1) * window.seconds
                 raise RateLimitError(
-                    f"{client} used {window.limit} {self.category.value} per {window.name}",
+                    f"{key[0]} used {window.limit} {self.category.value} per {window.name}",
                     detail={
                         "code": "rate_limit_exceeded",
                         "category": self.category.value,
                         "window": window.name,
                         "limit": window.limit,
                         "retry_after": datetime.fromtimestamp(reset_at, timezone.utc).isoformat(),
+                        # Read by the frontend to suggest signing in (InputBar.vue).
+                        "guest": client.is_guest,
+                        "shared": window.shared,
                     },
                     headers={"Retry-After": str(max(1, int(reset_at - now) + 1))},
                 )
 
         for window in windows:
             number = int(now // window.seconds)
-            key = (client, self.category, window.seconds)
+            key = _key(client, self.category, window)
             seen_number, count = _counts.get(key, (number, 0))
             _counts[key] = (number, count + 1 if seen_number == number else 1)
 

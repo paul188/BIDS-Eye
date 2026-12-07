@@ -18,6 +18,9 @@ export function useRateLimit() {
   // Which limit was hit: 20 searches a day, or too many searches in one minute.
   const rateLimitWindow = ref('')
   const rateLimitCount = ref(0)
+  // Counted as a guest; the cap of all guests together ran out.
+  const rateLimitGuest = ref(false)
+  const rateLimitShared = ref(false)
   const countdownDisplay = ref('00:00:00')
   let interval: ReturnType<typeof setInterval> | undefined
 
@@ -35,6 +38,8 @@ export function useRateLimit() {
     rateLimitedUntil.value = err.retryAfter
     rateLimitWindow.value = err.window
     rateLimitCount.value = err.limit
+    rateLimitGuest.value = err.guest
+    rateLimitShared.value = err.shared
     countdownDisplay.value = formatCountdown(err.retryAfter)
     clearInterval(interval)
     interval = setInterval(tick, 1_000)
@@ -42,5 +47,13 @@ export function useRateLimit() {
 
   onScopeDispose(() => clearInterval(interval), true)
 
-  return { rateLimitedUntil, rateLimitWindow, rateLimitCount, countdownDisplay, startRateLimit }
+  return {
+    rateLimitedUntil,
+    rateLimitWindow,
+    rateLimitCount,
+    rateLimitGuest,
+    rateLimitShared,
+    countdownDisplay,
+    startRateLimit,
+  }
 }

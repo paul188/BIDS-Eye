@@ -13,6 +13,19 @@ import { useRateLimit } from './composables/useRateLimit'
 // can only learn whether it is signed in by asking the backend.
 const isLoggedIn = ref<boolean | null>(null)
 
+// Everyone starts as a guest on the search page (backend GUEST_SEARCH). The
+// sign-in page comes up only when signing in is needed, with this reason;
+// null: not shown. It also comes up after a sign-in that ended at GitHub
+// without one (LoginView shows that notice).
+const SIGN_IN_FOR = {
+  dailyLimit: 'Sign in to keep searching today.',
+  guestCap: 'Guest searches are used up for today. Sign in to keep searching.',
+  remember: 'Sign in to keep your searches and results across browsers.',
+  search: 'Sign in to search.',
+  expired: 'Your sign-in has expired. Sign in again to use your saved searches.',
+}
+const signInReason = ref<string | null>(new URLSearchParams(window.location.search).has('login') ? '' : null)
+
 async function logout() {
   try {
     await api.logout()
@@ -24,7 +37,15 @@ async function logout() {
 }
 
 // ── Rate limiting ──────────────────────────────────────────────────────────────
-const { rateLimitedUntil, rateLimitWindow, rateLimitCount, countdownDisplay, startRateLimit } = useRateLimit()
+const {
+  rateLimitedUntil,
+  rateLimitWindow,
+  rateLimitCount,
+  rateLimitGuest,
+  rateLimitShared,
+  countdownDisplay,
+  startRateLimit,
+} = useRateLimit()
 
 const store = useChatStore()
 const input = ref('')
@@ -38,6 +59,10 @@ const drawerOpen = ref(false)
 const rememberBusy = ref(false)
 async function toggleRemember() {
   if (rememberBusy.value) return
+  if (!isLoggedIn.value) {
+    signInReason.value = SIGN_IN_FOR.remember
+    return
+  }
   const turnOn = !store.rememberOnServer
   if (
     !turnOn &&
@@ -111,6 +136,9 @@ async function submit() {
     if (err instanceof RateLimitError) {
       input.value = q // restore so the user doesn't lose their question
       startRateLimit(err)
+      // A guest's day is used up: signing in gives a day of their own.
+      if (err.guest && err.window === 'day')
+        signInReason.value = err.shared ? SIGN_IN_FOR.guestCap : SIGN_IN_FOR.dailyLimit
     }
   }
 }
@@ -169,17 +197,23 @@ onMounted(() => {
       isLoggedIn.value = false
     })
 
-  window.addEventListener('bids-unauthorized', () => {
+  // A guest's /auth/me is refused on every page load: nothing to show then.
+  window.addEventListener('bids-unauthorized', event => {
+    const wasLoggedIn = isLoggedIn.value
     store.forgetServerHistory()
     isLoggedIn.value = false
+    const path: string = (event as CustomEvent).detail?.path ?? ''
+    // Guests are off on the server.
+    if (path.startsWith('/query')) signInReason.value = SIGN_IN_FOR.search
+    else if (path.startsWith('/history') && wasLoggedIn) signInReason.value = SIGN_IN_FOR.expired
   })
 })
 </script>
 
 <template>
-  <LoginView v-if="isLoggedIn === false" />
+  <LoginView v-if="signInReason !== null" :reason="signInReason" @back="signInReason = null" />
 
-  <div v-else-if="isLoggedIn" class="flex flex-col h-full overflow-hidden bg-surface">
+  <div v-else class="flex flex-col h-full overflow-hidden bg-surface">
     <!-- ── Header bar ─────────────────────────────────────────────────── -->
     <header
       class="flex items-center gap-2 sm:gap-3 h-14 px-3 sm:px-5 border-b border-border bg-surface/90 backdrop-blur flex-shrink-0"
@@ -233,7 +267,15 @@ onMounted(() => {
         </svg>
         <span class="hidden sm:inline">New search</span>
       </button>
+      <a
+        v-if="isLoggedIn === false"
+        href="/api/auth/github"
+        class="px-2.5 py-1.5 rounded-lg text-xs text-muted hover:bg-panel-soft hover:text-ink transition-colors"
+      >
+        Sign in with GitHub
+      </a>
       <button
+        v-else-if="isLoggedIn"
         class="p-2 rounded-lg text-muted hover:bg-panel-soft hover:text-ink transition-colors"
         title="Sign out"
         @click="logout"
@@ -383,6 +425,8 @@ onMounted(() => {
               :rate-limited-until="rateLimitedUntil"
               :rate-limit-window="rateLimitWindow"
               :rate-limit-count="rateLimitCount"
+              :rate-limit-guest="rateLimitGuest"
+              :rate-limit-shared="rateLimitShared"
               :countdown="countdownDisplay"
               placeholder="e.g. resting-state fMRI in adolescents with ADHD"
               @submit="submit"
@@ -432,6 +476,8 @@ onMounted(() => {
               :rate-limited-until="rateLimitedUntil"
               :rate-limit-window="rateLimitWindow"
               :rate-limit-count="rateLimitCount"
+              :rate-limit-guest="rateLimitGuest"
+              :rate-limit-shared="rateLimitShared"
               :countdown="countdownDisplay"
               placeholder="Describe the datasets you need"
               @submit="submit"

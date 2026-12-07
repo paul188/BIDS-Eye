@@ -7,10 +7,10 @@ declares.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Any
 
-from sqlalchemy import Column, bindparam, text
+from sqlalchemy import Column, Table, bindparam, text
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
 
@@ -19,25 +19,30 @@ from services.switches import Switch
 
 
 class MissingSchemaError(Exception):
-    """The database lacks a table or column that tables.py declares, or has it
-    with another type.
+    """The database lacks a table or column that a migration creates, or has
+    it with another type: `alembic upgrade head` has not run.
 
-    Raised at startup and not caught: the backend does not start until the
-    migration ran.
+    Raised by check_schema at startup and not caught there: the backend does
+    not start until the migration ran. The indexing runs
+    (services/indexing/readme_profile_runner.py, text_embeddings.py) call
+    check_schema for the tables they write; their backfill scripts catch it
+    and exit 2.
     """
 
 
-async def check_schema(connection: AsyncConnection | AsyncSession) -> None:
-    """Raise MissingSchemaError when the database lacks a declared table or column,
-    or has a column with another type.
+async def check_schema(connection: AsyncConnection | AsyncSession,
+                       declared: Sequence[Table] = tables.MIGRATED_TABLES) -> None:
+    """Raise MissingSchemaError when the database lacks a column of the
+    *declared* tables, or has one with another type. Startup checks every
+    table; an indexing run passes the ones it writes.
 
     Tables and columns that name a flag (tables.FLAG) are needed only while
     that flag is on.
     """
-    declared = tables.MIGRATED_TABLES
     rows = await connection.execute(
         text("SELECT table_name, column_name, CASE data_type "
-             "WHEN 'ARRAY' THEN ltrim(udt_name, '_') || '[]' "
+             # PostgreSQL's name of an array type, e.g. 'real[]' (udt_name is '_float4').
+             "WHEN 'ARRAY' THEN udt_name::text::regtype::text "
              "WHEN 'character varying' THEN 'text' ELSE data_type END "
              "FROM information_schema.columns "
              "WHERE table_schema = current_schema() AND table_name IN :names")

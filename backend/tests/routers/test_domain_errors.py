@@ -2,7 +2,7 @@
 rate limit) reaches the client as its own status and text through the one
 handler (exceptions/handlers.py); any other exception gets the handlers'
 plain 500 without its message; and identical questions sent at the same time
-over HTTP still share one search (services/search/search.py ``_in_flight``).
+over HTTP still share one search (search_pipeline/retrieve/search.py ``_in_flight``).
 
 Needs the backend image (routers.search imports the db package)."""
 from __future__ import annotations
@@ -15,15 +15,15 @@ from fastapi import FastAPI
 
 from security import rate_limits
 import routers.auth as auth
-from services import github_oauth
+from security import github_oauth
 import routers.search as query_router
 from security import sessions
-from deps import get_db, require_auth
+from routers.deps import get_db, require_auth
 from exceptions.domain import DomainError
 from exceptions.handlers import INTERNAL_ERROR_DETAIL, add_error_handlers
 from routers.schemas import QueryResponse
 from services import query_guard
-from services.search import pagination, search
+from search_pipeline.retrieve import pagination, search
 
 
 def _app() -> FastAPI:
