@@ -1,4 +1,4 @@
-"""The age-group criterion (backend/vocabulary/criteria.py): "children" is an age filter, not a word.
+"""The age-group criterion (backend/vocabulary/conditions/criteria.py): "children" is an age filter, not a word.
 
 "impulse control in children" searched the word "children" (2026-11-15) and
 missed datasets that say "youth" or "adolescents" or only record ages.
@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import pytest
 
-from criteria import AGE_GROUPS, age_condition, normalise_age_groups
+from vocabulary.conditions.criteria import AGE_GROUPS, age_condition, normalise_age_groups
 from preprocess import FilterKind
 from tests.filter_helpers import line, lines
 from tests.helpers import participant_group
@@ -77,10 +77,10 @@ def test_adolescents_stop_below_18() -> None:
 
 
 def test_animals_are_never_an_age_group() -> None:
-    from criteria import human_species
+    from vocabulary.conditions.criteria import human_species
 
     human = sql_of(human_species())
-    # Human by label or by the species default (backend/vocabulary/criteria.py).
+    # Human by label or by the species default (backend/vocabulary/conditions/criteria.py).
     cond = sql_of(age_condition(["children"]))
     assert cond.endswith(f" AND {human})")
     assert sql_of(age_condition(["children"], has_species_column=False)).count("species") == 0
@@ -138,7 +138,7 @@ def test_uncertain_tier_keeps_readme_mentions_as_probable() -> None:
 
 def test_filter_chips_say_age_and_species() -> None:
     pytest.importorskip("sqlglot")
-    from criteria import species_condition
+    from vocabulary.conditions.criteria import species_condition
     from search_pipeline.present.chips import describe
 
     chips = [(c.field, c.label) for c in describe(_expanded(sql_of(age_condition(["children"]))))]

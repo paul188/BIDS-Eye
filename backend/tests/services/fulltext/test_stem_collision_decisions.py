@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-import stem_collisions
+from vocabulary.text_search import stem_collisions
 
 
 @pytest.fixture(autouse=True)

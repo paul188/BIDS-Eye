@@ -60,7 +60,7 @@ def _vocabulary() -> Optional[Tuple[dict, dict]]:
     import and parse value_mappings.yaml again, and warn again."""
     import yaml
     try:
-        from yaml_to_llamaindex import group_db, leaf_db
+        from vocabulary.concepts.yaml_to_llamaindex import group_db, leaf_db
     except (ImportError, OSError, yaml.YAMLError) as exc:
         log.warning("Vocabulary not available for value corrections (%s)", exc)
         return None

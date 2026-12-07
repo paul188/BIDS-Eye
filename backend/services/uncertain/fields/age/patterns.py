@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import List, Tuple
 
-from age_groups import ALL_AGE_GROUPS, AgeGroup  # backend/vocabulary/ is on the path wherever the backend runs
+from vocabulary.conditions.age_groups import ALL_AGE_GROUPS, AgeGroup  # backend/vocabulary/ is on the path wherever the backend runs
 
 from services.schema.value_types import AGE
 

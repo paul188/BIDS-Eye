@@ -10,7 +10,7 @@ an instruction (INSTRUCTION) and its value for one question (prompt_value):
   StemCollisions  full-text search matches by stem, and some stems merge
                   different words ("ageing" with "age"); the catalogue's forms
                   with their dataset counts go to the model, which names the
-                  forms to keep. backend/vocabulary/stem_collisions.py decides
+                  forms to keep. backend/vocabulary/text_search/stem_collisions.py decides
                   from reviewed pairs; only unreviewed ones are asked. Unlike
                   shorthands this one also reads the model's answer back.
 
@@ -89,9 +89,9 @@ catalogue (several entries = several possible meanings).
         abbreviations, or the vocabulary is not importable.
         """
         try:
-            from recording_terms import terms as recording_terms
-            from retriever import is_shorthand, shorthand_meanings
-            from text_terms import POSTGRES_STOPWORDS
+            from vocabulary.words.recording_terms import terms as recording_terms
+            from vocabulary.lookup.retriever import is_shorthand, shorthand_meanings
+            from vocabulary.text_search.text_terms import POSTGRES_STOPWORDS
         except ImportError as exc:
             log.warning("Shorthands left out of the prompt (%s)", exc)
             return cls()

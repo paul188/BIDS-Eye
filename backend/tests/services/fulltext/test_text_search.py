@@ -12,7 +12,7 @@ _CRAWLER = ROOT / "ingest" / "openneuro-crawler"
 if str(_CRAWLER) not in sys.path:
     sys.path.insert(0, str(_CRAWLER))
 
-import text_terms  # noqa: E402
+from vocabulary.text_search import text_terms  # noqa: E402
 from search_pipeline.compile import sql_rewriter  # noqa: E402
 from services.fulltext import text_search, tsquery, word_frequencies  # noqa: E402
 from database import worker as worker_db  # noqa: E402

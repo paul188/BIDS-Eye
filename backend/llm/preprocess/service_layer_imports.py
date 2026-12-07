@@ -57,7 +57,7 @@ def word_form_counts():
 
 def stem_collisions():
     """backend/vocabulary/stem_collisions: which colliding word forms a search keeps."""
-    import stem_collisions
+    from vocabulary.text_search import stem_collisions
     return stem_collisions
 
 

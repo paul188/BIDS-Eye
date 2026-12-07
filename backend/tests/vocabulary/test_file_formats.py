@@ -10,8 +10,8 @@ from collections import Counter
 import pytest
 import yaml
 
-from file_formats import all_extensions, file_formats, format_of_extension, formats_named, members
-from vocabulary_lists import LISTS_DIR
+from vocabulary.concepts.file_formats import all_extensions, file_formats, format_of_extension, formats_named, members
+from vocabulary.vocabulary_lists import LISTS_DIR
 
 
 def _datatype_codes() -> set:

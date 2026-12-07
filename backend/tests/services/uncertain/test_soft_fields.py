@@ -6,8 +6,8 @@ from __future__ import annotations
 import pytest
 import sqlglot
 
-import text_evidence
-from age_groups import ALL_AGE_GROUPS
+from vocabulary.concepts import text_evidence
+from vocabulary.conditions.age_groups import ALL_AGE_GROUPS
 from services.evidence.base import Source, Strength
 from services.evidence.probable import ProbableNamedInTextEvidence
 from services.fulltext.text_search import Clause

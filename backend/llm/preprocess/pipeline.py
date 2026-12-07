@@ -5,7 +5,7 @@ import functools
 import logging
 import re
 from typing import Any, Collection, Dict, List, Tuple, TypeVar
-import reference_vocabulary as _reference_vocabulary
+from vocabulary.concepts import reference_vocabulary as _reference_vocabulary
 
 from . import service_layer_imports as _services
 from .plan import AugmentedQueryPlan, ParticipantAttribute, ParticipantGroup, PlanAnswer, CatalogueField, RagResults, ScanRequirement
@@ -17,7 +17,7 @@ from .understand.topics import _count_topic_matches, _detach_topic_terms, _keep_
 from .resolve.augment import augment_with_rag
 from .resolve.related import rewrite_relation_words, widen_related
 from .understand.describing import drop_describing_words
-from describing_words import strip_describing
+from vocabulary.words.describing_words import strip_describing
 
 log = logging.getLogger("preprocess")
 
@@ -48,7 +48,7 @@ def _names_that_are_conditions(plan: PlanAnswer, question: str, retriever: Any) 
     "rasmussen" alone was read as an author, and the name lookup then picked
     "Rasmus Sinn" (2026-11-18). A name that is exactly a known disease or
     task (curated vocabulary, or MeSH / Cognitive Atlas through
-    backend/vocabulary/reference_vocabulary.py) is searched as that disease or task, unless
+    backend/vocabulary/concepts/reference_vocabulary.py) is searched as that disease or task, unless
     the question says it is a person ("by", "lab", "authors" ...) and the
     catalogue has an author of that name.
     """
@@ -142,7 +142,7 @@ def run_pipeline(
     """
     End-to-end: parse query → RAG lookup → return AugmentedQueryPlan.
 
-    `retriever` should be a MetadataRetriever (backend/vocabulary/retriever.py).
+    `retriever` should be a MetadataRetriever (backend/vocabulary/lookup/retriever.py).
     If None, the RAG step is skipped.
 
     Scan terms are resolved across datatype + suffix + task simultaneously

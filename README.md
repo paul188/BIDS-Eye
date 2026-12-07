@@ -150,7 +150,13 @@ backend/                     FastAPI app and everything it runs at request time
   services/                  What several stages share: schema, full text, uncertain tier, stores (services/__init__.py)
   routers/                   Query, auth, and crawler endpoints
   llm/                       Intent parsing (preprocess/) and the shared LLM client
-  vocabulary/                Curated vocabulary (value_mappings.yaml) and term-to-code retriever
+  vocabulary/                Curated vocabulary and the modules that read it (see vocabulary/__init__.py)
+    lists/                   The hand-kept lists (value_mappings.yaml, ...)
+    concepts/                The concept vocabulary: codes, display names, shorthands, senses
+    lookup/                  A question's words resolved to stored values (retriever, institutions, places)
+    words/                   Fixed word lists of a request
+    text_search/             Full-text matching: folding, terms, formulas, word forms
+    conditions/              Criteria and the SQL conditions built from them
     tools/                   Offline tools that build or audit the vocabulary
 frontend/                    Vue 3 dataset search UI
   src/                       Chat interface, dataset cards, and state management

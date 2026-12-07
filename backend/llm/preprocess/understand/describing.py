@@ -1,4 +1,4 @@
-"""Describing words in a plan: "spine in humans", "spinal cord MRI in vivo" (backend/vocabulary/describing_words.py).
+"""Describing words in a plan: "spine in humans", "spinal cord MRI in vivo" (backend/vocabulary/words/describing_words.py).
 
 drop_describing_words() takes the describing words out of the free text, the
 scan terms and the topics. "human" moves to the species filter; "in vivo" and
@@ -12,9 +12,9 @@ from __future__ import annotations
 import logging
 from typing import List, Optional
 
-from criteria import HUMAN
-from describing_words import Stripped, strip_describing
-from related_terms import same_words
+from vocabulary.conditions.criteria import HUMAN
+from vocabulary.words.describing_words import Stripped, strip_describing
+from vocabulary.concepts.related_terms import same_words
 
 from ..plan import ParticipantAttribute, PlanAnswer
 

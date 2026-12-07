@@ -48,7 +48,7 @@ def _vocabulary() -> Optional[Tuple[Dict[str, Dict[str, List[str]]], Dict[str, F
     (the result is cached), when the vocabulary cannot be loaded."""
     import yaml
     try:
-        from yaml_to_llamaindex import group_db, leaf_db
+        from vocabulary.concepts.yaml_to_llamaindex import group_db, leaf_db
     except (ImportError, OSError, yaml.YAMLError) as exc:
         log.warning("Vocabulary not available for concept keys (%s)", exc)
         return None

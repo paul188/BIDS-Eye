@@ -193,8 +193,8 @@ def test_a_failed_read_of_names_keeps_them_and_unread_names_stay_unread() -> Non
 
 
 def test_the_name_indexes_are_rebuilt_from_changed_lists_only(monkeypatch) -> None:
-    import institution_index
-    import place_index
+    from vocabulary.lookup import institution_index
+    from vocabulary.lookup import place_index
     from services.database_stats.database_stats import fill_name_indexes
 
     built: list[str] = []

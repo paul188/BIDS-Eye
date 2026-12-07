@@ -5,7 +5,7 @@ Full-text search over dataset text: the text_match() placeholders in the
 generated SQL become conditions on the stored vectors (vectors.py).
 
 The SQL model writes text_match('...') placeholders (grammar in
-backend/vocabulary/text_terms.py). This module turns them into
+backend/vocabulary/text_search/text_terms.py). This module turns them into
 
     d.search_tsv @@ to_tsquery('bidseye_english', '<query>')
 
@@ -35,7 +35,7 @@ paper text at all, because it carries weight D.
 Exact word forms (TEXT_SEARCH_EXACT=true). The 'english' configuration
 matches a word by its stem, and some stems merge words that mean different
 things: "ageing" also finds "age", "weight" finds "T1-weighted". For a word
-whose forms were decided (backend/vocabulary/stem_collisions.py), a term also requires one of
+whose forms were decided (backend/vocabulary/text_search/stem_collisions.py), a term also requires one of
 those forms on search_tsv_exact, the same vector without stemming:
 
     (d.search_tsv @@ to_tsquery('bidseye_english', 'ageing & mri')
@@ -61,9 +61,9 @@ import re
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from sql_text import pattern_words
+from vocabulary.conditions.sql_text import pattern_words
 from sqlglot import exp
-from text_terms import (
+from vocabulary.text_search.text_terms import (
     MODE_ALL,
     MODE_ALSO,
     MODE_LOOSE,

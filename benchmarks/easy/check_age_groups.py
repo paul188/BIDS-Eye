@@ -48,7 +48,10 @@ _AGE_WORD_RE = re.compile(
 
 def judge(plan, accepted, preprocess) -> str:
     """'' when the plan is right, else what is wrong."""
-    from criteria import normalise_age_groups
+    try:
+        from vocabulary.conditions.criteria import normalise_age_groups
+    except ImportError:  # before the vocabulary folders
+        from criteria import normalise_age_groups
 
     # preprocess/resolve/augment.py; before the stage folders preprocess/augment.py.
     augment = preprocess.resolve.augment if hasattr(preprocess, "resolve") else preprocess.augment

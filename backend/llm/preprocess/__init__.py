@@ -15,7 +15,7 @@ Flow:
       │  each returns a changed copy; check_plan() returns CheckedPlan
       │
       ▼
-  RAG  (backend/vocabulary/retriever.py MetadataRetriever)
+  RAG  (backend/vocabulary/lookup/retriever.py MetadataRetriever)
       │  receives build_rag_requests(CheckedPlan)
       │  returns resolved canonical codes per term
       │  scan terms are searched across datatype + suffix + task simultaneously

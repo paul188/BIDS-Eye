@@ -2,7 +2,7 @@
 
 Does a term land on the right codes? The planner turns a question into terms
 ("schizophrenia", "fMRI", "flanker task"); the vocabulary lookup
-(`backend/vocabulary/retriever.py`) turns each term into codes the database stores.
+(`backend/vocabulary/lookup/retriever.py`) turns each term into codes the database stores.
 A wrong code finds the wrong datasets; a missing code loses right ones. This set
 tests that step alone: no model, no database, about ten seconds.
 

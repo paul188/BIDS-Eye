@@ -15,7 +15,7 @@ refresh() rebuilds it; it runs after each crawl
 (ingest/openneuro-crawler/post_crawl.py; where no crawler runs,
 `python post_crawl.py --all --only word_forms`). It decides whether a searched word is worth a
 closer look, and, for a word with forms judged different from it
-(backend/vocabulary/stem_collisions.py), which forms of its stem the search requires: all the
+(backend/vocabulary/text_search/stem_collisions.py), which forms of its stem the search requires: all the
 table has, minus those. A form new since the last refresh is then missed
 until the next one.
 
@@ -40,7 +40,7 @@ from services.fulltext import vectors
 from services.fulltext.vectors import TS_CONFIG
 from services.sources import search_index
 
-from stem_collisions import StemCounts
+from vocabulary.text_search.stem_collisions import StemCounts
 
 log = logging.getLogger(__name__)
 

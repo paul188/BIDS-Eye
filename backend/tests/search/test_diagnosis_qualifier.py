@@ -10,9 +10,9 @@ from __future__ import annotations
 
 import pytest
 
-import retriever
-from retriever import _resolve_yaml_term
-from text_terms import diagnosis_qualifier, diagnosis_words
+from vocabulary.lookup import retriever
+from vocabulary.lookup.retriever import _resolve_yaml_term
+from vocabulary.text_search.text_terms import diagnosis_qualifier, diagnosis_words
 from services.schema.fields import CatalogueField
 from tests.helpers import participant_group
 

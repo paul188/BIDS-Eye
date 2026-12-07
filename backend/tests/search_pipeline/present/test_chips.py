@@ -167,7 +167,7 @@ def test_age_group_chip_marks_its_words():
     # "infant datasets" matches recorded ages under 3; a README excerpt still
     # marks the infant words where it has them, and the chip carries them for
     # the page's own marking of descriptions (frontend/src/highlight.ts).
-    from criteria import age_condition
+    from vocabulary.conditions.criteria import age_condition
     sql = _expanded(sql_of(age_condition(["infants"])))
     age = next(chip for chip in describe(sql) if chip.kind == "age")
     assert {"infant", "newborn", "baby"} <= set(age.text_words)
@@ -195,7 +195,7 @@ def test_numeric_age_chip_marks_the_words_of_its_age_group():
 
 
 def test_every_chip_kind_marks_its_words_but_a_negated_one_does_not():
-    from criteria import species_condition
+    from vocabulary.conditions.criteria import species_condition
     species = _expanded(sql_of(species_condition(["mouse"])))
     assert {("mouse",), ("mice",)} <= set(highlights.highlight_terms(species))
     negated = f"NOT ({TEXT})"
@@ -378,7 +378,7 @@ def test_count_of_patients_with_a_diagnosis_says_patients():
     # "datasets with at least 25 frontotemporal dementia patients" (2026-11-17):
     # the chip read "Subjects: ≥ 25", but the count is of the 23 FTD patients,
     # not of the 88 participants.
-    import cohort_count
+    from vocabulary.conditions import cohort_count
 
     count = cohort_count.confirmed_sql(cohort_count.Cohort(25, ("frontotemporal_dementia",)))
     chips = _by_id(_HEAD + f"WHERE {count} GROUP BY d.id")
@@ -391,7 +391,7 @@ def test_count_of_patients_with_a_diagnosis_says_patients():
 
 
 def test_count_with_an_age_and_a_sex_names_them():
-    import cohort_count
+    from vocabulary.conditions import cohort_count
     from services.sources.comparisons import Above, AtLeast
 
     count = cohort_count.confirmed_sql(cohort_count.Cohort(40, low=Above(50)))
@@ -510,8 +510,8 @@ def test_the_uploaders_diagnosis_is_free_text_not_a_code():
 def test_the_codes_of_a_group_are_shown_under_its_name():
     # "40 patients over 50" (2026-12-05): the 117 codes of "patients" read
     # "First-episode psychosis +116", and the re-ranker took that for the condition.
-    import cohort_count
-    import yaml_to_llamaindex as y
+    from vocabulary.conditions import cohort_count
+    from vocabulary.concepts import yaml_to_llamaindex as y
     from services.sources.comparisons import Above
 
     patients = tuple(y.group_db["diagnosis"]["patients"])

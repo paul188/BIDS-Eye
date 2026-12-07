@@ -1,11 +1,11 @@
-"""Names of stored codes (backend/vocabulary/code_names.py) and how the labels are written."""
+"""Names of stored codes (backend/vocabulary/concepts/code_names.py) and how the labels are written."""
 
 from __future__ import annotations
 
 import importlib.util
 from pathlib import Path
 
-from code_names import code_name, sidecar_key_name
+from vocabulary.concepts.code_names import code_name, sidecar_key_name
 
 _LABEL_CASE = Path(__file__).resolve().parents[2] / "vocabulary" / "tools" / "label_case.py"
 

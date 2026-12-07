@@ -19,7 +19,7 @@ from enum import Enum
 from typing import Annotated, Dict, List, Optional, Tuple, Union
 
 import sqlglot
-from join_registry import build_join_context_block as _build_join_context_block
+from vocabulary.conditions.join_registry import build_join_context_block as _build_join_context_block
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, PlainSerializer
 from sqlglot import exp
 from sqlglot.errors import SqlglotError

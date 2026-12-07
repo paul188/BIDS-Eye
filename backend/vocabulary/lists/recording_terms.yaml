@@ -15,7 +15,7 @@ around_recording:
     weighted]
 
 # Words around the name of a file format: "edf files", "files with a .bvec
-# ending" (backend/vocabulary/file_formats.py, formats_named).
+# ending" (backend/vocabulary/concepts/file_formats.py, formats_named).
 around_file_format:
   [file, files, format, formats, ending, endings, extension, extensions, type, types, with, a,
     an, the, in, as]

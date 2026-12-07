@@ -82,7 +82,7 @@ def _assumed_absent(chip, alias: str) -> Optional[ChipPlan]:
     if chip.kind != ChipKind.DIAGNOSIS:
         return None
     try:
-        from criteria import diagnosis_unknown
+        from vocabulary.conditions.criteria import diagnosis_unknown
     except ImportError:  # the RAG package is not on the path
         return None
     from services.sources.query import written

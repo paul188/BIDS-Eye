@@ -1,7 +1,7 @@
 """A group's not_covered list leaves descendants out of what its name means."""
 from __future__ import annotations
 
-import yaml_to_llamaindex as y
+from vocabulary.concepts import yaml_to_llamaindex as y
 
 
 def _groups(concepts: dict) -> dict:

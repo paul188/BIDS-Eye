@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Tuple
 
-import text_evidence  # backend/vocabulary/ is on the path wherever the backend runs
+from vocabulary.concepts import text_evidence  # backend/vocabulary/ is on the path wherever the backend runs
 
 
 def text_words(sex: str) -> Tuple[str, ...]:

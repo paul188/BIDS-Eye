@@ -7,8 +7,8 @@ from __future__ import annotations
 import logging
 from typing import Any, Dict, List, Optional
 
-import senses as _senses
-from text_terms import MODE_NEAR as _MODE_NEAR, MODE_SHORT as _MODE_SHORT, split_words as _split_words
+from vocabulary.concepts import senses as _senses
+from vocabulary.text_search.text_terms import MODE_NEAR as _MODE_NEAR, MODE_SHORT as _MODE_SHORT, split_words as _split_words
 
 from .. import service_layer_imports as _services
 from ..plan import CatalogueField, PlanAnswer, ResolvedTopic, Topic

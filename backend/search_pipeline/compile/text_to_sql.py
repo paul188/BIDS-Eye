@@ -102,7 +102,7 @@ def _run_local(question: str) -> TextToSQLResult:
     """
     try:
         from preprocess import run_pipeline
-        from retriever import NAME_INDEX_PATH, MetadataRetriever
+        from vocabulary.lookup.retriever import NAME_INDEX_PATH, MetadataRetriever
     except ImportError as exc:
         log.warning("Pipeline modules not importable (%s) — using fallback SQL", exc)
         return TextToSQLResult(sql=_FALLBACK_SQL, explanation=str(exc))
@@ -169,7 +169,7 @@ def _run_local(question: str) -> TextToSQLResult:
     rewritten = _rewrite_generated_sql(
         raw_sql,
         augmented_plan.filters,
-        # Allowed forms decided for this question (backend/vocabulary/stem_collisions.py); {} mostly.
+        # Allowed forms decided for this question (backend/vocabulary/text_search/stem_collisions.py); {} mostly.
         getattr(augmented_plan, "allowed_forms", None) or None,
     )
 

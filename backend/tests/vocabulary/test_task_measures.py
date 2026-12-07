@@ -62,7 +62,7 @@ def test_the_links_have_no_second_file():
 
 
 def test_the_retriever_reads_the_measures_of_the_vocabulary(tasks):
-    from yaml_to_llamaindex import build_measures_db, measures_db
+    from vocabulary.concepts.yaml_to_llamaindex import build_measures_db, measures_db
 
     assert measures_db == build_measures_db(tasks)
     assert "sternberg_task" in measures_db["working_memory_retrieval"]

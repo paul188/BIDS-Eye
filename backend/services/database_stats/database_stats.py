@@ -30,8 +30,8 @@ they are, and DatabaseStats keeps that in three parts:
              those (sql_rewriter._use_precomputed).
   names      Names: the institution names of the datasets and the places and
              institutions of their sites, as lists. Names in a question are
-             matched against them (backend/vocabulary/institution_index.py,
-             backend/vocabulary/place_index.py). Those two indexes are rebuilt when a load
+             matched against them (backend/vocabulary/lookup/institution_index.py,
+             backend/vocabulary/lookup/place_index.py). Those two indexes are rebuilt when a load
              finds the lists changed, so a name a crawl adds can be asked for
              after the next load.
 
@@ -55,8 +55,8 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession
 from sqlalchemy.sql.schema import Column
 
-import institution_index
-import place_index
+from vocabulary.lookup import institution_index
+from vocabulary.lookup import place_index
 from services.schema.check import check_schema
 from services.schema.precomputed import check_precomputed
 from services.schema.fields import CODED_FIELDS, FILE_FIELDS, PARTICIPANT_FIELDS
@@ -210,12 +210,12 @@ class Names:
     """The institution and place names that occur, each list sorted.
 
     A list is None until it was read: the institution index then still works
-    from backend/vocabulary/name_index.json (backend/vocabulary/retriever.py), and place names are searched
+    from backend/vocabulary/name_index.json (backend/vocabulary/lookup/retriever.py), and place names are searched
     as text.
 
     Used by:
       fill_name_indexes (below)                hands them to
-          backend/vocabulary/institution_index.py and backend/vocabulary/place_index.py, which match the
+          backend/vocabulary/lookup/institution_index.py and backend/vocabulary/lookup/place_index.py, which match the
           names in a question against them.
     """
 

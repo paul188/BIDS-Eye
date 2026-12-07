@@ -10,7 +10,7 @@ checks the order in CI.
 | Stage | Takes | Passes on | Code |
 |---|---|---|---|
 | understand | the question | `CheckedPlan` (`preprocess/plan.py`) | `llm/preprocess/understand` |
-| resolve | `CheckedPlan` | `AugmentedQueryPlan` (`preprocess/plan.py`), `ScoredFilter` (`contracts/resolve.py`) | `llm/preprocess/resolve`; `vocabulary/retriever.py` |
+| resolve | `CheckedPlan` | `AugmentedQueryPlan` (`preprocess/plan.py`), `ScoredFilter` (`contracts/resolve.py`) | `llm/preprocess/resolve`; `vocabulary/lookup/retriever.py` |
 | compile | `AugmentedQueryPlan` | `TextToSQLResult` (`contracts/translation.py`), with its `RankQuery` (`contracts/rank_query.py`) | `search_pipeline/compile`, with `services/uncertain` (also read by present) |
 | retrieve | `TextToSQLResult` | `OpenSearch` (`services/stores/open_searches.py`) | `search_pipeline/retrieve`, with `services/stores` (also read by `routers`) and `services/query_guard.py` (also used by compile) |
 | rank, rerank | `OpenSearch` | `RerankOrder` (`contracts/rerank.py`), kept in `OpenSearch.rerank` | `search_pipeline/rank` (rankers, page_sql), `search_pipeline/rerank/rerank.py`, `services/evidence` |

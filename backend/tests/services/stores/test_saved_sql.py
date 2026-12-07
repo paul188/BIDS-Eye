@@ -91,8 +91,8 @@ def test_version_covers_every_backend_module_the_translation_imports():
 
 def test_version_reads_the_files_the_old_list_missed():
     names = {f"{p.parent.name}/{p.name}" for p in store.version_paths()}
-    assert {"compile/participant_query_compiler.py", "vocabulary/criteria.py",
-            "vocabulary/cohort_count.py", "lists/senses.yaml", "lists/stem_collisions.yaml"} <= names
+    assert {"compile/participant_query_compiler.py", "conditions/criteria.py",
+            "conditions/cohort_count.py", "lists/senses.yaml", "lists/stem_collisions.yaml"} <= names
     assert not any("__pycache__" in str(p) for p in store.version_paths())
 
 

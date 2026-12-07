@@ -20,11 +20,11 @@ import re
 from dataclasses import dataclass
 from typing import Collection, Dict, List, Sequence, Set, Tuple
 
-from bids_entities import file_condition
-from recording_terms import terms as recording_terms
-from retriever import is_listed
+from vocabulary.words.bids_entities import file_condition
+from vocabulary.words.recording_terms import terms as recording_terms
+from vocabulary.lookup.retriever import is_listed
 from sqlglot import exp
-from text_terms import MODE_ALSO, MODE_LOOSE, MODE_SHORT
+from vocabulary.text_search.text_terms import MODE_ALSO, MODE_LOOSE, MODE_SHORT
 
 from ... import service_layer_imports as _services
 from ...filters import FilterKind, FilterLine
@@ -190,7 +190,7 @@ class Scans:
 
         # A scan term that is a BIDS filename entity ("dir-AP", "acq-highres"), a
         # file-name ending ("_desc-preproc_bold.nii.gz") or a file format (".bvec")
-        # is a property of the files (backend/vocabulary/bids_entities.py), not a
+        # is a property of the files (backend/vocabulary/words/bids_entities.py), not a
         # word of the README: as text, "dir-AP and dir-PA" found 1 of 58 datasets.
         # build_rag_requests does not look such terms up.
         entity_terms = self.file_terms(plan, excluded_scans)

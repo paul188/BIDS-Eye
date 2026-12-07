@@ -1,6 +1,6 @@
 """Qualified topics: a subject whose meaning a qualifier fixes ("social conflict").
 
-Covers the sense inventory (backend/vocabulary/senses.py), topic resolution and its filter
+Covers the sense inventory (backend/vocabulary/concepts/senses.py), topic resolution and its filter
 line (backend/llm/preprocess/), the 'near' text search
 (services/fulltext/text_search.py), its weaker forms in the uncertain tier and the
 topic chips. See docs/research/Qualified topics plan.md.
@@ -13,13 +13,13 @@ import pytest
 sqlglot = pytest.importorskip("sqlglot")
 
 import preprocess as pp  # noqa: E402
-import senses  # noqa: E402
+from vocabulary.concepts import senses  # noqa: E402
 from search_pipeline.present.chips import describe  # noqa: E402
 from services.fulltext import text_search, tsquery, word_frequencies  # noqa: E402
 from services import sql_tree  # noqa: E402
 from services.fulltext.text_search import Clause  # noqa: E402
 from services.uncertain import text as tier_text  # noqa: E402
-from text_terms import parse_alternatives  # noqa: E402
+from vocabulary.text_search.text_terms import parse_alternatives  # noqa: E402
 from preprocess import FilterKind  # noqa: E402
 from tests.filter_helpers import line, lines  # noqa: E402
 from services.sources.query import written  # noqa: E402

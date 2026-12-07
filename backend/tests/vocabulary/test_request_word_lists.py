@@ -4,8 +4,8 @@ from __future__ import annotations
 import pytest
 
 import preprocess.resolve.augment as augment
-from criteria import species_words
-from request_words import words
+from vocabulary.conditions.criteria import species_words
+from vocabulary.words.request_words import words
 
 
 def test_wish_phrases_match_with_space_or_hyphen() -> None:

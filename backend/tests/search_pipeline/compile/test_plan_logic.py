@@ -162,7 +162,7 @@ def test_a_filler_word_does_not_hide_a_listed_name() -> None:
     ("datatype", "T1 weighted images", False),
 ])
 def test_listed_names_of_the_vocabulary(field, term, listed) -> None:
-    import retriever
+    from vocabulary.lookup import retriever
     assert retriever.is_listed(field, term) is listed
 
 

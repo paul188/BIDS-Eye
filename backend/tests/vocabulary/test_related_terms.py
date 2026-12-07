@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from related_terms import (MAX_RELATIVES, RelationSplit, relatives, rewrite_terms,
+from vocabulary.concepts.related_terms import (MAX_RELATIVES, RelationSplit, relatives, rewrite_terms,
                            split_relation, strip_relation_text)
 
 

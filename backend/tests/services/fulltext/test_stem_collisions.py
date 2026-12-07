@@ -1,5 +1,5 @@
 """Word forms: the catalogue's forms per stem and which of them a search keeps
-(backend/vocabulary/stem_collisions.py, services/fulltext/word_form_counts.py)."""
+(backend/vocabulary/text_search/stem_collisions.py, services/fulltext/word_form_counts.py)."""
 
 from __future__ import annotations
 
@@ -17,12 +17,12 @@ _CRAWLER = ROOT / "ingest" / "openneuro-crawler"
 if str(_CRAWLER) not in sys.path:
     sys.path.insert(0, str(_CRAWLER))
 
-import stem_collisions  # noqa: E402
+from vocabulary.text_search import stem_collisions  # noqa: E402
 from config.settings import settings_obj  # noqa: E402
 from services.fulltext import word_form_counts as store  # noqa: E402
 from services.fulltext import vectors  # noqa: E402
 from database.worker import WorkerDbError  # noqa: E402
-from stem_collisions import StemCounts  # noqa: E402
+from vocabulary.text_search.stem_collisions import StemCounts  # noqa: E402
 
 AGEING = StemCounts("ageing", "age", 291, (
     ("age", 220), ("aged", 44), ("aging", 34), ("ages", 30), ("ageing", 4), ("ageings", 1)))

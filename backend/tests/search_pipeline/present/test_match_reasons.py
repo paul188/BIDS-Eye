@@ -8,7 +8,7 @@ from uuid import uuid4
 import pytest
 import sqlglot
 
-from criteria import age_condition, species_condition
+from vocabulary.conditions.criteria import age_condition, species_condition
 from routers.schemas import DatasetSchema, ParticipantSummarySchema
 from services.fulltext import text_search
 from services import sql_tree
@@ -20,7 +20,7 @@ from services.fulltext.tsquery import short_fields_only
 from search_pipeline.present import match_reasons as mr
 from tests.filter_helpers import sql_of  # noqa: E402
 
-# What a card says for a text match (backend/vocabulary/text_sources.py):
+# What a card says for a text match (backend/vocabulary/text_search/text_sources.py):
 # a search of the short fields (:AB), and of the whole text.
 NAMED_IN_SHORT_FIELDS = "named in the title, labels, description or README summary"
 
@@ -435,7 +435,7 @@ def test_a_failing_query_leaves_the_page_without_reasons():
 
 
 def test_reason_for_an_excluded_diagnosis_that_holds_by_default():
-    from criteria import without_diagnosis
+    from vocabulary.conditions.criteria import without_diagnosis
 
     import sqlglot
     plans = mr.plan(_sql(sql_of(without_diagnosis(sqlglot.parse_one(DIAGNOSIS, read="postgres")))))[1]

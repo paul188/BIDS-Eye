@@ -14,7 +14,7 @@ here: the VOCABULARY MISS block searches it.
 
 An excluded diagnosis gets a line per term, the negation of the condition a
 request for it uses. A dataset that records no diagnosis passes: what is not
-stated is not there (backend/vocabulary/criteria.py Criterion.default). A
+stated is not there (backend/vocabulary/conditions/criteria.py Criterion.default). A
 README mention alone does not exclude. A term the vocabulary does not know
 is excluded by its words in the short fields.
 """
@@ -22,9 +22,9 @@ from __future__ import annotations
 
 from typing import Dict, List, Optional, Set, Tuple
 
-from criteria import without_diagnosis
+from vocabulary.conditions.criteria import without_diagnosis
 from sqlglot import exp
-from text_terms import MODE_ALL, MODE_SHORT, diagnosis_alternatives, diagnosis_qualifier
+from vocabulary.text_search.text_terms import MODE_ALL, MODE_SHORT, diagnosis_alternatives, diagnosis_qualifier
 
 from ...filters import FilterKind, FilterLine
 from ...plan import ParticipantAttribute, PlanAnswer, CatalogueField, CodesByField

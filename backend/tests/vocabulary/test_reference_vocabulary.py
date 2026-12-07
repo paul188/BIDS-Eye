@@ -1,4 +1,4 @@
-"""Diseases and tasks no dataset has yet (backend/vocabulary/reference_vocabulary.py), and names.
+"""Diseases and tasks no dataset has yet (backend/vocabulary/concepts/reference_vocabulary.py), and names.
 
 "rasmussen" alone was read as an author and the name lookup picked "Rasmus
 Sinn" (2026-11-18). These tests pin the three parts of the fix: the official
@@ -7,17 +7,16 @@ the name the user typed, and a disease name without "by"/"lab" is not a person.
 """
 from __future__ import annotations
 
-from pathlib import Path
 
 import pytest
 
 import preprocess as pp
-import reference_vocabulary as rv
-import retriever
-from retriever import MetadataRetriever, _resolve_yaml_term, _same_person
-from text_terms import _lookup_strings, diagnosis_alternatives
+from vocabulary.concepts import reference_vocabulary as rv
+from vocabulary.lookup import retriever
+from vocabulary.lookup.retriever import MetadataRetriever, _resolve_yaml_term, _same_person
+from vocabulary.text_search.text_terms import _lookup_strings, diagnosis_alternatives
 
-NAME_INDEX = Path(retriever.__file__).parent / "name_index.json"
+NAME_INDEX = retriever.NAME_INDEX_PATH
 
 
 @pytest.fixture(autouse=True)

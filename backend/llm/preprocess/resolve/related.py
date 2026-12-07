@@ -1,4 +1,4 @@
-"""Relation words in a plan: "Alzheimer's or related diseases" (backend/vocabulary/related_terms.py).
+"""Relation words in a plan: "Alzheimer's or related diseases" (backend/vocabulary/concepts/related_terms.py).
 
 rewrite_relation_words() takes the relation words out of every term the
 vocabulary looks up (diagnoses, scan terms, names) and out of the free text,
@@ -11,7 +11,7 @@ from __future__ import annotations
 import logging
 from typing import Dict, List, Optional, Set, Tuple
 
-from related_terms import relatives, rewrite_terms, same_words, strip_relation_text
+from vocabulary.concepts.related_terms import relatives, rewrite_terms, same_words, strip_relation_text
 
 from ..plan import ParticipantAttribute, PlanAnswer
 

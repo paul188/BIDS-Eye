@@ -30,7 +30,7 @@ import logging
 import re
 from typing import Iterable, List, Optional, Tuple
 
-from code_names import sidecar_key_name  # backend/vocabulary/ is on the path wherever the backend runs
+from vocabulary.concepts.code_names import sidecar_key_name  # backend/vocabulary/ is on the path wherever the backend runs
 from sqlglot import exp
 
 from contracts.results import ChipKind, QueryFilterSchema as Chip
@@ -215,7 +215,7 @@ def describe_condition(clause: Clause) -> Chip:
 
     sexes, other = _asked_values(node, ["sex"])
     if sexes:
-        from participant_codes import sex_code   # RAG/, the vocabulary's spellings
+        from vocabulary.concepts.participant_codes import sex_code   # RAG/, the vocabulary's spellings
         return chip(ChipKind.SEX, _other_than(Codes("sex", [sex_code(s) or s for s in sexes]), other))
 
     hands, other = _asked_values(node, ["handedness"])

@@ -1,4 +1,4 @@
-"""Places in questions: "datasets from Bonn" (backend/vocabulary/place_index.py, preprocess/resolve/fields/locations.py).
+"""Places in questions: "datasets from Bonn" (backend/vocabulary/lookup/place_index.py, preprocess/resolve/fields/locations.py).
 
 "bonn" (2026-11-18) found nothing: no dataset text says Bonn, but two
 datasets name the University of Bonn's ethics committee. The sites of
@@ -15,7 +15,7 @@ import pytest
 
 sqlglot = pytest.importorskip("sqlglot")
 
-import place_index  # noqa: E402
+from vocabulary.lookup import place_index  # noqa: E402
 import preprocess as pp  # noqa: E402
 from search_pipeline.compile import participant_query_compiler as pqc  # noqa: E402
 from search_pipeline.present.chips import describe  # noqa: E402

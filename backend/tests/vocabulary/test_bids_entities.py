@@ -1,4 +1,4 @@
-"""BIDS filename entities as scan terms (backend/vocabulary/bids_entities.py)."""
+"""BIDS filename entities as scan terms (backend/vocabulary/words/bids_entities.py)."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from bids_entities import entity_condition, file_ending_condition
+from vocabulary.words.bids_entities import entity_condition, file_ending_condition
 from tests.filter_helpers import sql_of  # noqa: E402
 
 MIGRATION = Path(__file__).resolve().parents[2] / "migrations" / "versions" / "0004_entity_indexes.py"
@@ -120,7 +120,7 @@ def test_a_file_ending_scan_term_gets_a_filter_line_and_no_text_search() -> None
 
 def test_a_file_format_is_a_condition_on_the_extension() -> None:
     # Live 2026-12-06: ".bvec ending" searched the word 'bvec' (10 of 169 datasets).
-    from bids_entities import file_format_condition
+    from vocabulary.words.bids_entities import file_format_condition
     assert sql_of(file_format_condition(".bvec")) == (
         "EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id "
         "AND o2.extension = '.bvec')")
@@ -129,13 +129,13 @@ def test_a_file_format_is_a_condition_on_the_extension() -> None:
 
 def test_edf_counts_in_eeg_and_ieeg_files_only() -> None:
     # EyeLink eye trackers write .edf files too (ds002312).
-    from bids_entities import file_format_condition
+    from vocabulary.words.bids_entities import file_format_condition
     assert sql_of(file_format_condition("EDF")).endswith(
         "AND o2.extension = '.edf' AND o2.datatype IN ('electroencephalography', 'intracranial_eeg'))")
 
 
 def test_a_format_ending_and_entity_are_all_file_conditions() -> None:
-    from bids_entities import file_condition
+    from vocabulary.words.bids_entities import file_condition
     assert "o2.extension = '.snirf'" in sql_of(file_condition("snirf files"))
     assert "= '_eeg.edf'" in sql_of(file_condition("_eeg.edf"))
     assert "'direction'" in sql_of(file_condition("dir-AP"))
@@ -143,7 +143,7 @@ def test_a_format_ending_and_entity_are_all_file_conditions() -> None:
 
 
 def test_a_file_format_scan_term_is_not_looked_up_and_gets_a_filter_line() -> None:
-    from bids_entities import file_condition
+    from vocabulary.words.bids_entities import file_condition
     from preprocess import ScanRequirement, build_rag_requests
     from preprocess.resolve.augment import _build_augmented_question
 

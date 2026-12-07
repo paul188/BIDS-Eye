@@ -168,7 +168,7 @@ def test_an_unloadable_vocabulary_is_tried_once(monkeypatch) -> None:
     attempts = []
 
     def failing_import(name, *args, **kwargs):
-        if name == "yaml_to_llamaindex":
+        if name == "vocabulary.concepts.yaml_to_llamaindex":
             attempts.append(name)
             raise ImportError("no RAG on the path")
         return real_import(name, *args, **kwargs)
@@ -178,7 +178,7 @@ def test_an_unloadable_vocabulary_is_tried_once(monkeypatch) -> None:
     try:
         assert vc.correction("suffix", "bold") == []
         assert vc.correction("task", "recognition") == []
-        assert attempts == ["yaml_to_llamaindex"]
+        assert attempts == ["vocabulary.concepts.yaml_to_llamaindex"]
     finally:
         monkeypatch.setattr(builtins, "__import__", real_import)
         vc._vocabulary.cache_clear()

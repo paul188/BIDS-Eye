@@ -19,7 +19,7 @@ except ImportError:  # pragma: no cover - keep the page usable when the dep is a
     SqlglotError = ()  # type: ignore[assignment,misc]  # nothing is parsed, so nothing to catch
 
 from contracts.rerank import RerankOrder
-from sql_text import sql_string
+from vocabulary.conditions.sql_text import sql_string
 from contracts.rank_query import RankQuery
 from services.fulltext import ranking
 from services.fulltext.ranking import other_words_only_expression as _other_words_only

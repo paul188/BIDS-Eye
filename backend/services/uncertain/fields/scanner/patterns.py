@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from typing import Iterable, List, Optional, Sequence, Tuple
 
-import text_evidence  # backend/vocabulary/ is on the path wherever the backend runs
+from vocabulary.concepts import text_evidence  # backend/vocabulary/ is on the path wherever the backend runs
 
 from services.schema.value_types import FIELD_STRENGTH
 

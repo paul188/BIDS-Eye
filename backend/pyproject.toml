@@ -31,7 +31,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Biomedical embedding fallback in backend/vocabulary/retriever.py (BioLORD-2023-C + SapBERT)
+# Biomedical embedding fallback in backend/vocabulary/lookup/retriever.py (BioLORD-2023-C + SapBERT)
 # Install with: pip install -e ".[embeddings]"
 embeddings = [
     "sentence-transformers>=3.0.0",

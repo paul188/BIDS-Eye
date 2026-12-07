@@ -12,9 +12,9 @@ from __future__ import annotations
 
 from typing import Collection, Iterable, Optional, Sequence
 
-from sql_text import contains_pattern_text
+from vocabulary.conditions.sql_text import contains_pattern_text
 from sqlglot import exp
-from text_terms import MODE_ALL, task_text_condition, text_match_condition
+from vocabulary.text_search.text_terms import MODE_ALL, task_text_condition, text_match_condition
 
 from .. import service_layer_imports as _services
 from ..plan import CatalogueField

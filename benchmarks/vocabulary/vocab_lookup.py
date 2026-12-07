@@ -32,7 +32,10 @@ _retriever = None
 def retriever():
     global _retriever
     if _retriever is None:
-        from retriever import NAME_INDEX_PATH, MetadataRetriever
+        try:
+            from vocabulary.lookup.retriever import NAME_INDEX_PATH, MetadataRetriever
+        except ImportError:  # before the vocabulary folders
+            from retriever import NAME_INDEX_PATH, MetadataRetriever
         _retriever = MetadataRetriever(str(NAME_INDEX_PATH))
     return _retriever
 

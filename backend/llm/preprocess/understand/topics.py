@@ -7,15 +7,15 @@ from __future__ import annotations
 
 import logging
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple
-from text_terms import (
+from vocabulary.text_search.text_terms import (
     MODE_NEAR as _MODE_NEAR,
     searched_words as _searched_words,
     split_words as _split_words,
 )
-import other_words as _other_words
-import senses as _senses
-import shorthands as _shorthands
-from retriever import is_shorthand as _is_shorthand, shorthand_meanings as _shorthand_meanings
+from vocabulary.concepts import other_words as _other_words
+from vocabulary.concepts import senses as _senses
+from vocabulary.concepts import shorthands as _shorthands
+from vocabulary.lookup.retriever import is_shorthand as _is_shorthand, shorthand_meanings as _shorthand_meanings
 
 from .. import service_layer_imports as _services
 from ..settings import settings_obj

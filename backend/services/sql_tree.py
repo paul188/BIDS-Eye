@@ -16,7 +16,7 @@ from functools import cached_property
 from typing import Any, Callable, Iterator, List, Optional, Sequence, Tuple
 
 import sqlglot
-from sql_text import pattern_words  # RAG/ is on the path wherever the backend runs
+from vocabulary.conditions.sql_text import pattern_words  # RAG/ is on the path wherever the backend runs
 from sqlglot import exp
 from sqlglot.errors import SqlglotError
 

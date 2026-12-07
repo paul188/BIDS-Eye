@@ -9,7 +9,7 @@ from __future__ import annotations
 import pytest
 import yaml
 
-import describing_words
+from vocabulary.words import describing_words
 
 _FOLDER = describing_words._WORDS_PATH.parent
 _FILES = sorted(p for p in _FOLDER.glob("*.yaml") if p.name != "value_mappings.yaml")
