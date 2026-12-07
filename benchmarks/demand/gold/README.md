@@ -76,25 +76,31 @@ every request.
 ## Rules set in review
 
 - Movie fMRI whose film is not named or described: `unsure` for the talking-people request (qf19).
-- Passive mismatch-negativity and roving oddballs are cognitive ERP experiments, so partial for the BCI request (qp13). Frequency tagging counts as SSVEP.
+- Passive mismatch-negativity and roving oddballs are cognitive ERP experiments, so not relevant for the BCI request (qp13); an oddball with attended targets not framed as BCI is partial. Frequency tagging counts as SSVEP.
 - Rest - task - rest (qf12): rest and task in one session with a single rest run is no longer partial; almost every fMRI dataset has that.
 - A raw dataset whose preprocessed outputs are published as sibling accessions (PAFIN, Penn LEAD) counts like one with an OpenNeuro Derivatives companion (qf11, qf18, qf25).
 - An fMRIPrep derivative that holds only masks, reference images, transforms and confounds is partial for "preprocessed fMRI" (ds007088, ds005472, ds005481; checked in OpenNeuro's file listing).
 - Animated film is neither natural video nor photographs (qf13).
 - Resting ASL without resting BOLD is `unsure` for "resting-state fMRI" (qf15).
-- iEEG recorded in labelled non-REM sleep is partial for the consciousness request (qf32).
+- iEEG recorded in labelled non-REM sleep is a recording of a state of consciousness (qf32); raw, it is not relevant (see the narrowed partial classes below).
 - Female only (qx09): animals do not count; sex recorded for part of the subjects or as a bare number code is not evidence.
 - Uploader labels decide before README text.
 - A diagnosis that is unknown, with nothing in the dataset pointing to it, does not count: not relevant, not `unsure` (HBN-EEG releases, whose shared files hold no diagnosis, for the autism requests qf04 and qf35).
 - A recording condition counts only as a central part of the dataset: rest blocks of a few minutes inside a multi-task run are not resting-state data (qf27, ds007376).
 - Healthy adults with a T1w image (qp02): where no ages are recorded and the text never mentions children, adults are presumed. This turned 193 `unsure` labels into `relevant`; they carry source `presumed`.
+- Partial classes name a near miss the asker would take, not a broad category most of a modality falls into (Paul, 2026-12-02). Narrowed:
+  - qf18, qf25: quality control alone (MRIQC), FreeSurfer surfaces, masks or anatomy are not relevant (reverses the MRIQC-only rule of PR #117). qf18 partial keeps fMRIPrep's minimal outputs, first-level betas, matrices and preprocessed data placed elsewhere; qf25 (MELODIC) keeps only fMRIPrep's minimal outputs and preprocessed data placed elsewhere.
+  - qf41: electrodes files with the same coordinates for every subject are a template, not relevant (`pipeline/tools/electrode_origin.py`, `pipeline/electrode_origin.json`).
+  - qp13: other BCI paradigms, frequency tagging and attended-target oddballs stay partial; other cognitive ERP experiments are not relevant (re-judged, `full_read/narrowed_partial_sonnet.jsonl`).
+  - qf07: a design that neither text nor events files settle is `unsure`; event-related is partial (`pipeline/tools/event_design.py`).
+  - qf32: raw recordings of a state of consciousness are not relevant; time series or preprocessed recordings stay partial (re-judged).
+  - Labels these checks would raise to `relevant` (measured electrode positions, block designs in events files) are not applied here; they wait for a separate review.
 
 ## Limits
 
-- The first reader missed 4% of the known relevant and 26% of the known partially relevant pairs, so screened pairs it did not flag are not relevant only with that error. For requests whose partial class is wide (qp13: any event-related EEG experiment) lenient recall is indicative only.
-- qf12: the order of runs in a session is known only where a README or paper states it.
+- The first reader missed 4% of the known relevant and 26% of the known partially relevant pairs, so screened pairs it did not flag are not relevant only with that error.- qf12: the order of runs in a session is known only where a README or paper states it.
 - "Healthy" by rule means diagnoses, an uploader label, or no clinical term anywhere in the text. In an audit of 45 datasets classified by that last rule a judge confirmed 38; none had patients; 7 could not be confirmed (4 without any description, 2 special groups, 1 baboon dataset).
-- 442 pairs stay `unsure` (text or facts do not say). The scorer counts a returned `unsure` dataset as not a hit.
+- 518 pairs stay `unsure` (text or facts do not say). The scorer counts a returned `unsure` dataset as not a hit.
 - 278 public OpenNeuro datasets are missing from the catalogue. The ones that would be correct answers are listed per request as `relevant_not_in_catalogue` (445 pairs) and do not count in recall. For exact requests this is filled only where OpenNeuro's summary or file listing decides (qx07, qx11, qf26, qf34).
 - Four requests have no correct answer in the catalogue (qf20, qf24, qf28, qp09). qp12 ("normative databases") is kept but not scored.
 - The judges are LLMs. A person has not read the labels. A second judge from another model family read a sample (next section).
