@@ -10,17 +10,18 @@ from __future__ import annotations
 
 from typing import List, Optional, Sequence
 
-from text_terms import MODIFIER_WORDS, NEVER_ALONE_WORDS
+from vocabulary.text_search.text_terms import MODIFIER_WORDS, NEVER_ALONE_WORDS
 
 from services.evidence.probable import TextSearch, WeakenedSearch, ProbableWeakerSearchEvidence, Weakening
 from services.fulltext.text_search import Clause
 from services.fulltext.tsquery import (
-    is_near, near_parts, query_words, split_top_level, without_labels,
+    is_near, near_parts, outer_parentheses_removed, query_phrases, query_words, split_top_level,
+    without_labels,
 )
 
 
 # Words that qualify the thing searched for rather than name it, and nouns
-# too general to stand for the term they were part of (backend/vocabulary/text_terms.py).
+# too general to stand for the term they were part of (backend/vocabulary/text_search/text_terms.py).
 _MODIFIERS = MODIFIER_WORDS
 _NEVER_ALONE = NEVER_ALONE_WORDS
 
@@ -189,7 +190,9 @@ def relax_text_condition(clause: Clause, alias: str) -> Optional[ProbableWeakerS
                 weakening, words = Weakening.WORDS_MISSING, sorted(dropped)
             else:
                 # No word dropped: only the scope was widened, to the whole README.
-                weakening, words = Weakening.README_ONLY, query_words(relaxed)
+                # Its alternatives as phrases: "patients" / "first" read as if
+                # "first" were asked (2026-12-05).
+                weakening, words = Weakening.README_ONLY, query_phrases(outer_parentheses_removed(relaxed))
         # The word forms that were asked for stay with the words that are left.
         kept_guard = guard if relaxed == query else guard_for(relaxed, guard)
         weakened.append(WeakenedSearch(

@@ -36,12 +36,12 @@ The scan names are the hard part. The numbers below are about them: 830 names,
 
 Revived from the 2026-11-30 work (`origin/wip/local-ror-places-2026-11-30`):
 
-- `bids_ror_names` (migration 0010): every name, label, alias and acronym of
+- `bids_ror_names` (migration 0014): every name, label, alias and acronym of
   every active ROR organisation, from ROR's monthly dump (Zenodo, CC0).
   `remote/ror_registry.py` loads it.
 - `remote/site_places.match_all()` matches every site name again on each run:
   1. a ROR id the site already has (paper affiliations);
-  2. `backend/vocabulary/site_aliases.yaml`: about 60 hand-checked codes
+  2. `backend/vocabulary/lists/site_aliases.yaml`: about 60 hand-checked codes
      (`NIH_FMRIF`, `SC3T`, `NeuroSpin`, `MIT`), each with a reason;
   3. the name of exactly one organisation: the whole name, else a comma part
      of two words or more.
@@ -132,7 +132,7 @@ raw strings of `bids_datasets.institutions`, with typo and word-order rules.
 ## Step 5: deploy (needs Paul's OK)
 
 - [ ] Back up `bids_site_places`.
-- [ ] Run migration 0010, load the ROR release (`python -m remote.ror_registry`),
+- [ ] Run migration 0014, load the ROR release (`python -m remote.ror_registry`),
       then `post_crawl.py --all --only places`.
 - [ ] Compare the counts with the table above.
 - [ ] A new ROR release comes about once a month: decide whether post_crawl

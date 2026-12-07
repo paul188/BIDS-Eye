@@ -21,9 +21,11 @@ ENV PIP_CONSTRAINT=/app/constraints.txt
 RUN pip install --no-cache-dir -e /app/BIDS-SQL && \
     pip install --no-cache-dir -e /app/backend/vocabulary && \
     pip install --no-cache-dir -e /app/crawler && \
-    pip install --no-cache-dir google-genai sqlglot
+    pip install --no-cache-dir google-genai sqlglot bidsschematools
 # sqlglot: services/indexing/dataset_description.py and the sources it reads
 # build their SQL with it; without it both post-crawl LLM steps are skipped.
+# bidsschematools: the sidecar keys the search compares
+# (services/schema/sidecar_fields.py), for the sidecar_values step.
 
 WORKDIR /app/crawler
 

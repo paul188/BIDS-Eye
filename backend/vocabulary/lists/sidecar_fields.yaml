@@ -1,0 +1,469 @@
+# Review decisions for the sidecar keys a search compares (services/schema/sidecar_fields.py).
+# The BIDS schema decides how a key compares (number, true/false, listed values, text) and its
+# unit; this file holds only what a person decided. Reviewed 2026-12-02 against production.
+
+# A key needs this many datasets to be listed in the planner prompt (it compiles with fewer).
+min_datasets_in_prompt: 5
+
+# Schema fields that are no search criterion. "Recorded" (the key exists) still works for each.
+not_searched:
+  DeviceSerialNumber: "identifies one device, not a property of the data"
+  StationName: "identifies one scanner console"
+  IntendedFor: "points to other files"
+  B0FieldIdentifier: "links field maps to the files they correct"
+  B0FieldSource: "links files to their field maps"
+  AssociatedEmptyRoom: "points to another recording"
+  MultipartID: "groups the parts of one acquisition"
+  TaskName: "the task is searched through the coded task of the file names"
+  CogAtlasID: "the task vocabulary links tasks to Cognitive Atlas"
+  CogPOID: "the task vocabulary covers task concepts"
+  Name: "dataset name: searched as the dataset title"
+  Authors: "dataset authors: searched through the author list"
+  License: "dataset licence: a dataset column"
+  BIDSVersion: "a BIDS version is no property of the data"
+  DatasetDOI: "dataset identifier"
+  DatasetType: "raw or derivative: a dataset column"
+  Funding: "searched through the funding field"
+  HowToAcknowledge: "citation text"
+  Acknowledgements: "citation text"
+  EthicsApprovals: "free text"
+  ReferencesAndLinks: "links"
+  Description: "free text"
+  LongName: "free text"
+  Version: "a software version of a derivative"
+  InstitutionName: "searched through the institution fields"
+  InstitutionAddress: "searched through the institution fields"
+  InstitutionalDepartmentName: "searched through the institution fields"
+  TaskDescription: "free text about the task"
+  Instructions: "free text given to participants"
+  SubjectArtefactDescription: "free text about artefacts"
+  ElectricalStimulationParameters: "free text; ElectricalStimulation (true/false) is searchable"
+  PulseSequenceDetails: "vendor sequence path (%SiemensSeq%_tfl): technical, 574 spellings"
+  SequenceName: "vendor sequence code (*tfl3d1_16ns): technical; PulseSequenceType names the sequence"
+  iEEGPlacementScheme: "free text (left, right, 10 depth electrodes ...)"
+  iEEGGround: "free text"
+  iEEGElectrodeGroups: "free text"
+  EEGGround: "electrode names in many spellings (AFz, placed on Fpz)"
+  EEGReference: "electrode names in many spellings; \"Cz\" would also match FCz and CPz"
+  HardwareFilters: "nested settings per filter, no comparable value"
+  SoftwareFilters: "nested settings per filter, no comparable value"
+  EffectiveEchoSpacing: "preprocessing detail (distortion correction)"
+  TotalReadoutTime: "preprocessing detail (distortion correction)"
+  DwellTime: "preprocessing detail"
+  PhaseEncodingDirection: "axis code (j-, i); people ask AP/PA, which is the file name's dir entity"
+  SliceEncodingDirection: "axis code"
+  PartialFourierDirection: "technical"
+  PartialFourier: "technical; written as fractions, lists and numbers"
+  ScanningSequence: "DICOM codes (EP, GR_IR); PulseSequenceType names the sequence"
+  SequenceVariant: "DICOM codes (SK, SP, MP)"
+  ScanOptions: "DICOM codes (FS, IR, PFP)"
+  MatrixCoilMode: "technical"
+  CoilCombinationMethod: "technical"
+  NonlinearGradientCorrection: "technical; true/false and vendor words mixed"
+  GradientSetType: "technical"
+  MRTransmitCoilSequence: "technical"
+  ReceiveCoilActiveElements: "coil element codes"
+  NumberShots: "technical; numbers and lists mixed"
+  SpoilingState: "technical"
+  SpoilingType: "technical"
+  SpoilingRFPhaseIncrement: "technical"
+  MTState: "technical"
+  EchoTime1: "field-map echo time: preprocessing detail"
+  EchoTime2: "field-map echo time: preprocessing detail"
+  DelayTime: "technical"
+  DelayAfterTrigger: "technical"
+  StartTime: "timing inside a run"
+  VolumeTiming: "timing inside a run"
+  NumberOfVolumesDiscardedByScanner: "preprocessing detail"
+  NumberOfVolumesDiscardedByUser: "preprocessing detail"
+  TablePosition: "technical"
+  HardcopyDeviceSoftwareVersion: "technical"
+  SoftwareVersion: "ambiguous duplicate of SoftwareVersions"
+  MixingTime: "technical"
+  RepetitionTimeExcitation: "technical (3D EPI excitation TR)"
+  FrameAcquisitionDuration: "technical"
+  SkullStripped: "a processing state of derived images"
+  EpochLength: "technical; RecordingType says continuous or epoched"
+  HeadCoilFrequency: "technical"
+  MaxMovement: "technical"
+  DCOffsetCorrection: "technical"
+  MEGREFChannelCount: "reference sensors: technical"
+  TriggerChannelCount: "technical"
+  MiscChannelCount: "technical"
+  MISCChannelCount: "technical"
+  OnsetSource: "technical"
+  HeadCircumference: "a participant measure, written in cm and in m"
+  InjectedRadioactivity: "unit in InjectedRadioactivityUnits (MBq, mCi): not comparable as a number"
+  InjectedRadioactivityUnits: "unit of another field"
+  SpecificRadioactivity: "unit in a separate field; mixed with n/a"
+  SpecificRadioactivityUnits: "unit of another field"
+  SpecificRadioactivityMeasTime: "timing"
+  InjectedMass: "unit in a separate field"
+  InjectedMassUnits: "unit of another field"
+  InjectedMassPerWeight: "unit in a separate field"
+  InjectedMassPerWeightUnits: "unit of another field"
+  InjectedVolume: "dose detail"
+  MolarActivity: "unit in a separate field"
+  MolarActivityUnits: "unit of another field"
+  MolarActivityMeasTime: "timing"
+  TracerMolecularWeight: "unit in a separate field"
+  TracerMolecularWeightUnits: "unit of another field"
+  InfusionRadioactivity: "dose detail"
+  InfusionSpeed: "unit in a separate field"
+  InfusionSpeedUnits: "unit of another field"
+  InfusionStart: "timing inside the scan"
+  InjectionStart: "timing inside the scan"
+  InjectionEnd: "timing inside the scan"
+  ScanStart: "timing inside the scan"
+  TimeZero: "clock time of the scan"
+  ScanDate: "clock date: no property of the data"
+  ImageDecayCorrectionTime: "timing"
+  ImageDecayCorrected: "technical; true on every PET dataset"
+  DispersionCorrected: "technical"
+  DoseCalibrationFactor: "technical"
+  Units: "unit of the image values"
+  AcquisitionMode: "technical (list mode)"
+  ReconFilterType: "technical"
+  ReconFilterSize: "technical"
+  ReconMethodImplementationVersion: "technical"
+  Purity: "technical"
+  Haematocrit: "a blood measure of one participant"
+  PlasmaFreeFraction: "technical"
+  PharmaceuticalDoseAmount: "unit in a separate field"
+  PharmaceuticalDoseUnits: "unit of another field"
+  PharmaceuticalDoseTime: "timing"
+  PharmaceuticalDoseRegimen: "free text"
+  CodeValue: "code inside another field"
+  TracerRadLex: "ontology code; TracerName is searched"
+  TracerSNOMED: "ontology code; TracerName is searched"
+  LabelingPulseAverageB1: "technical"
+  LabelingPulseAverageGradient: "technical"
+  LabelingPulseMaximumGradient: "technical"
+  LabelingPulseInterval: "technical"
+  LabelingPulseDuration: "technical"
+  LabelingPulseFlipAngle: "technical"
+  LabelingDistance: "technical"
+  LabelingEfficiency: "technical"
+  PulseDuration: "technical"
+  BackgroundSuppressionNumberPulses: "technical"
+  BolusCutOffDelayTime: "technical"
+  BolusCutOffTechnique: "technical"
+  BolusCutOffFlag: "technical"
+  TotalAcquiredPairs: "technical"
+  RepetitionTimePreparation: "technical"
+  SpectralWidth: "technical"
+  NumberOfSpectralPoints: "technical"
+  NumberOfTransients: "technical"
+  AverageCalibrationError: "technical"
+  MaximalCalibrationError: "technical"
+  CalibrationCount: "technical"
+  CalibrationType: "technical"
+  CalibrationPosition: "technical"
+  CalibrationUnit: "technical"
+  PupilFitMethod: "technical"
+  EyeTrackerDistance: "technical"
+  SampleCoordinateSystem: "technical"
+  ScreenRefreshRate: "technical"
+  ScreenDistance: "technical"
+  RotationOrder: "technical"
+  RotationRule: "technical"
+  SpatialAxes: "technical"
+  TrackedPointsCount: "technical"
+  SamplingFrequencyEffective: "technical"
+  EEGCoordinateSystem: "coordinate details"
+  EEGCoordinateSystemDescription: "coordinate details"
+  EEGCoordinateUnits: "coordinate details"
+  AnatomicalLandmarkCoordinateSystem: "coordinate details"
+  AnatomicalLandmarkCoordinateSystemDescription: "coordinate details"
+  AnatomicalLandmarkCoordinateUnits: "coordinate details"
+  FiducialsDescription: "coordinate details"
+  EstimationAlgorithm: "technical"
+  EstimationReference: "technical"
+  NIRSPlacementScheme: "free text"
+  Type: "generic name (a mask type); masks are found through their file names"
+  ParallelReductionFactorOutOfPlane: "technical; MultibandAccelerationFactor is the common one"
+  MetaboliteRecoveryCorrectionApplied: "technical"
+  LookLocker: "technical"
+  BackgroundSuppression: "technical; true/false and On mixed"
+
+# Keys outside the BIDS schema worth comparing.
+added:
+  BodyPartExamined: {value: text}
+
+# Units the schema gets wrong for MRI sidecars.
+unit_fixes:
+  SliceThickness: mm
+
+# Compared on any file of the dataset; every other key spread over several kinds of
+# recording is compared on the files of the recording the question names.
+any_file:
+  - SoftwareVersions
+  - ReceiveCoilName
+  - BodyPart
+  - BodyPartExamined
+  - PowerLineFrequency
+  - CapManufacturer
+  - CapManufacturersModelName
+  - EEGPlacementScheme
+  - RecordingDuration
+  - EEGChannelCount
+  - EOGChannelCount
+  - ECGChannelCount
+  - EMGChannelCount
+  - MEGChannelCount
+  - ECOGChannelCount
+  - SEEGChannelCount
+  - NIRSChannelCount
+  - NIRSSourceOptodeCount
+  - NIRSDetectorOptodeCount
+  - RecordingType
+  - ElectrodeManufacturer
+
+# Datasets that record each key, and where (production, 2026-12-02; refresh with
+# backend/services/schema/sidecar_counts.sql).
+datasets:
+  AcquisitionDuration: {datasets: 60, datatypes: [anat, func, fmap, dwi]}
+  AcquisitionMode: {datasets: 30, datatypes: [pet]}
+  AcquisitionVoxelSize: {datasets: 6, datatypes: [perf, mrs]}
+  Anaesthesia: {datasets: 4, datatypes: [pet]}
+  AnatomicalLandmarkCoordinates: {datasets: 36, datatypes: [anat, func, dwi]}
+  ArterialSpinLabelingType: {datasets: 9, datatypes: [perf]}
+  AssociatedEmptyRoom: {datasets: 10, datatypes: [meg]}
+  AttenuationCorrection: {datasets: 29, datatypes: [pet]}
+  Authors: {datasets: 3, datatypes: [func]}
+  AverageCalibrationError: {datasets: 4, datatypes: [func, beh]}
+  B0FieldIdentifier: {datasets: 29, datatypes: [fmap, dwi, func]}
+  B0FieldSource: {datasets: 20, datatypes: [func, dwi]}
+  B0ShimmingTechnique: {datasets: 2, datatypes: [anat, mrs]}
+  BIDSVersion: {datasets: 5, datatypes: [func, anat, fmap]}
+  BackgroundSuppression: {datasets: 12, datatypes: [perf, func]}
+  BackgroundSuppressionNumberPulses: {datasets: 4, datatypes: [perf]}
+  BodyPart: {datasets: 33, datatypes: [anat, pet, func, fmap, dwi]}
+  BodyPartDetails: {datasets: 2, datatypes: [mrs]}
+  BodyPartExamined: {datasets: 520, datatypes: [anat, func, fmap, dwi, perf]}
+  CalibrationCount: {datasets: 4, datatypes: [func]}
+  CalibrationType: {datasets: 4, datatypes: [beh, func]}
+  CapManufacturer: {datasets: 122, datatypes: [eeg, meg, nirs]}
+  CapManufacturersModelName: {datasets: 96, datatypes: [eeg, meg, nirs]}
+  CogAtlasID: {datasets: 140, datatypes: [func, eeg, meg, beh, nirs]}
+  CogPOID: {datasets: 18, datatypes: [eeg, func, meg, beh, nirs]}
+  CoilCombinationMethod: {datasets: 217, datatypes: [anat, func, fmap, dwi, perf]}
+  Columns: {datasets: 89, datatypes: [func, anat, beh, eeg, dwi]}
+  ContinuousHeadLocalization: {datasets: 42, datatypes: [meg]}
+  ContrastBolusIngredient: {datasets: 3, datatypes: [anat]}
+  DCOffsetCorrection: {datasets: 9, datatypes: [ieeg]}
+  DecayCorrectionFactor: {datasets: 11, datatypes: [pet]}
+  DeidentificationMethod: {datasets: 5, datatypes: [anat, fmap, func]}
+  DeidentificationMethodCodeSequence: {datasets: 2, datatypes: [anat, fmap, func]}
+  DelayAfterTrigger: {datasets: 13, datatypes: [func, anat]}
+  DelayTime: {datasets: 40, datatypes: [func, fmap]}
+  Density: {datasets: 5, datatypes: [anat, func, perf]}
+  Description: {datasets: 10, datatypes: [func, anat, dwi, eeg, beh]}
+  DetectorType: {datasets: 2, datatypes: [nirs]}
+  DeviceSerialNumber: {datasets: 636, datatypes: [anat, func, fmap, dwi, eeg]}
+  DewarPosition: {datasets: 58, datatypes: [meg]}
+  DigitizedHeadPoints: {datasets: 60, datatypes: [meg, eeg]}
+  DigitizedLandmarks: {datasets: 60, datatypes: [meg, eeg]}
+  DispersionCorrected: {datasets: 16, datatypes: [pet]}
+  DoseCalibrationFactor: {datasets: 12, datatypes: [pet]}
+  DwellTime: {datasets: 506, datatypes: [anat, func, fmap, dwi, perf]}
+  ECGChannelCount: {datasets: 388, datatypes: [eeg, meg, ieeg, nirs]}
+  ECOGChannelCount: {datasets: 55, datatypes: [ieeg, meg]}
+  EEGChannelCount: {datasets: 460, datatypes: [eeg, meg, ieeg, nirs]}
+  EEGCoordinateSystem: {datasets: 2, datatypes: [eeg]}
+  EEGCoordinateSystemDescription: {datasets: 2, datatypes: [eeg]}
+  EEGCoordinateUnits: {datasets: 2, datatypes: [eeg]}
+  EEGGround: {datasets: 193, datatypes: [eeg]}
+  EEGPlacementScheme: {datasets: 203, datatypes: [eeg, meg]}
+  EEGReference: {datasets: 402, datatypes: [eeg, meg]}
+  EMGChannelCount: {datasets: 382, datatypes: [eeg, meg, ieeg, nirs]}
+  EOGChannelCount: {datasets: 407, datatypes: [eeg, meg, ieeg, nirs]}
+  EchoTime: {datasets: 1005, datatypes: [func, anat, fmap, dwi, perf]}
+  EchoTime1: {datasets: 178, datatypes: [fmap, func, anat]}
+  EchoTime2: {datasets: 178, datatypes: [fmap, func, anat]}
+  EffectiveEchoSpacing: {datasets: 678, datatypes: [func, fmap, dwi, anat, perf]}
+  ElectricalStimulation: {datasets: 24, datatypes: [ieeg]}
+  ElectricalStimulationParameters: {datasets: 10, datatypes: [ieeg]}
+  ElectrodeManufacturer: {datasets: 18, datatypes: [ieeg]}
+  ElectrodeManufacturersModelName: {datasets: 13, datatypes: [ieeg]}
+  EpochLength: {datasets: 54, datatypes: [eeg, meg, ieeg]}
+  EyeTrackerDistance: {datasets: 3, datatypes: [beh, func]}
+  EyeTrackingMethod: {datasets: 7, datatypes: [beh, func]}
+  FlipAngle: {datasets: 964, datatypes: [func, anat, fmap, dwi, perf]}
+  FrameDuration: {datasets: 29, datatypes: [pet]}
+  FrameTimesStart: {datasets: 29, datatypes: [pet, anat, perf]}
+  GradientSetType: {datasets: 28, datatypes: [anat, func, fmap, dwi]}
+  HardcopyDeviceSoftwareVersion: {datasets: 10, datatypes: [func, anat]}
+  HardwareFilters: {datasets: 108, datatypes: [eeg, ieeg, meg, nirs]}
+  HeadCircumference: {datasets: 12, datatypes: [eeg, nirs]}
+  HeadCoilFrequency: {datasets: 33, datatypes: [meg]}
+  ImageDecayCorrected: {datasets: 29, datatypes: [pet]}
+  ImageDecayCorrectionTime: {datasets: 29, datatypes: [pet]}
+  InfusionRadioactivity: {datasets: 4, datatypes: [pet]}
+  InfusionSpeed: {datasets: 5, datatypes: [pet]}
+  InfusionSpeedUnits: {datasets: 5, datatypes: [pet]}
+  InfusionStart: {datasets: 4, datatypes: [pet]}
+  InjectedMass: {datasets: 29, datatypes: [pet]}
+  InjectedMassUnits: {datasets: 29, datatypes: [pet]}
+  InjectedRadioactivity: {datasets: 29, datatypes: [pet]}
+  InjectedRadioactivityUnits: {datasets: 29, datatypes: [pet]}
+  InjectedVolume: {datasets: 4, datatypes: [pet]}
+  InjectionEnd: {datasets: 6, datatypes: [pet]}
+  InjectionStart: {datasets: 29, datatypes: [pet]}
+  InstitutionAddress: {datasets: 534, datatypes: [anat, func, fmap, eeg, dwi]}
+  InstitutionName: {datasets: 1036, datatypes: [anat, func, fmap, eeg, dwi]}
+  InstitutionalDepartmentName: {datasets: 459, datatypes: [anat, func, fmap, eeg, dwi]}
+  Instructions: {datasets: 63, datatypes: [func, eeg, ieeg, meg, beh]}
+  IntendedFor: {datasets: 235, datatypes: [fmap, dwi, perf, anat, func]}
+  InversionTime: {datasets: 627, datatypes: [anat, func, dwi, fmap, perf]}
+  JNTANGChannelCount: {datasets: 2, datatypes: [motion]}
+  LabelingDistance: {datasets: 2, datatypes: [perf]}
+  LabelingDuration: {datasets: 9, datatypes: [perf]}
+  LabelingOrientation: {datasets: 2, datatypes: [perf]}
+  LabelingPulseDuration: {datasets: 2, datatypes: [perf]}
+  LabelingPulseFlipAngle: {datasets: 2, datatypes: [perf]}
+  LookLocker: {datasets: 5, datatypes: [func, perf]}
+  M0Type: {datasets: 9, datatypes: [perf]}
+  MEGChannelCount: {datasets: 55, datatypes: [meg]}
+  MEGREFChannelCount: {datasets: 54, datatypes: [meg]}
+  MISCChannelCount: {datasets: 14, datatypes: [eeg]}
+  MRAcquisitionType: {datasets: 696, datatypes: [anat, func, fmap, dwi, perf]}
+  MRTransmitCoilSequence: {datasets: 20, datatypes: [anat, func, fmap, dwi]}
+  MTState: {datasets: 70, datatypes: [anat, func, fmap, dwi]}
+  MagneticFieldStrength: {datasets: 914, datatypes: [anat, func, fmap, dwi, perf]}
+  Manufacturer: {datasets: 1270, datatypes: [func, anat, fmap, eeg, dwi]}
+  ManufacturerModelName: {datasets: 39, datatypes: [func, anat]}
+  ManufacturersModelName: {datasets: 1096, datatypes: [anat, func, fmap, eeg, dwi]}
+  MatrixCoilMode: {datasets: 224, datatypes: [anat, func, fmap, dwi, perf]}
+  MaxMovement: {datasets: 5, datatypes: [meg]}
+  MaximalCalibrationError: {datasets: 4, datatypes: [func, beh]}
+  MetaboliteAvail: {datasets: 18, datatypes: [pet]}
+  MetaboliteMethod: {datasets: 12, datatypes: [pet]}
+  MetaboliteRecoveryCorrectionApplied: {datasets: 14, datatypes: [pet]}
+  MiscChannelCount: {datasets: 310, datatypes: [eeg, meg, ieeg, nirs]}
+  MixingTime: {datasets: 4, datatypes: [anat, fmap]}
+  ModeOfAdministration: {datasets: 29, datatypes: [pet]}
+  MolarActivity: {datasets: 12, datatypes: [pet]}
+  MolarActivityMeasTime: {datasets: 10, datatypes: [pet]}
+  MolarActivityUnits: {datasets: 12, datatypes: [pet]}
+  MotionChannelCount: {datasets: 2, datatypes: [motion]}
+  MultibandAccelerationFactor: {datasets: 363, datatypes: [func, fmap, dwi, anat]}
+  NIRSChannelCount: {datasets: 23, datatypes: [nirs]}
+  NIRSDetectorOptodeCount: {datasets: 23, datatypes: [nirs]}
+  NIRSPlacementScheme: {datasets: 2, datatypes: [nirs]}
+  NIRSSourceOptodeCount: {datasets: 23, datatypes: [nirs]}
+  Name: {datasets: 2, datatypes: [eeg]}
+  NegativeContrast: {datasets: 2, datatypes: [anat, func]}
+  NonlinearGradientCorrection: {datasets: 181, datatypes: [anat, func, fmap, dwi, perf]}
+  NumberOfSpectralPoints: {datasets: 2, datatypes: [mrs]}
+  NumberOfTransients: {datasets: 2, datatypes: [mrs]}
+  NumberOfVolumesDiscardedByScanner: {datasets: 46, datatypes: [func, anat, fmap]}
+  NumberOfVolumesDiscardedByUser: {datasets: 35, datatypes: [func, fmap]}
+  NumberReceiveCoilActiveElements: {datasets: 3, datatypes: [anat, mrs]}
+  NumberShots: {datasets: 37, datatypes: [anat, func, fmap, dwi, perf]}
+  ORNTChannelCount: {datasets: 2, datatypes: [motion]}
+  OuterVolumeSuppression: {datasets: 2, datatypes: [mrs]}
+  PCASLType: {datasets: 5, datatypes: [perf]}
+  POSChannelCount: {datasets: 2, datatypes: [motion]}
+  ParallelAcquisitionTechnique: {datasets: 123, datatypes: [anat, func, dwi, fmap]}
+  ParallelReductionFactorInPlane: {datasets: 553, datatypes: [anat, func, dwi, fmap, perf]}
+  ParallelReductionFactorOutOfPlane: {datasets: 27, datatypes: [anat, func, fmap]}
+  PartialFourier: {datasets: 573, datatypes: [func, anat, fmap, dwi, perf]}
+  PartialFourierDirection: {datasets: 53, datatypes: [anat, func, dwi, fmap]}
+  PharmaceuticalDoseRegimen: {datasets: 3, datatypes: [pet]}
+  PharmaceuticalDoseTime: {datasets: 2, datatypes: [pet]}
+  PharmaceuticalName: {datasets: 2, datatypes: [pet]}
+  PhaseEncodingDirection: {datasets: 750, datatypes: [func, fmap, anat, dwi, perf]}
+  PhysioType: {datasets: 6, datatypes: [func, beh, eeg]}
+  PlasmaAvail: {datasets: 18, datatypes: [pet]}
+  PostLabelingDelay: {datasets: 10, datatypes: [perf]}
+  PowerLineFrequency: {datasets: 515, datatypes: [eeg, meg, ieeg, nirs]}
+  PromptRate: {datasets: 3, datatypes: [pet]}
+  PulseSequenceDetails: {datasets: 535, datatypes: [anat, func, fmap, dwi, perf]}
+  PulseSequenceType: {datasets: 139, datatypes: [func, anat, dwi, fmap, perf]}
+  PupilFitMethod: {datasets: 4, datatypes: [func, beh]}
+  Purity: {datasets: 2, datatypes: [pet]}
+  RandomRate: {datasets: 3, datatypes: [pet]}
+  RawSources: {datasets: 8, datatypes: [anat, fmap, func, perf]}
+  ReceiveCoilActiveElements: {datasets: 357, datatypes: [anat, func, fmap, dwi, perf]}
+  ReceiveCoilName: {datasets: 563, datatypes: [anat, func, fmap, dwi, perf]}
+  ReconFilterSize: {datasets: 28, datatypes: [pet]}
+  ReconFilterType: {datasets: 29, datatypes: [pet]}
+  ReconMethodImplementationVersion: {datasets: 2, datatypes: [pet]}
+  ReconMethodName: {datasets: 29, datatypes: [pet]}
+  ReconMethodParameterLabels: {datasets: 29, datatypes: [pet]}
+  ReconMethodParameterUnits: {datasets: 29, datatypes: [pet]}
+  ReconMethodParameterValues: {datasets: 29, datatypes: [pet]}
+  RecordedEye: {datasets: 9, datatypes: [beh, func, eeg]}
+  RecordingDuration: {datasets: 416, datatypes: [eeg, meg, ieeg, nirs, motion]}
+  RecordingType: {datasets: 422, datatypes: [eeg, meg, ieeg, nirs, motion]}
+  RepetitionTime: {datasets: 1089, datatypes: [func, anat, fmap, dwi, perf]}
+  RepetitionTimeExcitation: {datasets: 8, datatypes: [anat, perf, fmap, dwi]}
+  RepetitionTimePreparation: {datasets: 11, datatypes: [perf, anat]}
+  Resolution: {datasets: 6, datatypes: [anat, func, perf]}
+  ResonantNucleus: {datasets: 4, datatypes: [mrs]}
+  RotationOrder: {datasets: 2, datatypes: [motion]}
+  RotationRule: {datasets: 2, datatypes: [motion]}
+  SEEGChannelCount: {datasets: 54, datatypes: [ieeg, meg]}
+  SampleCoordinateSystem: {datasets: 4, datatypes: [beh, func, eeg]}
+  SamplingFrequency: {datasets: 614, datatypes: [eeg, func, ieeg, meg, nirs]}
+  SamplingFrequencyEffective: {datasets: 2, datatypes: [motion]}
+  ScaleFactor: {datasets: 3, datatypes: [pet]}
+  ScanDate: {datasets: 4, datatypes: [pet]}
+  ScanOptions: {datasets: 703, datatypes: [anat, func, fmap, dwi, perf]}
+  ScanStart: {datasets: 29, datatypes: [pet]}
+  ScanningSequence: {datasets: 783, datatypes: [anat, func, fmap, dwi, perf]}
+  ScatterFraction: {datasets: 11, datatypes: [pet]}
+  ScreenRefreshRate: {datasets: 2, datatypes: [beh]}
+  ScreenResolution: {datasets: 2, datatypes: [beh]}
+  ScreenSize: {datasets: 2, datatypes: [beh]}
+  SequenceName: {datasets: 620, datatypes: [anat, func, fmap, dwi, perf]}
+  SequenceVariant: {datasets: 773, datatypes: [anat, func, fmap, dwi, perf]}
+  ShortChannelCount: {datasets: 2, datatypes: [nirs]}
+  SinglesRate: {datasets: 2, datatypes: [pet]}
+  SkullStripped: {datasets: 24, datatypes: [anat, func, dwi, perf]}
+  SliceEncodingDirection: {datasets: 69, datatypes: [func, anat, dwi, fmap, perf]}
+  SliceThickness: {datasets: 727, datatypes: [anat, func, fmap, dwi, pet]}
+  SliceTiming: {datasets: 741, datatypes: [func, fmap, dwi, anat, perf]}
+  SoftwareFilters: {datasets: 516, datatypes: [eeg, ieeg, meg, nirs, func]}
+  SoftwareVersion: {datasets: 58, datatypes: [anat, func, fmap, dwi, beh]}
+  SoftwareVersions: {datasets: 803, datatypes: [anat, func, fmap, dwi, eeg]}
+  SourceType: {datasets: 2, datatypes: [nirs]}
+  Sources: {datasets: 6, datatypes: [func, perf]}
+  SpatialAxes: {datasets: 2, datatypes: [motion]}
+  SpatialReference: {datasets: 5, datatypes: [anat, func, perf]}
+  SpecificRadioactivity: {datasets: 29, datatypes: [pet]}
+  SpecificRadioactivityMeasTime: {datasets: 5, datatypes: [pet]}
+  SpecificRadioactivityUnits: {datasets: 29, datatypes: [pet]}
+  SpectralWidth: {datasets: 4, datatypes: [mrs]}
+  SpectrometerFrequency: {datasets: 5, datatypes: [mrs]}
+  SpoilingRFPhaseIncrement: {datasets: 2, datatypes: [anat]}
+  SpoilingState: {datasets: 168, datatypes: [anat, fmap, func, dwi]}
+  SpoilingType: {datasets: 21, datatypes: [anat]}
+  StartTime: {datasets: 102, datatypes: [func, beh, eeg, dwi]}
+  StationName: {datasets: 639, datatypes: [anat, func, fmap, dwi, pet]}
+  StimulusPresentation: {datasets: 17, datatypes: [eeg, func, meg, nirs]}
+  SubjectArtefactDescription: {datasets: 77, datatypes: [eeg, ieeg, meg, nirs]}
+  TablePosition: {datasets: 19, datatypes: [anat, func, fmap, dwi]}
+  TaskDescription: {datasets: 140, datatypes: [eeg, func, ieeg, meg, beh]}
+  TaskName: {datasets: 958, datatypes: [func, eeg, ieeg, meg, nirs]}
+  TimeZero: {datasets: 29, datatypes: [pet]}
+  TotalAcquiredPairs: {datasets: 8, datatypes: [perf]}
+  TotalReadoutTime: {datasets: 663, datatypes: [func, fmap, dwi, anat, perf]}
+  TracerMolecularWeight: {datasets: 5, datatypes: [pet]}
+  TracerMolecularWeightUnits: {datasets: 9, datatypes: [pet]}
+  TracerName: {datasets: 29, datatypes: [pet]}
+  TracerRadionuclide: {datasets: 29, datatypes: [pet]}
+  TrackedPointsCount: {datasets: 2, datatypes: [motion]}
+  TrackingSystemName: {datasets: 4, datatypes: [motion]}
+  TriggerChannelCount: {datasets: 233, datatypes: [eeg, meg, ieeg, nirs]}
+  Type: {datasets: 8, datatypes: [anat, func, eeg]}
+  Units: {datasets: 79, datatypes: [fmap, pet, func, anat, eeg]}
+  VascularCrushing: {datasets: 4, datatypes: [perf]}
+  VolumeTiming: {datasets: 7, datatypes: [func]}
+  WaterSuppression: {datasets: 2, datatypes: [mrs]}
+  WholeBloodAvail: {datasets: 16, datatypes: [pet]}
+  iEEGElectrodeGroups: {datasets: 11, datatypes: [ieeg]}
+  iEEGGround: {datasets: 13, datatypes: [ieeg]}
+  iEEGPlacementScheme: {datasets: 14, datatypes: [ieeg]}
+  iEEGReference: {datasets: 59, datatypes: [ieeg]}

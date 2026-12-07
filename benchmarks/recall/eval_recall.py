@@ -135,8 +135,16 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str,
     from db.db import async_session_maker, engine
     from services_layout import open_search_parts
     open_search_type, open_search_store = open_search_parts()
-    from services.translate.sql_rewriter import FALLBACK_SQL, build_page_sql
-    from services.translate.text_to_sql import text_to_sql
+    try:
+        from search_pipeline.compile.sql_rewriter import FALLBACK_SQL
+    except ImportError:  # before search_pipeline/compile/
+        from services.translate.sql_rewriter import FALLBACK_SQL
+    from rank_compat import page_sql_builder, rerank_kwargs, reranked
+    build_page_sql = page_sql_builder()
+    try:
+        from search_pipeline.compile.text_to_sql import text_to_sql
+    except ImportError:  # before search_pipeline/compile/
+        from services.translate.text_to_sql import text_to_sql
     try:
         from services.database_stats.database_stats import database_stats
         start_catalogue = database_stats.start
@@ -158,14 +166,20 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str,
     except ImportError:  # since catalogue.py the full-text column is required
         has_fts = (lambda: word_frequencies is not None)
     try:
-        import institution_index
+        try:
+            from vocabulary.lookup import institution_index
+        except ImportError:  # before the vocabulary folders
+            import institution_index
     except ImportError:
         institution_index = None
     try:
         try:
-            from services.search import search_runner as runner
-        except ImportError:  # before services/search/ was a folder
-            from services import search_runner as runner
+            from search_pipeline.retrieve import search_runner as runner
+        except ImportError:  # before search_pipeline/retrieve/
+            try:
+                from services.search import search_runner as runner
+            except ImportError:  # before services/search/ was a folder
+                from services import search_runner as runner  # type: ignore[no-redef]
         count_with_base_correction = runner.count_with_base_correction
         rerank_once = runner.rerank_once
     except ImportError:
@@ -219,7 +233,9 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str,
                 explanation=translation.explanation,
                 self_corrected=translation.self_corrected,
             )
-            for name in ("rank_query", "rank_tsquery", "relaxed_sql"):  # newer versions carry more ranking input
+            # Newer versions carry more: ranking input, and the query the chips,
+            # match reasons and re-ranker read (filter_sql), as the live search sets it.
+            for name in ("rank_query", "rank_tsquery", "relaxed_sql", "filter_sql"):
                 if hasattr(translation, name) and hasattr(cached, name):
                     setattr(cached, name, getattr(translation, name))
             query_id = open_search_store.put(cached)
@@ -240,9 +256,7 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str,
                 for name in ("rank_query", "rank_tsquery"):  # rank_tsquery before RankQuery
                     if name in page_params:
                         kwargs[name] = getattr(cached, name, None)
-                if "rerank_ordered" in page_params:
-                    kwargs["rerank_ordered"] = cached.rerank_ordered
-                    kwargs["rerank_demoted"] = cached.rerank_demoted
+                kwargs.update(rerank_kwargs(build_page_sql, cached))
                 page_sql, extra = build_page_sql(**kwargs)
                 # The count set the search's per-transaction limits
                 # (services/query_guard.py). This fetches the whole ranked list,
@@ -254,10 +268,12 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str,
             record.update(
                 total=total,
                 returned=[r["accession_id"] or str(r["id"]) for r in rows],
+                # The uncertain tier of each returned dataset (services/uncertain/tier.py).
+                levels=[r.get("uncertain_level") for r in rows],
                 fallback=cached.base_sql == FALLBACK_SQL,
                 self_corrected=bool(cached.self_corrected),
                 relaxed=bool(getattr(cached, "relaxed", False)),
-                reranked=len(getattr(cached, "rerank_ordered", None) or []) + len(getattr(cached, "rerank_demoted", None) or []),
+                reranked=reranked(cached),
                 explanation=translation.explanation,
                 sql=cached.base_sql,
             )

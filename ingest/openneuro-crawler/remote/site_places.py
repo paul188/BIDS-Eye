@@ -15,7 +15,7 @@ order:
 
   1. a site that already carries a ROR id (the institutions OpenAlex gives
      for a paper's authors, remote/paper_affiliations.py): that organisation;
-  2. a scanner-site code listed in backend/vocabulary/site_aliases.yaml
+  2. a scanner-site code listed in backend/vocabulary/lists/site_aliases.yaml
      (hand-checked: 'NIH_FMRIF', 'SC3T', 'Hertie-Institut');
   3. a name of exactly one organisation: the whole site name, else one of its
      comma- or semicolon-separated parts of two words or more
@@ -52,14 +52,14 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional
 
-import institution_index
 import yaml
-from institution_index import distinctive_tokens, normalize
+from vocabulary.lookup.institution_index import distinctive_tokens, normalize
+from vocabulary.vocabulary_lists import LISTS_DIR
 from sqlalchemy import text
 
 log = logging.getLogger(__name__)
 
-ALIASES_PATH = Path(institution_index.__file__).with_name("site_aliases.yaml")
+ALIASES_PATH = LISTS_DIR / "site_aliases.yaml"
 # One-word names shorter than this go through site_aliases.yaml only.
 _MIN_ONE_WORD = 5
 _PLACE_COLUMNS = ("institution", "city", "region", "country", "country_code", "lat", "lng")

@@ -29,7 +29,7 @@ from typing import Any, Dict, Iterable, Iterator, List, Tuple
 
 from sqlalchemy import text
 
-from institution_index import normalize
+from vocabulary.lookup.institution_index import normalize
 
 log = logging.getLogger(__name__)
 

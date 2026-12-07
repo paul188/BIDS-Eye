@@ -11,11 +11,11 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Optional
 
-from services.evidence.base import Source, Strength, UncertainEvidence
+from services.evidence.base import PieceOfEvidence, Source, Strength
 
 
 @dataclass(frozen=True)
-class ContradictedEvidence(UncertainEvidence):
+class ContradictedEvidence(PieceOfEvidence):
     """Contradicted: the dataset records the field, and the condition did not
     hold for it, so the recorded values do not fit. Base of the contradicted
     kinds; each says where the record is kept.
@@ -25,16 +25,14 @@ class ContradictedEvidence(UncertainEvidence):
     listed before it counts although other values are recorded (so far only
     the text evidence for a diagnosis: coded diagnoses are often incomplete).
     A field kept in two places has two, listed together.
+
+    It has no card text: a contradicted dataset is left out.
     """
     recorded: str   # SQL: the dataset records the field here
     strength: Strength = field(default=Strength.CONTRADICTED, kw_only=True)
 
     def sql(self) -> Optional[str]:
         return self.recorded
-
-    def reason(self) -> str:
-        # A contradicted dataset is left out, so no card shows it.
-        return ""
 
 
 @dataclass(frozen=True)

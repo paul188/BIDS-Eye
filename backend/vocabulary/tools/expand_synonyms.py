@@ -62,8 +62,8 @@ if str(_LLM_DIR) not in sys.path:
 
 # ── Paths & constants ──────────────────────────────────────────────────────────
 
-_HERE = Path(__file__).resolve().parents[1]  # backend/vocabulary/, where the vocabulary lives
-_DEFAULT_YAML = _HERE / "value_mappings.yaml"
+_HERE = Path(__file__).resolve().parents[1]  # backend/vocabulary/; its lists are in lists/
+_DEFAULT_YAML = _HERE / "lists" / "value_mappings.yaml"
 
 
 _CATEGORIES = [

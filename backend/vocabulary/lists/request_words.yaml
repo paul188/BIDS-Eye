@@ -1,0 +1,120 @@
+# Words of a request that are not what the datasets are about.
+# request_words.py reads this file. Lowercase.
+
+# Words that describe a request, not a dataset: a text search for them empties
+# the result ("standard & manner" matched 17 of 1,721 datasets and removed 975
+# of 986 correct answers of one real request).
+request:
+  - standard
+  - manner
+  - simple
+  - very
+  - trivial
+  - non-trivial
+  - nontrivial
+  - complex
+  - easy
+  - good
+  - great
+  - nice
+  - suitable
+  - useful
+  - appropriate
+  - sufficient
+  - enough
+  - complete
+  - completely
+  - comprehensive
+  - available
+  - included
+  - including
+  - provided
+  - labeled
+  - labelled
+  - annotated
+  - documented
+  - public
+  - benchmark
+  - benchmarking
+  - publication
+  - paper
+  - reports
+  - reported
+  - reporting
+  - results
+  - that
+  - which
+  - with
+  - have
+  - has
+  - containing
+  - contains
+  - format
+  - formatted
+  - dataset
+  - datasets
+  - data
+  - collection
+  - collections
+  - looking
+  - need
+  - want
+  - similar
+  - like
+  - ideally
+  - preferably
+  - possible
+  - analyse
+  - analyze
+  - analyses
+  - analyzes
+  - analysing
+  - analyzing
+  - analysed
+  - analyzed
+  - analysis
+  - specifically
+  - bids
+  - bids-valid
+  - bids-compliant
+  - valid
+  - compliant
+  - raw
+
+# Request words that are also part of what datasets study: "deep brain
+# stimulation", "reward learning", "cognitive training", "sleep quality",
+# "eyes open", "free recall", "basic emotions". Dropped only when no
+# neighbouring word is content ("for training", "open dataset").
+ambiguous: [machine, learning, deep, training, train, classification, classify, quality,
+  open, free, basic]
+
+# Whole wish phrases, cut out before single words are looked at. A space also
+# matches a hyphen: "machine-learning".
+wish_phrases:
+  - machine learning
+  - deep learning
+  - high quality
+  - good quality
+  - open access
+  - open source
+  - freely available
+  - free to use
+  - publicly available
+  - raw or processed
+  - raw and processed
+
+# Words that join others. Never content: an ambiguous word next to one is
+# still dropped ("for training").
+joining: [a, an, and, as, at, by, for, from, in, of, 'on', or, the, to]
+
+# Words around a search term in "datasets with children", "data from rats".
+around_a_term: [datasets, dataset, data, recordings, recording, studies, study, research,
+  subject, subjects, find, show, me, that, which, with, from, of, in, 'on', all, any, the, and, or]
+
+# Words around an age group only: "participants aged", "child population".
+around_age_group: [participants, participant, people, population, populations,
+  samples, sample, cohort, cohorts, aged, group, groups]
+
+# Words around a species only: "mouse models", "datasets that contain monkeys".
+around_species: [experiment, experiments, model, models, contain, contains, containing,
+  species]

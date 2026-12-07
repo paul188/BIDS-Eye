@@ -21,12 +21,12 @@ import generate_task_bridge  # noqa: E402
 
 @pytest.fixture(scope="module")
 def tasks() -> dict:
-    return yaml.safe_load((VOCABULARY / "value_mappings.yaml").read_text(encoding="utf-8"))["task"]
+    return yaml.safe_load((VOCABULARY / "lists" / "value_mappings.yaml").read_text(encoding="utf-8"))["task"]
 
 
 @pytest.fixture(scope="module")
 def constructs() -> set:
-    return apply_task_measures.construct_codes(VOCABULARY / "cognitive_atlas_constructs.yaml")
+    return apply_task_measures.construct_codes(VOCABULARY / "lists" / "cognitive_atlas_constructs.yaml")
 
 
 def test_only_tasks_carry_links(tasks):
@@ -62,7 +62,7 @@ def test_the_links_have_no_second_file():
 
 
 def test_the_retriever_reads_the_measures_of_the_vocabulary(tasks):
-    from yaml_to_llamaindex import build_measures_db, measures_db
+    from vocabulary.concepts.yaml_to_llamaindex import build_measures_db, measures_db
 
     assert measures_db == build_measures_db(tasks)
     assert "sternberg_task" in measures_db["working_memory_retrieval"]

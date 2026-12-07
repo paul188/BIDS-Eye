@@ -105,8 +105,12 @@ class PieceOfEvidence(ABC):
     built for one query: a kind that writes its SQL holds the alias that
     query gives the dataset row.
 
-    Its card text is reason(), declared by its family: per dataset for
-    confirmed.ConfirmedEvidence, per level for UncertainEvidence.
+    Each strength has its own base class, in the file of that strength:
+    ConfirmedEvidence, ProbableEvidence, PossibleNotRecordedEvidence and
+    ContradictedEvidence. The card text, reason(), is declared there:
+    confirmed evidence writes it per dataset, probable and possible evidence
+    use one sentence for every dataset, and contradicted evidence has none
+    (those datasets are left out).
     """
     source: Source = field(kw_only=True)
     strength: Strength = field(kw_only=True)
@@ -124,12 +128,3 @@ class PieceOfEvidence(ABC):
         the others have the default of their strength."""
         return DEFAULT_SCORES[self.strength]
 
-
-@dataclass(frozen=True)
-class UncertainEvidence(PieceOfEvidence):
-    """Probable, possible or contradicted evidence: one card text for every
-    dataset at its level (ClauseEvidence.reason_sql)."""
-
-    @abstractmethod
-    def reason(self) -> str:
-        """What the result card says when this evidence decides; "" says nothing."""

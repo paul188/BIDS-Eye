@@ -2,7 +2,7 @@
 services/fulltext/tsquery.py
 ----------------------------
 tsquery strings from the search terms of a text_match() placeholder
-(backend/vocabulary/text_terms.py parses them into words).
+(backend/vocabulary/text_search/text_terms.py parses them into words).
 
 One vector serves three scopes, because a tsquery word can be restricted to
 weights: `word:A` matches the name only, `word:AB` the short fields, plain
@@ -21,7 +21,7 @@ import itertools
 import re
 from typing import List, Mapping, Optional, Sequence, Tuple
 
-from text_terms import (
+from vocabulary.text_search.text_terms import (
     MODE_ALL,
     MODE_LOOSE,
     MODE_NEAR,
@@ -34,23 +34,21 @@ from text_terms import (
     parse_alternatives,
     split_words,
 )
-from stem_collisions import StemCounts, forms_for, search_variants
-from text_sources import NAME_WEIGHT, SHORT_WEIGHTS
+from vocabulary.text_search.stem_collisions import StemCounts, forms_for, search_variants
+from vocabulary.text_search.text_sources import NAME_WEIGHT, SHORT_WEIGHTS
 
+from contracts.rank_query import LABEL_LETTERS as _LABEL_LETTERS, is_safe_tsquery
 from services.fulltext import vectors, word_frequencies
 
 # word → the forms it must match in, as decided for one question
-# (backend/vocabulary/stem_collisions.py). The reviewed list there applies without being passed;
+# (backend/vocabulary/text_search/stem_collisions.py). The reviewed list there applies without being passed;
 # for a word not in the mapping it takes the catalogue's forms (_catalogue_forms).
 AllowedForms = Mapping[str, Sequence[str]]
 
-# The weights come from backend/vocabulary/text_sources.py: SHORT_WEIGHTS ("AB")
+# The weights come from backend/vocabulary/text_search/text_sources.py: SHORT_WEIGHTS ("AB")
 # hold the name and the short fields, NAME_WEIGHT ("A") the name alone.
 SCOPE_LABEL = {MODE_ALL: "", MODE_LOOSE: "", MODE_SHORT: f":{SHORT_WEIGHTS}", MODE_NEAR: ""}
 NAME_LABEL = f":{NAME_WEIGHT}"
-# The weight letters a query string written here can carry.
-_LABEL_LETTERS = "".join(sorted(set(SHORT_WEIGHTS + NAME_WEIGHT)))
-_SAFE_TSQUERY_RE = re.compile(rf"^[a-z0-9 &|()<>:{_LABEL_LETTERS}-]+$")
 
 
 def _catalogue_forms(word: str) -> Optional[StemCounts]:
@@ -252,7 +250,7 @@ def count_matches(alternatives: Sequence[str], mode: str = MODE_NEAR,
     """How many datasets match each search term on its own; None when unknown.
 
     Used to check search terms a language model proposed before they are
-    searched (backend/llm/preprocess/topics.py). A term with nothing
+    searched (backend/llm/preprocess/understand/topics.py). A term with nothing
     searchable counts 0. A word with decided forms is counted in those forms,
     as the search will match it.
     """
@@ -319,7 +317,7 @@ _QUESTION_NOISE = frozenset({
 def keyword_query(question: str) -> Optional[str]:
     """A tsquery that matches any content word of *question*, or None.
 
-    Used when no language model is reachable (services/translate/text_to_sql.py): a
+    Used when no language model is reachable (search_pipeline/compile/text_to_sql.py): a
     plain keyword search ranked by full-text rank beats an arbitrary sample.
     """
     words = [word for word in split_words(question)
@@ -327,11 +325,6 @@ def keyword_query(question: str) -> Optional[str]:
     queries = list(dict.fromkeys(_word_query(word) for word in words))
     query = any_of(queries[:12]) if queries else ""
     return query if query and is_safe_tsquery(query) else None
-
-
-def is_safe_tsquery(query: Optional[str]) -> bool:
-    """True if *query* was built here and can be inlined into SQL."""
-    return bool(query) and _SAFE_TSQUERY_RE.match(query or "") is not None
 
 
 # ── Reading a query string back ───────────────────────────────────────────────

@@ -96,8 +96,11 @@ def negated(part: str) -> str:
 
 
 def formula_tree(formula, atoms: Atoms) -> str:
-    """A description_search formula as a tree (backend/vocabulary/text_formula.py)."""
-    import text_formula as tf
+    """A description_search formula as a tree (backend/vocabulary/text_search/text_formula.py)."""
+    try:
+        from vocabulary.text_search import text_formula as tf
+    except ImportError:  # before the vocabulary folders
+        import text_formula as tf
     if formula is None:
         return ""
     if isinstance(formula, tf.Not):
@@ -112,16 +115,19 @@ def plan_tree(plan: dict, together: bool = False):
     """(tree, atoms, wishes) of a plan.
 
     *together*: a negated requirement with several terms excludes only the
-    combination (augment._excluded_scan_lines decides by the vocabulary; the
+    combination (Scans.excluded_lines in preprocess/resolve/fields/scans.py decides by the vocabulary; the
     scorer accepts either).
     """
-    import text_formula as tf
-    from preprocess import _is_healthy_term
+    try:
+        from vocabulary.text_search import text_formula as tf
+    except ImportError:  # before the vocabulary folders
+        import text_formula as tf
+    from preprocess import is_healthy_term
 
     atoms, parts = Atoms(), []
 
     def group_tree(group: dict) -> str:
-        inner = [joined([atoms.add("population" if _is_healthy_term(t) else "diagnosis", t)
+        inner = [joined([atoms.add("population" if is_healthy_term(t) else "diagnosis", t)
                          for t in group.get("diagnosis_terms") or []], "|")]
         inner += [atoms.add("scan", t) for t in group.get("task_terms") or []]
         inner.append(joined([atoms.add("sex", t) for t in group.get("sex") or []], "|"))

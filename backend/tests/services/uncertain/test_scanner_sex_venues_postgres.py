@@ -127,11 +127,11 @@ def test_field_strength_from_sidecars_then_text():
         fmri = await _tiers(session, ids, STRENGTH_7T_FMRI)
         assert set(fmri) == {"sidecar_7t", "readme_7t_func"}   # the anatomy-only one has no fMRI
         # With a 'possible' level the full recorded check gives the same states.
-        settings_obj.UNCERTAIN_POSSIBLE = True
+        settings_obj.switches.UNCERTAIN_POSSIBLE = True
         try:
             possible = await _tiers(session, ids, STRENGTH_7T)
         finally:
-            settings_obj.UNCERTAIN_POSSIBLE = False
+            settings_obj.switches.UNCERTAIN_POSSIBLE = False
         assert {k: v for k, v in possible.items() if v[0] < 2} == found
     asyncio.run(_run(check))
 

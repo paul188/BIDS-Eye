@@ -13,11 +13,11 @@ exceptions/handlers.py turns it into the response, so no router catches
 these and nothing raises HTTPException. The ones there are now:
 
     services/query_guard.py   SearchBusyError           503
-    services/search/pagination.py
+    search_pipeline/retrieve/pagination.py
                               SearchExpiredError        410
     security/sessions.py      NotSignedInError          401
     routers/auth.py           OAuthStateError           400
-    services/github_oauth.py  GitHubTokenError          400
+    security/github_oauth.py  GitHubTokenError          400
                               GitHubLoginMissingError   502
                               NotInGitHubOrgError       403
                               GitHubOrgCheckError       502

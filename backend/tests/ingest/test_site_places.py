@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-from institution_index import normalize
+from vocabulary.lookup.institution_index import normalize
 
 from tests.postgres import fresh_schema, needs_postgres, run_statements
 
