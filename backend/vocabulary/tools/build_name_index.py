@@ -3,7 +3,7 @@
 backend/vocabulary/tools/build_name_index.py
 -----------------------------
 Build a flat index of author names and funding sources from the database
-for use by backend/vocabulary/retriever.py (RapidFuzz token-similarity matching).
+for use by backend/vocabulary/lookup/retriever.py (RapidFuzz token-similarity matching).
 
 No embeddings — just the raw string lists.  Runs in seconds.
 The output replaces the role of modal_app/build_metadata_index.py for
@@ -83,7 +83,7 @@ def _distinct_array_values(
 _COLUMNS = {
     "authors":         ("authors",  "author"),
     "funding_sources": ("funding",  "funding_source"),
-    # Fallback for backend/vocabulary/institution_index.py; the backend loads the live
+    # Fallback for backend/vocabulary/lookup/institution_index.py; the backend loads the live
     # list from the database at startup.
     "institutions":    ("institutions", "institution"),
 }
@@ -152,7 +152,7 @@ def main() -> None:
     names = fetch_names(args.db_url)
 
     # The file is the backend's fallback when its database load fails
-    # (backend/vocabulary/institution_index.py): an empty list would replace a good one.
+    # (backend/vocabulary/lookup/institution_index.py): an empty list would replace a good one.
     missing = [key for key in _COLUMNS if key not in names]
     if missing:
         raise SystemExit(f"Not read from the database: {', '.join(missing)}. "

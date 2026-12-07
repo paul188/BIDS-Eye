@@ -104,6 +104,9 @@ class _Connection:
         if "EXCEPT" in sql:
             self._read("summaries", sql)
             return _Result(rows=[(accession,) for accession in self.stale])
+        if tables.sidecar_values.name in sql:
+            self._read(tables.sidecar_values.name, sql)
+            return _Result(rows=[("key", "RecordingDuration", 312), ("key", "PlasmaAvail", 17)])
         if "UNION ALL" in sql:
             table = tables.dataset_facets.name if tables.dataset_facets.name in sql else tables.participants.name
             self._read(table, sql)
@@ -145,12 +148,13 @@ def test_values_and_counts_are_loaded() -> None:
     values = _load(connection).values
     # One query per table, every field at once.
     assert [r for r in connection.reads if r.startswith("bids_")] == [
-        tables.dataset_facets.name, tables.participants.name]
+        tables.dataset_facets.name, tables.participants.name, tables.sidecar_values.name]
     assert all(values.loaded(field) for field in ValueCounts.FIELDS)
     assert "fmri_bold" in values.known_values("suffix") and "bold" not in values.known_values("suffix")
     assert values.dataset_count("diagnosis", "epilepsy") == 7
     assert values.dataset_count("diagnosis", "frontotemporal_dementia") == 0
     assert values.dataset_count("handedness", "right_handed") == 120
+    assert set(values.sidecar_keys()) == {"RecordingDuration", "PlasmaAvail"}
 
 
 # ── Names ─────────────────────────────────────────────────────────────────────
@@ -189,8 +193,8 @@ def test_a_failed_read_of_names_keeps_them_and_unread_names_stay_unread() -> Non
 
 
 def test_the_name_indexes_are_rebuilt_from_changed_lists_only(monkeypatch) -> None:
-    import institution_index
-    import place_index
+    from vocabulary.lookup import institution_index
+    from vocabulary.lookup import place_index
     from services.database_stats.database_stats import fill_name_indexes
 
     built: list[str] = []
@@ -217,7 +221,7 @@ def test_a_failed_read_keeps_that_part_and_the_others_still_load() -> None:
     assert state.coverage.filled == {"readme_text": 1}
     assert not state.values.loaded("suffix") and state.values.loaded("diagnosis")
     # Each read in its own savepoint: only the failed ones are rolled back.
-    assert connection.savepoints == ["rolled back", "rolled back", "released", "released", "released"]
+    assert connection.savepoints == ["rolled back", "rolled back", "released", "released", "released", "released"]
 
 
 def test_a_failed_reload_keeps_the_old_values_and_waits_before_trying_again() -> None:
@@ -318,8 +322,8 @@ def _all_columns(*, without=()):
 
 
 def test_a_complete_schema_passes(monkeypatch) -> None:
-    monkeypatch.setattr(settings_obj, tables.EXACT_FLAG, True)
-    monkeypatch.setattr(settings_obj, tables.PAPERS_FLAG, True)
+    monkeypatch.setattr(settings_obj.switches, tables.EXACT_FLAG, True)
+    monkeypatch.setattr(settings_obj.switches, tables.PAPERS_FLAG, True)
     asyncio.run(check_schema(_Connection(columns=_all_columns())))
 
 
@@ -346,9 +350,9 @@ def test_columns_behind_a_switch_are_needed_only_while_it_is_on(monkeypatch) -> 
     exact = {("bids_datasets", "search_tsv_exact"), ("bids_datasets", "search_tsv_exact_papers")}
     exact |= {("bids_word_forms", name) for name in tables.word_forms.c.keys()}
     connection = _Connection(columns=_all_columns(without=exact))
-    monkeypatch.setattr(settings_obj, tables.EXACT_FLAG, False)
+    monkeypatch.setattr(settings_obj.switches, tables.EXACT_FLAG, False)
     asyncio.run(check_schema(connection))
-    monkeypatch.setattr(settings_obj, tables.EXACT_FLAG, True)
+    monkeypatch.setattr(settings_obj.switches, tables.EXACT_FLAG, True)
     with pytest.raises(MissingSchemaError, match="bids_word_forms.form"):
         asyncio.run(check_schema(connection))
 

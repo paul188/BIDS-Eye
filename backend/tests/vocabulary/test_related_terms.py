@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from related_terms import (MAX_RELATIVES, RelationSplit, relatives, rewrite_terms,
+from vocabulary.concepts.related_terms import (MAX_RELATIVES, RelationSplit, relatives, rewrite_terms,
                            split_relation, strip_relation_text)
 
 
@@ -126,6 +126,29 @@ def test_every_field_with_links_has_relatives(field: str, code: str, relative: s
     assert relative in found and code not in found and len(found) <= MAX_RELATIVES
 
 
+def test_no_relatives_from_a_grandparent() -> None:
+    # type_1_diabetes is alone in diabetes_spectrum; physical_health above it
+    # holds overweight and fibromyalgia, which are no relatives.
+    assert relatives("diagnosis", "type_1_diabetes") == []
+
+
 def test_fields_without_links_and_unknown_codes() -> None:
     assert relatives("sex", "female") == []
     assert relatives("diagnosis", "no_such_code") == []
+
+
+def test_psychosis_group() -> None:
+    # Schizophrenia's relatives are the psychotic disorders, not every
+    # psychiatric disorder (eating, anxiety, personality disorders).
+    found = relatives("diagnosis", "schizophrenia")
+    assert {"schizoaffective_disorder", "first_episode_psychosis",
+            "clinical_high_risk_psychosis"} <= set(found)
+    assert "eating_disorder" not in found and "depression" not in found
+
+
+def test_task_relatives_from_the_construct_it_measures() -> None:
+    # The task tree is flat (n-back sits among 31 working-memory tasks and
+    # more); the Cognitive Atlas construct is narrower.
+    found = relatives("task", "n_back_working_memory")
+    assert found and "n_back_working_memory" not in found and len(found) <= MAX_RELATIVES
+    assert relatives("task", "go_no_go_a")

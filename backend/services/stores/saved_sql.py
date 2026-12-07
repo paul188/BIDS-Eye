@@ -18,7 +18,7 @@ translating code (pipeline_version, a hash of its source files), so a deploy
 that changes the pipeline starts with a fresh cache and keeps the old rows for
 comparison.
 
-Off unless INTERPRETATION_CACHE=true. The benchmark runner never reads it: it
+Off unless SAVED_SQL=true. The benchmark runner never reads it: it
 calls text_to_sql() directly, and only the router looks here.
 """
 from __future__ import annotations
@@ -37,12 +37,11 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from config.settings import settings_obj
-from routers.schemas import ScoredFilter
-from services.fulltext.ranking import RankQuery, rank_from_json
-from services.search import search_runner
-from services.stores.open_searches import OpenSearch
+from contracts.resolve import ScoredFilter
+from contracts.rank_query import RankQuery, rank_from_json
+from services.stores.open_searches import MIN_RESULTS, OpenSearch
 from services.switches import Switch
-from services.translate.sql_rewriter import FALLBACK_SQL
+from search_pipeline.compile.sql_rewriter import FALLBACK_SQL
 
 log = logging.getLogger(__name__)
 
@@ -52,14 +51,17 @@ _BACKEND = Path(__file__).resolve().parents[2]
 # missed the compiler, criteria.py, cohort_count.py, senses.yaml and
 # stem_collisions.yaml). Not recursive: __pycache__ stays out.
 _FIELDS = _BACKEND / "services" / "uncertain" / "fields"
-_VERSION_DIRS = (_BACKEND / "llm", _BACKEND / "llm" / "preprocess", _BACKEND / "llm" / "llm_providers",
+_VERSION_DIRS = (_BACKEND / "llm", _BACKEND / "llm" / "preprocess", _BACKEND / "llm" / "preprocess" / "understand",
+                 _BACKEND / "llm" / "preprocess" / "resolve", _BACKEND / "llm" / "preprocess" / "resolve" / "fields",
+                 _BACKEND / "llm" / "llm_providers",
                  _BACKEND / "services" / "sources",
                  _FIELDS, _FIELDS / "age", _FIELDS / "scanner", _FIELDS / "sex",
-                 _BACKEND / "vocabulary")
+                 _BACKEND / "vocabulary", _BACKEND / "vocabulary" / "lists",
+                 *(_BACKEND / "vocabulary" / g for g in ("concepts", "conditions", "lookup", "text_search", "words")))
 _VERSION_SUFFIXES = (".py", ".yaml", ".yml", ".json")
 # The backend modules the translation imports (text_to_sql.py and everything
 # it reaches; test_saved_sql.py checks this list against the
-# imports), and the few-shot examples. database/tables/ and routers/schemas.py are left out:
+# imports), and the few-shot examples. database/tables/, routers/schemas.py and contracts/ (but rank_query.py) are left out:
 # they define the shape of rows and responses, not the translation; so is
 # exceptions/domain.py (query_guard's SearchBusyError), which only sets HTTP answers.
 _VERSION_FILES = (
@@ -68,27 +70,31 @@ _VERSION_FILES = (
     _BACKEND / "services" / "schema" / "precomputed.py",
     _BACKEND / "services" / "schema" / "fields.py",
     _BACKEND / "services" / "schema" / "tables.py",
-    _BACKEND / "services" / "translate" / "concept_keys.py",
-    _BACKEND / "services" / "translate" / "optional_columns.py",
-    _BACKEND / "services" / "translate" / "prompt" / "example_families.py",
-    _BACKEND / "services" / "translate" / "prompt" / "examples.py",
-    _BACKEND / "services" / "translate" / "prompt" / "few_shot_examples.json",
-    _BACKEND / "services" / "translate" / "prompt" / "instructions.py",
-    _BACKEND / "services" / "translate" / "prompt" / "schema_ddl.py",
-    _BACKEND / "services" / "translate" / "participant_query_compiler.py",
+    _BACKEND / "search_pipeline" / "compile" / "concept_keys.py",
+    _BACKEND / "search_pipeline" / "compile" / "optional_columns.py",
+    _BACKEND / "search_pipeline" / "compile" / "prompt" / "example_families.py",
+    _BACKEND / "search_pipeline" / "compile" / "prompt" / "examples.py",
+    _BACKEND / "search_pipeline" / "compile" / "prompt" / "few_shot_examples.json",
+    _BACKEND / "search_pipeline" / "compile" / "prompt" / "instructions.py",
+    _BACKEND / "search_pipeline" / "compile" / "prompt" / "schema_ddl.py",
+    _BACKEND / "search_pipeline" / "compile" / "participant_query_compiler.py",
     _BACKEND / "services" / "query_guard.py",
-    _BACKEND / "services" / "translate" / "sql_rewriter.py",
+    _BACKEND / "search_pipeline" / "compile" / "sql_rewriter.py",
     _BACKEND / "services" / "fulltext" / "text_search.py",
     _BACKEND / "services" / "fulltext" / "tsquery.py",
     _BACKEND / "services" / "fulltext" / "ranking.py",
+    # Which tsqueries are safe to inline (is_safe_tsquery).
+    _BACKEND / "contracts" / "rank_query.py",
     _BACKEND / "services" / "fulltext" / "vectors.py",
     _BACKEND / "services" / "fulltext" / "word_frequencies.py",
-    _BACKEND / "services" / "results" / "rankers.py",
-    _BACKEND / "services" / "translate" / "text_to_sql.py",
-    _BACKEND / "services" / "translate" / "value_check.py",
+    _BACKEND / "search_pipeline" / "rank" / "rankers.py",
+    _BACKEND / "search_pipeline" / "compile" / "text_to_sql.py",
+    _BACKEND / "search_pipeline" / "compile" / "value_check.py",
     _BACKEND / "services" / "sql_tree.py",
     _BACKEND / "services" / "asked.py",
     _BACKEND / "services" / "schema" / "value_types.py",
+    # Which sidecar keys compile, and the planner prompt's list of them.
+    _BACKEND / "services" / "schema" / "sidecar_fields.py",
     _BACKEND / "services" / "switches.py",
     _BACKEND / "services" / "uncertain" / "tier.py",
     _BACKEND / "services" / "uncertain" / "classify.py",
@@ -105,8 +111,9 @@ _VERSION_FILES = (
     _BACKEND / "database" / "worker.py",
     _BACKEND / "config" / "settings.py",
 )
-_VERSION_SETTINGS = ("UNCERTAIN_TIER", "UNCERTAIN_POSSIBLE", "UNCERTAIN_MAX_UNSURE",
-                     "TEXT_SEARCH_PAPERS", "TEXT_SEARCH_EXACT")
+_VERSION_SWITCHES = (Switch.UNCERTAIN_TIER, Switch.UNCERTAIN_POSSIBLE, Switch.TEXT_SEARCH_PAPERS,
+                     Switch.TEXT_SEARCH_EXACT, Switch.SQL_EXAMPLES)
+_VERSION_SETTINGS = ("UNCERTAIN_MAX_UNSURE",)
 _version: Optional[str] = None
 
 
@@ -123,7 +130,7 @@ def version_paths() -> list:
 
 
 def enabled() -> bool:
-    return Switch.INTERPRETATION_CACHE.is_on()
+    return Switch.SAVED_SQL.is_on()
 
 
 def pipeline_version() -> str:
@@ -138,6 +145,8 @@ def pipeline_version() -> str:
                 digest.update(path.read_bytes())
             except OSError:
                 digest.update(b"missing")
+        for switch in _VERSION_SWITCHES:
+            digest.update(f"{switch}={switch.is_on()};".encode())
         for name in _VERSION_SETTINGS:
             digest.update(f"{name}={getattr(settings_obj, name)};".encode())
         _version = digest.hexdigest()[:16]
@@ -159,7 +168,7 @@ def normalize(question: str) -> str:
     equality of text, not of meaning: no stopwords, stems or synonyms.
 
     Also the key under which identical running searches are merged
-    (services/search/search.py ask). A change here needs no new pipeline_version: a
+    (search_pipeline/retrieve/search.py ask). A change here needs no new pipeline_version: a
     stored row is the translation of its normalised text, whatever form the
     question came in.
     """
@@ -214,7 +223,7 @@ async def get(session: AsyncSession, question: str) -> Optional[SavedSql]:
             select(CachedTranslation).where(CachedTranslation.key == _key(question))
         )).scalar_one_or_none()
     except SQLAlchemyError:
-        log.warning("interpretation cache: lookup failed", exc_info=True)
+        log.warning("saved SQL: lookup failed", exc_info=True)
         await session.rollback()
         return None
     if row is None or row.review_verdict == CachedTranslationVerdict.WRONG:
@@ -223,7 +232,7 @@ async def get(session: AsyncSession, question: str) -> Optional[SavedSql]:
     try:
         payload = SavedSql.model_validate_json(row.payload)
     except ValidationError as exc:  # written by put(), so never expected
-        log.error("interpretation cache: stored payload of %s is not a translation: %s", key, exc)
+        log.error("saved SQL: stored payload of %s is not a translation: %s", key, exc)
         return None
     try:
         await session.execute(
@@ -232,7 +241,7 @@ async def get(session: AsyncSession, question: str) -> Optional[SavedSql]:
         )
         await session.commit()
     except SQLAlchemyError:
-        log.warning("interpretation cache: hit of %s not counted", key, exc_info=True)
+        log.warning("saved SQL: hit of %s not counted", key, exc_info=True)
         await session.rollback()
     return payload
 
@@ -245,9 +254,9 @@ def worth_storing(cached: OpenSearch, total: int) -> bool:
     - an emergency fallback or a model-repaired SQL (self_corrected);
     - a relaxed re-run: it depends on how many datasets matched that day, and
       stored it would never again try the full conditions;
-    - fewer than search_runner.MIN_RESULTS results, the case the relaxed re-run is for.
+    - fewer than MIN_RESULTS results, the case the relaxed re-run is for.
     """
-    return (total >= search_runner.MIN_RESULTS
+    return (total >= MIN_RESULTS
             and cached.base_sql != FALLBACK_SQL
             and not cached.self_corrected
             and not cached.relaxed)
@@ -277,5 +286,5 @@ async def put(session: AsyncSession, question: str, payload: SavedSql,
         await session.execute(statement)
         await session.commit()
     except SQLAlchemyError:
-        log.warning("interpretation cache: store failed", exc_info=True)
+        log.warning("saved SQL: store failed", exc_info=True)
         await session.rollback()

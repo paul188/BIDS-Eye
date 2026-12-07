@@ -20,6 +20,11 @@ function takeLoginNotice(): string {
 }
 
 const loginNotice = takeLoginNotice()
+
+// Why signing in is asked for (App.vue SIGN_IN_FOR); '' after a sign-in that
+// ended at GitHub, whose notice is shown instead.
+defineProps<{ reason: string }>()
+const emit = defineEmits<{ (e: 'back'): void }>()
 </script>
 
 <template>
@@ -31,10 +36,10 @@ const loginNotice = takeLoginNotice()
       </div>
 
       <h1 class="font-serif text-[1.75rem] leading-tight text-ink">
-        Find open neuroimaging datasets by describing them.
+        {{ reason || 'Sign in to BIDS-Eye.' }}
       </h1>
       <p class="mt-3 text-sm text-muted leading-relaxed">
-        Sign in to search the indexed OpenNeuro datasets. Each account gets 20 searches a day.
+        Each account gets 20 searches a day. Signing in asks GitHub only for your public profile.
       </p>
 
       <a
@@ -49,6 +54,13 @@ const loginNotice = takeLoginNotice()
         </svg>
         Sign in with GitHub
       </a>
+      <button
+        type="button"
+        class="mt-3 w-full rounded-xl border border-border px-4 py-3 text-sm font-medium text-ink hover:bg-panel-soft transition-colors"
+        @click="emit('back')"
+      >
+        Back to search
+      </button>
       <p v-if="loginNotice" role="status" class="mt-4 text-sm text-muted leading-relaxed">
         {{ loginNotice }}
       </p>

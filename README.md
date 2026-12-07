@@ -104,7 +104,7 @@ The repository is split into two main application layers:
 - [`backend/`](./backend/) contains the FastAPI app and query service.
 - [`frontend/`](./frontend/) contains the Vue search interface.
 - [`BIDS-SQL/`](./BIDS-SQL/) contains the reusable indexing and database layer.
-- [`backend/services/translate/prompt/`](./backend/services/translate/prompt/) holds the schema and the examples shown to the SQL model, and [`backend/services/translate/sql_rewriter.py`](./backend/services/translate/sql_rewriter.py) post-processes the generated SQL.
+- [`backend/search_pipeline/compile/prompt/`](./backend/search_pipeline/compile/prompt/) holds the schema and the examples shown to the SQL model, and [`backend/search_pipeline/compile/sql_rewriter.py`](./backend/search_pipeline/compile/sql_rewriter.py) post-processes the generated SQL.
 
 One straightforward local setup is:
 
@@ -127,7 +127,13 @@ If you prefer Docker, use the repository's compose setup instead of running the 
 
 Users sign in with GitHub. The backend refuses to start until `.env` (see [`.env.example`](./.env.example)) has
 `SESSION_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and one of `GITHUB_ORG=<org>` (members only) or
-`ALLOW_ANY_GITHUB_USER=true` (every GitHub account).
+`ALLOW_ANY_GITHUB_USER=true` (every GitHub account). The sign-in asks GitHub for the `read:org` scope only with
+`GITHUB_ORG`; otherwise it asks for no scope (public profile only).
+
+With `GUEST_SEARCH=true`, searching and paging also work without signing in, and the site opens on the search page.
+Guests get the signed-in limits counted per network address, plus a daily cap for all guests together
+(`GUEST_DAILY_SEARCH_LIMIT_ALL`, 300; [`backend/security/rate_limits.py`](./backend/security/rate_limits.py)).
+Search history stays sign-in only.
 
 The session is a signed cookie; the server keeps no list of sessions. What follows from that:
 
@@ -140,10 +146,17 @@ The session is a signed cookie; the server keeps no list of sessions. What follo
 
 ```text
 backend/                     FastAPI app and everything it runs at request time
-  services/                  Search pipeline, grouped by stage (see services/__init__.py)
+  search_pipeline/           The stages of one search: compile, retrieve, rank, rerank, present (STAGES.md)
+  services/                  What several stages share: schema, full text, uncertain tier, stores (services/__init__.py)
   routers/                   Query, auth, and crawler endpoints
   llm/                       Intent parsing (preprocess/) and the shared LLM client
-  vocabulary/                Curated vocabulary (value_mappings.yaml) and term-to-code retriever
+  vocabulary/                Curated vocabulary and the modules that read it (see vocabulary/__init__.py)
+    lists/                   The hand-kept lists (value_mappings.yaml, ...)
+    concepts/                The concept vocabulary: codes, display names, shorthands, senses
+    lookup/                  A question's words resolved to stored values (retriever, institutions, places)
+    words/                   Fixed word lists of a request
+    text_search/             Full-text matching: folding, terms, formulas, word forms
+    conditions/              Criteria and the SQL conditions built from them
     tools/                   Offline tools that build or audit the vocabulary
 frontend/                    Vue 3 dataset search UI
   src/                       Chat interface, dataset cards, and state management

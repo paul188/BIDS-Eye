@@ -1,0 +1,92 @@
+# Terms that name a kind of recording rather than what a dataset is about.
+# recording_terms.py reads this file. Lowercase.
+
+# Single words that name a kind of recording ("fMRI", "task fMRI", "EEG data"
+# are made only of these and the words around them; llm/preprocess/resolve/fields/scans.py).
+recording_kinds:
+  [fmri, mri, smri, dmri, eeg, meg, ieeg, seeg, ecog, pet, ct, bold, dwi, dti, asl, fnirs,
+    nirs, t1, t1w, t2, t2w, flair, swi, mra, tof, anatomical, structural, functional,
+    diffusion, perfusion, electroencephalography, magnetoencephalography, neuroimaging,
+    imaging]
+
+# Words around a kind of recording or a scan term: "task based fMRI", "T1w images".
+around_recording:
+  [task, based, data, scan, scans, images, image, recordings, recording, dataset, datasets,
+    weighted]
+
+# Words around the name of a file format: "edf files", "files with a .bvec
+# ending" (backend/vocabulary/concepts/file_formats.py, formats_named).
+around_file_format:
+  [file, files, format, formats, ending, endings, extension, extensions, type, types, with, a,
+    an, the, in, as]
+
+# Whole terms that only name a modality. The retriever skips the task field for
+# them: fuzzy task matches were spurious ("fMRI" -> bold_acquisition_general,
+# "DTI" -> dual_task). The shorthand listing leaves them out of the prompt
+# (query_string_processing.py): listing them lowered recall 72% -> 65% (2026-11-23).
+modality_terms:
+  # Abbreviations
+  - fmri
+  - mri
+  - meg
+  - eeg
+  - dti
+  - dwi
+  - ieeg
+  - ecog
+  - fnirs
+  - nirs
+  - pet
+  - asl
+  - mrs
+  - bold
+  - mr
+  - ct
+  - bld
+  - t1
+  - t2
+  - t1w
+  - t2w
+  # Short phrases with a modality abbreviation
+  - fmri scan
+  - fmri data
+  - eeg data
+  - meg data
+  - eeg recording
+  - meg recording
+  - mri scan
+  - mri data
+  - bold fmri
+  - bold signal
+  - bold response
+  - bold mri
+  # Full names
+  - functional mri
+  - functional magnetic resonance imaging
+  - diffusion tensor imaging
+  - diffusion weighted imaging
+  - diffusion mri
+  - diffusion weighted mri
+  - electroencephalography
+  - magnetoencephalography
+  - intracranial eeg
+  - intracranial electroencephalography
+  - functional near-infrared spectroscopy
+  - positron emission tomography
+  - arterial spin labeling
+  - arterial spin labelling
+  - structural mri
+  - anatomical mri
+  - structural magnetic resonance imaging
+  - t1 weighted
+  - t1-weighted
+  - t2 weighted
+  - t2-weighted
+
+# Generic imaging phrases. The retriever skips both the task and the suffix
+# field for them: suffix fuzzy matches gave impossibly specific filters
+# ("brain imaging" -> t1w, pet).
+generic_imaging_terms:
+  [brain imaging, brain scan, brain scans, neuroimaging, neuroimaging data, brain study,
+    brain studies, imaging study, imaging data, brain recording, brain recordings,
+    brain imaging data, brain images, brain image]

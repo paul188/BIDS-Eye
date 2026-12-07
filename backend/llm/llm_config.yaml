@@ -77,7 +77,7 @@ models:
   claude-fable-5:         {provider: anthropic, max_tokens: 4096, temperature: false}
 
 profiles:
-  # ── the search pipeline: intent extraction, SQL generation and correction ──
+  # ── the search pipeline: initial plan, SQL generation and correction ──
   # The production settings (server .env until 2026-11-27: GEMINI_MODEL_CASCADE
   # without gemini-2.0-flash, GEMINI_CALL_TIMEOUT_SECONDS=25,
   # GEMINI_BUDGET_SECONDS=35, the default 12 s reserve attempt, Claude 20 s):
@@ -86,7 +86,7 @@ profiles:
   # started (worst case ~84 s per stage); the deadline is checked before
   # every attempt. The Gemini models share Google capacity: when one 503s the
   # others usually do too, so retries are few and short.
-  intent:
+  initial_plan:
     deadline_seconds: 67
     temperature: 0.0
     # The model's thinking counts toward max_tokens. At 2,048 the plan of 18 of 167 development
@@ -108,7 +108,7 @@ profiles:
     # uses its own limit (Haiku: its 4,096 above).
     tiers: *search_tiers
 
-  # ── re-ranking the results (services/results/rerank.py) ──
+  # ── re-ranking the results (search_pipeline/rerank/rerank.py) ──
   # Dataset descriptions go to Gemini only. RERANK_MODEL and RERANK_THINKING
   # still override the models and the thinking level.
   rerank:

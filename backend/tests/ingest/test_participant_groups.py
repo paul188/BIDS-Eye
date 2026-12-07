@@ -1,6 +1,6 @@
 """Participant diagnoses from a group column and participants.json (remote/participant_groups.py).
 
-Uses the real vocabulary (backend/vocabulary/value_mappings.yaml). The cases are taken from
+Uses the real vocabulary (backend/vocabulary/lists/value_mappings.yaml). The cases are taken from
 the dry run on the live database (2026-11-17).
 """
 
@@ -36,7 +36,7 @@ def _rows(column, values):
     ("PD", "parkinsons_disease"),
     ("CTL", "healthy_control"),
     ("Mild AD", "alzheimers_disease"),
-    ("First Episode Psychosis", "schizophrenia"),
+    ("First Episode Psychosis", "first_episode_psychosis"),
     ("participants with ADHD", "adhd"),
     ("Healthy control participants", "healthy_control"),
 ])

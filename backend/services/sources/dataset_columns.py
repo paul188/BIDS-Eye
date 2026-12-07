@@ -13,7 +13,6 @@ from typing import Optional
 from sqlglot import exp
 
 from services.schema.tables import datasets
-from services.sources import query
 from services.sources.comparisons import RECORDED, compare
 
 
@@ -43,13 +42,6 @@ def published(*, within_months: Optional[int] = None, from_year: Optional[int] =
     if to_year:
         parts.append(exp.LT(this=column.copy(), expression=_new_year(int(to_year) + 1)))
     return exp.and_(*parts) if parts else None
-
-
-def published_text(*, within_months: Optional[int] = None, from_year: Optional[int] = None,
-                   to_year: Optional[int] = None, alias: str = "d") -> Optional[str]:
-    """published() as SQL text, for the filter lines."""
-    condition = published(within_months=within_months, from_year=from_year, to_year=to_year, alias=alias)
-    return query.sql(condition) if condition is not None else None
 
 
 def _new_year(year: int) -> exp.Expr:

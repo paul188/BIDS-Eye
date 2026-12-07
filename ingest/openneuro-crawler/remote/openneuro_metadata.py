@@ -60,7 +60,7 @@ from sqlalchemy import bindparam, text
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.types import String
 
-import text_sources
+from vocabulary.text_search import text_sources
 
 from .dataset_links import SITE_ETHICS, clean_site_names, replace_sites
 
@@ -115,7 +115,7 @@ SNAPSHOT_COLUMNS: Dict[str, str] = {
 REMOVED_REASON = "No longer available on OpenNeuro"
 
 # What bids_datasets.search_tsv is generated from: the text columns and
-# weights declared in backend/vocabulary/text_sources.py. The column itself
+# weights declared in backend/vocabulary/text_search/text_sources.py. The column itself
 # comes from the migrations (backend/migrations/) and PostgreSQL keeps it
 # current; backend/tests/test_migrations_postgres.py checks that the two agree.
 SEARCH_VECTOR_EXPRESSION = text_sources.vector_expression(text_sources.DATASET_TEXT)
