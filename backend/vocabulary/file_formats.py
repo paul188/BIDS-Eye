@@ -12,10 +12,11 @@ SQL is written here.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from typing import Dict, Optional, Tuple
 
+from recording_terms import terms as recording_terms
 from vocabulary_lists import LISTS_DIR
 
 _VOCABULARY = LISTS_DIR / "value_mappings.yaml"
@@ -33,10 +34,17 @@ class FileFormat:
     broader: Tuple[str, ...]
     names: Tuple[str, ...]  # the label and every synonym, as written
     is_group: bool
+    # A search keeps only the files of `datatypes` (EDF: EyeLink writes .edf too).
+    only_in_datatypes: bool = False
+
+
+# Synonym type 6 is a related term, not a name of the format (SYNONYM_TYPES.md).
+_RELATED = 6
 
 
 def _entry(key: str, value: dict) -> FileFormat:
-    synonyms = [s.get("term") if isinstance(s, dict) else s for s in value.get("synonyms") or []]
+    synonyms = [s.get("term") if isinstance(s, dict) else s for s in value.get("synonyms") or []
+                if not (isinstance(s, dict) and s.get("type") == _RELATED)]
     label = value.get("label") or key.replace("_", " ")
     return FileFormat(
         key=key,
@@ -47,6 +55,7 @@ def _entry(key: str, value: dict) -> FileFormat:
         broader=tuple(value.get("broader") or []),
         names=tuple(str(n) for n in [label, *synonyms] if n),
         is_group=bool(value.get("is_group")),
+        only_in_datatypes=bool(value.get("only_in_datatypes")),
     )
 
 
@@ -90,3 +99,36 @@ def all_extensions() -> Tuple[str, ...]:
     """Every extension the vocabulary lists, longest first (".nii.gz" before ".gz")."""
     return tuple(sorted({e for f in file_formats().values() for e in f.extensions},
                         key=lambda e: (-len(e), e)))
+
+
+@lru_cache(maxsize=1)
+def _by_name() -> Dict[str, str]:
+    """Each extension and each name, lower case, → the key of its entry."""
+    found: Dict[str, str] = {}
+    for entry in file_formats().values():
+        for name in (*entry.extensions, *entry.names):
+            found.setdefault(name.strip().lower(), entry.key)
+    return found
+
+
+def formats_named(term: str) -> Tuple[FileFormat, ...]:
+    """The formats *term* names, else ().
+
+    Matched whole and without case: an extension with its dot (".set"), a
+    name or synonym ("EEGLAB", "bvec", "nii.gz"), as typed or without the
+    words around it ("edf files", "files with a .bvec ending"). A bare word
+    counts only where the vocabulary lists it: "set" is no format. A group
+    ("NIfTI") gives its formats; an extension (".fdt", ".dtseries.nii") its
+    format with that extension only.
+    """
+    lowered = " ".join(str(term or "").lower().split())
+    around = recording_terms().around_file_format | recording_terms().around_recording
+    bare = " ".join(w for w in lowered.split() if w not in around)
+    for form in dict.fromkeys((lowered, bare)):
+        key = _by_name().get(form) if form else None
+        if key is None:
+            continue
+        if form in file_formats()[key].extensions:
+            return (replace(file_formats()[key], extensions=(form,)),)
+        return members(key)
+    return ()

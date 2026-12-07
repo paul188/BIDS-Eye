@@ -4,6 +4,7 @@
     around_recording       "task", "data", "images": filler around them
     modality_terms         whole terms that only name a modality ("fmri scan")
     generic_imaging_terms  "brain imaging", "neuroimaging data"
+    around_file_format     "files", "format", "ending": filler around a file format
 
 Without the file every list is empty.
 """
@@ -29,6 +30,7 @@ class RecordingTerms:
     around_recording: frozenset
     modality_terms: frozenset
     generic_imaging_terms: frozenset
+    around_file_format: frozenset
 
 
 def _words(values: Optional[Sequence[str]]) -> frozenset:

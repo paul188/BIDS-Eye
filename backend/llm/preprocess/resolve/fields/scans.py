@@ -5,8 +5,9 @@ suffix and task. Each term becomes one or two lines:
     scan "fMRI": EXISTS (... o2.datatype = 'func' OR o2.suffix = 'bold')
     scan "resting state": (EXISTS (... o2.task IN (...)) OR text_match(...))
 A list of alternatives ("EEG, MEG or iEEG", ScanRequirement.any_of) becomes
-one line joined with OR. A BIDS filename entity ("dir-AP") or file-name
-ending is a condition on the files. An excluded scan has a line of its own.
+one line joined with OR. A BIDS filename entity ("dir-AP"), file-name
+ending ("_eeg.edf") or file format (".bvec") is a condition on the files
+(bids_entities.file_condition). An excluded scan has a line of its own.
 
 Not a SearchField (base.py): one term can give two lines, a list joins
 several terms into one, and a list takes in the unknown terms of other
@@ -19,7 +20,7 @@ import re
 from dataclasses import dataclass
 from typing import Collection, Dict, List, Sequence, Set, Tuple
 
-from bids_entities import entity_condition, file_ending_condition
+from bids_entities import file_condition
 from recording_terms import terms as recording_terms
 from retriever import is_listed
 from sqlglot import exp
@@ -187,15 +188,14 @@ class Scans:
                 terms.remove(modalities[0])
         any_of_lists = [terms for terms in any_of_lists if len(terms) > 1]
 
-        # A scan term that is a BIDS filename entity ("dir-AP", "acq-highres") or a
-        # file-name ending ("_desc-preproc_bold.nii.gz") is a property of the files
-        # (backend/vocabulary/bids_entities.py), not a word of the README: as text,
-        # "dir-AP and dir-PA" found 1 of 58 datasets.
+        # A scan term that is a BIDS filename entity ("dir-AP", "acq-highres"), a
+        # file-name ending ("_desc-preproc_bold.nii.gz") or a file format (".bvec")
+        # is a property of the files (backend/vocabulary/bids_entities.py), not a
+        # word of the README: as text, "dir-AP and dir-PA" found 1 of 58 datasets.
+        # build_rag_requests does not look such terms up.
+        entity_terms = self.file_terms(plan, excluded_scans)
         unknown_scans = unresolved.get(RagResults.SCAN, [])
-        objects_table = CatalogueField.SUFFIX.stored.table
-        entity_terms = {t: c for t in unknown_scans
-                        if (c := entity_condition(t, objects_table) or file_ending_condition(t, objects_table))}
-        if entity_terms:
+        if entity_terms and unknown_scans:
             unresolved[RagResults.SCAN] = [t for t in unknown_scans if t not in entity_terms]
             if not unresolved[RagResults.SCAN]:
                 del unresolved[RagResults.SCAN]
@@ -232,6 +232,14 @@ class Scans:
             excluded=self.excluded_lines(plan, excluded_by_term, scan_by_term, excluded_unknown, sql),
             unresolved=unresolved,
         )
+
+    @staticmethod
+    def file_terms(plan: PlanAnswer, excluded_keys: Set[str]) -> Dict[str, exp.Exists]:
+        """term → its condition on the files, for each asked scan term that names files."""
+        objects_table = CatalogueField.SUFFIX.stored.table
+        return {term: condition for r in plan.scan_requirements for term in r.scan_terms
+                if term and term_key(term) not in excluded_keys
+                and (condition := file_condition(term, objects_table)) is not None}
 
     @staticmethod
     def _term_conditions(term: str, field_codes: Dict[CatalogueField, List[str]],
@@ -318,7 +326,12 @@ class Scans:
         asked_codes = {(field, code) for term, field_codes in asked.items()
                        for field, codes in _excluded_codes(term, field_codes).items() for code in codes}
 
+        objects_table = CatalogueField.SUFFIX.stored.table
+
         def stated(term: str) -> Condition:
+            on_files = file_condition(term, objects_table)
+            if on_files is not None:
+                return on_files
             field_codes = excluded_codes.get(term_key(term), {})
             if not field_codes:
                 return sql.text([term], MODE_SHORT) if term_key(term) in unknown else None
