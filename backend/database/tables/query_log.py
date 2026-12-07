@@ -31,7 +31,7 @@ class QueryLog(Base):
     __tablename__ = "query_log"
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
-    # When the request came in (rows before migration 0007: when it was logged).
+    # When the request came in (rows before migration 0014: when it was logged).
     asked_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), index=True
     )
@@ -45,7 +45,7 @@ class QueryLog(Base):
     relaxed: Mapped[bool] = mapped_column(default=False)
     self_corrected: Mapped[bool] = mapped_column(default=False)
     fallback: Mapped[bool] = mapped_column(default=False)
-    # Since migration 0007; NULL in older rows (shared: false).
+    # Since migration 0014; NULL in older rows (shared: false).
     # Answered by another request's search for the same question, running
     # at the same time (search_pipeline/retrieve/search.py ask).
     shared: Mapped[bool] = mapped_column(default=False, server_default=false())

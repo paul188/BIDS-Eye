@@ -1,7 +1,7 @@
 """query_log: the request behind each row, and rows for failed searches.
 
-Revision: 0010
-After:    0009
+Revision: 0014
+After:    0013
 
 The request middleware now writes the row once the answer is sent
 (services/stores/query_log.py), so it can say which request it was and how
@@ -17,8 +17,8 @@ rows while this is applied (shared gets its server default).
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0010"
-down_revision = "0009"
+revision = "0014"
+down_revision = "0013"
 branch_labels = None
 depends_on = None
 
