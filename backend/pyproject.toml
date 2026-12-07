@@ -48,9 +48,8 @@ test = [
 # is left out: uvicorn and the tests load it from this folder.
 [tool.setuptools]
 py-modules = [
-    "deps",
+    "in_process_crawler",
     "request_log",
-    "single_flight",
 ]
 
 [tool.setuptools.packages.find]

@@ -69772,7 +69772,9 @@ file_format:
     # 121 datasets: EEG 56%, iEEG 27%, rest without datatype (ECG, EMG). Not
     # every .edf is this format: EyeLink eye trackers write their own EDF
     # (eyetrack/*_eyetrack.edf, ds002312; .EDF next to fMRI in 2 datasets).
-    # The filter should keep the files of `datatypes` only.
+    # The filter keeps the files of `datatypes` only: 116 of 123 datasets
+    # with .edf files (2026-12-06), none of them EyeLink.
+    only_in_datatypes: true
     extensions:
     - .edf
     datatypes:

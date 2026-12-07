@@ -17,7 +17,7 @@ these and nothing raises HTTPException. The ones there are now:
                               SearchExpiredError        410
     security/sessions.py      NotSignedInError          401
     routers/auth.py           OAuthStateError           400
-    services/github_oauth.py  GitHubTokenError          400
+    security/github_oauth.py  GitHubTokenError          400
                               GitHubLoginMissingError   502
                               NotInGitHubOrgError       403
                               GitHubOrgCheckError       502

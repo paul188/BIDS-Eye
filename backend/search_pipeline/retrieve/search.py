@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from contracts.results import QueryResponse
 from contracts.translation import TextToSQLResult
-from single_flight import SingleFlight
+from search_pipeline.retrieve.single_flight import SingleFlight
 from services.database_stats.database_stats import database_stats
 from services.stores import query_log, saved_sql
 from search_pipeline.present import chips, result_page

@@ -3,7 +3,7 @@ security/sessions.py
 --------------------
 The signed-in session: what its cookie holds, how long it lasts, and how to
 read the user from it. security/middleware.py builds the middleware from it,
-deps.py hands the user to routes, routers/auth.py writes it at sign-in.
+routers/deps.py hands the user to routes, routers/auth.py writes it at sign-in.
 """
 
 from __future__ import annotations

@@ -18,11 +18,11 @@ from pydantic import ValidationError
 
 from security import middleware
 from security import sessions
-from deps import require_auth
+from routers.deps import require_auth
 from exceptions.handlers import add_error_handlers
 from routers import auth
 from config.settings import Settings, settings_obj
-from services import github_oauth
+from security import github_oauth
 
 SECRET = "test-secret-" + "x" * 40
 CLIENT_ID = "test-client-id"

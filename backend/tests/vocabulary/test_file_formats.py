@@ -10,7 +10,7 @@ from collections import Counter
 import pytest
 import yaml
 
-from vocabulary.concepts.file_formats import all_extensions, file_formats, format_of_extension, members
+from vocabulary.concepts.file_formats import all_extensions, file_formats, format_of_extension, formats_named, members
 from vocabulary.vocabulary_lists import LISTS_DIR
 
 
@@ -94,3 +94,32 @@ def test_a_ctf_folder_is_no_brainvision_recording() -> None:
     # no .vhdr, 2026-12-06): BrainVision is found by its header and markers.
     assert format_of_extension(".eeg") is None
     assert format_of_extension(".vhdr").key == "brainvision_format"
+
+
+@pytest.mark.parametrize("term, keys", [
+    (".bvec", {"diffusion_b_vectors"}),
+    ("bvec", {"diffusion_b_vectors"}),
+    ("files with a .bvec ending", {"diffusion_b_vectors"}),
+    ("EDF files", {"european_data_format"}),
+    ("EEGLAB", {"eeglab_format"}),
+    (".SET", {"eeglab_format"}),
+    ("NIfTI images", {"nifti_compressed", "nifti_uncompressed"}),
+    ("bvecs and bvals", {"diffusion_b_vectors", "diffusion_b_values"}),
+    ("SNIRF format", {"snirf_format"}),
+])
+def test_formats_named(term: str, keys: set) -> None:
+    assert {f.key for f in formats_named(term)} == keys
+
+
+@pytest.mark.parametrize("term", ["set", "EEG", "EEG files", "video", "resting state", "MEG data",
+                                  "_eeg.edf", "", "files"])
+def test_other_terms_name_no_format(term: str) -> None:
+    assert formats_named(term) == ()
+
+
+def test_an_extension_names_its_own_files_only() -> None:
+    # ".dtseries.nii" found every CIFTI file type: 12 datasets, not 8 (2026-12-06).
+    assert [f.extensions for f in formats_named(".dtseries.nii")] == [(".dtseries.nii",)]
+    assert [f.extensions for f in formats_named(".fdt files")] == [(".fdt",)]
+    assert [f.extensions for f in formats_named("EEGLAB")] == [(".set", ".fdt")]
+    assert formats_named(".edf")[0].only_in_datatypes

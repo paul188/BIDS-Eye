@@ -5,6 +5,7 @@ import logging
 import re
 from typing import Dict, List, Optional
 from vocabulary.conditions.age_groups import ADULT_AGE
+from vocabulary.words.bids_entities import file_condition
 from vocabulary.conditions.cohort_count import Quantifier
 from vocabulary.words.describing_words import words as _describing_words
 from vocabulary.concepts.participant_codes import sex_code
@@ -188,10 +189,12 @@ def build_rag_requests(plan: PlanAnswer) -> List[RAGRequest]:
                 if t not in requests[field].terms:
                     requests[field].terms.append(t)
 
-    # Scan requirements → single SCAN request (multi-field RAG)
+    # Scan requirements → single SCAN request (multi-field RAG). A term that
+    # names files (".bvec", "_eeg.edf", "dir-AP") is no datatype, suffix or
+    # task: Scans.lines writes its condition on the files.
     all_scan_terms: List[str] = []
     for sr in plan.scan_requirements:
-        all_scan_terms.extend(sr.scan_terms)
+        all_scan_terms.extend(t for t in sr.scan_terms if file_condition(t) is None)
     _merge(None, all_scan_terms)
 
     # Participant groups — strip generic demographic words before RAG resolution

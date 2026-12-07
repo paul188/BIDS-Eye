@@ -1,6 +1,6 @@
 """
-single_flight.py
-----------------
+search_pipeline/retrieve/single_flight.py
+-----------------------------------------
 One running call per key: a second call with the same key while the first
 runs does not start another, it waits for the first one's result or error.
 search_pipeline/retrieve/search.py uses it so that a double submit, a retry, a second tab or

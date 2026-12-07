@@ -17,7 +17,7 @@ from uuid import UUID
 
 from fastapi import APIRouter
 
-from deps import AsyncSessionDep, CurrentUserDep, GithubIdDep
+from routers.deps import AsyncSessionDep, CurrentUserDep, GithubIdDep
 from exceptions.domain import DomainError
 from security.rate_limits import Category, rate_limit
 from routers.schemas import HistoryEnabled, HistoryEntry, HistoryList

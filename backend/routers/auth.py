@@ -9,10 +9,10 @@ from fastapi import APIRouter, Request
 from fastapi.responses import RedirectResponse
 
 from config.settings import settings_obj
-from deps import CurrentUserDep
+from routers.deps import CurrentUserDep
 from exceptions.domain import DomainError
 from security.rate_limits import Category, rate_limit
-from services import github_oauth
+from security import github_oauth
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +32,7 @@ class OAuthStateError(DomainError, status_code=400, detail="Invalid or expired O
     """GitHub returned a state this browser's session was not given, or it expired."""
 
 
-# ── GitHub login (the GitHub calls: services/github_oauth.py) ─────────────────
+# ── GitHub login (the GitHub calls: security/github_oauth.py) ─────────────────
 
 # Where the browser lands when a sign-in ends at GitHub without a code:
 # /?login=<reason>. LoginView.vue has the sentence for each reason.

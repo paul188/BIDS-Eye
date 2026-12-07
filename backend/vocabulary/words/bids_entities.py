@@ -12,10 +12,12 @@ from __future__ import annotations
 import re
 from typing import Optional
 
+from vocabulary.concepts.file_formats import all_extensions, formats_named
 from sqlglot import exp
 
 from services.sources import rows  # backend/ is on the path wherever the vocabulary runs
 from services.sources.expressions import json_text
+from services.sources.grammar import is_one_of
 
 # The file row of the filter lines' EXISTS (CatalogueField .stored.alias).
 _FILE_ROW = "o2"
@@ -79,9 +81,6 @@ def entity_condition(term: str, objects_table: str = "bids_objects") -> Optional
     return rows.has_row(objects_table, value.eq(exp.Literal.string(label)), row=_FILE_ROW, alias="d")
 
 
-# File types a term can end in to name files ("_desc-preproc_bold.nii.gz").
-_EXTENSIONS = (".nii.gz", ".nii", ".tsv.gz", ".tsv", ".json", ".edf", ".bdf", ".set", ".fdt",
-               ".fif", ".vhdr", ".vmrk", ".eeg", ".gii", ".bval", ".bvec", ".snirf", ".mat")
 _FILE_NAME_RE = re.compile(r"[A-Za-z0-9_.-]+")
 
 
@@ -92,15 +91,47 @@ def file_ending_condition(term: str, objects_table: str = "bids_objects") -> Opt
     searched as the text 'desc-preproc-bold-nii-gz' and found none of the 3
     datasets that have such files (gold request qx11, 2026-12-02); their paths
     end in it. A bare extension (".nii.gz") is a file format, not a name, and
-    is left to the extension column. Compared without case.
+    is a file format (file_format_condition). Compared without case; the
+    extensions are those of value_mappings.yaml, section file_format.
     """
     ending = term.strip()
     lower = ending.lower()
     if not _FILE_NAME_RE.fullmatch(ending):
         return None
-    extension = next((e for e in _EXTENSIONS if lower.endswith(e)), None)
+    extension = next((e for e in all_extensions() if lower.endswith(e)), None)
     if extension is None or len(lower) == len(extension):
         return None
     ending_of_path = exp.Lower(this=exp.Right(this=exp.column("path", table=_FILE_ROW),
                                               expression=exp.Literal.number(len(lower))))
     return rows.has_row(objects_table, ending_of_path.eq(exp.Literal.string(lower)), row=_FILE_ROW, alias="d")
+
+
+def file_format_condition(term: str, objects_table: str = "bids_objects") -> Optional[exp.Exists]:
+    """An EXISTS on the files of the format *term* names (".bvec", "EEGLAB files"), or None.
+
+    "datasets that have files with a .bvec ending" was searched as the word
+    'bvec' in the dataset texts: 10 datasets, of 169 with .bvec files (live,
+    2026-12-06). The extension column holds the file's ending from its first
+    dot; a format marked only_in_datatypes counts in its datatypes' files only.
+    """
+    formats = formats_named(term)
+    if not formats:
+        return None
+    extension = exp.column("extension", table=_FILE_ROW)
+    datatype = exp.column("datatype", table=_FILE_ROW)
+    kept = [f for f in formats if f.only_in_datatypes and f.datatypes]
+    anywhere = [e for f in formats if f not in kept for e in f.extensions]
+    parts = [is_one_of(extension, anywhere)] if anywhere else []
+    parts += [exp.and_(is_one_of(extension, f.extensions), is_one_of(datatype, f.datatypes))
+              for f in kept]
+    return rows.has_row(objects_table, exp.or_(*parts) if len(parts) > 1 else parts[0],
+                        row=_FILE_ROW, alias="d")
+
+
+def file_condition(term: str, objects_table: str = "bids_objects") -> Optional[exp.Exists]:
+    """The condition on the files *term* names, or None: a filename entity
+    ("dir-AP"), a file-name ending ("_eeg.edf") or a file format (".bvec").
+    Such a term is no word to look up in the datatypes, suffixes and tasks:
+    "_eeg.edf" found every EEG dataset that way."""
+    return (entity_condition(term, objects_table) or file_ending_condition(term, objects_table)
+            or file_format_condition(term, objects_table))

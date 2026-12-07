@@ -167,7 +167,7 @@ class Settings(BaseSettings):
     # ── Other ─────────────────────────────────────────────────────────────────
     # The name index's database back-check (search_pipeline/compile/text_to_sql.py).
     DATABASE_URL: Annotated[Optional[str], EmptyIsUnset] = None
-    # Run the crawler in this process (services/in_process_crawler.py).
+    # Run the crawler in this process (in_process_crawler.py).
     RUN_CRAWLER_IN_PROCESS: bool = False
 
     @property
