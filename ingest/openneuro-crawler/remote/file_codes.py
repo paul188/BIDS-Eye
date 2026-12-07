@@ -14,7 +14,8 @@ apply_canonical_codes.py, which coded the catalogue before the crawler
 existed (removed in fdf4ec1):
   - an entry is any mapping with a `standard_code`, at any depth of the
     section; its `codes` are the values it rewrites;
-  - values match ignoring case;
+  - values match ignoring case, and a spelling that differs from its code
+    only in case ('MP2RAGE' for 'mp2rage') is rewritten too;
   - a value listed under two entries goes to the first;
   - a value the vocabulary does not list stays as typed.
 `dataset_codes` (spellings that mean the code only in named datasets) are not
@@ -71,14 +72,13 @@ def _entries(node: Any) -> Iterator[dict]:
 
 def rewrites_of(section: Any) -> Dict[str, str]:
     """{value in lower case: standard code} for the values a section's
-    entries list; a value that is already its entry's code is left out."""
+    entries list. A value equal to its code ignoring case stays in: the
+    statements skip rows that already hold the code exactly."""
     table: Dict[str, str] = {}
     for entry in _entries(section):
         code = str(entry["standard_code"])
         for value in entry.get("codes") or ():
-            key = str(value).lower()
-            if key != code.lower():
-                table.setdefault(key, code)
+            table.setdefault(str(value).lower(), code)
     return table
 
 
@@ -93,12 +93,14 @@ UPDATE {table} t SET {column} = m.code
 FROM unnest(CAST(:raw AS text[]), CAST(:code AS text[])) AS m(raw, code),
      bids_datasets d
 WHERE d.id = t.dataset_id AND d.accession_id = ANY(:acc)
-  AND lower(t.{column}) = m.raw
+  AND lower(t.{column}) = m.raw AND t.{column} IS DISTINCT FROM m.code
 """
 _COUNT = """
 SELECT count(*)
-FROM {table} t JOIN bids_datasets d ON d.id = t.dataset_id
-WHERE d.accession_id = ANY(:acc) AND lower(t.{column}) = ANY(CAST(:raw AS text[]))
+FROM {table} t JOIN bids_datasets d ON d.id = t.dataset_id,
+     unnest(CAST(:raw AS text[]), CAST(:code AS text[])) AS m(raw, code)
+WHERE d.accession_id = ANY(:acc)
+  AND lower(t.{column}) = m.raw AND t.{column} IS DISTINCT FROM m.code
 """
 
 

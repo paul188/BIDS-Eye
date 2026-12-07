@@ -317,7 +317,8 @@ def test_epilepsy_still_covers_temporal_lobe_epilepsy() -> None:
     assert {"temporal_lobe_epilepsy", "hippocampal_sclerosis", "focal_cortical_dysplasia"} <= set(codes)
 
 
-ASL_FILES = ["arterial_spin_labelling", "cerebral_blood_flow", "m0_scan", "asl_reference", "asl_context", "att"]
+ASL_FILES = ["arterial_spin_labelling", "cerebral_blood_flow", "m0_scan", "asl_reference", "asl_context",
+             "asl_labeling_screenshot", "att"]
 
 
 @pytest.mark.parametrize("term", ["ASL", "arterial spin labelling", "pCASL"])
