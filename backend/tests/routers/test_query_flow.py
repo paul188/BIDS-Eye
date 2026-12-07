@@ -10,6 +10,7 @@ import routers.search as query_router
 from routers.schemas import DatasetSchema, TextToSQLResult
 from search_pipeline.present import dataset_cards
 from search_pipeline.retrieve import search, search_runner
+from services.stores import query_log
 from services.stores.open_searches import open_search_store
 
 
@@ -149,7 +150,7 @@ def test_query_and_page_flow_reuses_cached_base_sql(monkeypatch):
 
         session = _FakeSession()
         first = (await query_router.query_datasets(
-            query_router.QueryRequest(question="find datasets"), session, None
+            query_router.QueryRequest(question="find datasets"), session, None, query_log.Entry()
         )).answer
 
         assert first.total == 2

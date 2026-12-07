@@ -5,11 +5,12 @@ The search endpoints. POST /query answers a natural-language question with
 the first page of matching datasets and a ``query_id``; GET /query/{query_id}
 fetches further pages of that query. The search itself is search_pipeline/retrieve/search.py,
 the further pages search_pipeline/retrieve/pagination.py;
-this module does the HTTP side: authentication, rate limits, and saving the
-answer for a user who turned their history on. Both routes are open to guests
-when GUEST_SEARCH is on (security/middleware.py, GUEST_API_PATHS)
-(services/stores/search_history.py). A busy or expired search raises a
-DomainError (exceptions/domain.py), which main.py answers; nothing here
+this module does the HTTP side: authentication, rate limits, the search's
+query_log row (services/stores/query_log.py, written after the answer is
+sent), and saving the answer for a user who turned their history on
+(services/stores/search_history.py). Both routes are open to guests when
+GUEST_SEARCH is on (security/middleware.py, GUEST_API_PATHS). A busy or
+expired search raises a DomainError (exceptions/domain.py), which main.py answers; nothing here
 catches it.
 """
 
@@ -23,7 +24,7 @@ from routers.deps import AsyncSessionDep, GithubIdDep
 from security.rate_limits import Category, rate_limit
 from routers.schemas import QueryRequest, QueryResponse, SearchReply
 from search_pipeline.retrieve import pagination, search
-from services.stores import search_history
+from services.stores import query_log, search_history
 
 search_router = APIRouter(prefix="/query", tags=["query"])
 
@@ -32,6 +33,7 @@ async def query_datasets(
     body: QueryRequest,
     session: AsyncSessionDep,
     github_id: GithubIdDep,
+    logged: query_log.EntryDep,
 ) -> SearchReply:
     """
     Submit a natural-language question and receive the first page of matching
@@ -45,10 +47,16 @@ async def query_datasets(
     The search itself does not know who asked. Only here, and only for a user
     who turned their history on, is the answer saved under their account;
     ``history_id`` then names the saved entry. A guest has none.
+
+    Every request that gets this far has a query_log row, a failed one too
+    (with the error's class); a request the rate limit refused has none.
     """
-    answer = await search.ask(session, body.question)
-    history_id = await search_history.record(session, github_id, body.question, answer)
-    return SearchReply(answer=answer, history_id=history_id)
+    with logged.search(body.question):
+        answered = await search.ask(session, body.question)
+        logged.found(answered.facts, shared=answered.shared)
+        history_id = await search_history.record(
+            session, github_id, body.question, answered.response)
+    return SearchReply(answer=answered.response, history_id=history_id)
 
 
 @search_router.get("/{query_id}", dependencies=[rate_limit(Category.PAGE)])

@@ -137,7 +137,8 @@ def test_a_guest_searches_and_is_refused_the_history(app: FastAPI, monkeypatch: 
     from routers.schemas import QueryResponse
     from security import rate_limits
     from search_pipeline.retrieve import search
-    from services.stores import search_history
+    from services.stores import query_log, search_history
+    from services.stores.saved_sql import SavedSql
 
     monkeypatch.setattr(settings_obj, "GUEST_SEARCH", True)
     rate_limits.reset()
@@ -145,8 +146,11 @@ def test_a_guest_searches_and_is_refused_the_history(app: FastAPI, monkeypatch: 
 
     async def ask(session, question):
         asked.append(question)
-        return QueryResponse(message="1", translation=None, datasets=[], query_id="q",
-                             total=1, page=1, page_size=20, has_more=False)
+        response = QueryResponse(message="1", translation=None, datasets=[], query_id="q",
+                                 total=1, page=1, page_size=20, has_more=False)
+        facts = query_log.SearchFacts(SavedSql(sql="SELECT 1"), 1, from_cache=False,
+                                      relaxed=False, self_corrected=False, fallback=False)
+        return search.Answered(response, facts)
 
     async def record(session, github_id, question, answer):
         assert github_id is None  # a guest has no account to save under
@@ -155,8 +159,14 @@ def test_a_guest_searches_and_is_refused_the_history(app: FastAPI, monkeypatch: 
     async def no_db():
         yield None
 
+    logged: list[query_log.Entry] = []
+
+    async def write(entry, finished):
+        logged.append(entry)
+
     monkeypatch.setattr(search, "ask", ask)
     monkeypatch.setattr(search_history, "record", record)
+    monkeypatch.setattr(query_log, "write", write)
     app.dependency_overrides[get_db] = no_db
     try:
         client = TestClient(app)
@@ -164,6 +174,7 @@ def test_a_guest_searches_and_is_refused_the_history(app: FastAPI, monkeypatch: 
         assert reply.status_code == 200
         assert reply.json()["history_id"] is None
         assert asked == ["resting-state fMRI"]
+        assert [entry.question for entry in logged] == ["resting-state fMRI"]  # a guest's search is logged too
         for method, path in (("GET", "/api/history"), ("PUT", "/api/history/enabled"), ("GET", "/api/auth/me")):
             assert client.request(method, path).status_code == 401, path
     finally:

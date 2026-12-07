@@ -12,7 +12,7 @@ import logging
 import httpx
 import pytest
 from pydantic import ValidationError
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 
 from config.settings import Settings, settings_obj
 import request_log
@@ -265,3 +265,59 @@ def test_any_other_log_format_stops_the_start(monkeypatch, value):
     monkeypatch.setenv("LOG_FORMAT", value)
     with pytest.raises(ValidationError, match="LOG_FORMAT"):
         Settings()
+
+
+# ── after_response ────────────────────────────────────────────────────────────
+
+def _app_with_hook(finished: list, *, hook_fails: bool = False) -> FastAPI:
+    """_app() with one more route of each kind that registers an after_response hook."""
+    app = _app()
+
+    async def hook(done: request_log.Finished) -> None:
+        # Still under the request's ID, so its log lines carry it.
+        finished.append((done, request_log.current()))
+        if hook_fails:
+            raise RuntimeError("hook broke")
+
+    @app.get("/hooked/{kind}")
+    async def hooked(kind: str, request: Request):
+        request_log.after_response(request.scope, hook)
+        if kind == "teapot":
+            raise _TeapotError("no coffee")
+        if kind == "bug":
+            raise RuntimeError("secret detail")
+        return {}
+
+    return app
+
+
+async def _get_from(app: FastAPI, path: str) -> httpx.Response:
+    transport = httpx.ASGITransport(app=app, raise_app_exceptions=False)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        return await client.get(path)
+
+
+@pytest.mark.parametrize("kind, status", [("ok", 200), ("teapot", 418), ("bug", 500)])
+def test_a_hook_gets_how_the_request_ended(kind, status):
+    finished: list = []
+    reply = asyncio.run(_get_from(_app_with_hook(finished), f"/hooked/{kind}"))
+    assert reply.status_code == status
+    ((done, current),) = finished
+    assert done.status == status
+    assert done.request_id == current == reply.headers[HEADER]
+    assert done.duration_ms >= 0 and done.started_at.tzinfo is not None
+
+
+def test_a_failing_hook_is_logged_and_the_answer_stands(lines):
+    finished: list = []
+    reply = asyncio.run(_get_from(_app_with_hook(finished, hook_fails=True), "/hooked/ok"))
+    assert reply.status_code == 200 and len(finished) == 1
+    (failed,) = [line for line in lines() if "after-response hook" in line["message"]]
+    assert failed["level"] == "ERROR" and "hook broke" in failed["traceback"]
+    assert failed["request_id"] == reply.headers[HEADER]
+
+
+def test_a_request_without_hooks_runs_none():
+    finished: list = []
+    asyncio.run(_get_from(_app_with_hook(finished), "/id"))
+    assert finished == []
