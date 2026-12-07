@@ -23,8 +23,8 @@ from typing import Dict, List, Tuple
 import yaml
 
 HERE = Path(__file__).resolve().parents[1]
-VOCAB = HERE / "value_mappings.yaml"
-REMOVED = HERE / "removed_synonyms.yaml"
+VOCAB = HERE / "lists" / "value_mappings.yaml"
+REMOVED = HERE / "lists" / "removed_synonyms.yaml"
 
 COLUMN_RE = re.compile(r"^([a-z_]+):\s*$")
 CONCEPT_RE = re.compile(r"^  ([^\s#][^:]*):\s*$")

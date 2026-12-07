@@ -54,10 +54,10 @@ def _empty_database_stats(monkeypatch):
     database_stats.values, so values left by one test would change the next."""
     import time
 
-    from services.database_stats.database_stats import ColumnCoverage, InstitutionAndPlaceNames, ValueCounts, database_stats
+    from services.database_stats.database_stats import ColumnCoverage, Names, ValueCounts, database_stats
 
     monkeypatch.setattr(database_stats, "coverage", ColumnCoverage())
     monkeypatch.setattr(database_stats, "values", ValueCounts())
-    monkeypatch.setattr(database_stats, "institutions_and_places", InstitutionAndPlaceNames())
+    monkeypatch.setattr(database_stats, "names", Names())
     # As after startup: a search does not reload before REFRESH_SECONDS.
     monkeypatch.setattr(database_stats, "_last_attempt", time.monotonic())

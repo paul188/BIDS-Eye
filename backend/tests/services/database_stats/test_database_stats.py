@@ -4,16 +4,18 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import time
 
 import pytest
 from sqlalchemy.exc import ProgrammingError
 
 from config.settings import settings_obj
-from services.database_stats.database_stats import ColumnCoverage, DatabaseStats, InstitutionAndPlaceNames, ValueCounts, check_summaries, database_stats
+from services.database_stats.database_stats import ColumnCoverage, DatabaseStats, Names, ValueCounts, database_stats
 from tests.helpers import full_coverage
 from services.schema import tables
 from services.schema.check import MissingSchemaError, check_schema, sql_type
+from services.schema.precomputed import check_precomputed
 
 # Coded values as load() fills them: value → datasets.
 KNOWN = {
@@ -42,6 +44,9 @@ class _Result:
     def mappings(self):
         return self
 
+    def scalars(self):
+        return _Result(rows=[value for (value,) in self._rows])
+
     def one(self):
         return self._value
 
@@ -50,22 +55,22 @@ class _Result:
 
 
 class _Connection:
-    """Answers load() and check_schema() from canned data.
+    """Answers load(), check_schema() and check_precomputed() from canned data.
 
-    *filled*: datasets per optional column, of *total*. *differ*: accession
-    ids whose summaries differ from their files. *fails*: the reads
-    ("coverage", "summaries", a table name, "institution names", "site
-    names") that raise a database error. *columns*: the (table, column) pairs information_schema
+    *filled*: datasets per optional column, of *total*. *stale*: accession ids
+    whose precomputed summaries differ from their files. *fails*: the reads
+    ("coverage", "summaries", a table name, "institution names", "site names") that raise
+    a database error. *columns*: the (table, column) pairs information_schema
     lists. *institutions*: bids_datasets.institutions entries. *places*:
     (city, region, country) of the sites; *site_institutions*: their names.
     """
 
-    def __init__(self, total=1000, filled=None, differ=(),
+    def __init__(self, total=1000, filled=None, stale=(),
                  fails=(), columns=(), institutions=(), places=(), site_institutions=()):
         self.institutions, self.places = list(institutions), list(places)
         self.site_institutions = list(site_institutions)
         self.total, self.filled = total, dict(filled or {})
-        self.differ = list(differ)
+        self.stale = list(stale)
         self.fails, self.columns = fails, list(columns)
         self.savepoints: list[str] = []
         self.reads: list[str] = []
@@ -96,9 +101,12 @@ class _Connection:
             self._read("coverage", sql)
             return _Result({"total": self.total,
                             **{name: self.filled.get(name, 0) for name in tables.OPTIONAL_DATASET_COLUMNS}})
-        if "WITH truth AS" in sql:
+        if "EXCEPT" in sql:
             self._read("summaries", sql)
-            return _Result(rows=[(accession,) for accession in self.differ])
+            return _Result(rows=[(accession,) for accession in self.stale])
+        if tables.sidecar_values.name in sql:
+            self._read(tables.sidecar_values.name, sql)
+            return _Result(rows=[("key", "RecordingDuration", 312), ("key", "PlasmaAvail", 17)])
         if "UNION ALL" in sql:
             table = tables.dataset_facets.name if tables.dataset_facets.name in sql else tables.participants.name
             self._read(table, sql)
@@ -135,73 +143,71 @@ def test_every_optional_column_is_declared() -> None:
 
 # ── Coded values ──────────────────────────────────────────────────────────────
 
-def test_values_and_counts_are_loaded_with_complete_facets() -> None:
+def test_values_and_counts_are_loaded() -> None:
     connection = _Connection()
     values = _load(connection).values
     # One query per table, every field at once.
     assert [r for r in connection.reads if r.startswith("bids_")] == [
-        tables.dataset_facets.name, tables.participants.name]
-    assert all(values.has_field(field) for field in ValueCounts.FIELDS)
-    assert "fmri_bold" in values.values_of("suffix") and "bold" not in values.values_of("suffix")
+        tables.dataset_facets.name, tables.participants.name, tables.sidecar_values.name]
+    assert all(values.loaded(field) for field in ValueCounts.FIELDS)
+    assert "fmri_bold" in values.known_values("suffix") and "bold" not in values.known_values("suffix")
     assert values.dataset_count("diagnosis", "epilepsy") == 7
     assert values.dataset_count("diagnosis", "frontotemporal_dementia") == 0
     assert values.dataset_count("handedness", "right_handed") == 120
+    assert set(values.sidecar_keys()) == {"RecordingDuration", "PlasmaAvail"}
 
 
-# ── Institution and place names ───────────────────────────────────────────────
+# ── Names ─────────────────────────────────────────────────────────────────────
 
 _PLACES = [("Bonn", "North Rhine-Westphalia", "Germany"), ("", "", "Mexico"), ("", "", "")]
 
 
 def test_names_are_read_sorted_without_blank_ones() -> None:
     names = _load(_Connection(institutions=["University of Bonn", " ", None, "MIT"], places=_PLACES,
-                              site_institutions=["University of Bonn"])).institutions_and_places
-    assert names.sidecar_institutions == ("MIT", "University of Bonn")
-    assert names.ror_locations == (("", "", "Mexico"), ("Bonn", "North Rhine-Westphalia", "Germany"))
-    assert names.ror_institutions == ("University of Bonn",)
+                              site_institutions=["University of Bonn"])).names
+    assert names.dataset_institutions == ("MIT", "University of Bonn")
+    assert names.site_places == (("", "", "Mexico"), ("Bonn", "North Rhine-Westphalia", "Germany"))
+    assert names.site_institutions == ("University of Bonn",)
 
 
 def test_new_names_are_handed_on_once_and_again_only_when_they_change() -> None:
-    handed: list[tuple[InstitutionAndPlaceNames, InstitutionAndPlaceNames]] = []
+    handed: list[tuple[Names, Names]] = []
     state = DatabaseStats(on_new_names=lambda names, before: handed.append((names, before)))
     _load(_Connection(institutions=["MIT"]), into=state)
     _load(_Connection(institutions=["MIT"]), into=state)
-    assert len(handed) == 1 and handed[0][1] == InstitutionAndPlaceNames()
+    assert len(handed) == 1 and handed[0][1] == Names()
     _load(_Connection(institutions=["MIT", "University of Bonn"]), into=state)
     assert len(handed) == 2
-    assert handed[1][0].sidecar_institutions == ("MIT", "University of Bonn")
-    assert handed[1][1].sidecar_institutions == ("MIT",)
+    assert handed[1][0].dataset_institutions == ("MIT", "University of Bonn")
+    assert handed[1][1].dataset_institutions == ("MIT",)
 
 
 def test_a_failed_read_of_names_keeps_them_and_unread_names_stay_unread() -> None:
     state = _load(_Connection(fails=("institution names",), places=_PLACES))
-    assert state.institutions_and_places.sidecar_institutions is None   # name_index.json stays the source
-    assert state.institutions_and_places.ror_locations is not None
+    assert state.names.dataset_institutions is None   # name_index.json stays the source
+    assert state.names.site_places is not None
     _load(_Connection(institutions=["MIT"], places=_PLACES), into=state)
     _load(_Connection(fails=("institution names", "site names")), into=state)
-    assert state.institutions_and_places.sidecar_institutions == ("MIT",)
-    assert len(state.institutions_and_places.ror_locations) == 2
+    assert state.names.dataset_institutions == ("MIT",)
+    assert len(state.names.site_places) == 2
 
 
 def test_the_name_indexes_are_rebuilt_from_changed_lists_only(monkeypatch) -> None:
-    import institution_index
-    import place_index
+    from vocabulary.lookup import institution_index
+    from vocabulary.lookup import place_index
     from services.database_stats.database_stats import fill_name_indexes
 
     built: list[str] = []
     monkeypatch.setattr(institution_index, "set_names", lambda names: built.append(f"institutions {len(names)}"))
     monkeypatch.setattr(place_index, "set_places",
                         lambda places, rows: built.append(f"places {len(places)} {len(rows)}") or ())
-    first = InstitutionAndPlaceNames(sidecar_institutions=("MIT",), ror_institutions=("University of Bonn",),
-                                     ror_locations=(("Bonn", "", "Germany"),))
-    fill_name_indexes(first, InstitutionAndPlaceNames())
+    first = Names(("MIT",), (("Bonn", "", "Germany"),), ("University of Bonn",))
+    fill_name_indexes(first, Names())
     assert built == ["institutions 1", "places 1 1"]
-    fill_name_indexes(InstitutionAndPlaceNames(sidecar_institutions=("MIT", "Yale"),
-                                               ror_institutions=first.ror_institutions,
-                                               ror_locations=first.ror_locations), first)
+    fill_name_indexes(Names(("MIT", "Yale"), first.site_places, first.site_institutions), first)
     assert built[2:] == ["institutions 2"]
     # Unread lists replace nothing.
-    fill_name_indexes(InstitutionAndPlaceNames(), first)
+    fill_name_indexes(Names(), first)
     assert len(built) == 3
 
 
@@ -213,9 +219,9 @@ def test_a_failed_read_keeps_that_part_and_the_others_still_load() -> None:
     connection = _Connection(fails=("coverage", tables.dataset_facets.name))
     _load(connection, into=state)
     assert state.coverage.filled == {"readme_text": 1}
-    assert not state.values.has_field("suffix") and state.values.has_field("diagnosis")
+    assert not state.values.loaded("suffix") and state.values.loaded("diagnosis")
     # Each read in its own savepoint: only the failed ones are rolled back.
-    assert connection.savepoints == ["rolled back", "rolled back", "released", "released", "released"]
+    assert connection.savepoints == ["rolled back", "rolled back", "released", "released", "released", "released"]
 
 
 def test_a_failed_reload_keeps_the_old_values_and_waits_before_trying_again() -> None:
@@ -280,32 +286,32 @@ def test_each_part_names_the_modules_that_use_it() -> None:
 
 def test_the_shared_instance_starts_empty() -> None:
     # conftest empties it before every test.
-    assert database_stats.coverage == ColumnCoverage() and not database_stats.values.has_field("task")
+    assert database_stats.coverage == ColumnCoverage() and not database_stats.values.loaded("task")
 
 
-# ── Summaries check ───────────────────────────────────────────────────────────
+# ── Precomputed summaries ─────────────────────────────────────────────────────
 
-def test_summaries_that_match_the_files_log_nothing(caplog) -> None:
-    connection = _Connection()
-    assert asyncio.run(check_summaries(connection)) == []
-    assert connection.reads == ["summaries"]
-    assert not [r for r in caplog.records if r.levelname == "ERROR"]
-
-
-def test_summaries_that_differ_are_logged_with_a_few_ids_and_the_fix(caplog) -> None:
-    differ = [f"ds{n:06d}" for n in range(1, 9)]
-    assert asyncio.run(check_summaries(_Connection(differ=differ))) == differ
-    (error,) = [r for r in caplog.records if r.levelname == "ERROR"]
-    assert "8 datasets" in error.getMessage()
-    assert "ds000005" in error.getMessage() and "ds000006" not in error.getMessage()
-    assert "--refresh-all" in error.getMessage()
+def test_current_summaries_log_nothing(caplog) -> None:
+    with caplog.at_level(logging.WARNING):
+        asyncio.run(check_precomputed(_Connection()))
+    assert caplog.records == []
 
 
-def test_a_failed_summaries_check_is_logged_and_does_not_stop_startup(caplog) -> None:
+def test_stale_summaries_log_an_error_naming_the_datasets_and_the_fix(caplog) -> None:
+    stale = [f"ds{n:06d}" for n in range(1, 8)]
+    asyncio.run(check_precomputed(_Connection(stale=stale)))
+    [record] = caplog.records
+    assert record.levelno == logging.ERROR
+    message = record.getMessage()
+    assert "7 dataset(s)" in message and "ds000001, ds000002, ds000003, ds000004, ds000005 and 2 more" in message
+    assert "ds000006" not in message and "--refresh-all" in message
+
+
+def test_a_failed_check_is_logged_and_leaves_the_connection_usable(caplog) -> None:
     connection = _Connection(fails=("summaries",))
-    assert asyncio.run(check_summaries(connection)) is None
+    asyncio.run(check_precomputed(connection))
     assert connection.savepoints == ["rolled back"]
-    assert any("failed" in r.getMessage() for r in caplog.records if r.levelname == "ERROR")
+    assert "Checking the precomputed summaries failed" in caplog.text
 
 
 # ── Schema ────────────────────────────────────────────────────────────────────
@@ -316,8 +322,8 @@ def _all_columns(*, without=()):
 
 
 def test_a_complete_schema_passes(monkeypatch) -> None:
-    monkeypatch.setattr(settings_obj, tables.EXACT_FLAG, True)
-    monkeypatch.setattr(settings_obj, tables.PAPERS_FLAG, True)
+    monkeypatch.setattr(settings_obj.switches, tables.EXACT_FLAG, True)
+    monkeypatch.setattr(settings_obj.switches, tables.PAPERS_FLAG, True)
     asyncio.run(check_schema(_Connection(columns=_all_columns())))
 
 
@@ -344,41 +350,41 @@ def test_columns_behind_a_switch_are_needed_only_while_it_is_on(monkeypatch) -> 
     exact = {("bids_datasets", "search_tsv_exact"), ("bids_datasets", "search_tsv_exact_papers")}
     exact |= {("bids_word_forms", name) for name in tables.word_forms.c.keys()}
     connection = _Connection(columns=_all_columns(without=exact))
-    monkeypatch.setattr(settings_obj, tables.EXACT_FLAG, False)
+    monkeypatch.setattr(settings_obj.switches, tables.EXACT_FLAG, False)
     asyncio.run(check_schema(connection))
-    monkeypatch.setattr(settings_obj, tables.EXACT_FLAG, True)
+    monkeypatch.setattr(settings_obj.switches, tables.EXACT_FLAG, True)
     with pytest.raises(MissingSchemaError, match="bids_word_forms.form"):
         asyncio.run(check_schema(connection))
 
 
-def test_start_checks_the_schema_and_the_summaries_before_loading(monkeypatch) -> None:
-    monkeypatch.setattr(settings_obj, tables.EXACT_FLAG, True)
-    monkeypatch.setattr(settings_obj, tables.PAPERS_FLAG, True)
-    class _Engine:
-        def __init__(self, connection):
-            self.connection = connection
+class _Engine:
+    def __init__(self, connection):
+        self.connection = connection
 
-        def connect(self):
-            connection = self.connection
+    def connect(self):
+        connection = self.connection
 
-            class _Context:
-                async def __aenter__(self):
-                    return connection
+        class _Context:
+            async def __aenter__(self):
+                return connection
 
-                async def __aexit__(self, *exc):
-                    return False
+            async def __aexit__(self, *exc):
+                return False
 
-            return _Context()
+        return _Context()
 
+
+def test_start_checks_the_schema_before_loading() -> None:
     connection = _Connection(columns=_all_columns(without={("bids_datasets", "search_tsv")}))
     state = DatabaseStats()
     with pytest.raises(MissingSchemaError):
         asyncio.run(state.start(_Engine(connection)))
     assert connection.reads == []
-    # A complete schema: the summaries are checked, then the parts are read,
-    # even when the check finds differences.
-    connection = _Connection(columns=_all_columns(), differ=["ds000001"])
-    asyncio.run(state.start(_Engine(connection)))
+
+
+def test_start_checks_the_summaries_before_loading() -> None:
+    connection = _Connection(columns=_all_columns(), stale=["ds000001"])
+    asyncio.run(DatabaseStats().start(_Engine(connection)))
     assert connection.reads[:2] == ["summaries", "coverage"]
 
 

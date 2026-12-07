@@ -3,7 +3,7 @@ services/asked.py
 -----------------
 What the conditions of a generated query ask for, read from the SQL that
 runs: the age range, the sex, the counts, the species, the searched
-phrases. Facts only, no wording: the chips (services/results/display/chips.py),
+phrases. Facts only, no wording: the chips (search_pipeline/present/chips.py),
 the highlights and the uncertain tier say them in their own words.
 
 Built on the general readers: services/sql_tree.py (compared values and
@@ -19,8 +19,8 @@ from typing import Any, List, Optional, Tuple
 
 from sqlglot import exp
 
-import cohort_count
-from participant_codes import sex_code  # backend/vocabulary is on the path wherever the backend runs
+from vocabulary.conditions import cohort_count
+from vocabulary.concepts.participant_codes import sex_code  # backend/vocabulary is on the path wherever the backend runs
 from services import sql_tree
 from services.fulltext.text_search import Clause
 from services.fulltext.tsquery import is_near, query_phrases
@@ -95,8 +95,8 @@ def is_topic(clause: Clause) -> bool:
 def excluded_places(clause: Clause) -> List[str]:
     """The place names a location's second condition leaves out, [] for any
     other condition. The shape is (a site in the place OR NOT text naming
-    another place), written by LLM_preprocessor/preprocess/augment.py
-    _location_lines for a name that is a word of another place's name:
+    another place), written by backend/llm/preprocess/resolve/fields/locations.py
+    for a name that is a word of another place's name:
     "Mexico" must not be found in "University of New Mexico"."""
     node = without_parentheses(clause.node)
     clause = clause.part(node)
@@ -170,14 +170,11 @@ def species(node: Any) -> Optional[List[str]]:
     return names if seen else None
 
 
-def patients(node: Any) -> Optional[Tuple[int, List[str]]]:
-    """(25, ['frontotemporal_dementia']) for "at least N patients with X"
-    (backend/vocabulary/cohort_count.py): a count of the participants with the
-    diagnosis, not of all subjects."""
-    found = cohort_count.find(node)
-    if found is None:
-        return None
-    return found.minimum, list(found.codes)
+def cohort(node: Any) -> Optional[cohort_count.Cohort]:
+    """The participants counted by "at least N participants who are X"
+    (backend/vocabulary/conditions/cohort_count.py): Cohort(25, ('frontotemporal_dementia',)),
+    a count of the participants who meet the criteria, not of all subjects."""
+    return cohort_count.find(node)
 
 
 @dataclass(frozen=True)

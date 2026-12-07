@@ -2,7 +2,7 @@
 """Run the real requests through the search and record what the models said.
 
 A normal benchmark run (../recall/eval_recall.py run), plus a second file with
-the model output of every question: the QueryPlan with its resolved codes and
+the model output of every question: the CheckedPlan with its resolved codes and
 augmented question, the SQL the SQL model wrote (absent when the plan was
 compiled without it), and its repair when the database rejected that SQL. replay_run.py repeats the run from that file without
 any model call, so a change to the compiler, the rewriter or the uncertain
@@ -63,7 +63,10 @@ def main() -> None:
     import main as _app  # noqa: F401 — sets up the import paths as the app does
     import eval_recall
     import preprocess
-    from services.translate import text_to_sql as t2s
+    try:
+        from search_pipeline.compile import text_to_sql as t2s
+    except ImportError:  # before search_pipeline/compile/
+        from services.translate import text_to_sql as t2s
 
     recording: dict = {}
     current: dict = {}
@@ -97,9 +100,12 @@ def main() -> None:
     # The search runner asks a model to repair SQL the database rejects; keep the repair.
     try:
         try:
-            from services.search import search_runner as runner
-        except ImportError:  # before services/search/ was a folder
-            from services import search_runner as runner
+            from search_pipeline.retrieve import search_runner as runner
+        except ImportError:  # before search_pipeline/retrieve/
+            try:
+                from services.search import search_runner as runner
+            except ImportError:  # before services/search/ was a folder
+                from services import search_runner as runner  # type: ignore[no-redef]
     except ImportError:
         # Search code before the router split: these lived in routers/query.py.
         import routers.query as runner

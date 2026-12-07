@@ -12,7 +12,7 @@ they are, and DatabaseStats keeps that in three parts:
   coverage   ColumnCoverage: per optional bids_datasets column
              (tables.OPTIONAL_DATASET_COLUMNS), how many datasets fill it.
              Only the counts: which columns the search then uses is decided
-             in services/translate/optional_columns.py.
+             in search_pipeline/compile/optional_columns.py.
   values     ValueCounts: per coded field, each value that occurs and how many
              datasets have it. A value is known when one dataset has it.
                datatype, suffix, task         from bids_dataset_facets
@@ -25,24 +25,20 @@ they are, and DatabaseStats keeps that in three parts:
              diagnoses). Free text (dx_status) and the optional participant
              columns are left out on purpose: they would grow with every
              dataset.
-  institutions_and_places
-             InstitutionAndPlaceNames: the institution names of the datasets
-             and the places and institutions of their sites, as lists.
-             Names in a question are matched against them
-             (backend/vocabulary/institution_index.py,
-             backend/vocabulary/place_index.py). Those two indexes are
-             rebuilt when a load finds the lists changed, so a name a crawl
-             adds can be asked for after the next load.
+             Also the sidecar keys bids_sidecar_values holds rows of
+             (sidecar_keys): the SQL rewriter reads that table only for
+             those (sql_rewriter._use_precomputed).
+  names      Names: the institution names of the datasets and the places and
+             institutions of their sites, as lists. Names in a question are
+             matched against them (backend/vocabulary/lookup/institution_index.py,
+             backend/vocabulary/lookup/place_index.py). Those two indexes are rebuilt when a load
+             finds the lists changed, so a name a crawl adds can be asked for
+             after the next load.
 
-The search also reads two per-dataset summaries of bids_objects that
-post_crawl.py fills (its "summaries" step): bids_dataset_facets and
-bids_datasets.n_subjects. The executed SQL always reads them instead of the
-files (sql_rewriter._use_precomputed). start() compares them with the files
-once (check_summaries) and logs an error when they differ.
-
-The backend uses one shared instance, database_stats. start() checks the
-schema and the summaries and reads the three parts; refresh_if_stale() reads
-the parts again before a search once they are REFRESH_SECONDS old. Each part is replaced whole, so a
+The backend uses one shared instance, database_stats. start() checks the schema
+and the precomputed summaries (services/schema/precomputed.py) and reads all
+three at startup; refresh_if_stale() reads them again before a
+search once they are REFRESH_SECONDS old. Each part is replaced whole, so a
 search never sees half of a reload.
 """
 
@@ -53,18 +49,19 @@ import time
 from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass, field
 
-from sqlalchemy import ColumnElement, Text, distinct, func, literal, select, text, union_all
+from sqlalchemy import ColumnElement, Text, distinct, func, literal, select, union_all
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession
 from sqlalchemy.sql.schema import Column
 
-import institution_index
-import place_index
+from vocabulary.lookup import institution_index
+from vocabulary.lookup import place_index
 from services.schema.check import check_schema
+from services.schema.precomputed import check_precomputed
 from services.schema.fields import CODED_FIELDS, FILE_FIELDS, PARTICIPANT_FIELDS
 from services.schema.tables import (OPTIONAL_DATASET_COLUMNS, dataset_facets, datasets, participants,
-                                    site_places)
+                                    sidecar_values, site_places)
 
 log = logging.getLogger(__name__)
 
@@ -80,16 +77,16 @@ class ColumnCoverage:
     """How many of the datasets fill each optional bids_datasets column.
 
     Used by:
-      services/translate/optional_columns.py   the only reader of the counts.
+      search_pipeline/compile/optional_columns.py   the only reader of the counts.
           It decides from them which columns are usable.
       Handed to it, unread, by those that apply the decision:
-      services/translate/text_to_sql.py        the SQL model's schema, the
+      search_pipeline/compile/text_to_sql.py        the SQL model's schema, the
           compiled conditions of preprocessing.
-      services/translate/prompt/examples.py    the few-shot examples a
+      search_pipeline/compile/prompt/examples.py    the few-shot examples a
           question is shown.
-      services/results/rerank.py               the columns a dataset is
+      search_pipeline/rerank/rerank.py         the columns a dataset is
           described with.
-      main.py, services/search/search.py       the log of the usable columns
+      main.py, search_pipeline/retrieve/search.py       the log of the usable columns
           after a load.
     """
 
@@ -128,35 +125,39 @@ class ValueCounts:
 
     A field is missing until its table was read. "Not read" and "no dataset
     has it" call for opposite answers (do not check; reject the value), so
-    callers ask has_field() first. The other parts need no such question:
+    callers ask loaded() first. The other parts need no such question:
     unread, they say what an empty catalogue says.
 
     Used by:
-      services/translate/value_check.py        datatype, suffix and task
+      search_pipeline/compile/value_check.py        datatype, suffix and task
           values in generated SQL are corrected or dropped when no dataset
-          has them (has_field, values_of).
-      backend/llm/preprocess/catalogue.py verify_codes: vocabulary codes
+          has them (loaded, known_values).
+      backend/llm/preprocess/service_layer_imports.py verify_codes: vocabulary codes
           no dataset has are left out of the resolved filters
-          (has_field, dataset_count).
-    Both only ask whether a value occurs; no caller uses the counts
-    themselves yet.
+          (loaded, dataset_count).
+      search_pipeline/compile/sql_rewriter.py       a condition on a sidecar key
+          reads bids_sidecar_values only for a key it holds (sidecar_keys).
     """
 
     FACET_COLUMNS = tuple(dataset_facets.c[name] for name in FILE_FIELDS)
     PARTICIPANT_COLUMNS = tuple(participants.c[name] for name in PARTICIPANT_FIELDS)
+    SIDECAR_COLUMNS = (sidecar_values.c.key,)
     FACET_FIELDS = FILE_FIELDS
     FIELDS = CODED_FIELDS
 
     counts: Mapping[str, Mapping[str, int]] = field(default_factory=dict)
 
-    def has_field(self, field_name: str) -> bool:
-        """True when *field_name* is a key of counts: its values were read. A
-        field read with no values found is still there, with an empty dict."""
+    def loaded(self, field_name: str) -> bool:
+        """True when the values of *field_name* were read."""
         return field_name in self.counts
 
-    def values_of(self, field_name: str) -> Collection[str]:
-        """The keys of counts[*field_name*]: the values some dataset has; empty when not read."""
+    def known_values(self, field_name: str) -> Collection[str]:
+        """The values of *field_name* that occur in some dataset; empty when not read."""
         return self.counts.get(field_name, {}).keys()
+
+    def sidecar_keys(self) -> Collection[str]:
+        """The sidecar keys bids_sidecar_values holds rows of; empty when not read."""
+        return self.known_values(sidecar_values.c.key.name)
 
     def dataset_count(self, field_name: str, value: str) -> int:
         """How many datasets have *value* in *field_name*; 0 when unknown or not read."""
@@ -165,22 +166,25 @@ class ValueCounts:
     @classmethod
     async def read(cls, connection: AsyncConnection | AsyncSession, *,
                    before: ValueCounts) -> ValueCounts:
-        """One query per table."""
-        groups = [cls.FACET_COLUMNS, cls.PARTICIPANT_COLUMNS]
+        """One query per table: the file fields from bids_dataset_facets,
+        the participant fields from bids_participants, the sidecar keys from
+        bids_sidecar_values."""
         counts = dict(before.counts)
-        for columns in groups:
-            read = await cls._read_table(connection, columns, before=before)
+        for columns in (cls.FACET_COLUMNS, cls.PARTICIPANT_COLUMNS, cls.SIDECAR_COLUMNS):
+            read = await cls._read_counts(connection, columns, before=before)
             if read is not None:
                 counts.update(read)
         log.info("Catalogue values: %s",
                  ", ".join(f"{len(counts[name])} {name}" for name in cls.FIELDS if name in counts)
                  or "none")
+        if sidecar_values.c.key.name in counts:
+            log.info("Sidecar keys with stored values: %d", len(counts[sidecar_values.c.key.name]))
         return cls(counts)
 
     @staticmethod
-    async def _read_table(connection: AsyncConnection | AsyncSession, columns: tuple[Column, ...], *,
+    async def _read_counts(connection: AsyncConnection | AsyncSession, columns: tuple[Column, ...], *,
                            before: ValueCounts) -> dict[str, dict[str, int]] | None:
-        """One query for *columns*, all of one table: each value and how many datasets have it."""
+        """The values of *columns*, all of one table, and how many datasets have each."""
         table = columns[0].table
         assert all(column.table is table for column in columns), "columns of more than one table"
         statement = union_all(*(
@@ -191,7 +195,7 @@ class ValueCounts:
             async with connection.begin_nested():
                 rows = (await connection.execute(statement)).all()
         except SQLAlchemyError as exc:
-            note = "keeping the old values" if before.has_field(columns[0].name) else "not checked for now"
+            note = "keeping the old values" if before.loaded(columns[0].name) else "not checked for now"
             log.warning("Reading %s from %s failed (%s); %s",
                         ", ".join(column.name for column in columns), table.name, exc, note)
             return None
@@ -202,59 +206,41 @@ class ValueCounts:
 
 
 @dataclass(frozen=True)
-class InstitutionAndPlaceNames:
-    """The institution and place names that occur in the catalogue, so a
-    question that names one ("datasets from Oxford") can be matched.
+class Names:
+    """The institution and place names that occur, each list sorted.
 
-    Two sources:
-      1. What the datasets' own files say: InstitutionName in the scan
-         sidecars (bids_datasets.institutions).
-      2. The sites: the institution names found for a dataset
-         (bids_dataset_sites: InstitutionName in the sidecars, ethics boards
-         in dataset_description.json, the authors' affiliations of its
-         papers). The crawler (remote/site_places.py) looks each one up in
-         ROR, the Research Organization Registry (ror.org), to get one
-         official name and a city, region and country (bids_site_places).
-
-    Each list is sorted. A list is None until it was read: the institution
-    index then still works from backend/vocabulary/name_index.json
-    (backend/vocabulary/retriever.py), and place names are searched as text.
+    A list is None until it was read: the institution index then still works
+    from backend/vocabulary/name_index.json (backend/vocabulary/lookup/retriever.py), and place names are searched
+    as text.
 
     Used by:
       fill_name_indexes (below)                hands them to
-          backend/vocabulary/institution_index.py and backend/vocabulary/place_index.py, which match the
+          backend/vocabulary/lookup/institution_index.py and backend/vocabulary/lookup/place_index.py, which match the
           names in a question against them.
     """
 
-    # InstitutionName as written in the datasets' sidecar JSON files
-    # (bids_datasets.institutions), not normalised: 'Univ. of Oxford' and
-    # 'University of Oxford' are two entries. institution_index matches
-    # the words of a question against these.
-    sidecar_institutions: tuple[str, ...] | None = None
-    # The official names of the datasets' sites from the Research
-    # Organization Registry (bids_site_places.institution).
-    ror_institutions: tuple[str, ...] | None = None
-    # (city, region, country) of those same ROR records; '' for a part
-    # ROR does not give. place_index matches a question against these and
-    # ror_institutions together.
-    ror_locations: tuple[tuple[str, str, str], ...] | None = None
+    # Distinct, non-blank entries of bids_datasets.institutions.
+    dataset_institutions: tuple[str, ...] | None = None
+    # Distinct (city, region, country) of bids_site_places; '' for a missing one.
+    site_places: tuple[tuple[str, str, str], ...] | None = None
+    # Distinct ROR institution names of bids_site_places.
+    site_institutions: tuple[str, ...] | None = None
 
     @classmethod
-    async def read(cls, connection: AsyncConnection | AsyncSession, *,
-                   before: InstitutionAndPlaceNames) -> InstitutionAndPlaceNames:
+    async def read(cls, connection: AsyncConnection | AsyncSession, *, before: Names) -> Names:
         """Two reads: a list whose read fails stays as it was in *before*."""
-        sidecar_institutions = before.sidecar_institutions
+        dataset_institutions = before.dataset_institutions
         try:
             async with connection.begin_nested():
                 rows = (await connection.execute(
                     select(distinct(func.unnest(datasets.c.institutions))))).all()
         except SQLAlchemyError as exc:
             log.warning("Reading the institution names of %s failed (%s); %s", datasets.name, exc,
-                        "using name_index.json" if sidecar_institutions is None else "keeping the old names")
+                        "using name_index.json" if dataset_institutions is None else "keeping the old names")
         else:
-            sidecar_institutions = tuple(sorted(name for (name,) in rows if name and name.strip()))
+            dataset_institutions = tuple(sorted(name for (name,) in rows if name and name.strip()))
 
-        ror_institutions, ror_locations = before.ror_institutions, before.ror_locations
+        places, site_institutions = before.site_places, before.site_institutions
         place = [func.coalesce(site_places.c[column], "") for column in place_index.COLUMNS]
         try:
             async with connection.begin_nested():
@@ -264,73 +250,24 @@ class InstitutionAndPlaceNames:
                     .where(site_places.c.institution != ""))).all()
         except SQLAlchemyError as exc:
             log.warning("Reading the places of %s failed (%s); %s", site_places.name, exc,
-                        "place names are searched as text" if ror_locations is None else "keeping the old places")
+                        "place names are searched as text" if places is None else "keeping the old places")
         else:
-            ror_locations = tuple(sorted(tuple(row) for row in place_rows if any(row)))
-            ror_institutions = tuple(sorted(name for (name,) in institution_rows))
-        return cls(sidecar_institutions=sidecar_institutions, ror_institutions=ror_institutions,
-                   ror_locations=ror_locations)
+            places = tuple(sorted(tuple(row) for row in place_rows if any(row)))
+            site_institutions = tuple(sorted(name for (name,) in institution_rows))
+        return cls(dataset_institutions, places, site_institutions)
 
 
-def fill_name_indexes(names: InstitutionAndPlaceNames, before: InstitutionAndPlaceNames) -> None:
+def fill_name_indexes(names: Names, before: Names) -> None:
     """Rebuild the name indexes of backend/vocabulary/ whose lists differ from *before*."""
-    if names.sidecar_institutions is not None and names.sidecar_institutions != before.sidecar_institutions:
-        institution_index.set_names(names.sidecar_institutions)
+    if names.dataset_institutions is not None and names.dataset_institutions != before.dataset_institutions:
+        institution_index.set_names(names.dataset_institutions)
         log.info("Loaded %d distinct institution names for query matching",
-                 len(names.sidecar_institutions))
-    institutions, locations = names.ror_institutions, names.ror_locations
-    if (institutions is not None and locations is not None
-            and (institutions, locations) != (before.ror_institutions, before.ror_locations)):
-        index = place_index.set_places([("institution", name) for name in institutions], locations)
+                 len(names.dataset_institutions))
+    places, institutions = names.site_places, names.site_institutions
+    if (places is not None and institutions is not None
+            and (places, institutions) != (before.site_places, before.site_institutions)):
+        index = place_index.set_places([("institution", name) for name in institutions], places)
         log.info("Loaded %d place names for query matching", len(index))
-
-
-# ── The summaries check ───────────────────────────────────────────────────────
-# bids_dataset_facets and bids_datasets.n_subjects are per-dataset summaries of
-# bids_objects (2.7 million rows). The executed SQL reads them instead of the
-# files, to answer "Which datasets have BOLD fMRI files?" and "How many
-# subjects does this dataset have?" quickly. They are copies: a dataset whose
-# summary differs from its files is found by the wrong data types or subject
-# count. Same SQL as check() in ingest/openneuro-crawler/remote/dataset_facets.py.
-
-_SUMMARIES_DIFFER = text("""
-WITH truth AS (SELECT DISTINCT dataset_id, datatype, suffix, task FROM bids_objects),
-     missing AS (SELECT dataset_id FROM (SELECT * FROM truth EXCEPT SELECT * FROM bids_dataset_facets) x),
-     extra   AS (SELECT dataset_id FROM (SELECT * FROM bids_dataset_facets EXCEPT SELECT * FROM truth) x),
-     counts  AS (SELECT d.id AS dataset_id FROM bids_datasets d
-                 LEFT JOIN bids_objects o ON o.dataset_id = d.id AND o.subject IS NOT NULL
-                 GROUP BY d.id, d.n_subjects
-                 HAVING d.n_subjects IS DISTINCT FROM COUNT(DISTINCT o.subject))
-SELECT d.accession_id FROM bids_datasets d
-WHERE d.id IN (SELECT dataset_id FROM missing UNION SELECT dataset_id FROM extra
-               UNION SELECT dataset_id FROM counts)
-ORDER BY 1
-""")
-
-# How many accession ids the error names.
-_SHOWN = 5
-
-
-async def check_summaries(connection: AsyncConnection | AsyncSession) -> list[str] | None:
-    """Log an error when the summaries differ from bids_objects.
-
-    Returns the accession ids that differ, or None when the check itself
-    failed. Neither stops startup: the search keeps running, and results
-    for those datasets may be incomplete. About a second on production
-    (2026-12-02).
-    """
-    try:
-        async with connection.begin_nested():
-            differ = [row[0] for row in await connection.execute(_SUMMARIES_DIFFER)]
-    except SQLAlchemyError as exc:
-        log.error("Comparing the dataset summaries with bids_objects failed (%s)", exc)
-        return None
-    if differ:
-        log.error("%d datasets have summaries (%s, bids_datasets.n_subjects) that differ from "
-                  "their files, e.g. %s. Searches by data type or subject count may miss them. "
-                  "Fix: python -m remote.dataset_facets --refresh-all (in ingest/openneuro-crawler)",
-                  len(differ), dataset_facets.name, ", ".join(differ[:_SHOWN]))
-    return differ
 
 
 # ── The stats ─────────────────────────────────────────────────────────────────
@@ -344,14 +281,14 @@ class DatabaseStats:
     fill_name_indexes; without it nothing outside the instance changes (tests).
     """
 
-    # post_crawl.py refreshes the summaries after each crawl, so a value or
-    # dataset added by a crawl is missed for at most 10 minutes.
+    # A value or dataset added by a crawl is missed for at most 10 minutes
+    # after post_crawl.py has refreshed the precomputed summaries.
     REFRESH_SECONDS = 600
 
-    def __init__(self, on_new_names: Callable[[InstitutionAndPlaceNames, InstitutionAndPlaceNames], None] | None = None) -> None:
+    def __init__(self, on_new_names: Callable[[Names, Names], None] | None = None) -> None:
         self.coverage = ColumnCoverage()
         self.values = ValueCounts()
-        self.institutions_and_places = InstitutionAndPlaceNames()
+        self.names = Names()
         self._on_new_names = on_new_names
         # time.monotonic() of the last load(), whether it succeeded or not.
         self._last_attempt: float | None = None
@@ -366,13 +303,13 @@ class DatabaseStats:
         """
         self.coverage = ColumnCoverage()
         self.values = ValueCounts()
-        self.institutions_and_places = InstitutionAndPlaceNames()
+        self.names = Names()
 
     async def start(self, engine: AsyncEngine) -> None:
-        """At startup: check_schema(), check_summaries(), then the first load()."""
+        """At startup: check_schema(), check_precomputed(), then the first load()."""
         async with engine.connect() as connection:
             await check_schema(connection)
-            await check_summaries(connection)
+            await check_precomputed(connection)
             await self.load(connection)
 
     async def refresh_if_stale(self, connection: AsyncConnection | AsyncSession) -> None:
@@ -400,9 +337,9 @@ class DatabaseStats:
         """
         self.coverage = await ColumnCoverage.read(connection, before=self.coverage)
         self.values = await ValueCounts.read(connection, before=self.values)
-        names = await InstitutionAndPlaceNames.read(connection, before=self.institutions_and_places)
-        if names != self.institutions_and_places:
-            before, self.institutions_and_places = self.institutions_and_places, names
+        names = await Names.read(connection, before=self.names)
+        if names != self.names:
+            before, self.names = self.names, names
             if self._on_new_names is not None:
                 self._on_new_names(names, before)
         # Set only after the reads succeeded or failed with a database error. A

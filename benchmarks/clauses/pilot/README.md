@@ -33,7 +33,7 @@ not report scores on them before that.
   only in the tree. Two trees count as equal when their truth tables are.
 - Several readings mean the text is ambiguous: such items are scored apart, any
   accepted reading counts.
-- `representable` says whether the plan (QueryPlan) can hold the reading. It
+- `representable` says whether the plan (PlanAnswer) can hold the reading. It
   belongs to the reading and was judged from the code of 2026-11-25.
 - `also` lists plans of the same reading that are accepted too: in own-19 the
   parent term as a third alternative, in own-36 a minimum of one participant

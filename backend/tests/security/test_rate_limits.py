@@ -73,7 +73,7 @@ def _as(user: str) -> dict:
 
 
 def _limit(category: Category, seconds: int) -> int:
-    return next(w.limit for w in rate_limits.LIMITS[category] if w.seconds == seconds)
+    return next(w.limit for w in rate_limits.LIMITS[category] if w.seconds == seconds and not w.shared)
 
 
 def test_categories_have_separate_budgets(client: TestClient, clock: time_machine.Traveller) -> None:
@@ -185,3 +185,59 @@ def test_every_api_route_declares_exactly_one_rate_limit(monkeypatch: pytest.Mon
     for route in api_routes:
         limits = [d for d in route.dependencies if isinstance(d.dependency, rate_limits.RateLimit)]
         assert len(limits) == 1, f"{sorted(route.methods)} {route.path} declares {len(limits)} rate limits"
+
+
+
+def _guest(address: str = "203.0.113.5") -> dict:
+    return {"x-real-ip": address}
+
+
+def _with_guest_cap(monkeypatch: pytest.MonkeyPatch, cap: int) -> None:
+    windows = tuple(w for w in rate_limits.LIMITS[Category.SEARCH] if not w.shared)
+    monkeypatch.setitem(rate_limits.LIMITS, Category.SEARCH, windows + (rate_limits.Window(cap, DAY, shared=True),))
+
+
+def test_a_guest_gets_a_users_limits_by_address(client: TestClient, clock: time_machine.Traveller) -> None:
+    daily = _limit(Category.SEARCH, DAY)
+    for i in range(daily):
+        clock.move_to(NOON + i * MINUTE)
+        assert client.post("/api/search", headers=_guest()).status_code == 200
+
+    clock.move_to(NOON + daily * MINUTE)
+    refused = client.post("/api/search", headers=_guest())
+    assert refused.status_code == 429
+    detail = refused.json()["detail"]
+    assert (detail["window"], detail["limit"], detail["guest"], detail["shared"]) == ("day", daily, True, False)
+    # Another address, and a signed-in user, still search.
+    assert client.post("/api/search", headers=_guest("198.51.100.7")).status_code == 200
+    assert client.post("/api/search", headers=_as("ana")).status_code == 200
+
+
+def test_the_guest_cap_is_a_setting_well_above_one_guests_day() -> None:
+    shared = [w for w in rate_limits.LIMITS[Category.SEARCH] if w.shared]
+    assert [(w.limit, w.seconds) for w in shared] == [(300, DAY)]
+
+
+def test_all_guests_together_share_one_daily_cap(
+    client: TestClient, clock: time_machine.Traveller, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _with_guest_cap(monkeypatch, 4)
+    for i in range(4):
+        assert client.post("/api/search", headers=_guest(f"203.0.113.{i}")).status_code == 200
+
+    refused = client.post("/api/search", headers=_guest("198.51.100.7"))
+    assert refused.status_code == 429
+    assert refused.json()["detail"]["shared"] is True
+    assert int(refused.headers["retry-after"]) > MINUTE
+    # Signed-in users do not count against it, and are not stopped by it.
+    assert client.post("/api/search", headers=_as("ana")).status_code == 200
+
+
+def test_signed_in_users_do_not_count_against_the_guest_cap(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _with_guest_cap(monkeypatch, 2)
+    for _ in range(3):
+        assert client.post("/api/search", headers=_as("ana")).status_code == 200
+    assert (rate_limits.ALL_GUESTS, Category.SEARCH, DAY) not in rate_limits._counts
+    assert client.post("/api/search", headers=_guest()).status_code == 200

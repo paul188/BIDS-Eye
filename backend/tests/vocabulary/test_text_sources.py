@@ -1,4 +1,4 @@
-"""The search vectors' SQL is built from backend/vocabulary/text_sources.py.
+"""The search vectors' SQL is built from backend/vocabulary/text_search/text_sources.py.
 
 Generating it must not change it: the migrations created the columns from
 the strings the crawler held before (pinned below), and
@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from sqlalchemy import Text
 
-import text_sources
+from vocabulary.text_search import text_sources
 from services.schema.tables import LABELS_IN_TEXT, datasets
 
 # SEARCH_VECTOR_EXPRESSION as the crawler wrote it out by hand until 2026-11-30,
