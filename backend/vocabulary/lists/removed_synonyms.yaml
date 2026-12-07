@@ -1,0 +1,195 @@
+# Synonyms taken out of value_mappings.yaml because they do not name the concept
+# (backend/vocabulary/SYNONYM_TYPES.md). Each with the judge's reason.
+removed:
+- column: diagnosis
+  concept: post_traumatic_stress_disorder
+  term: post-traumatic
+  reason: fragment adjective, matches other post-traumatic conditions
+- column: diagnosis
+  concept: focal_cortical_dysplasia_type_1a
+  term: focal epilepsy type 1a
+  reason: 'garbled: epilepsy has no type 1a, not the dysplasia'
+- column: diagnosis
+  concept: focal_cortical_dysplasia_type_1a
+  term: focal epilepsy type ia
+  reason: 'garbled: epilepsy has no type Ia, not the dysplasia'
+- column: diagnosis
+  concept: wild_type_animal_model
+  term: mouse
+  reason: species name, not wild type
+- column: diagnosis
+  concept: wild_type_animal_model
+  term: mice
+  reason: species name, not wild type
+- column: suffix
+  concept: bold_reference
+  term: sbref
+  reason: names sibling single-band reference
+- column: suffix
+  concept: bold_reference
+  term: single-band reference
+  reason: names sibling single-band reference
+- column: suffix
+  concept: bold_reference
+  term: single-band reference image
+  reason: names sibling single-band reference
+- column: suffix
+  concept: bold_reference
+  term: single band reference
+  reason: names sibling single-band reference
+- column: suffix
+  concept: bold_reference
+  term: single-band reference volume
+  reason: names sibling single-band reference
+- column: suffix
+  concept: bold_reference
+  term: single band reference image
+  reason: names sibling single-band reference
+- column: suffix
+  concept: swi
+  term: quantitative susceptibility mapping
+  reason: names QSM (chi_map concept)
+- column: suffix
+  concept: epi_field_map
+  term: phasediff map
+  reason: names sibling phase-difference map
+- column: suffix
+  concept: epi_field_map
+  term: phase-difference map
+  reason: names sibling phase-difference map
+- column: suffix
+  concept: epi_field_map
+  term: phase difference map
+  reason: names sibling phase-difference map
+- column: suffix
+  concept: epi_field_map
+  term: GRE field map
+  reason: GRE field map is not EPI
+- column: suffix
+  concept: epi_field_map
+  term: GRE fieldmap
+  reason: GRE field map is not EPI
+- column: suffix
+  concept: timeseries_data
+  term: physiological signals
+  reason: names sibling physiological recordings
+- column: suffix
+  concept: asl_reference
+  term: ASL calibration image
+  reason: names sibling M0 scan
+- column: suffix
+  concept: asl_reference
+  term: ASL calibration volume
+  reason: names sibling M0 scan
+- column: suffix
+  concept: asl_reference
+  term: ASL calibration scan
+  reason: names sibling M0 scan
+- column: suffix
+  concept: asl_reference
+  term: M0 image
+  reason: names sibling M0 scan
+- column: suffix
+  concept: asl_reference
+  term: M0 scan
+  reason: names sibling M0 scan
+- column: suffix
+  concept: asl_reference
+  term: M0 volume
+  reason: names sibling M0 scan
+- column: suffix
+  concept: asl_reference
+  term: m0ref
+  reason: names sibling M0 scan
+- column: task
+  concept: movie_viewing_variant_007
+  term: james bond movie task
+  reason: 007 is the MOV007 stimulus number (ds007473), not James Bond
+- column: task
+  concept: movie_viewing_variant_007
+  term: james bond movie viewing
+  reason: 007 is the MOV007 stimulus number (ds007473), not James Bond
+- column: task
+  concept: buck_natural_language_listening
+  term: Call of the Wild listening
+  reason: 'wrong guess: ''buck'' is a Moth story in ds003020, not Call of the Wild'
+- column: task
+  concept: buck_natural_language_listening
+  term: Jack London story listening
+  reason: 'wrong guess: ''buck'' is a Moth story in ds003020, not Jack London'
+- column: task
+  concept: buck_natural_language_listening
+  term: the dog story
+  reason: wrong guess, not this story's name
+- column: task
+  concept: le_petit_prince_chinese_listening
+  term: PNI Narratives Chinese
+  reason: 'wrong corpus: LPP is not in Princeton Narratives'
+- column: task
+  concept: le_petit_prince_chinese_listening
+  term: Princeton Narratives Chinese
+  reason: 'wrong corpus: LPP is not in Princeton Narratives'
+- column: task
+  concept: le_petit_prince_chinese_listening
+  term: Hasson Narratives Chinese
+  reason: 'wrong corpus: LPP is not in Hasson Narratives'
+- column: task
+  concept: information_filtering_task
+  term: collaborative filtering
+  reason: recommender-system algorithm, unrelated
+- column: task
+  concept: information_filtering_task
+  term: content filtering
+  reason: IT content filtering, unrelated
+- column: task
+  concept: information_filtering_task
+  term: content-based filtering
+  reason: recommender-system term, unrelated
+- column: task
+  concept: information_filtering_task
+  term: data filtering task
+  reason: data-processing term, unrelated
+- column: task
+  concept: information_filtering_task
+  term: knowledge filtering task
+  reason: information-retrieval term, unrelated
+- column: task
+  concept: information_filtering_task
+  term: signal filtering task
+  reason: signal-processing term, unrelated
+- column: task
+  concept: information_filtering_task
+  term: spam filtering task
+  reason: email spam filtering, unrelated
+- column: task
+  concept: information_parsing_task
+  term: data parsing task
+  reason: computing term, unrelated
+- column: task
+  concept: communication_context_09
+  term: decaNLP communication context 09
+  reason: decaNLP is an NLP benchmark, unrelated
+- column: task
+  concept: communication_context_09
+  term: Natural Language Decathlon communication context 09
+  reason: NLP benchmark, unrelated
+- column: task
+  concept: glass_lexical_task
+  term: Glass Patterns Task
+  reason: Glass patterns are dot stimuli, not lexical
+- column: task
+  concept: imagenet_reconstruction_training
+  term: ImageNet reconstruction pretext task
+  reason: machine-learning pretext task, not this fMRI task
+- column: task
+  concept: imagenet_reconstruction_training
+  term: ImageNet image inpainting
+  reason: image inpainting is an unrelated ML task
+- column: task
+  concept: baseline_pre_control_1
+  term: pre-injury baseline
+  reason: injury baseline, unrelated to this control condition
+- column: task
+  concept: feature_discrimination_serial_presentation
+  term: delayed non-match-to-sample task
+  reason: Feature discrimination is a different task; delayed comparison is broader.

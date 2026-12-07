@@ -142,8 +142,8 @@ def construct_codes(path: Path) -> set[str]:
 def main(argv: List[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("proposals", type=Path, help="reviewed JSON from generate_task_bridge.py / fill_bridge_gaps.py")
-    parser.add_argument("--yaml", type=Path, default=_VOCABULARY / "value_mappings.yaml")
-    parser.add_argument("--ca-constructs", type=Path, default=_VOCABULARY / "cognitive_atlas_constructs.yaml")
+    parser.add_argument("--yaml", type=Path, default=_VOCABULARY / "lists" / "value_mappings.yaml")
+    parser.add_argument("--ca-constructs", type=Path, default=_VOCABULARY / "lists" / "cognitive_atlas_constructs.yaml")
     args = parser.parse_args(argv)
 
     proposals = json.loads(args.proposals.read_text(encoding="utf-8"))

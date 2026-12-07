@@ -9,9 +9,8 @@ the files per dataset (bids_dataset_facets).
     file_metadata.key_recorded("MagneticFieldStrength")
     file_metadata.subject_count()
 
-Conditions and values are sqlglot expressions (see dataset_text.py).
-any_file_text() writes a file subquery as text, for the filter lines the
-model reads; summary() is the re-ranker's job query, as text.
+Conditions and values are sqlglot expressions (see dataset_text.py);
+summary() is the re-ranker's job query, as text.
 """
 
 from __future__ import annotations
@@ -22,7 +21,8 @@ from typing import Optional, Sequence, Tuple
 
 from sqlglot import exp
 
-from services.schema.tables import objects
+from services.schema.fields import FILE_FIELDS
+from services.schema.tables import dataset_facets, objects, sidecar_values
 from services.sources import query, rows
 from services.sources.comparisons import RECORDED, compare
 from services.sources.expressions import json_text, literal
@@ -125,18 +125,12 @@ def datasets_with_files(row: str, conditions: Sequence[exp.Expr],
     *columns*: the file columns the conditions read. When they are all in
     the facets summary (datatype, suffix, task), it is read instead of the
     files: 20,926 rows instead of ~1M (the same summary the executed SQL
-    uses, services/translate/sql_rewriter.py).
+    uses, search_pipeline/compile/sql_rewriter.py).
     """
     where_all = exp.and_(*(exp.Paren(this=condition.copy()) for condition in conditions))
     dataset_id = exp.column("dataset_id", table=row)
     if columns is not None:
-        try:
-            from services.database_stats.database_stats import DatabaseStats, database_stats
-            from services.schema.tables import dataset_facets
-            facets = database_stats.precomputed.facets
-        except ImportError:  # pragma: no cover
-            facets = False
-        if facets and columns <= set(DatabaseStats.FACET_FIELDS):
+        if columns <= set(FILE_FIELDS):
             return DatasetIds(exp.select(dataset_id).from_(exp.table_(dataset_facets.name, alias=row))
                               .where(where_all))
     select = exp.select(dataset_id).distinct().from_(exp.table_(objects.name, alias=row)).where(where_all)
@@ -145,11 +139,6 @@ def datasets_with_files(row: str, conditions: Sequence[exp.Expr],
 
 
 # ── As text ───────────────────────────────────────────────────────────────────
-
-def any_file_text(alias: str, where: str, row: str = _ROW) -> str:
-    """SQL text: the dataset has a file for which *where* holds, as the model reads it."""
-    return rows.exists(objects.name, row, alias, where)
-
 
 def summary(ids: str, tasks: int) -> str:
     """SQL: per dataset of *ids* (an array SQL or bind parameter): its datatypes,
@@ -163,3 +152,22 @@ def summary(ids: str, tasks: int) -> str:
     WHERE o.dataset_id = ANY({ids})
     GROUP BY o.dataset_id
 """
+
+
+def file_kinds(ids: str) -> str:
+    """SQL text: per dataset of *ids*, the suffix codes of its files (bids_dataset_facets)."""
+    return (
+        f"SELECT f.dataset_id, array_agg(DISTINCT f.suffix) AS suffixes FROM {dataset_facets.name} f "
+        f"WHERE f.dataset_id = ANY({ids}) AND f.suffix IS NOT NULL AND f.suffix <> '' "
+        "GROUP BY f.dataset_id"
+    )
+
+
+def recorded_settings(ids: str, keys: str, values: int) -> str:
+    """SQL text: per dataset of *ids* and sidecar key of *keys*, up to *values*
+    of its recorded values (bids_sidecar_values)."""
+    return (
+        f"SELECT s.dataset_id, s.key, (array_agg(DISTINCT s.value ORDER BY s.value))[1:{values}] AS vals "
+        f"FROM {sidecar_values.name} s WHERE s.dataset_id = ANY({ids}) AND s.key = ANY({keys}) "
+        "GROUP BY s.dataset_id, s.key"
+    )

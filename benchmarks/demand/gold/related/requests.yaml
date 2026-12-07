@@ -1,0 +1,54 @@
+# Gold requests for "X or related diseases" (backend/vocabulary/concepts/related_terms.py).
+#
+# Not real requests: written after "alzheimers or related diseases" returned
+# fewer datasets than "alzheimers" (live, 2026-12-02). Each request names a
+# disease and asks for its relatives; the answer comes from the diagnoses the
+# datasets record (facts.jsonl), and the codes below are chosen by hand, not
+# taken from the vocabulary links the search follows.
+#
+#   codes          relevant: a dataset that records one of them
+#   partial_codes  partially relevant: records one of them and no code of `codes`
+#   not_codes      not relevant: records one of them and no code of the two
+#                  lists above. Codes a too-wide search would add.
+#
+# Every other dataset is unread for the request (mentions in README text,
+# datasets without coded diagnoses): it counts neither way.
+# build_truth.py turns this file and facts.jsonl into truth.json; the file is
+# also the --queries file of eval_recall.py run.
+queries:
+- id: qr01_alzheimers_or_related
+  question: alzheimers or related diseases
+  codes: [alzheimers_disease, frontotemporal_dementia, mild_cognitive_impairment,
+          parkinsons_disease_mci]
+  not_codes: [parkinsons_disease, de_novo_parkinsons, dystonia, synucleinopathy,
+              motor_neuron_disease_general, als_general, als_upper_limb_dominant]
+- id: qr02_depression_and_similar
+  question: depression and similar disorders
+  codes: [depression, major_depressive_disorder, unipolar_depression, bipolar_disorder]
+  not_codes: [schizophrenia, schizophrenia_with_avh, schizophrenia_without_avh,
+              adhd, autism_spectrum_disorder, eating_disorder]
+- id: qr03_parkinsons_related_movement
+  question: Parkinson's disease and related movement disorders
+  codes: [parkinsons_disease, de_novo_parkinsons, parkinsons_disease_mci, synucleinopathy,
+          dystonia]
+  not_codes: [alzheimers_disease, frontotemporal_dementia, mild_cognitive_impairment,
+              multiple_sclerosis]
+- id: qr04_dyslexia_similar_learning
+  question: datasets on dyslexia or similar learning disorders
+  codes: [dyslexia, dyscalculia, spelling_deficits]
+  not_codes: [adhd, autism_spectrum_disorder, fragile_x_syndrome, prosopagnosia]
+- id: qr05_schizophrenia_related
+  question: schizophrenia and related disorders
+  codes: [schizophrenia, schizophrenia_with_avh, schizophrenia_without_avh, first_episode_psychosis,
+          clinical_high_risk_psychosis, schizoaffective_disorder, schizophreniform_disorder,
+          brief_psychotic_disorder, delusional_disorder]
+  # Psychotic mania belongs to the spectrum only in part.
+  partial_codes: [bipolar_disorder]
+  not_codes: [eating_disorder, anxiety_disorder, somatoform_disorder,
+              borderline_personality_disorder, post_traumatic_stress_disorder,
+              obsessive_compulsive_disorder, panic_disorder]
+- id: qr06_als_related
+  question: ALS and related motor neuron diseases
+  codes: [als_general, als_upper_limb_dominant, amyotrophic_lateral_sclerosis,
+          motor_neuron_disease_general]
+  not_codes: [parkinsons_disease, alzheimers_disease, multiple_sclerosis]

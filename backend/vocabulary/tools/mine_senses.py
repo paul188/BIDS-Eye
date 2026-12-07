@@ -3,7 +3,7 @@
 backend/vocabulary/tools/mine_senses.py
 ----------------------
 List the words that stand next to a head word in the catalogue, as material
-for backend/vocabulary/senses.yaml.
+for backend/vocabulary/lists/senses.yaml.
 
     python backend/vocabulary/tools/mine_senses.py SNAPSHOT.jsonl conflict control reward
     python backend/vocabulary/tools/mine_senses.py SNAPSHOT.jsonl conflict --window 2 --top 30

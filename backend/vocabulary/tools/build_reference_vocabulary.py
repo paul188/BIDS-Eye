@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build backend/vocabulary/reference_vocabulary.yaml: diagnoses and tasks from official sources.
+"""Build backend/vocabulary/lists/reference_vocabulary.yaml: diagnoses and tasks from official sources.
 
 The curated vocabulary (value_mappings.yaml) holds what OpenNeuro datasets
 use. A user can name a disease or a paradigm that no dataset has yet, and the
@@ -20,7 +20,7 @@ Usage (downloads both sources when no local copies are given):
     python backend/vocabulary/tools/build_reference_vocabulary.py
     python backend/vocabulary/tools/build_reference_vocabulary.py --mesh-xml desc2025.xml --cogatlas-json tasks.json
 
-The output is read by backend/vocabulary/reference_vocabulary.py.
+The output is read by backend/vocabulary/concepts/reference_vocabulary.py.
 """
 from __future__ import annotations
 
@@ -38,8 +38,8 @@ from typing import Dict, Iterable, List, Optional
 
 import yaml
 
-_THIS_DIR = Path(__file__).resolve().parents[1]  # backend/vocabulary/, where the vocabulary lives
-_OUT = _THIS_DIR / "reference_vocabulary.yaml"
+_THIS_DIR = Path(__file__).resolve().parents[1]  # backend/vocabulary/; its lists are in lists/
+_OUT = _THIS_DIR / "lists" / "reference_vocabulary.yaml"
 
 MESH_YEAR = 2025
 MESH_URL = f"https://nlmpubs.nlm.nih.gov/projects/mesh/{MESH_YEAR}/xmlmesh/desc{MESH_YEAR}.gz"
@@ -248,7 +248,7 @@ _HEADER = f"""\
 # Reference vocabulary: diagnoses and tasks from official sources, also those
 # no OpenNeuro dataset has yet. Built by backend/vocabulary/tools/build_reference_vocabulary.py; do
 # not edit by hand. The curated value_mappings.yaml decides first; this file is
-# read by backend/vocabulary/reference_vocabulary.py only for terms the curated one lacks.
+# read by backend/vocabulary/concepts/reference_vocabulary.py only for terms the curated one lacks.
 #
 # diagnosis: Medical Subject Headings (MeSH) {MESH_YEAR}, U.S. National Library of
 #   Medicine, branches C10 (Nervous System Diseases) and F03 (Mental Disorders).

@@ -1,4 +1,4 @@
-"""A vocabulary term keeps every code it resolves to (backend/vocabulary/retriever.py).
+"""A vocabulary term keeps every code it resolves to (backend/vocabulary/lookup/retriever.py).
 
 The retriever used to cut each term at 20 codes. A broad term such as
 "memory" resolves to more than a hundred tasks, mostly with one shared
@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 
-from retriever import MetadataRetriever, _resolve_yaml_term, _resolve_yaml_term_scored
+from vocabulary.lookup.retriever import MetadataRetriever, _resolve_yaml_term, _resolve_yaml_term_scored
 
 
 def _retriever(tmp_path, authors):

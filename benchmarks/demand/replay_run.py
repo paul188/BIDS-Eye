@@ -14,6 +14,12 @@ the same way:
 A question fails with "not recorded" when the current code needs the SQL
 model for a plan that was compiled when it was recorded.
 
+With --rerun-pipeline only the plan model answers from the recording: the
+recorded plan goes through the current preprocessing again (relation words,
+topics, vocabulary lookup, augmentation), so a change there is measured too.
+Compare such a replay with one of the same flag on the old code: the recorded
+plan was already preprocessed once.
+
 How much the SQL model's few-shot examples matter (sql_examples/README.md):
 the plans still come from the recording, the SQL model is called (--sql live)
 and sees the examples of one level of sql_examples/ladder.yaml:
@@ -53,6 +59,8 @@ def main() -> None:
                         help="the few-shot examples the SQL model sees (sql_examples/example_ladder.py); "
                              "runs only the requests of the ladder")
     parser.add_argument("--ladder", type=Path, default=example_ladder.LADDER)
+    parser.add_argument("--rerun-pipeline", action="store_true",
+                        help="replay only the plan model; run the preprocessing again")
     args = parser.parse_args()
     if args.examples and args.examples != "reference" and args.sql != "live":
         parser.error("--examples needs --sql live (except reference, which calls no model)")
@@ -67,7 +75,10 @@ def main() -> None:
     import eval_recall
     import preprocess
     from record_run import code_commit, load_questions
-    from services.translate import text_to_sql as t2s
+    try:
+        from search_pipeline.compile import text_to_sql as t2s
+    except ImportError:  # before search_pipeline/compile/
+        from services.translate import text_to_sql as t2s
 
     recording = json.loads(args.recording.read_text())
     current: dict = {}
@@ -118,15 +129,46 @@ def main() -> None:
             return examples
         t2s._examples.pick_examples = ladder_examples
 
-    preprocess.run_pipeline = replay_pipeline
+    if args.rerun_pipeline:
+        pipeline = sys.modules[preprocess.run_pipeline.__module__]
+        run_pipeline = preprocess.run_pipeline
+
+        def recorded_plan(query, *a, **k):
+            if query not in recording:
+                raise LookupError("not recorded: no plan for this question")
+            return preprocess.PlanAnswer.model_validate(recording[query]["plan"])
+
+        def recorded_forms(stems, *_kept_forms):
+            if not stems.counts:
+                return {}
+            return dict(recording.get(current.get("question"), {}).get("allowed_forms") or {})
+
+        def rerun_pipeline(query, *a, **k):
+            current["question"] = query
+            if live:
+                import llm_client
+                usage[query] = llm_client.start_usage_collection()
+            return run_pipeline(query, *a, **k)
+
+        if hasattr(pipeline, "plan_with_kept_forms"):   # since the kept forms are returned
+            pipeline.plan_with_kept_forms = lambda query, *a, **k: (recorded_plan(query), [])
+        else:
+            pipeline.create_query_plan = recorded_plan
+        pipeline.StemCollisions.decide = recorded_forms
+        preprocess.run_pipeline = rerun_pipeline
+    else:
+        preprocess.run_pipeline = replay_pipeline
     # The names before llm_client's profiles (2026-11-27) carried "gemini".
     setattr(t2s, generate_name, live_generate if (live or args.examples) else replay_generate)
     # No model repairs SQL here either; the search runner holds its own reference.
     try:
         try:
-            from services.search import search_runner as runner
-        except ImportError:  # before services/search/ was a folder
-            from services import search_runner as runner
+            from search_pipeline.retrieve import search_runner as runner
+        except ImportError:  # before search_pipeline/retrieve/
+            try:
+                from services.search import search_runner as runner
+            except ImportError:  # before services/search/ was a folder
+                from services import search_runner as runner  # type: ignore[no-redef]
     except ImportError:
         # Search code before the router split: these lived in routers/query.py.
         import routers.query as runner

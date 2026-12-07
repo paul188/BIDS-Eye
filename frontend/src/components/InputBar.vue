@@ -17,6 +17,10 @@ const props = withDefaults(
     rateLimitWindow?: string
     /** How many searches that window allows. */
     rateLimitCount?: number
+    /** Counted as a guest: the notice suggests signing in. */
+    rateLimitGuest?: boolean
+    /** The daily cap of all guests together ran out. */
+    rateLimitShared?: boolean
     countdown: string
     placeholder?: string
   }>(),
@@ -164,11 +168,19 @@ defineExpose({ focus: (options?: FocusOptions) => textarea.value?.focus(options)
       <path d="M12 7v5l3 2" />
     </svg>
     <p class="text-sm text-ink">
-      <template v-if="rateLimitWindow === 'day'">
+      <template v-if="rateLimitShared"> Guest searches are used up for today. </template>
+      <template v-else-if="rateLimitWindow === 'day' && rateLimitGuest">
+        This network has used all {{ rateLimitCount || 20 }} guest searches for today.
+      </template>
+      <template v-else-if="rateLimitWindow === 'day'">
         You've used all {{ rateLimitCount || 20 }} free searches for today.
       </template>
       <template v-else> That's a lot of searches in a short time. </template>
-      You can search again in
+      <template v-if="rateLimitGuest && rateLimitWindow === 'day'">
+        <a href="/api/auth/github" class="font-medium text-accent hover:underline">Sign in with GitHub</a>
+        to keep searching, or search again in
+      </template>
+      <template v-else>You can search again in</template>
       <span class="font-mono font-medium text-accent tabular-nums">{{ countdown }}</span>.
     </p>
   </div>

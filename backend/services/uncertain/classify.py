@@ -18,17 +18,18 @@ try:  # sqlglot is a backend dependency; keep the module importable without it
 except ImportError:  # pragma: no cover
     exp = None  # type: ignore[assignment]
 
-import cohort_count
+from vocabulary.conditions import cohort_count
 from services import sql_tree
 from services.fulltext.text_search import Clause
 from services.fulltext.tsquery import is_near, query_words, without_labels
 from services.uncertain.conditions import ClauseEvidence
 from services.uncertain.text import relax_text_condition
-from services.evidence.base import Source, Strength, UncertainEvidence
+from services.evidence.base import Source
 from services.evidence.branches import confirming_evidence
 from services.evidence.confirmed import ConfirmedEvidence
 from services.evidence.possible import PossibleNotRecordedEvidence
-from services.evidence.probable import ProbableCoreOfTermEvidence, ProbablePaperOnlyEvidence, TextSearch
+from services.evidence.probable import (ProbableCoreOfTermEvidence, ProbableEvidence, ProbablePaperOnlyEvidence,
+                                        TextSearch)
 from services.schema.tables import SEARCH_VECTORS
 from services.sources import dataset_columns
 from services.uncertain import fields
@@ -101,7 +102,7 @@ def soft_kind(clause: Clause, alias: str) -> Optional[str]:
          ("not GE"): a text naming the value is no evidence for it.
       3. Reads a HARD_FIELDS column: hard.
       4. Reads a joined table's row outside a subquery: hard.
-      5. "At least N participants with a diagnosis": "patient_count".
+      5. "At least N participants who are X" (cohort_count.py): "patient_count".
       6. Reads columns of one field in fields/: that field's kind ("age",
          "diagnosis", "sex"). Of two fields in one condition: hard.
       7. Holds a text search: "text".
@@ -181,7 +182,7 @@ def loose_term(clause: Clause, alias: str, papers: bool = False) -> Optional[Cla
     ))
 
 
-def _paper_only(clause: Clause, alias: str, papers: bool) -> Tuple[UncertainEvidence, ...]:
+def _paper_only(clause: Clause, alias: str, papers: bool) -> Tuple[ProbableEvidence, ...]:
     """The evidence that the text searches of the condition *clause* match only
     in a paper; none without paper text or without a positive text search."""
     searches = paper_searches(clause) if papers else ()
@@ -213,7 +214,7 @@ def classify(clause: Clause, alias: str, papers: bool = False) -> Optional[Claus
             return loose
     # Part of a text search the condition holds, anywhere in the text.
     relaxed = relax_text_condition(clause, alias)
-    weaker_search: Tuple[UncertainEvidence, ...] = (relaxed,) if relaxed else ()
+    weaker_search: Tuple[ProbableEvidence, ...] = (relaxed,) if relaxed else ()
     paper = _paper_only(clause, alias, papers)
     if kind != "text":
         # A field a dataset may not record. What is particular to the field
@@ -222,7 +223,7 @@ def classify(clause: Clause, alias: str, papers: bool = False) -> Optional[Claus
         # The dataset's own text names the asked value: counts in place of a
         # part of the search.
         named = field.named_in_text(node, alias) if field.named_in_text else None
-        weaker: Tuple[UncertainEvidence, ...] = (named,) if named is not None else weaker_search
+        weaker: Tuple[ProbableEvidence, ...] = (named,) if named is not None else weaker_search
         if field.paper_evidence:
             # Without it a paper-only match is 'possible' like any other
             # dataset that records nothing.
@@ -239,45 +240,36 @@ def classify(clause: Clause, alias: str, papers: bool = False) -> Optional[Claus
 
 
 @dataclass(frozen=True)
-class ProbablePatientsNotCountedEvidence(UncertainEvidence):
-    """Probable, for "at least *minimum* participants with one of *codes*":
-    the dataset does not record who has the diagnosis, and it has enough
-    participants to hold them."""
-    codes: Tuple[str, ...]
-    minimum: int
-    stored_subject_counts: bool   # bids_datasets.n_subjects is filled
+class ProbableParticipantsNotCountedEvidence(ProbableEvidence):
+    """Probable, for "at least N participants who are X" (*cohort*): the
+    participant rows that meet the criteria, those that do not record one,
+    and the subjects without a row could still make N."""
+    cohort: cohort_count.Cohort
     alias: str = dataclasses.field(kw_only=True)   # the dataset row of the query
     source: Source = dataclasses.field(default=Source.NOT_RECORDED, kw_only=True)
-    strength: Strength = dataclasses.field(default=Strength.PROBABLE, kw_only=True)
 
     def sql(self) -> Optional[str]:
         from services.schema.tables import datasets
-        stored = (dataset_columns.value(datasets.c.n_subjects.name, exp.Literal.number(0), alias=self.alias)
-                  if self.stored_subject_counts else None)
-        return cohort_count.unknown_sql(list(self.codes), self.minimum, self.alias, subject_count=stored)
+        stored = dataset_columns.value(datasets.c.n_subjects.name, exp.Literal.number(0), alias=self.alias)
+        return cohort_count.possible_sql(self.cohort, self.alias, subject_count=stored)
 
     def reason(self) -> str:
-        return "how many participants have the diagnosis is not recorded"
+        cohort = self.cohort
+        asked = [name for name, on in (("the diagnosis", cohort.codes), ("the age asked", cohort.low or cohort.high),
+                                       ("the sex asked", cohort.sex)) if on]
+        return f"how many participants have {' and '.join(asked)} is not recorded"
 
 
 def _patient_count(node, alias: str,
                    confirming: Tuple[ConfirmedEvidence, ...] = ()) -> Optional[ClauseEvidence]:
-    """"At least N participants with the diagnosis" (backend/vocabulary/cohort_count.py).
+    """"At least N participants who are X" (backend/vocabulary/conditions/cohort_count.py).
 
-    Confirmed when that many are coded or labelled with it. Uncertain when the
-    dataset does not record who has the diagnosis and is large enough to hold
-    them. Excluded when its participant rows show fewer.
+    Confirmed when that many participant rows meet every criterion. Uncertain
+    when the rows leave too much unrecorded to rule it out. Excluded otherwise.
     """
-    found = cohort_count.find(node)
-    if found is None:
+    cohort = cohort_count.find(node)
+    if cohort is None:
         return None
-    codes, minimum = found
-    stored = False
-    try:
-        from services.database_stats.database_stats import database_stats
-        stored = bool(database_stats.precomputed.subject_counts)
-    except ImportError:
-        pass
     return ClauseEvidence(kind="patient_count", sql=node.sql(dialect="postgres"), confirming=confirming, evidence=(
-        ProbablePatientsNotCountedEvidence(tuple(codes), minimum, stored, alias=alias),
-    ))
+        ProbableParticipantsNotCountedEvidence(cohort, alias=alias),
+    ), diagnosis_alone_open=cohort_count.diagnosis_alone_open_sql(cohort, alias) if cohort.codes else None)

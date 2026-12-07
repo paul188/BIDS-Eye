@@ -12,16 +12,16 @@ Severity:
 
 Usage:
     # Fast fuzzy scan of a single field
-    python3 backend/vocabulary/tools/audit_collisions.py --yaml backend/vocabulary/value_mappings.yaml --field task
+    python3 backend/vocabulary/tools/audit_collisions.py --yaml backend/vocabulary/lists/value_mappings.yaml --field task
 
     # All fields
-    python3 backend/vocabulary/tools/audit_collisions.py --yaml backend/vocabulary/value_mappings.yaml
+    python3 backend/vocabulary/tools/audit_collisions.py --yaml backend/vocabulary/lists/value_mappings.yaml
 
     # Save to file
-    python3 backend/vocabulary/tools/audit_collisions.py --yaml backend/vocabulary/value_mappings.yaml --out backend/vocabulary/collision_report.txt
+    python3 backend/vocabulary/tools/audit_collisions.py --yaml backend/vocabulary/lists/value_mappings.yaml --out backend/vocabulary/collision_report.txt
 
     # Add embedding cosine similarity check (slow, requires sentence-transformers)
-    python3 backend/vocabulary/tools/audit_collisions.py --yaml backend/vocabulary/value_mappings.yaml --embed --embed-threshold 0.85
+    python3 backend/vocabulary/tools/audit_collisions.py --yaml backend/vocabulary/lists/value_mappings.yaml --embed --embed-threshold 0.85
 """
 from __future__ import annotations
 
@@ -393,7 +393,7 @@ def _write_report(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Detect synonym collisions in value_mappings.yaml")
-    parser.add_argument("--yaml", default="backend/vocabulary/value_mappings.yaml", help="Path to value_mappings.yaml")
+    parser.add_argument("--yaml", default="backend/vocabulary/lists/value_mappings.yaml", help="Path to value_mappings.yaml")
     parser.add_argument("--field", default=None, help="Only scan this field (e.g. task)")
     parser.add_argument("--threshold", type=int, default=90, help="Minimum WRatio score to flag (default: 90)")
     parser.add_argument("--high-weight", type=float, default=0.7, help="Min weight for synonym-vs-synonym check (default: 0.7)")

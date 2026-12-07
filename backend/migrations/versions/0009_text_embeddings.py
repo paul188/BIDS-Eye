@@ -5,7 +5,7 @@ After:    0008
 
 bids_text_embeddings holds one vector per dataset, embedded text and model
 (services/indexing/text_embeddings.py fills it; which texts:
-backend/vocabulary/text_sources.py, EMBEDDED_TEXT). text_sha is the hash of
+backend/vocabulary/text_search/text_sources.py, EMBEDDED_TEXT). text_sha is the hash of
 model and text, so a rerun embeds only what changed. The vectors are plain
 REAL[]: the catalogue is small enough to compare them in memory, so the
 database needs no pgvector.

@@ -299,9 +299,9 @@ def test_papers_switch_widens_positive_matches_only(monkeypatch) -> None:
 
 def test_papers_switch_follows_the_flag(monkeypatch) -> None:
     text_search, vectors = _text_search()
-    monkeypatch.setattr(settings_obj, "TEXT_SEARCH_PAPERS", True)
+    monkeypatch.setattr(settings_obj.switches, "TEXT_SEARCH_PAPERS", True)
     assert vectors.papers_enabled()
-    monkeypatch.setattr(settings_obj, "TEXT_SEARCH_PAPERS", False)
+    monkeypatch.setattr(settings_obj.switches, "TEXT_SEARCH_PAPERS", False)
     assert not vectors.papers_enabled()
 
 
