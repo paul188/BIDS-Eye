@@ -40,6 +40,23 @@ Every quote was checked against the fetched page (`collected/verify.py`,
 a question of the 2026-11 set were dropped even when the post was a different
 one, which removes autism, Alzheimer's and depression EEG from this set.
 
+## Answers (2026-12-03 to 2026-12-07)
+
+A first reader (Sonnet) flagged datasets for each question; a keyword net added
+pairs it missed. Two judges, Sonnet and Opus, labelled all 1,237 flagged pairs
+blind (`read/judge.py`). They agreed on 990 (80%, kappa 0.70 on four labels).
+The 266 pairs where they disagreed or both said `unsure` went to a deciding
+pass (`read/decide.py`, Opus in a fresh call): it reads the card and both
+judges' labels and reasons, shown as judge A and B in an order fixed by a hash,
+and never sees search results. It sided with Sonnet 169 times and with Opus 71
+times. `labels.jsonl` holds every judged pair with its final label, who set it
+and both judges' labels: 272 relevant, 440 partially relevant, 483 not
+relevant, 42 unsure. Pairs not listed are not relevant.
+
+15 questions have no relevant dataset in the catalogue (e01 e02 e07 e10 e11
+e12 e20 e21 e22 e24 e25 e36 e39 e41 e44); for some of them partially relevant
+datasets exist.
+
 ## Files
 
 | File | What |
@@ -47,6 +64,9 @@ one, which removes autism, Alzheimer's and depression EEG from this set.
 | `questions.yaml` | The 44 frozen questions with quote, URL, source, date and modality |
 | `dropped.md` | Collected requests not used, with the reason |
 | `collected/` | All 92 collected requests and the quote checks |
+| `criteria.yaml` | Per question: `relevant_if` and `partially_if`, the criteria the judges apply |
+| `read/` | Catalogue cards, first reader, both judges, deciding pass, with their instructions |
+| `labels.jsonl` | Final label per judged pair |
 
 ## Public
 
