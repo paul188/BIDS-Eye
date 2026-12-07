@@ -65,7 +65,7 @@ Thumbs.db
 # ── Generated indexes (rebuilt from DB) ───────────────────────────────────────
 backend/vocabulary/name_index.json
 
-# ── Embedding cache written by backend/vocabulary/yaml_to_llamaindex.py ──────────────────────
+# ── Embedding cache written by backend/vocabulary/concepts/yaml_to_llamaindex.py ──────────────────────
 backend/vocabulary/embed_*.npz
 backend/vocabulary/embed_*.json
 

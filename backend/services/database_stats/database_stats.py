@@ -12,7 +12,7 @@ they are, and DatabaseStats keeps that in three parts:
   coverage   ColumnCoverage: per optional bids_datasets column
              (tables.OPTIONAL_DATASET_COLUMNS), how many datasets fill it.
              Only the counts: which columns the search then uses is decided
-             in services/translate/optional_columns.py.
+             in search_pipeline/compile/optional_columns.py.
   values     ValueCounts: per coded field, each value that occurs and how many
              datasets have it. A value is known when one dataset has it.
                datatype, suffix, task         from bids_dataset_facets
@@ -30,8 +30,8 @@ they are, and DatabaseStats keeps that in three parts:
              those (sql_rewriter._use_precomputed).
   names      Names: the institution names of the datasets and the places and
              institutions of their sites, as lists. Names in a question are
-             matched against them (backend/vocabulary/institution_index.py,
-             backend/vocabulary/place_index.py). Those two indexes are rebuilt when a load
+             matched against them (backend/vocabulary/lookup/institution_index.py,
+             backend/vocabulary/lookup/place_index.py). Those two indexes are rebuilt when a load
              finds the lists changed, so a name a crawl adds can be asked for
              after the next load.
 
@@ -55,8 +55,8 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession
 from sqlalchemy.sql.schema import Column
 
-import institution_index
-import place_index
+from vocabulary.lookup import institution_index
+from vocabulary.lookup import place_index
 from services.schema.check import check_schema
 from services.schema.precomputed import check_precomputed
 from services.schema.fields import CODED_FIELDS, FILE_FIELDS, PARTICIPANT_FIELDS
@@ -77,16 +77,16 @@ class ColumnCoverage:
     """How many of the datasets fill each optional bids_datasets column.
 
     Used by:
-      services/translate/optional_columns.py   the only reader of the counts.
+      search_pipeline/compile/optional_columns.py   the only reader of the counts.
           It decides from them which columns are usable.
       Handed to it, unread, by those that apply the decision:
-      services/translate/text_to_sql.py        the SQL model's schema, the
+      search_pipeline/compile/text_to_sql.py        the SQL model's schema, the
           compiled conditions of preprocessing.
-      services/translate/prompt/examples.py    the few-shot examples a
+      search_pipeline/compile/prompt/examples.py    the few-shot examples a
           question is shown.
-      services/results/rerank.py               the columns a dataset is
+      search_pipeline/rerank/rerank.py         the columns a dataset is
           described with.
-      main.py, services/search/search.py       the log of the usable columns
+      main.py, search_pipeline/retrieve/search.py       the log of the usable columns
           after a load.
     """
 
@@ -129,13 +129,13 @@ class ValueCounts:
     unread, they say what an empty catalogue says.
 
     Used by:
-      services/translate/value_check.py        datatype, suffix and task
+      search_pipeline/compile/value_check.py        datatype, suffix and task
           values in generated SQL are corrected or dropped when no dataset
           has them (loaded, known_values).
-      backend/llm/preprocess/catalogue.py verify_codes: vocabulary codes
+      backend/llm/preprocess/service_layer_imports.py verify_codes: vocabulary codes
           no dataset has are left out of the resolved filters
           (loaded, dataset_count).
-      services/translate/sql_rewriter.py       a condition on a sidecar key
+      search_pipeline/compile/sql_rewriter.py       a condition on a sidecar key
           reads bids_sidecar_values only for a key it holds (sidecar_keys).
     """
 
@@ -210,12 +210,12 @@ class Names:
     """The institution and place names that occur, each list sorted.
 
     A list is None until it was read: the institution index then still works
-    from backend/vocabulary/name_index.json (backend/vocabulary/retriever.py), and place names are searched
+    from backend/vocabulary/name_index.json (backend/vocabulary/lookup/retriever.py), and place names are searched
     as text.
 
     Used by:
       fill_name_indexes (below)                hands them to
-          backend/vocabulary/institution_index.py and backend/vocabulary/place_index.py, which match the
+          backend/vocabulary/lookup/institution_index.py and backend/vocabulary/lookup/place_index.py, which match the
           names in a question against them.
     """
 

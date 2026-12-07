@@ -104,7 +104,7 @@ The repository is split into two main application layers:
 - [`backend/`](./backend/) contains the FastAPI app and query service.
 - [`frontend/`](./frontend/) contains the Vue search interface.
 - [`BIDS-SQL/`](./BIDS-SQL/) contains the reusable indexing and database layer.
-- [`backend/services/translate/prompt/`](./backend/services/translate/prompt/) holds the schema and the examples shown to the SQL model, and [`backend/services/translate/sql_rewriter.py`](./backend/services/translate/sql_rewriter.py) post-processes the generated SQL.
+- [`backend/search_pipeline/compile/prompt/`](./backend/search_pipeline/compile/prompt/) holds the schema and the examples shown to the SQL model, and [`backend/search_pipeline/compile/sql_rewriter.py`](./backend/search_pipeline/compile/sql_rewriter.py) post-processes the generated SQL.
 
 One straightforward local setup is:
 
@@ -146,10 +146,17 @@ The session is a signed cookie; the server keeps no list of sessions. What follo
 
 ```text
 backend/                     FastAPI app and everything it runs at request time
-  services/                  Search pipeline, grouped by stage (see services/__init__.py)
+  search_pipeline/           The stages of one search: compile, retrieve, rank, rerank, present (STAGES.md)
+  services/                  What several stages share: schema, full text, uncertain tier, stores (services/__init__.py)
   routers/                   Query, auth, and crawler endpoints
   llm/                       Intent parsing (preprocess/) and the shared LLM client
-  vocabulary/                Curated vocabulary (value_mappings.yaml) and term-to-code retriever
+  vocabulary/                Curated vocabulary and the modules that read it (see vocabulary/__init__.py)
+    lists/                   The hand-kept lists (value_mappings.yaml, ...)
+    concepts/                The concept vocabulary: codes, display names, shorthands, senses
+    lookup/                  A question's words resolved to stored values (retriever, institutions, places)
+    words/                   Fixed word lists of a request
+    text_search/             Full-text matching: folding, terms, formulas, word forms
+    conditions/              Criteria and the SQL conditions built from them
     tools/                   Offline tools that build or audit the vocabulary
 frontend/                    Vue 3 dataset search UI
   src/                       Chat interface, dataset cards, and state management

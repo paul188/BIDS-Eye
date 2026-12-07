@@ -112,7 +112,7 @@ def install_security_middleware(app: FastAPI) -> None:
     Raises when a setting is missing or unusable: SESSION_SECRET, the GitHub
     OAuth App's credentials, or the choice of who may sign in (AuthSettings).
     """
-    settings = settings_obj.sign_in()
+    settings = settings_obj.sign_in.checked()
     secret = settings.SESSION_SECRET.get_secret_value()
 
     # add_middleware wraps the app: the last one added runs first.

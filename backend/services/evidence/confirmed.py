@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import ClassVar, Dict, Iterable, List, Optional, Tuple
 
-import text_sources
+from vocabulary.text_search import text_sources
 from sqlglot import exp
 
 from services.evidence.base import PieceOfEvidence, Source, Strength
@@ -26,7 +26,7 @@ _MAX_VALUE_CHARS = 60
 
 
 class CardColumn(str, Enum):
-    """Columns of the card query (results/display/match_reasons.build_sql),
+    """Columns of the card query (search_pipeline/present/match_reasons.build_sql),
     by what they hold. Written there and read by reason() here."""
     HOLDS = "h"       # the branch holds; per suffix
     COUNT = "n"       # participant rows it holds for; per suffix
@@ -114,7 +114,7 @@ def _columns(*names: str) -> Tuple[text_sources.TextSource, ...]:
 @dataclass(frozen=True)
 class ConfirmedInDatasetTextEvidence(_ConfirmedWhereFound):
     """Confirmed by a text search in the dataset's text. The card names the
-    texts the search could have matched (backend/vocabulary/text_sources.py):
+    texts the search could have matched (backend/vocabulary/text_search/text_sources.py):
     Postgres says that a vector matched, not which of its texts."""
     TEXTS: ClassVar[Dict[Source, str]] = {
         Source.TEXT: _named_in(text_sources.DATASET_TEXT),
@@ -222,7 +222,7 @@ class ConfirmedInDatasetColumnEvidence(ConfirmedEvidence):
 @dataclass(frozen=True)
 class ConfirmedByDefaultEvidence(ConfirmedEvidence):
     """Confirmed by a default: an empty column whose default fits ("no species
-    label, assumed human"; defaults: backend/vocabulary/criteria.py), or an excluded
+    label, assumed human"; defaults: backend/vocabulary/conditions/criteria.py), or an excluded
     diagnosis the dataset records none of (source ASSUMED_ABSENT)."""
     columns: Tuple[str, ...] = ()
     source: Source = field(default=Source.ASSUMED, kw_only=True)

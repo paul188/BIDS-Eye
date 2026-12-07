@@ -16,7 +16,7 @@ from functools import cached_property
 from typing import Any, Callable, Iterator, List, Optional, Sequence, Tuple
 
 import sqlglot
-from sql_text import pattern_words  # RAG/ is on the path wherever the backend runs
+from vocabulary.conditions.sql_text import pattern_words  # RAG/ is on the path wherever the backend runs
 from sqlglot import exp
 from sqlglot.errors import SqlglotError
 
@@ -150,6 +150,19 @@ def or_branches(node: Any) -> list:
     if isinstance(node, exp.Or):
         return or_branches(node.left) + or_branches(node.right)
     return [node]
+
+
+def text_match_calls(node: Any) -> list:
+    """The text_match() placeholders in *node*, in order."""
+    return [call for call in node.find_all(exp.Anonymous, bfs=False) if call.name.lower() == "text_match"]
+
+
+def directly_negated(node: Any) -> bool:
+    """*node* is what a NOT negates: "NOT x" or "NOT (x)"."""
+    parent = node.parent
+    if isinstance(parent, exp.Paren):
+        parent = parent.parent
+    return isinstance(parent, exp.Not)
 
 
 def and_parts(node: Any) -> list:

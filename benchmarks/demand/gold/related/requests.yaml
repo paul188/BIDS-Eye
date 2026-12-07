@@ -1,4 +1,4 @@
-# Gold requests for "X or related diseases" (backend/vocabulary/related_terms.py).
+# Gold requests for "X or related diseases" (backend/vocabulary/concepts/related_terms.py).
 #
 # Not real requests: written after "alzheimers or related diseases" returned
 # fewer datasets than "alzheimers" (live, 2026-12-02). Each request names a

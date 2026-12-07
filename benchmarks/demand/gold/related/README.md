@@ -3,7 +3,7 @@
 "alzheimers or related diseases" returned 24 datasets on the live site on
 2026-12-02, plain "alzheimers" 26: the word "related" was searched instead of
 widening the disease to its relatives. These six written requests check the
-fix (backend/vocabulary/related_terms.py): each names a disease and asks for
+fix (backend/vocabulary/concepts/related_terms.py): each names a disease and asks for
 the related ones.
 
 | Request | Relevant codes (chosen by hand) | What a too-wide search adds |

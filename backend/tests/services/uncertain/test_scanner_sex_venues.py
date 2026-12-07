@@ -14,8 +14,8 @@ from config.settings import settings_obj
 from services.uncertain import classify as tier_classify, tier as ut
 from services.uncertain.fields.scanner import patterns as tier_scanner
 from services import asked
-from services.results.display import highlights
-from services.results.display.chips import describe
+from search_pipeline.present import highlights
+from search_pipeline.present.chips import describe
 from services.fulltext.text_search import Clause
 
 _HEAD = "SELECT d.id, d.name FROM bids_datasets AS d WHERE "
@@ -136,7 +136,7 @@ def test_field_strength_with_a_file_part_keeps_it():
 
 
 def test_known_is_every_candidate_with_a_possible_level(monkeypatch):
-    monkeypatch.setattr(settings_obj, "UNCERTAIN_POSSIBLE", True)
+    monkeypatch.setattr(settings_obj.switches, "UNCERTAIN_POSSIBLE", True)
     assert _classify(STRENGTH_7T).known.startswith("EXISTS(SELECT 1 FROM bids_objects AS uk")
 
 
@@ -155,7 +155,7 @@ def test_manufacturer_and_model_conditions():
 
 def _rewritten(condition: str) -> str:
     """*condition* as the rewriter leaves it: the scanner model under both keys."""
-    from services.translate.sql_rewriter import SqlRewriteService
+    from search_pipeline.compile.sql_rewriter import SqlRewriteService
     sql = SqlRewriteService()._unify_scanner_model_key(_HEAD + condition)
     assert "COALESCE" in sql
     return sql[len(_HEAD):]

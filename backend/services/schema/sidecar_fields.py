@@ -24,14 +24,15 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from functools import lru_cache
-from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 import yaml
 
+from vocabulary.vocabulary_lists import LISTS_DIR
+
 from services.schema.value_types import SidecarField, SidecarKey, SidecarValue
 
-_REVIEW = Path(__file__).with_name("sidecar_fields.yaml")
+_REVIEW = LISTS_DIR / "sidecar_fields.yaml"
 
 # How the schema's types compare.
 _KINDS = {"number": SidecarValue.NUMBER, "integer": SidecarValue.NUMBER, "boolean": SidecarValue.FLAG}

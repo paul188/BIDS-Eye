@@ -21,7 +21,7 @@ import argparse
 import re
 from pathlib import Path
 
-VALUE_MAPPINGS = Path(__file__).resolve().parents[1] / "value_mappings.yaml"
+VALUE_MAPPINGS = Path(__file__).resolve().parents[1] / "lists" / "value_mappings.yaml"
 # Top-level sections whose labels are shown to users.
 SECTIONS = ("diagnosis", "task", "suffix", "datatype", "handedness", "sex")
 

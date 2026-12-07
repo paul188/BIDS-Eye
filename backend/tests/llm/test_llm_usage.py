@@ -117,11 +117,11 @@ def test_usage_is_collected_with_purpose_and_model(monkeypatch):
              gemini=FakeProvider("gemini", lambda *a: LLMResult("ok", usage)))
     collected = llm_client.start_usage_collection()
 
-    llm_client.llm_generate("q", profile="p", purpose="intent")
+    llm_client.llm_generate("q", profile="p", purpose="initial_plan")
 
     assert len(collected) == 1
     entry = collected[0]
-    assert entry["purpose"] == "intent"
+    assert entry["purpose"] == "initial_plan"
     assert (entry["provider"], entry["model"]) == ("gemini", "gemini-2.5-flash")
     assert {k: entry[k] for k in dataclasses.asdict(usage)} == dataclasses.asdict(usage)
 
@@ -353,7 +353,7 @@ def test_no_tier_configured_fails(monkeypatch):
 
 def test_the_shipped_config_is_valid():
     cfg = llm_client.load_config(llm_client.DEFAULT_CONFIG_PATH)
-    assert {"intent", "sql", "rerank", "readme_profile", "dataset_description",
+    assert {"initial_plan", "sql", "rerank", "readme_profile", "dataset_description",
             "word_forms_benchmark"} <= set(cfg.profiles)
     sql = cfg.profiles["sql"]
     assert sql.tiers[0].model == "gemini-2.5-flash"

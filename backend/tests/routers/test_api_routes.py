@@ -20,7 +20,7 @@ from starlette.requests import Request
 from pydantic import SecretStr
 
 from config.settings import settings_obj
-from deps import require_auth
+from routers.deps import require_auth
 from security.middleware import GUEST_API_PATHS, PUBLIC_API_PATHS
 from security.sessions import NotSignedInError
 
@@ -32,11 +32,11 @@ IDENTITY_NAMES = {"uid", "user", "user_id", "github_id", "github_login", "sub"}
 @pytest.fixture
 def app(monkeypatch: pytest.MonkeyPatch) -> FastAPI:
     """main.app, built as in production."""
-    monkeypatch.setattr(settings_obj, "SESSION_SECRET", SecretStr("test-secret-" + "x" * 40))
-    monkeypatch.setattr(settings_obj, "GITHUB_CLIENT_ID", "x")
-    monkeypatch.setattr(settings_obj, "GITHUB_CLIENT_SECRET", SecretStr("x"))
-    monkeypatch.setattr(settings_obj, "ALLOW_ANY_GITHUB_USER", True)
-    monkeypatch.setattr(settings_obj, "GITHUB_ORG", "")
+    monkeypatch.setattr(settings_obj.sign_in, "SESSION_SECRET", SecretStr("test-secret-" + "x" * 40))
+    monkeypatch.setattr(settings_obj.sign_in, "GITHUB_CLIENT_ID", "x")
+    monkeypatch.setattr(settings_obj.sign_in, "GITHUB_CLIENT_SECRET", SecretStr("x"))
+    monkeypatch.setattr(settings_obj.sign_in, "ALLOW_ANY_GITHUB_USER", True)
+    monkeypatch.setattr(settings_obj.sign_in, "GITHUB_ORG", "")
     for name in ("METADATA_DB_NAME", "METADATA_DB_USER", "METADATA_DB_PASSWORD", "METADATA_DB_HOST"):
         monkeypatch.setenv(name, "x")
     return importlib.import_module("main").app
@@ -133,10 +133,10 @@ def test_require_auth_lets_guests_through_only_where_open(
 
 def test_a_guest_searches_and_is_refused_the_history(app: FastAPI, monkeypatch: pytest.MonkeyPatch) -> None:
     """Through the real middleware stack, signed out."""
-    from deps import get_db
+    from routers.deps import get_db
     from routers.schemas import QueryResponse
     from security import rate_limits
-    from services.search import search
+    from search_pipeline.retrieve import search
     from services.stores import search_history
 
     monkeypatch.setattr(settings_obj, "GUEST_SEARCH", True)

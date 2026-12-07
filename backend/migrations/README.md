@@ -65,12 +65,15 @@ those files explained:
   revision: a table rewrite under an exclusive lock, about two seconds for
   1,700 datasets.
 - **Copies that go stale**: `bids_dataset_facets`,
-  `bids_datasets.n_subjects` and `bids_sidecar_values` summarise
+  `bids_datasets.n_subjects`, `bids_sidecar_values` and
+  `bids_subject_recordings` summarise
   `bids_objects`, and `bids_word_forms` lists the word forms of the
   catalogue. The crawler refreshes them after each crawl (`post_crawl.py`).
   `bids_sidecar_values` is empty after migration 0010 and needs one
   `python post_crawl.py --all --only sidecar_values`; again after a change of
-  the searched keys (`services/schema/sidecar_fields.yaml`).
+  the searched keys (`vocabulary/lists/sidecar_fields.yaml`).
+  `bids_subject_recordings` is empty after migration 0011 and needs one
+  `python post_crawl.py --all --only recordings`.
 - **Indexes on `bids_objects`** (2.7 million rows).
   `ix_bids_objects_dataset_subject` and `ix_bids_objects_dataset_filetype`
   serve the subject count and "has files of type X" (median search 797 ms to

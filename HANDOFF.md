@@ -23,7 +23,7 @@ hook). They are in the private archive described in [section 10](#10-moving-to-a
   trials of #142/#143 ran with gemini-2.5-flash). Anthropic was not re-checked since it
   refused for billing on 2026-11-27.
 - **Server flags (from the notes):** uncertain tier, paper search, exact word-form search
-  and interpretation cache on; re-ranker off on purpose (it sends dataset text to an
+  and saved SQL (SAVED_SQL) on; re-ranker off on purpose (it sends dataset text to an
   external model and needs Paul's OK); `SQL_EXAMPLES` unset, so the SQL model gets no
   example queries (#143). Model choice, timeouts and fallbacks live in
   `backend/llm/llm_config.yaml`; the old `GEMINI_*` variables in the server's `.env` do
@@ -33,9 +33,9 @@ hook). They are in the private archive described in [section 10](#10-moving-to-a
 
 ## 2. How a search works now
 
-1. **Planner** (`backend/llm/preprocess/`): question → `QueryPlan`. `prompt_context.py`
+1. **Planner** (`backend/llm/preprocess/`): question → `QueryPlan`. `query_string_processing.py`
    adds what the catalogue knows about the question's words (listed shorthands, stem
-   collisions); `intent.py` calls the model (profile `intent`). Participant groups are
+   collisions); `initial_plan.py` calls the model (profile `initial_plan`). Participant groups are
    criteria plus a quantifier (`some`/`all`/`none`); order and number of results are one
    field, `ordering`. Relation words ("X or related diseases") are not searched: the term
    widens to its vocabulary relatives (#136, #139).

@@ -3,11 +3,15 @@ post_crawl.py
 -------------
 Steps that run after a crawl cycle, for the datasets the cycle indexed:
 
+  -. file_codes  data types, suffixes, tasks and diagnoses as the
+                vocabulary's standard codes (remote/file_codes.py). No network.
   -. summaries  per-dataset summaries of the file table that the search
                 reads (remote/dataset_facets.refresh). No network.
   -. sidecar_values  the sidecar values of the files, for the keys the
                 search compares (backend/services/schema/sidecar_values.py).
                 No network.
+  -. recordings  what each participant was recorded with, and for how long
+                (backend/services/schema/subject_recordings.py). No network.
   -. groups     participant diagnoses from a group column and participants.json
                 (remote/participant_groups.run). OpenNeuro's public S3 only.
   -. codes      participant sex and handedness as typed ('F', 'Female',
@@ -99,7 +103,7 @@ _ROOTS = (_HERE.parents[2], _HERE.parents[1])
 
 
 # The steps in the order they run, by the names --only takes.
-STEPS = ("summaries", "sidecar_values", "groups", "codes", "links", "papers", "affiliations", "places",
+STEPS = ("file_codes", "summaries", "sidecar_values", "recordings", "groups", "codes", "links", "papers", "affiliations", "places",
          "profiles", "descriptions", "word_forms", "vacuum")
 
 
@@ -159,7 +163,7 @@ def _profiles_available() -> bool:
     _add_to_path("backend", "backend/llm", "backend/vocabulary")
     try:
         import llm_client
-        import retriever  # noqa: F401
+        from vocabulary.lookup import retriever  # noqa: F401
         from services.indexing import readme_profile_runner  # noqa: F401
     except ImportError as exc:
         log.warning("[post-crawl] README profiles skipped: %s", exc)
@@ -205,6 +209,16 @@ def _sidecar_values_available() -> bool:
     return True
 
 
+def _subject_recordings_available() -> bool:
+    _add_to_path("backend")
+    try:
+        from services.schema import subject_recordings  # noqa: F401
+    except ImportError as exc:
+        log.warning("[post-crawl] Subject recordings skipped: %s", exc)
+        return False
+    return True
+
+
 async def refresh_word_forms(engine) -> Dict[str, int]:
     """Step 3. Returns the counts of word_form_counts.refresh."""
     from services.fulltext import word_form_counts
@@ -241,8 +255,8 @@ async def run_post_crawl(accessions: Sequence[str],
 
     A crawl cycle passes three lists (crawler_service.py):
       files       the datasets whose files were indexed: the steps that read
-                  the file table or the dataset's S3 files (summaries, groups,
-                  codes, links, vacuum)
+                  the file table or the dataset's S3 files (file_codes,
+                  summaries, groups, codes, links, vacuum)
       papers      every dataset: the paper step itself skips those checked
                   within PAPER_RECHECK_DAYS
       accessions  the datasets indexed or whose README or uploader fields
@@ -263,6 +277,20 @@ async def run_post_crawl(accessions: Sequence[str],
         if only is not None:
             return step in only
         return switch is None or _flag(switch)
+
+    # Data types, suffixes, tasks and diagnoses as typed ('func', 'bold',
+    # 'hc') become the vocabulary's standard codes (remote/file_codes.py).
+    # First, because the summaries and the steps after them read these
+    # columns. Always on in a crawl.
+    if files and wanted("file_codes"):
+        try:
+            from remote import file_codes
+
+            async with engine.begin() as conn:
+                stats = await file_codes.run(conn, files, apply=True)
+            log.info("[post-crawl] File codes: %s", stats)
+        except Exception as exc:
+            log.error("[post-crawl] File codes failed: %s", exc, exc_info=True)
 
     # The search reads per-dataset summaries of bids_objects, not the file
     # table: a dataset whose files changed is found by its new data types
@@ -288,6 +316,18 @@ async def run_post_crawl(accessions: Sequence[str],
             log.info("[post-crawl] Sidecar values: %s", stats)
         except Exception as exc:
             log.error("[post-crawl] Sidecar values failed: %s", exc, exc_info=True)
+
+    # The recordings of each participant and their length
+    # (backend/services/schema/subject_recordings.py). Always on in a crawl.
+    if files and wanted("recordings") and _subject_recordings_available():
+        try:
+            from services.schema import subject_recordings
+
+            async with engine.begin() as conn:
+                stats = await subject_recordings.refresh(conn, files)
+            log.info("[post-crawl] Subject recordings: %s", stats)
+        except Exception as exc:
+            log.error("[post-crawl] Subject recordings failed: %s", exc, exc_info=True)
 
     # Participant diagnoses from a group column and its participants.json
     # Levels ("F" = "Frontotemporal Dementia Group"; remote/participant_groups.py).

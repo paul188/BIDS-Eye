@@ -3,8 +3,8 @@ routers/search.py
 -----------------
 The search endpoints. POST /query answers a natural-language question with
 the first page of matching datasets and a ``query_id``; GET /query/{query_id}
-fetches further pages of that query. The search itself is services/search/search.py,
-the further pages services/search/pagination.py;
+fetches further pages of that query. The search itself is search_pipeline/retrieve/search.py,
+the further pages search_pipeline/retrieve/pagination.py;
 this module does the HTTP side: authentication, rate limits, and saving the
 answer for a user who turned their history on. Both routes are open to guests
 when GUEST_SEARCH is on (security/middleware.py, GUEST_API_PATHS)
@@ -19,10 +19,10 @@ from typing import Annotated
 
 from fastapi import APIRouter, Path, Response
 
-from deps import AsyncSessionDep, GithubIdDep
+from routers.deps import AsyncSessionDep, GithubIdDep
 from security.rate_limits import Category, rate_limit
 from routers.schemas import QueryRequest, QueryResponse, SearchReply
-from services.search import pagination, search
+from search_pipeline.retrieve import pagination, search
 from services.stores import search_history
 
 search_router = APIRouter(prefix="/query", tags=["query"])
@@ -39,7 +39,7 @@ async def query_datasets(
 
     A question that is already being searched for, by anyone, gets that
     search's answer (or error) without another language-model call
-    (services/search/search.py ask). The rate limit (security/rate_limits.py, SEARCH) still
+    (search_pipeline/retrieve/search.py ask). The rate limit (security/rate_limits.py, SEARCH) still
     counts it, since it ran before this function.
 
     The search itself does not know who asked. Only here, and only for a user

@@ -42,7 +42,7 @@ Resilience rules:
     every later tier, so a slow first model cannot starve the fallback.
   * A tier whose provider has no key is skipped (silently if `optional`).
   * If every tier fails, raise `LLMAllFailedError`; callers decide whether to
-    degrade gracefully (see services/translate/text_to_sql.py).
+    degrade gracefully (see search_pipeline/compile/text_to_sql.py).
 
 The config is checked when it is first loaded (check_config() at backend
 startup): an unknown model, provider or setting stops the backend instead of
@@ -390,7 +390,7 @@ def llm_generate(
 ) -> str:
     """Run the prompt through the profile's tiers; return the first text answer.
 
-      profile         a profile of llm_config.yaml ("intent", "sql", "rerank", ...)
+      profile         a profile of llm_config.yaml ("initial_plan", "sql", "rerank", ...)
       json_schema     JSON Schema the answer must follow; a code fence the model
                       puts around its answer anyway is taken off
       purpose         label for the usage log; the profile's name when not given

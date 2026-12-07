@@ -210,7 +210,10 @@ def main():
     # families: the linked forms, each with its regular plural/singular of the same stem
     import sys
     sys.path.insert(0, str(HERE.parent.parent / "backend" / "vocabulary"))
-    from stem_collisions import inflections
+    try:
+        from vocabulary.text_search.stem_collisions import inflections
+    except ImportError:  # before the vocabulary folders
+        from stem_collisions import inflections
 
     parent = {}
 

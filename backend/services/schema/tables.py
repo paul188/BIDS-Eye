@@ -45,7 +45,7 @@ A column of bids_datasets also records whether it is optional (a database
 may have it nearly empty, so the search uses it only where it is filled:
 OPTIONAL_DATASET_COLUMNS) and how a result card names one of its values
 (card_label). What the SQL model is told about a column is in
-services/translate/prompt/schema_ddl.py, which fails on a column not declared
+search_pipeline/compile/prompt/schema_ddl.py, which fails on a column not declared
 here.
 """
 
@@ -127,6 +127,8 @@ _SNAPSHOT = "0003"
 _TEXT_EMBEDDINGS = "0009"
 # 0010_sidecar_values.py: bids_sidecar_values.
 _SIDECAR_VALUES = "0010"
+# 0011_subject_recordings.py: bids_subject_recordings.
+_SUBJECT_RECORDINGS = "0011"
 
 
 def _created_by(migration: str, flag: str | None = None) -> dict[str, str]:
@@ -449,7 +451,8 @@ dataset_facts = Table(
     "bids_dataset_facts", metadata,
     Column("id", BigInteger, primary_key=True),
     _dataset_id(),
-    # 'condition' or 'paradigm'.
+    # 'condition', 'paradigm', 'stimulus' or 'design' (readme_profile.FactKind; 0012
+    # added the last two).
     Column("kind", Text),
     # The fact as the README names it.
     Column("term", Text),
@@ -499,6 +502,27 @@ sidecar_values = Table(
     info=_created_by(_SIDECAR_VALUES),
 )
 
+# What each participant was recorded with: one row per dataset, subject,
+# session and kind of recording, with the number of recordings and their
+# total length. Filled by services/schema/subject_recordings.py after each
+# crawl; read by the recording criteria (docs/plans/Recording inventory plan.md).
+subject_recordings = Table(
+    "bids_subject_recordings", metadata,
+    _dataset_id(),
+    # bids_objects.subject: the label without 'sub-'.
+    Column("subject", Text),
+    # NULL when the dataset has no sessions.
+    Column("session", Text),
+    Column("datatype", Text),
+    Column("suffix", Text),
+    Column("task", Text),
+    # Recordings of this kind in the session.
+    Column("runs", Integer),
+    # Their total length; NULL when one of them gives none.
+    Column("seconds", Double),
+    info=_created_by(_SUBJECT_RECORDINGS),
+)
+
 
 # The tables the search reads that a migration creates or extends.
 _SEARCHED_TABLES = (datasets, dataset_facets, word_forms, papers, dataset_papers, derivatives,
@@ -510,8 +534,11 @@ INDEXING_TABLES = (dataset_facts, text_embeddings)
 # Read only in place of bids_objects (sql_rewriter._use_precomputed).
 REWRITE_TABLES = (sidecar_values,)
 
+# Summaries of bids_objects per participant, not yet read by the search.
+RECORDING_TABLES = (subject_recordings,)
+
 # What check_schema checks: in each table, the columns a migration creates.
-MIGRATED_TABLES = (*_SEARCHED_TABLES, *INDEXING_TABLES, *REWRITE_TABLES)
+MIGRATED_TABLES = (*_SEARCHED_TABLES, *INDEXING_TABLES, *REWRITE_TABLES, *RECORDING_TABLES)
 
 # Every table the search reads, declared here or taken from BIDS-SQL.
 CATALOGUE_TABLES = (objects, participants, *_SEARCHED_TABLES)

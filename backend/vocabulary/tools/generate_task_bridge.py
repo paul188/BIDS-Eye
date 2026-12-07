@@ -206,8 +206,8 @@ def main(yaml_path: str, ca_yaml_path: str, out_path: str) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--yaml", default="backend/vocabulary/value_mappings.yaml")
-    parser.add_argument("--ca-constructs", default="backend/vocabulary/cognitive_atlas_constructs.yaml")
+    parser.add_argument("--yaml", default="backend/vocabulary/lists/value_mappings.yaml")
+    parser.add_argument("--ca-constructs", default="backend/vocabulary/lists/cognitive_atlas_constructs.yaml")
     parser.add_argument("--out", default="backend/vocabulary/proposed_task_mappings.json")
     args = parser.parse_args()
     main(args.yaml, args.ca_constructs, args.out)

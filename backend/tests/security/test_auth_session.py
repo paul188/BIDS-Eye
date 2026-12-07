@@ -18,11 +18,11 @@ from pydantic import ValidationError
 
 from security import middleware
 from security import sessions
-from deps import require_auth
+from routers.deps import require_auth
 from exceptions.handlers import add_error_handlers
 from routers import auth
 from config.settings import Settings, settings_obj
-from services import github_oauth
+from security import github_oauth
 
 SECRET = "test-secret-" + "x" * 40
 CLIENT_ID = "test-client-id"
@@ -516,7 +516,7 @@ def test_missing_or_placeholder_secret_refuses_to_start(
 
 def test_real_secret_is_used(monkeypatch: pytest.MonkeyPatch) -> None:
     _set_github_env(monkeypatch)
-    assert Settings().sign_in().SESSION_SECRET.get_secret_value() == SECRET
+    assert Settings().sign_in.checked().SESSION_SECRET.get_secret_value() == SECRET
 
 
 # ── Who may sign in ──────────────────────────────────────────────────────────
@@ -540,11 +540,11 @@ def test_missing_org_refuses_to_start_unless_open_is_asked_for(
 
 def test_org_or_explicit_open_starts(monkeypatch: pytest.MonkeyPatch) -> None:
     _set_github_env(monkeypatch)
-    settings = Settings().sign_in()
+    settings = Settings().sign_in.checked()
     assert (settings.GITHUB_ORG, settings.ALLOW_ANY_GITHUB_USER) == ("", True)
 
     _set_github_env(monkeypatch, org=" my-lab ")
-    settings = Settings().sign_in()
+    settings = Settings().sign_in.checked()
     assert (settings.GITHUB_ORG, settings.ALLOW_ANY_GITHUB_USER) == ("my-lab", False)
 
 
@@ -552,7 +552,7 @@ def test_org_together_with_open_refuses_to_start(monkeypatch: pytest.MonkeyPatch
     _set_github_env(monkeypatch, org="my-lab")
     monkeypatch.setenv("ALLOW_ANY_GITHUB_USER", "true")
     with pytest.raises(ValidationError, match="contradict"):
-        Settings().sign_in()
+        Settings().sign_in.checked()
 
 
 @pytest.mark.parametrize("name", ["GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET"])
@@ -572,7 +572,7 @@ def test_missing_oauth_app_credentials_refuse_to_start(
 def test_client_secret_stays_out_of_error_and_repr(monkeypatch: pytest.MonkeyPatch) -> None:
     _set_github_env(monkeypatch)
     assert CLIENT_SECRET not in repr(Settings())
-    assert CLIENT_SECRET not in repr(Settings().sign_in())
+    assert CLIENT_SECRET not in repr(Settings().sign_in.checked())
 
 
 def test_only_an_organization_check_asks_for_read_org(monkeypatch: pytest.MonkeyPatch) -> None:
