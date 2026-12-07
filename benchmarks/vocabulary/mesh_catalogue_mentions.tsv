@@ -1,0 +1,104 @@
+# MeSH 2025 concepts (C10 + F03, backend/vocabulary/reference_vocabulary.yaml) that the curated
+# vocabulary lacked and that catalogue texts mention (search_tsv phrase match, production, 2026-12-02).
+# datasets = most datasets any one of the concept's terms matched.
+mesh_key	term	datasets	decision
+relative_energy_deficiency_in_sport	RED S	45	noise: 'red s' in texts
+parkinsonian_disorders	parkinsonism	32	synonym 'parkinsonism' on parkinsons_disease
+alcoholism	alcoholism	23	alcohol_use_disorder
+dissociation	dissociation	16	noise: 'double dissociation'
+substance_use	substance use	16	group substance_use_disorders
+gambling	gambling	12	task word (gambling disorder added under its own terms)
+down_syndrome	down syndrome	11	down_syndrome
+illusions	illusions	7	stimulus word
+confusion	confusion	6	general word
+alcohol_use_disorder	alcohol use disorder	5	alcohol_use_disorder
+claustrophobia	claustrophobia	5	scanner screening word
+epileptic_seizures	epileptic seizures	5	synonym on epilepsy
+generalized_anxiety_disorder	generalized anxiety	5	generalized_anxiety_disorder
+cognitive_decline	cognitive decline	4	already a related term of dementia
+cognitive_dysfunction	cognitive impairments	4	already a related term of dementia
+hearing_loss	hearing loss	4	hearing_loss
+meningioma	meningioma	4	synonym on grade_1_meningioma
+separation_anxiety	separation anxiety	4	separation_anxiety_disorder
+color_blindness	color blindness	3	color_vision_deficiency
+deafness	deafness	3	hearing_loss
+drug_abuse	drug abuse	3	group substance_use_disorders
+neuroinflammation	neuroinflammation	3	process, not a population
+sleep_deprivation	sleep deprivation	3	experimental manipulation, not a diagnosis
+substance_abuse	substance abuse	3	group substance_use_disorders
+tremor	tremor	3	symptom
+anomia	anomia	2	synonym on aphasia
+clonic_seizures	clonic seizures	2	not added (one dataset, no family)
+communication_disorders	communication disorders	2	group speech_and_language_disorders
+consciousness_disorders	disorder of consciousness	2	group disorders_of_consciousness
+daytime_somnolence	daytime sleepiness	2	related term of narcolepsy
+focal_seizures	focal seizures	2	not added (one dataset, no family)
+hallucinations	hallucinations	2	symptom
+hyperalgesia	hyperalgesia	2	symptom/manipulation
+mania	mania	2	synonym on bipolar_disorder
+neuralgia	neuralgia	2	zoster_associated_neuralgia moved to chronic pain
+phobic_disorders	phobias	2	specific_phobia
+substance_dependence	substance dependence	2	group substance_use_disorders
+substance_use_disorders	substance use disorders	2	group substance_use_disorders
+tinnitus	tinnitus	2	tinnitus
+tonic_clonic_seizures	tonic clonic seizure	2	not added (one dataset, no family)
+visual_illusions	visual illusions	2	stimulus word
+acoustic_trauma	acoustic trauma	1	hearing_loss
+alcohol_abuse	alcohol abuse	1	alcohol_use_disorder
+amaurosis	amaurosis	1	not added (one dataset, no family)
+amblyopia	amblyopia	1	amblyopia
+anhedonia	anhedonia	1	symptom
+anosmia	smell loss	1	not added (one dataset, no family)
+attention_deficit_disorder	attention deficit disorder	1	not added (one dataset, no family)
+auditory_hallucinations	auditory hallucinations	1	symptom (schizophrenia_with_avh covers patients)
+aura	aura	1	symptom
+brain_aneurysm	brain aneurysm	1	intracranial_aneurysm
+cerebral_ischemia	cerebral ischemia	1	not added (one dataset, no family)
+cognition_disorders	cognition disorders	1	not added (one dataset, no family)
+coma	coma	1	coma
+developmental_coordination_disorder	developmental coordination disorder	1	not added (one dataset, no family)
+drug_dependence	drug addiction	1	group substance_use_disorders
+encephalopathy	encephalopathy	1	too general
+excessive_daytime_sleepiness	excessive daytime sleepiness	1	related term of narcolepsy
+febrile_seizures	febrile seizures	1	not added (one dataset, no family)
+food_addiction	food addiction	1	not added (1 dataset)
+generalized_seizures	generalized seizures	1	not added (one dataset, no family)
+headache_disorders	headache disorders	1	group headache_disorders
+hemianopsia	hemianopsia	1	visual_field_defect
+intracranial_aneurysm	intracranial aneurysm	1	intracranial_aneurysm
+language_disorders	language disorders	1	group speech_and_language_disorders
+learning_disorders	learning disorders	1	not added (one dataset, no family)
+limb_dystonia	limb dystonia	1	not added (one dataset, no family)
+manic_episode	manic episode	1	synonym on bipolar_disorder
+mechanical_allodynia	mechanical hyperalgesia	1	symptom/manipulation
+memory_loss	memory loss	1	symptom
+migraine_disorders	migraine headache	1	migraine
+narcolepsy	narcolepsy	1	narcolepsy
+neurobehavioral_manifestations	cognitive symptoms	1	general phrase
+neurologic_findings	neurologic findings	1	general phrase
+nicotine_dependence	nicotine dependence	1	nicotine_dependence
+olfactory_groove_meningioma	olfactory groove meningioma	1	via meningioma
+oppositional_defiant_disorder	oppositional defiant disorder	1	not added (one dataset, no family)
+phantom_limb	phantom limb	1	phantom_limb_pain
+phantom_limb_pain	phantom limb pain	1	phantom_limb_pain
+physical_anhedonia	physical anhedonia	1	symptom
+pituitary_adenoma	pituitary adenoma	1	pituitary_adenoma
+post_head_injury_coma	traumatic coma	1	coma
+postpartum_depression	postnatal depression	1	not added (one dataset, no family)
+prolonged_grief_disorder	prolonged grief disorder	1	not added (one dataset, no family)
+quadrantanopsia	quadrantanopia	1	visual_field_defect
+scotoma	scotoma	1	visual_field_defect
+sleep_apnea_syndromes	sleep apnea	1	sleep_apnea
+smell_dysfunction	smell dysfunction	1	not added (one dataset, no family)
+social_anhedonia	social anhedonia	1	symptom
+social_communication_disorder	pragmatic communication disorder	1	not added (one dataset, no family)
+social_phobia	social phobia	1	social_anxiety_disorder
+speech_disorders	speech disorders	1	group speech_and_language_disorders
+stuttering	stuttering	1	stuttering
+synesthesia	synesthesia	1	trait; left out
+tauopathies	tauopathies	1	not added (one dataset, no family)
+tics	tics	1	not added (one dataset, no family)
+treatment_resistant_depressive_disorder	treatment resistant depression	1	not added (one dataset, no family)
+trigeminal_neuralgia	trigeminal neuralgia	1	not added (one dataset, no family)
+unconsciousness	loss of consciousness	1	group disorders_of_consciousness
+visual_hallucinations	visual hallucinations	1	symptom

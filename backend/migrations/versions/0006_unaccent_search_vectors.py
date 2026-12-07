@@ -3,7 +3,7 @@
 Revision: 0006
 After:    0005
 
-A question is folded by backend/vocabulary/text_fold.py: "Sjögren" is
+A question is folded by backend/vocabulary/text_search/text_fold.py: "Sjögren" is
 searched as "sjogren". The vectors kept the accent ('sjögren'), so the word
 never matched. Query and document words must be normalised the same way
 (Manning, Raghavan & Schütze, Introduction to Information Retrieval, §2.2.1).

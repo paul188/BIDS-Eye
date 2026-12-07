@@ -9,7 +9,7 @@ bids_datasets.search_tsv is a stored tsvector over
               llm_conditions (studied conditions read from the README)
     weight C  llm_profile (LLM-written profile, services/indexing/readme_profile.py)
     weight D  readme_text
-(declared in backend/vocabulary/text_sources.py, which builds the SQL of the
+(declared in backend/vocabulary/text_search/text_sources.py, which builds the SQL of the
 generated columns).
 
 search_tsv_papers is search_tsv plus, at weight D, the title, abstract and
@@ -22,13 +22,13 @@ How a search uses them: services/fulltext/text_search.py.
 
 from __future__ import annotations
 
-import text_sources
+from vocabulary.text_search import text_sources
 
 from services.schema import tables
 from services.schema.tables import datasets
 
 # 'english' and 'simple' with accents removed first, as a question is folded
-# (backend/vocabulary/text_fold.py; migration 0006 creates them).
+# (backend/vocabulary/text_search/text_fold.py; migration 0006 creates them).
 TS_CONFIG = text_sources.STEMMED_CONFIG
 # How the stemmed vectors read a dataset's text: TS_CONFIG without stop words
 # dropped (migration 0007), so the text keeps "down" in "Down syndrome". A

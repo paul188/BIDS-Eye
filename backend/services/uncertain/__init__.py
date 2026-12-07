@@ -11,12 +11,12 @@
                  described the same way (fields/base.py)
 
 The kinds of evidence are in services/evidence/, one file per strength,
-shared with the reasons of confirmed results (results/display/match_reasons.py). A
+shared with the reasons of confirmed results (search_pipeline/present/match_reasons.py). A
 kind holds what it is about (the missing words, the sex a text names) and
 writes its SQL and card text from that; the kinds of one field are in that
 field's evidence.py here. The SQL on the data itself (the README, the participant
 list, the file metadata, …) comes from services/sources/, one module per place.
 
-Applied by translate/sql_rewriter.py. results/display/chips.py reads the asked
+Applied by translate/sql_rewriter.py. search_pipeline/present/chips.py reads the asked
 ages, sex and scanner values with the same functions for its chips.
 """

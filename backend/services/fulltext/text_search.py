@@ -5,7 +5,7 @@ Full-text search over dataset text: the text_match() placeholders in the
 generated SQL become conditions on the stored vectors (vectors.py).
 
 The SQL model writes text_match('...') placeholders (grammar in
-backend/vocabulary/text_terms.py). This module turns them into
+backend/vocabulary/text_search/text_terms.py). This module turns them into
 
     d.search_tsv @@ to_tsquery('bidseye_english', '<query>')
 
@@ -15,7 +15,7 @@ word_frequencies.py.
 
 Queries are inlined as literals, not bound as parameters. They consist of
 [a-z0-9] words and tsquery operators only, and a literal survives the sqlglot
-round trips in services/translate/sql_rewriter.py unchanged, which a `:name` parameter
+round trips in search_pipeline/compile/sql_rewriter.py unchanged, which a `:name` parameter
 does not in every sqlglot version.
 
 Paper text (TEXT_SEARCH_PAPERS=true). search_tsv_papers is search_tsv plus,
@@ -35,7 +35,7 @@ paper text at all, because it carries weight D.
 Exact word forms (TEXT_SEARCH_EXACT=true). The 'english' configuration
 matches a word by its stem, and some stems merge words that mean different
 things: "ageing" also finds "age", "weight" finds "T1-weighted". For a word
-whose forms were decided (backend/vocabulary/stem_collisions.py), a term also requires one of
+whose forms were decided (backend/vocabulary/text_search/stem_collisions.py), a term also requires one of
 those forms on search_tsv_exact, the same vector without stemming:
 
     (d.search_tsv @@ to_tsquery('bidseye_english', 'ageing & mri')
@@ -61,9 +61,9 @@ import re
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from sql_text import pattern_words
+from vocabulary.conditions.sql_text import pattern_words
 from sqlglot import exp
-from text_terms import (
+from vocabulary.text_search.text_terms import (
     MODE_ALL,
     MODE_ALSO,
     MODE_LOOSE,
@@ -77,7 +77,8 @@ from text_terms import (
 )
 
 from services import sql_tree
-from services.fulltext import ranking, tsquery, vectors
+from contracts.rank_query import RankQuery
+from services.fulltext import tsquery, vectors
 from services.sources import search_index
 from services.fulltext.vectors import (
     EXACT_FTS_COLUMN,
@@ -111,7 +112,7 @@ _URL_FRAGMENT_RE = re.compile(r"[./:@]")
 class ExpandedSearch:
     sql: str
     # What ranks the result by its text; None without text terms.
-    rank_query: Optional[ranking.RankQuery]
+    rank_query: Optional[RankQuery]
 
 
 def _dataset_alias(sql: str) -> str:
@@ -528,4 +529,4 @@ def expand_text_search(
     if not (rank_stemmed or rank_exact):
         return ExpandedSearch(sql=expanded, rank_query=None)
     own = tsquery.any_of(list(dict.fromkeys(own_parts))) if own_parts else None
-    return ExpandedSearch(sql=expanded, rank_query=ranking.RankQuery(rank_stemmed, rank_exact, own))
+    return ExpandedSearch(sql=expanded, rank_query=RankQuery(rank_stemmed, rank_exact, own))

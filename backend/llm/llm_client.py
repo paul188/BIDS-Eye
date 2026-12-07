@@ -42,7 +42,7 @@ Resilience rules:
     every later tier, so a slow first model cannot starve the fallback.
   * A tier whose provider has no key is skipped (silently if `optional`).
   * If every tier fails, raise `LLMAllFailedError`; callers decide whether to
-    degrade gracefully (see services/translate/text_to_sql.py).
+    degrade gracefully (see search_pipeline/compile/text_to_sql.py).
 
 The config is checked when it is first loaded (check_config() at backend
 startup): an unknown model, provider or setting stops the backend instead of
@@ -69,11 +69,6 @@ from llm_providers.openai_compatible import OpenAICompatibleProvider
 log = logging.getLogger(__name__)
 
 DEFAULT_CONFIG_PATH = Path(__file__).resolve().parent / "llm_config.yaml"
-
-# Read before llm_config.yaml existed; now they do nothing.
-_LEGACY_ENV = ("GEMINI_MODEL_CASCADE", "ANTHROPIC_FALLBACK_MODEL", "GEMINI_SEED",
-               "GEMINI_CALL_TIMEOUT_SECONDS", "ANTHROPIC_CALL_TIMEOUT_SECONDS",
-               "GEMINI_BUDGET_SECONDS", "GEMINI_RESERVE_SECONDS")
 
 
 class LLMAllFailedError(Exception):
@@ -244,10 +239,6 @@ def config() -> LLMConfig:
     global _config
     if _config is None:
         _config = load_config()
-        stale = [n for n in _LEGACY_ENV if os.getenv(n)]
-        if stale:
-            log.warning("llm_client: %s set but ignored; models, seed and timeouts are in %s",
-                        ", ".join(stale), _config.source)
     return _config
 
 
@@ -399,7 +390,7 @@ def llm_generate(
 ) -> str:
     """Run the prompt through the profile's tiers; return the first text answer.
 
-      profile         a profile of llm_config.yaml ("intent", "sql", "rerank", ...)
+      profile         a profile of llm_config.yaml ("initial_plan", "sql", "rerank", ...)
       json_schema     JSON Schema the answer must follow; a code fence the model
                       puts around its answer anyway is taken off
       purpose         label for the usage log; the profile's name when not given

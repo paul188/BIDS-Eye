@@ -3,7 +3,7 @@
 Eight questions that are typed correctly but not in plain ASCII: accented
 names and places, and characters that come in when text is pasted from a PDF
 or typed on a phone. They check that a question and the catalogue text are
-normalised the same way (`backend/vocabulary/text_fold.py`; Manning, Raghavan
+normalised the same way (`backend/vocabulary/text_search/text_fold.py`; Manning, Raghavan
 & Schütze, *Introduction to Information Retrieval*, §2.2). Misspellings are a
 different problem and are not in this set.
 

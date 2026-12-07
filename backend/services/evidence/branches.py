@@ -4,7 +4,7 @@ services/evidence/branches.py
 The evidence that confirms a condition of the generated query, read from its
 SQL: each OR branch of the condition is one way it holds (confirming_evidence).
 
-Used by results/display/match_reasons.py (what a result card says) and by
+Used by search_pipeline/present/match_reasons.py (what a result card says) and by
 services/uncertain/ (ClauseEvidence.confirming).
 """
 

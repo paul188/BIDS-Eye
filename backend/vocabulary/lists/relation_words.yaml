@@ -1,0 +1,287 @@
+# Words that ask for the things related to a named thing, not for a thing of
+# their own: "Alzheimer's or related diseases", "n-back and similar tasks",
+# "EEG and the like". related_terms.py reads this file.
+#
+# Such a word is never searched: as a search word "related" matched every
+# README that says "related", and as a required word next to a diagnosis it
+# dropped datasets that do have the diagnosis (live, 2026-12-02). Instead the
+# named thing is widened to the concepts that share its nearest parent in
+# value_mappings.yaml (its `broader` links), for every field with such links.
+#
+# Lowercase. Several words are one entry when they only mean this together.
+
+# Relation words in front of what they relate to:
+#   "related diseases", "and other dementias", "diseases similar to ALS".
+# A word counts only at the start of a term, after "and" / "or" / a comma, or
+# after a class noun ("diseases related to ..."): "HIV associated dementia"
+# and "event-related potentials" keep their words.
+likeness:
+  # Ask for the relatives of the thing named: always widen.
+  - related
+  - similar
+  - alike
+  - comparable
+  - analogous
+  - akin
+  - kindred
+  - allied
+  - cognate
+  - corresponding
+  - equivalent
+  - parallel
+  - resembling
+  - like
+  - such as
+  - related or similar
+  - similar or related
+  - closely related
+  - neighbouring
+  - neighboring
+  - adjacent
+  - sibling
+  - sister
+  - associated
+  - affiliated
+  - connected
+  - linked
+  - relevant
+  - other
+  - further
+  - additional
+  - more
+
+# "related to X" only says what the data is about ("assessments related to
+# memory" = memory assessments): followed by to / with, these words widen
+# nothing. In front of a class noun they do ("related diseases").
+about:
+  - related
+  - relating
+  - associated
+  - connected
+  - linked
+  - relevant
+  - pertaining
+  - concerning
+  - regarding
+
+# Prepositions between a relation word and the thing: "similar to", "linked with".
+prepositions: [to, with, of, from, as]
+
+# Trailing phrases: "EEG and the like", "ADHD etc." The words before them are
+# widened. A phrase needs "and" / "or" / a comma in front, except the ones
+# that start with of / in / from and etc.
+trailing:
+  - the like
+  - the likes
+  - similar
+  - similar ones
+  - similar things
+  - similar conditions
+  - anything similar
+  - something similar
+  - something like that
+  - anything like that
+  - things like that
+  - stuff like that
+  - alike
+  - others
+  - other ones
+  - related
+  - related ones
+  - relatives
+  - its relatives
+  - their relatives
+  - kin
+  - so on
+  - so forth
+  - such
+  - etc
+  - etc.
+  - et cetera
+  - co
+  - the rest
+  - the same kind
+  - of the same kind
+  - of the same type
+  - of the same sort
+  - of the same class
+  - of the same family
+  - of the same group
+  - of that kind
+  - of that type
+  - of that sort
+  - of a similar kind
+  - of a similar type
+  - in the same family
+  - in the same category
+  - in the same group
+  - in the same class
+  - in that family
+  - in that category
+  - from the same family
+
+# Nouns that only name the kind of thing ("diseases", "tasks"): after a
+# relation word they name nothing to search, they point back to the thing
+# named before ("Alzheimer's or related diseases" = Alzheimer's and its
+# relatives). A content word ("dementias", "neurodegenerative diseases") is
+# looked up as a term of its own.
+class_nouns:
+  - disease
+  - diseases
+  - disorder
+  - disorders
+  - condition
+  - conditions
+  - illness
+  - illnesses
+  - syndrome
+  - syndromes
+  - pathology
+  - pathologies
+  - diagnosis
+  - diagnoses
+  - impairment
+  - impairments
+  - deficit
+  - deficits
+  - problem
+  - problems
+  - ailment
+  - ailments
+  - disability
+  - disabilities
+  - patient
+  - patients
+  - population
+  - populations
+  - group
+  - groups
+  - cohort
+  - cohorts
+  - task
+  - tasks
+  - paradigm
+  - paradigms
+  - test
+  - tests
+  - experiment
+  - experiments
+  - measure
+  - measures
+  - measurement
+  - measurements
+  - assessment
+  - assessments
+  - game
+  - games
+  - stimulus
+  - stimuli
+  - scan
+  - scans
+  - sequence
+  - sequences
+  - modality
+  - modalities
+  - recording
+  - recordings
+  - method
+  - methods
+  - technique
+  - techniques
+  - one
+  - ones
+  - type
+  - types
+  - kind
+  - kinds
+  - sort
+  - sorts
+  - form
+  - forms
+  - variant
+  - variants
+  - subtype
+  - subtypes
+  - spectrum
+  - spectra
+  - case
+  - cases
+  - thing
+  - things
+  - topic
+  - topics
+  - area
+  - areas
+  - field
+  - fields
+  - domain
+  - domains
+  - category
+  - categories
+  - family
+  - families
+  # names: "Stanford and related institutions", "Smith and similar authors"
+  - institution
+  - institutions
+  - university
+  - universities
+  - lab
+  - labs
+  - laboratory
+  - laboratories
+  - centre
+  - centres
+  - center
+  - centers
+  - hospital
+  - hospitals
+  - clinic
+  - clinics
+  - site
+  - sites
+  - organisation
+  - organisations
+  - organization
+  - organizations
+  - team
+  - teams
+  - author
+  - authors
+  - researcher
+  - researchers
+  - funder
+  - funders
+  - grant
+  - grants
+  - source
+  - sources
+  - the
+  - a
+  - an
+  - of
+  - its
+  - their
+  - this
+  - that
+  - these
+  - those
+  - such
+  - other
+  - all
+  - any
+  - some
+  - various
+  - several
+  - many
+  - more
+  - also
+  - too
+  - as
+  - well
+  - in
+  - general
+  - and
+  - or
+
+# Words that join the named thing to the relation word: "X or related Y".
+connectors: [and, or, "&", "+", plus, "and/or", "as well as", "along with", "together with", "or any", "and any"]

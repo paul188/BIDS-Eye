@@ -1,0 +1,106 @@
+# Species: the codes a request may ask for, how a dataset's label and text
+# answer each, and the words the planner may write instead of a code.
+# criteria.py reads this file and builds the species conditions from it.
+#
+# label:    Postgres regex over d.species (case-insensitive)
+# words:    text fallback for a dataset whose label says nothing
+# mode:     where that fallback looks (short: name and description; all: also the README)
+# synonyms: what the planner may write instead of the code
+
+# A label that says nothing about the species.
+unknown_label: '^\s*(other|n/?a|unknown)?\s*$'
+
+human:
+  # Anchored: "Non-Human Primates" and "Phantom Human" contain "human".
+  label: '^\s*(humans?|homo sapiens)\s*$'
+  synonyms: [humans, homo sapiens]
+
+# Any non-human animal: a label that is neither human nor a phantom, or an
+# unlabelled dataset whose name or description names an animal.
+any_animal:
+  not_label: '(human|homo sapiens|phantom|synthetic|printed)'
+  words: [animal, animals, mouse, mice, rat, rats, rodent, macaque, monkey, primate, nonhuman]
+  synonyms: [animal, animals, non-human, nonhuman, any animal]
+
+# Labels seen on OpenNeuro (2026-11-14): Human, Mouse, mouse, 'Mice B6/129P', Rat,
+# rat, Macaque, Monkey, Non-Human Primates, 'Nonhunam primates (Macaca mulatta)',
+# baboon, 'Sus scrofa domesticus', Sheep, canine, Bat, Pigeon, Other, phantoms.
+groups:
+  mouse:
+    label: '\m(mouse|mice|mus)\M'
+    words: [mouse, mice, murine]
+    synonyms: [mice, murine]
+    ncbi_taxon: 10090
+  rat:
+    label: '\m(rats?|rattus)\M'
+    words: [rat, rats, rattus]
+    synonyms: [rats]
+    ncbi_taxon: 10116
+  primate:
+    label: '(macaque|macaca|monkey|primate|baboon|marmoset|rhesus|capuchin|cynomolgus)'
+    words: [macaque, macaca, monkey, monkeys, rhesus, marmoset, baboon]
+    # Primate words are rare in human READMEs, so the fallback reads the whole text.
+    mode: all
+    synonyms: [monkey, monkeys, macaque, macaques, nonhuman_primate, non-human primate, nhp,
+      primates, marmoset, baboon, rhesus, capuchin, capuchins, cynomolgus]
+    ncbi_taxon: 9443
+  pig:
+    label: '(\mpigs?\M|piglet|swine|sus scrofa|porcine)'
+    words: [pig, piglet, swine, porcine]
+    synonyms: [pigs, swine]
+    ncbi_taxon: 9823
+  sheep:
+    label: '(sheep|\movis\M|ovine)'
+    words: [sheep, ovine]
+    ncbi_taxon: 9940
+  dog:
+    label: '(\mdogs?\M|canine|canis)'
+    words: [dog, dogs, canine]
+    synonyms: [dogs, canine]
+    ncbi_taxon: 9615
+  cat:
+    label: '(\mcats?\M|feline|felis)'
+    words: [cat, cats, feline]
+    synonyms: [cats]
+    ncbi_taxon: 9685
+  ferret:
+    label: '(ferret|mustela)'
+    words: [ferret, ferrets]
+    ncbi_taxon: 9669
+  bat:
+    label: '\mbats?\M'
+    words: [bat, bats]
+    synonyms: [bats]
+    ncbi_taxon: 9397
+  bird:
+    label: '(bird|pigeon|columba|finch|songbird|taeniopygia)'
+    words: [bird, birds, pigeon, songbird, finch]
+    synonyms: [birds, pigeon, songbird, finch, finches, zebra finch, zebra finches]
+    ncbi_taxon: 8782
+  zebrafish:
+    label: '(zebrafish|danio)'
+    words: [zebrafish]
+    ncbi_taxon: 7955
+
+# Words the planner may write for several groups at once.
+several:
+  rodent: [mouse, rat]
+  rodents: [mouse, rat]
+
+# The default: a dataset without a species label is human, unless its name or
+# description uses a word of these groups. Of 670 unlabelled datasets on the
+# live database (2026-11-18), these words named 13, all of them animal studies
+# (Mouse_rest_*, Rat_rest_STZ, TheVirtualBrain Macaque, the pig ischemia
+# model). Not "animal": it shares the stem 'anim' with "animated", and
+# ds000228 (children watching an animated film) is human. Not cat, bat, bird
+# or dog: "CAT snacks", "CAT Faces" are human studies.
+assumed_human_unless: [mouse, rat, primate, pig]
+
+# The species the SQL model is shown a condition for, for a question whose
+# plan carries no species (the species line of the augmented question is the
+# normal route). Rarer species follow the same shape.
+prompt_examples:
+  - {asked: mice, code: mouse}
+  - {asked: rats, code: rat}
+  - {asked: monkeys / non-human primates (NHP), code: primate}
+  - {asked: any animal, code: any_animal}
