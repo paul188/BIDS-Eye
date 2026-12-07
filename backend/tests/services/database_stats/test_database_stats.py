@@ -149,8 +149,8 @@ def test_values_and_counts_are_loaded() -> None:
     # One query per table, every field at once.
     assert [r for r in connection.reads if r.startswith("bids_")] == [
         tables.dataset_facets.name, tables.participants.name, tables.sidecar_values.name]
-    assert all(values.loaded(field) for field in ValueCounts.FIELDS)
-    assert "fmri_bold" in values.known_values("suffix") and "bold" not in values.known_values("suffix")
+    assert all(values.has_field(field) for field in ValueCounts.FIELDS)
+    assert "fmri_bold" in values.values_of("suffix") and "bold" not in values.values_of("suffix")
     assert values.dataset_count("diagnosis", "epilepsy") == 7
     assert values.dataset_count("diagnosis", "frontotemporal_dementia") == 0
     assert values.dataset_count("handedness", "right_handed") == 120
@@ -219,7 +219,7 @@ def test_a_failed_read_keeps_that_part_and_the_others_still_load() -> None:
     connection = _Connection(fails=("coverage", tables.dataset_facets.name))
     _load(connection, into=state)
     assert state.coverage.filled == {"readme_text": 1}
-    assert not state.values.loaded("suffix") and state.values.loaded("diagnosis")
+    assert not state.values.has_field("suffix") and state.values.has_field("diagnosis")
     # Each read in its own savepoint: only the failed ones are rolled back.
     assert connection.savepoints == ["rolled back", "rolled back", "released", "released", "released", "released"]
 
@@ -286,7 +286,7 @@ def test_each_part_names_the_modules_that_use_it() -> None:
 
 def test_the_shared_instance_starts_empty() -> None:
     # conftest empties it before every test.
-    assert database_stats.coverage == ColumnCoverage() and not database_stats.values.loaded("task")
+    assert database_stats.coverage == ColumnCoverage() and not database_stats.values.has_field("task")
 
 
 # ── Precomputed summaries ─────────────────────────────────────────────────────
