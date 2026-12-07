@@ -147,7 +147,7 @@ class Settings(BaseSettings):
     # DAILY_MESSAGE_LIMIT, counted by address).
     GUEST_DAILY_SEARCH_LIMIT_ALL: int = 300
 
-    # ── Logging (request_log.py) ──────────────────────────────────────────────
+    # ── Logging (observability/request_log.py) ────────────────────────────────
     LOG_FORMAT: Literal["text", "json"] = "text"
 
     # ── Language models (which model: backend/llm/llm_config.yaml) ────────────

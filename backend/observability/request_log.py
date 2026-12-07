@@ -1,6 +1,6 @@
 """
-request_log.py
---------------
+observability/request_log.py
+----------------------------
 One ID per HTTP request, on every log line written while it is handled.
 
 - RequestIdMiddleware gives each request an ID: the X-Request-ID it came

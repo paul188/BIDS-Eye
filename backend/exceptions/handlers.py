@@ -22,7 +22,7 @@ import logging
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-import request_log
+from observability import request_log
 from exceptions.domain import DomainError
 
 INTERNAL_ERROR_STATUS = 500

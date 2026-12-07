@@ -1,5 +1,5 @@
 """Every search request gets one anonymous query_log row, written by the
-request middleware once the answer is sent (request_log.py after_response,
+request middleware once the answer is sent (request_log.after_response,
 services/stores/query_log.py): an answered search, a failed one, and each
 request of a double submit. The row carries the request's ID, so it leads to
 the request's log lines.
@@ -20,7 +20,7 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
-import request_log
+from observability import request_log
 import routers.search as query_router
 from routers.deps import get_db, github_id, require_auth
 from exceptions.handlers import add_error_handlers

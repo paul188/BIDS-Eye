@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 import pytest
 from sqlalchemy.exc import OperationalError
 
-import request_log
+from observability import request_log
 from services.stores import query_log
 from services.stores.saved_sql import SavedSql
 
