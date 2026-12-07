@@ -39,6 +39,16 @@ def test_relax_keeps_the_rarer_half_and_drops_scope_labels() -> None:
     assert tier_text.relax_tsquery("children") is None
 
 
+def test_a_count_word_is_dropped_only_for_a_rare_remainder(monkeypatch) -> None:
+    counts = {"multiple": 400, "scanners": 250, "sclerosis": 12}
+    monkeypatch.setattr(word_frequencies, "_lookup_counts", lambda qs: [counts.get(q, 1000) for q in qs])
+    # "scanners" alone is in most MRI READMEs: the words stay, only the scope widens.
+    assert tier_text.relax_tsquery("multiple & scanners") is None
+    assert tier_text.relax_tsquery("multiple & scanners:AB") == "multiple & scanners"
+    # A rare remainder still stands for the term.
+    assert tier_text.relax_tsquery("multiple & sclerosis") == "sclerosis"
+
+
 def test_age_range_and_group_words() -> None:
     sql = ("(EXISTS(SELECT 1 FROM bids_participants AS p2 WHERE p2.dataset_id = d.id "
            "AND p2.age BETWEEN 10 AND 19) OR d.age_min >= 10)")

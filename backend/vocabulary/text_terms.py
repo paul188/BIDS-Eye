@@ -111,6 +111,15 @@ MODIFIER_WORDS = frozenset({
     "rare",
 })
 
+# Modifiers that ask how many: dropping one changes the question. "multiple
+# & scanners" shortened to "scanners" matched 199 READMEs that merely mention
+# a scanner (live, 2026-12-01), so a shortening that drops one needs a rare
+# remainder, as for a content word ("multiple & sclerosis" → "sclerosis").
+COUNT_WORDS = frozenset({
+    "many", "few", "single", "multiple", "different", "various", "several", "repeated",
+})
+assert COUNT_WORDS <= MODIFIER_WORDS
+
 # Nouns too general to stand for the term they were part of: "bipolar
 # syndrome" shortened to "syndrome" matched Fragile X, Down syndrome mice and
 # a phantom study (qf01: 38 of 50 results wrong).

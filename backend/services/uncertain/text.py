@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import List, Optional, Sequence
 
-from text_terms import MODIFIER_WORDS, NEVER_ALONE_WORDS
+from text_terms import COUNT_WORDS, MODIFIER_WORDS, NEVER_ALONE_WORDS
 
 from services.evidence.probable import TextSearch, WeakenedSearch, ProbableWeakerSearchEvidence, Weakening
 from services.fulltext.text_search import Clause
@@ -38,6 +38,12 @@ def _says_nothing(part: str) -> bool:
     """A tsquery part that is only a modifier or a too-general noun."""
     bare = part.strip("()")
     return bare in _MODIFIERS or bare in _NEVER_ALONE
+
+
+def _free_to_drop(part: str) -> bool:
+    """A part that can be dropped without a rare remainder: it says nothing
+    and does not ask how many (COUNT_WORDS)."""
+    return _says_nothing(part) and part.strip("()") not in COUNT_WORDS
 
 
 def _rare_enough(kept: List[str], guard: Optional[str]) -> bool:
@@ -136,10 +142,10 @@ def relax_tsquery(query: str, guard: Optional[str] = None) -> Optional[str]:
         return None
     # Dropping a content word ("visual & cortex" → "cortex") needs a rare
     # remainder; dropping only general words ("emotional & state" →
-    # "emotional") does not. Otherwise every word stays and only the scope
-    # widens.
+    # "emotional") does not; a count word ("multiple") does. Otherwise every
+    # word stays and only the scope widens.
     dropped = [p for p in parts if p not in kept]
-    if dropped and not all(_says_nothing(p) for p in dropped) and not _rare_enough(kept, guard):
+    if dropped and not all(_free_to_drop(p) for p in dropped) and not _rare_enough(kept, guard):
         kept = parts
     relaxed = " & ".join(kept)
     return relaxed if relaxed.replace(" ", "") != query.replace(" ", "") else None
