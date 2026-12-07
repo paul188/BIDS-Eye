@@ -14,8 +14,8 @@ from config.settings import settings_obj
 from services.uncertain import classify as tier_classify, tier as ut
 from services.uncertain.fields.scanner import patterns as tier_scanner
 from services import asked
-from services.results.display import highlights
-from services.results.display.chips import describe
+from search_pipeline.present import highlights
+from search_pipeline.present.chips import describe
 from services.fulltext.text_search import Clause
 
 _HEAD = "SELECT d.id, d.name FROM bids_datasets AS d WHERE "
@@ -128,24 +128,15 @@ def test_field_strength_with_a_file_part_keeps_it():
     # "7T fMRI" as one condition: a README naming 7T counts only with fMRI files.
     soft = _classify(STRENGTH_7T_FMRI)
     files = "(o2.datatype IN ('functional_mri') OR o2.suffix IN ('fmri_bold'))"
-    confirmed, file_cte = soft.ctes
+    (confirmed,) = soft.ctes   # only the sidecar lookup
     assert "MagneticFieldStrength" in confirmed[1] and files in confirmed[1]
-    assert file_cte[1] == f"SELECT DISTINCT o2.dataset_id FROM bids_objects AS o2 WHERE {files}"
-    assert soft.probable.endswith(f"AND d.id IN (SELECT dataset_id FROM {file_cte[0]})")
-
-
-def test_file_part_reads_the_facets_summary_when_it_covers_every_dataset(monkeypatch):
-    from services.database_stats.database_stats import Summaries, database_stats
-    monkeypatch.setattr(database_stats, "summaries", Summaries(facets=True))
-    soft = _classify(STRENGTH_7T_FMRI)
-    assert len(soft.ctes) == 1   # only the sidecar lookup
+    # The file part reads the facets summary, not the files.
     assert soft.probable.endswith(
-        "AND d.id IN (SELECT o2.dataset_id FROM bids_dataset_facets AS o2 WHERE "
-        "(o2.datatype IN ('functional_mri') OR o2.suffix IN ('fmri_bold')))")
+        f"AND d.id IN (SELECT o2.dataset_id FROM bids_dataset_facets AS o2 WHERE {files})")
 
 
 def test_known_is_every_candidate_with_a_possible_level(monkeypatch):
-    monkeypatch.setattr(settings_obj, "UNCERTAIN_POSSIBLE", True)
+    monkeypatch.setattr(settings_obj.switches, "UNCERTAIN_POSSIBLE", True)
     assert _classify(STRENGTH_7T).known.startswith("EXISTS(SELECT 1 FROM bids_objects AS uk")
 
 
@@ -164,7 +155,7 @@ def test_manufacturer_and_model_conditions():
 
 def _rewritten(condition: str) -> str:
     """*condition* as the rewriter leaves it: the scanner model under both keys."""
-    from services.translate.sql_rewriter import SqlRewriteService
+    from search_pipeline.compile.sql_rewriter import SqlRewriteService
     sql = SqlRewriteService()._unify_scanner_model_key(_HEAD + condition)
     assert "COALESCE" in sql
     return sql[len(_HEAD):]
@@ -285,17 +276,19 @@ def test_chips_mark_the_words_of_their_text_venue():
 
 def test_two_bounds_are_one_range():
     # "> 6.5 AND < 7.5" read as "> 6.5" and marked 9.4T and 14T as asked.
+    # The range vendors record for 7 T reads as the nominal strength.
     chip = describe(_HEAD + STRENGTH_7T)[0]
-    assert chip.field == "Magnetic field strength" and chip.label == "6.5–7.5"
+    assert chip.field == "Magnetic field strength" and chip.label == "7 T"
     one_sided = STRENGTH_7T.replace(f" AND {_CAST} < 7.5", "")
-    assert describe(_HEAD + one_sided)[0].label == "> 6.5"
+    assert describe(_HEAD + one_sided)[0].label == "> 6.5 T"
 
 
 def test_field_strength_inside_a_modality_chip_is_still_marked():
-    # "7T fMRI" as one condition is labelled by the modality; the strength
-    # travels as the phrase "7T", which page and excerpt read as a strength.
+    # "7T fMRI" as one condition is labelled by the strength and names the
+    # recording; the strength travels as the phrase "7T", which page and
+    # excerpt read as a strength.
     chip = describe(_HEAD + STRENGTH_7T_FMRI)[0]
-    assert chip.kind == "modality" and "7T" in chip.text_words
+    assert chip.label == "7 T on fMRI" and "7T" in chip.text_words
     assert highlights.highlight_field_strengths(_HEAD + STRENGTH_7T_FMRI) == [7.0]
 
 

@@ -2,7 +2,7 @@
 """Embed the dataset texts, or find the datasets closest to a question.
 
 backend/services/indexing/text_embeddings.py does the work; which texts:
-backend/vocabulary/text_sources.py (EMBEDDED_TEXT, the title and the LLM's
+backend/vocabulary/text_search/text_sources.py (EMBEDDED_TEXT, the title and the LLM's
 README profile). Nothing in the search uses the embeddings yet: this script
 is for trying them by hand before a benchmark decides whether they help.
 
@@ -35,6 +35,7 @@ from sqlalchemy import text  # noqa: E402
 from sqlalchemy.ext.asyncio import create_async_engine  # noqa: E402
 
 from services.indexing import text_embeddings as te  # noqa: E402
+from services.schema.check import MissingSchemaError  # noqa: E402
 
 log = logging.getLogger("embed_texts")
 
@@ -105,7 +106,7 @@ async def main() -> int:
     engine = create_async_engine(_database_url())
     try:
         return await (_embed if args.command == "embed" else _query)(engine, embedder, args)
-    except te.SchemaMissingError as exc:
+    except MissingSchemaError as exc:
         log.error("%s", exc)
         return 2
     finally:

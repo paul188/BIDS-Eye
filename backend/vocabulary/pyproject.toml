@@ -2,9 +2,9 @@
 #
 # Installed editable, like BIDS-SQL (Dockerfile, CI, local setup in README.md):
 #   pip install -e backend/vocabulary
-# The backend and backend/llm/ then import these modules by their bare
-# names (import yaml_to_llamaindex) without adding backend/vocabulary/ to sys.path
-# themselves. Editable only: the modules read the YAML and JSON files next
+# The backend and backend/llm/ then import the package `vocabulary`
+# (from vocabulary.concepts import code_names) without adding anything to
+# sys.path themselves. Editable only: the modules read the YAML and JSON files next
 # to them.
 
 [build-system]
@@ -21,26 +21,13 @@ dependencies = [
 ]
 
 [tool.setuptools]
-py-modules = [
-    "bids_entities",
-    "code_names",
-    "cohort_count",
-    "criteria",
-    "group_labels",
-    "institution_index",
-    "join_registry",
-    "participant_codes",
-    "place_index",
-    "reference_vocabulary",
-    "retriever",
-    "senses",
-    "shorthands",
-    "text_evidence",
-    "text_formula",
-    "sql_text",
-    "text_fold",
-    "text_sources",
-    "text_terms",
-    "stem_collisions",
-    "yaml_to_llamaindex",
+# The package is this folder: import vocabulary.concepts.code_names, ...
+package-dir = {"vocabulary" = "."}
+packages = [
+    "vocabulary",
+    "vocabulary.concepts",
+    "vocabulary.conditions",
+    "vocabulary.lookup",
+    "vocabulary.text_search",
+    "vocabulary.words",
 ]

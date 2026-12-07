@@ -92,8 +92,8 @@ add(id="qf06_rest_fmri_healthy_patients", method="population", must=REST_BOLD, p
 
 add(id="qf07_decoding_block_design_sessions", method="mixed",
     must=lambda d: BOLD(d) and TASK_BOLD(d) and (d.get("n_sub_ge2ses") or 0) >= 4,
-    relevant_if="Task fMRI with at least 4 subjects who each have 2 or more sessions, and a block-design task with several stimulus classes or conditions that can be decoded (not only resting state).",
-    partially_if="Task fMRI with at least 4 multi-session subjects and decodable conditions, but event-related or the design is not stated.",
+    relevant_if="Task fMRI with at least 4 subjects who each do the decoding task in 2 or more fMRI sessions, and a block-design task with several stimulus classes or conditions that can be decoded (not only resting state). Sessions with only rest, behaviour or anatomy do not count.",
+    partially_if="The same subjects and sessions with decodable conditions, but the task is event-related or its design is not stated.",
     pool_all_must=True)
 
 add(id="qf08_tof_swi", method="mixed",
@@ -122,15 +122,15 @@ add(id="qf11_preprocessed_fmriprep", method="mixed",
     text=[r"fmriprep"], on=[dict(keywords=["fmriprep"])])
 
 add(id="qf12_rest_task_rest_one_day", method="mixed", must=BOLD,
-    relevant_if="One scanning session contains resting-state fMRI both before and after a task (rest - task - rest).",
-    partially_if="Resting-state runs before and after an intervention that is not a task in the scanner (drug, stimulation, sleep, training outside).",
+    relevant_if="One scanning session contains resting-state fMRI both before and after a task (rest - task - rest). Any task in the scanner counts, passive listening or viewing too, and several tasks may lie between the rest runs.",
+    partially_if="Resting-state runs before and after an intervention on the same day that is not a task in the scanner (drug, stimulation, sleep, training outside). Not partial: a single rest run next to tasks, or rest before and after an event on different days.",
     text=[r"rest[- ]task[- ]rest", r"(pre|post)-?(task|learning|encoding|training|stress|stimulus|movie|scan)[- ]rest", r"rest(ing)?([- ]state)? (scans?|runs?|fmri|periods?|blocks?) (before|prior|preceding|after|following|pre|post)",
           r"(before|after|pre|post|preceding|following) (and|&) (before|after|pre|post|following)", r"pre-? ?(and|&|/) ?post", r"post-?(task|learning|encoding) rest", r"baseline rest"],
     names=lambda d: len({t for t in L(d, "bold_raw_tasks") if REST_NAME.search(t or "")}) >= 2 and TASK_BOLD(d))
 
 add(id="qf13_natural_images_visual_cortex", method="mixed", must=BOLD, modality_text=FMRI_T,
-    relevant_if="fMRI recorded while participants view still natural images (photographs of objects or scenes).",
-    partially_if="fMRI with natural video, or with still images that are not natural photographs (line drawings, artificial shapes, faces only, words).",
+    relevant_if="fMRI recorded while participants view still natural images (photographs of objects or scenes). Single objects, degraded or occluded photographs and photographs mixed with other stimuli count. Whole-brain fMRI counts; the visual cortex need not be the study's topic.",
+    partially_if="fMRI with natural video, or with still images that are not natural photographs (line drawings, artificial shapes, faces only, words), or images of objects or scenes not stated to be photographs. Pictures whose content is not described are unsure.",
     text=[r"natural(istic)? (image|scene|photo|picture|object|stimul)", r"photograph", r"imagenet|\bCOCO\b|BOLD5000|\bNSD\b|natural scenes dataset|\bTHINGS\b",
           r"object (image|categor|recogn|percept|represent)", r"scene (image|percept|categor|recogn|represent)", r"real-world (object|scene|image)", r"images? of (objects|scenes|animals|natural)"],
     on=[dict(keywords=["natural", "images"]), dict(keywords=["natural", "scenes"]), dict(keywords=["object", "recognition"])])
@@ -158,12 +158,26 @@ add(id="qf17_language_fmri_and_dti", method="mixed", must=lambda d: BOLD(d) and 
     partially_if=None, pool_all_must=True)
 
 PREPROC_PIPES = {"fmriprep", "xcpd", "c-pac", "cpac", "halfpipe", "fmripost", "nilearn", "ciftify", "hcp", "aroma", "tedana"}
+# Derivative names that may hold processed fMRI; any of them keeps the MRIQC-only rule silent.
+MAYBE_PREPROC = re.compile(r"fmriprep|xcp|preproc|pre-proc|cpac|c-pac|halfpipe|aroma|tedana|fmripost|ciftify|hcp|denois|clean|nilearn|^func|bold|rs_fmri|timeseries|afni|spm_?pre|fsl|feat|^derivatives?$|^unspecified$")
+SAYS_PREPROC_T = r"pre-?processed|fmriprep|minimally processed|preproc\b|denois"
+
+def _preproc_label(d, text, must):
+    """relevant: a preprocessing pipeline's outputs; partial: only MRIQC, and the text never speaks of preprocessed data."""
+    if not must(d):
+        return None
+    pipes = DERIV(d)
+    if pipes & PREPROC_PIPES:
+        return "relevant"
+    qc_only = "mriqc" in pipes and not any(MAYBE_PREPROC.search(p) for p in pipes) and not d.get("n_desc_preproc_bold")
+    return "partial" if qc_only and not re.search(SAYS_PREPROC_T, text, re.I) else None
+
 for qid, extra_must, crit in (
-        ("qf18_preprocessed_fmri_ml", BOLD, "Preprocessed fMRI data are available for the dataset: fMRIPrep, XCP-D or another preprocessing output inside the dataset or as its OpenNeuro Derivatives companion."),
-        ("qf25_preprocessed_rs_fmri", REST_BOLD, "Resting-state fMRI for which preprocessed data are available (inside the dataset or as OpenNeuro Derivatives).")):
+        ("qf18_preprocessed_fmri_ml", BOLD, "Preprocessed fMRI data are available for the dataset: the output of any fMRI preprocessing pipeline (fMRIPrep, XCP-D, AFNI, SPM, spynoza, own motion- or distortion-corrected BOLD), inside the dataset, as its OpenNeuro Derivatives companion or as a sibling accession."),
+        ("qf25_preprocessed_rs_fmri", REST_BOLD, "Resting-state fMRI for which preprocessed data are available: the output of any fMRI preprocessing pipeline, inside the dataset, as OpenNeuro Derivatives or as a sibling accession.")):
     add(id=qid, method="mixed", must=extra_must,
-        exact=lambda d, m=extra_must: "relevant" if m(d) and (DERIV(d) & PREPROC_PIPES) else None,
-        relevant_if=crit, partially_if="The fMRI was preprocessed according to the README, but only raw data are shared; or only quality-control outputs (MRIQC) or FreeSurfer surfaces exist.",
+        exact=lambda d, text, m=extra_must: _preproc_label(d, text, m), exact_text=True,
+        relevant_if=crit, partially_if="The fMRI was preprocessed according to the README, but only raw data are shared; or only quality-control outputs (MRIQC), FreeSurfer surfaces or fMRIPrep's minimal outputs without preprocessed BOLD (masks, transforms, confounds) exist; or a derivatives folder exists that is not stated to hold preprocessed BOLD.",
         text=[PREPROC_T], needs_deriv_review=True)
 
 add(id="qf19_videos_people_talking", method="mixed", must=BOLD, modality_text=FMRI_T,
@@ -212,8 +226,8 @@ add(id="qf26_fmri_preprocessed_any_design", method="exact", exact=lambda d: "rel
 
 add(id="qf27_7t_rest_fmri_mprage", method="mixed",
     must=lambda d: REST_BOLD(d) and (any(6.5 <= f <= 7.5 for f in L(d, "field_rest") + L(d, "field")) or not L(d, "field")),
-    relevant_if="Human resting-state fMRI at 7 T with a T1-weighted anatomical image acquired with MPRAGE (not MP2RAGE).",
-    partially_if="Human resting-state fMRI at 7 T whose anatomical image is MP2RAGE or of an unstated sequence.",
+    relevant_if="Human resting-state fMRI at 7 T with a T1-weighted anatomical image acquired with MPRAGE (not MP2RAGE). Rest must be its own run; rest blocks of a few minutes inside a task run do not count.",
+    partially_if="Human resting-state fMRI at 7 T whose anatomical image is MP2RAGE, another T1-weighted sequence, or of an unstated sequence.",
     text=[r"\b7 ?T\b|7[- ]?tesla|seven tesla|ultra-?high[- ]field"], need_all_text=True,
     on=[dict(keywords=["7T"], tasks=["rest"]), dict(keywords=["7", "tesla"])])
 
@@ -223,7 +237,7 @@ add(id="qf28_preprocessed_fmri_alzheimer", method="mixed", must=BOLD, modality_t
     text=[AD_T], dx=r"alzheimer|dementia|mild_cognitive|mci", on=[dict(keywords=["alzheimer"]), dict(diagnosis="Alzheimers")])
 
 add(id="qf29_simple_visual_task_20_subjects", method="mixed", must=BOLD, modality_text=FMRI_T,
-    relevant_if="Task fMRI with a simple low-level visual stimulus (gratings, oriented stripes, checkerboards, flicker) and at least 20 participants. (The 30 trials and randomisation of the request cannot be checked.)",
+    relevant_if="Task fMRI with a simple low-level visual stimulus (gratings, oriented stripes, checkerboards, flicker, random-dot motion) and at least 20 participants. The stimulus decides; a judgement or response about it is allowed. (The 30 trials and randomisation of the request cannot be checked.)",
     partially_if="Such a simple visual task with fewer than 20 participants.",
     text=[r"grating|gabor|stripe", r"checkerboard|checker board|flicker", r"orientation (discrim|decod|select|tun)|oriented", r"simple visual|visual stimulation|contrast (reversing|reversal)", r"retinotop|population receptive|\bpRF\b"],
     on=[dict(keywords=["checkerboard"]), dict(keywords=["gratings"]), dict(keywords=["orientation"])])
@@ -236,8 +250,8 @@ add(id="qf30_fmri_emotional_state", method="mixed", must=BOLD, modality_text=FMR
 
 CONN_T = [r"connectivity matri|connectomes?\b|adjacency|\.graphml|network matri|correlation matri", r"structural connectivity|functional connectivity (matri|network)", r"graph (theor|analy|measure)"]
 add(id="qf31_brain_networks_phenotype", method="judged",
-    relevant_if="Brain networks are shared as data: structural or functional connectivity matrices (or graphs) per participant.",
-    partially_if="Parcellated time series or tractography outputs from which matrices follow directly, but no matrices.",
+    relevant_if="Brain networks are shared as data: structural or functional connectivity matrices (or graphs) per participant. The phenotype or disease tag is the asker's wish, not a condition: matrices of healthy people count.",
+    partially_if="Parcellated time series (regions or channels) or tractography outputs from which matrices follow directly, but no matrices. Network maps and distance matrices are not connectivity matrices; matrices a README promises but the files do not show are unsure.",
     text=CONN_T, on=[dict(keywords=["connectome"]), dict(keywords=["connectivity", "matrices"])])
 add(id="qf32_connectomes_consciousness", method="judged",
     relevant_if="Functional connectivity networks (matrices or graphs) are shared for a study of states of consciousness: disorders of consciousness, sleep, anaesthesia or sedation, psychedelics, or meditation.",
@@ -271,7 +285,7 @@ add(id="qf38_eeg_depression_labeled", method="mixed", must=EEG, modality_text=EE
     on=[dict(keywords=["depression"], modality="eeg"), dict(keywords=["MDD"], modality="eeg"), dict(diagnosis="Major Depressive Disorder")])
 
 add(id="qf39_eeg_rest_adult_man_healthy", method="mixed", must=EEG, population="healthy_present",
-    relevant_if="Resting-state EEG (eyes open or closed) of healthy adults that include men.",
+    relevant_if="Resting-state EEG (eyes open or closed) of healthy adults that include men. Healthy controls of a patient study count. A baseline not described as rest is unsure; a rest condition the README names but no recording carries does not count. There is no partial grade.",
     partially_if=None,
     text=[REST_T], names=lambda d: EEG(d) and any(REST_NAME.search(t or "") for t in L(d, "raw_tasks")))
 
@@ -289,8 +303,8 @@ add(id="qf41_eeg_digitization", method="mixed", must=EEG, modality_text=EEG_T,
     on=[dict(keywords=["digitized"], modality="eeg"), dict(keywords=["electrode", "positions"], modality="eeg")])
 
 add(id="qf42_eeg_image_pairs_scenes", method="mixed", must=EEG, modality_text=EEG_T,
-    relevant_if="EEG recorded while viewing images of natural scenes or objects, with the stimulus images shared (or openly obtainable as a named image set).",
-    partially_if="EEG recorded while viewing natural images whose image files are not shared or not identifiable.",
+    relevant_if="EEG recorded while viewing images of scenes or objects (photographs, or drawings of objects as in picture naming), with the stimulus images shared or openly obtainable as a named image set.",
+    partially_if="EEG recorded while viewing such images whose files are not shared or not identifiable; a link to a page not said to hold the images does not count as shared.",
     text=[r"natural(istic)? (image|scene|photo|picture|object)", r"scene", r"photograph", r"imagenet|\bCOCO\b|\bTHINGS\b", r"object (image|categor|recogn)", r"images? of", r"\bRSVP\b|rapid serial visual", r"visual (object|categor)"],
     on=[dict(keywords=["images"], modality="eeg"), dict(keywords=["scenes"], modality="eeg"), dict(keywords=["THINGS"])])
 
@@ -388,16 +402,16 @@ add(id="qp08_eating_disorders_mri", method="mixed", must=MRI,
     text=[r"eating disorder|anorexi|bulimi|binge[- ]eating", r"obes|dieting|overeating|food addiction"], dx=r"anorex|bulimi|eating|binge",
     on=[dict(keywords=["anorexia"]), dict(keywords=["bulimia"]), dict(keywords=["eating", "disorder"]), dict(keywords=["binge"])])
 add(id="qp09_eeg_stress", method="mixed", must=EEG, modality_text=EEG_T,
-    relevant_if="EEG recorded under induced stress, or with stress as the studied state (stress induction, stress versus relaxation, stress level labels).",
-    partially_if="EEG with a stress questionnaire or cortisol measure only, without stress as a condition.",
+    relevant_if="EEG recorded under induced stress, or with the participant's stress as the studied state (stress induction, stress versus relaxation, labels of the participant's stress level).",
+    partially_if="EEG with a stress questionnaire, a cortisol measure or ratings of how stressful stimuli are, without the participant's stress as a condition.",
     text=[r"stress", r"cortisol|\bTSST\b|trier social|cold pressor|\bMIST\b|mental arithmetic"],
     on=[dict(keywords=["stress"], modality="eeg")])
 add(id="qp10_task_fmri_with_paper", method="exact",
     exact=lambda d: "relevant" if BOLD(d) and TASK_BOLD(d) and HAS_PRIMARY(d) else None,
     relevant_if="Task fMRI dataset with a linked primary publication. (Whether the publication reports group-level activation is not checked.)")
 add(id="qp11_memory_consolidation", method="mixed", must=BOLD, modality_text=FMRI_T,
-    relevant_if="fMRI study of memory consolidation (post-encoding rest or sleep, reactivation or replay, systems consolidation, retrieval after a delay of a day or more), with task events files.",
-    partially_if="fMRI of memory encoding and retrieval without a consolidation question, or a consolidation study without events files.",
+    relevant_if="fMRI study of memory consolidation (post-encoding rest or sleep, reactivation or replay that strengthens memories, systems consolidation, retrieval after a delay of a day or more), with task events files. Conditioning without episodic encoding and retrieval is not relevant.",
+    partially_if="fMRI of memory encoding and retrieval without a consolidation question (reactivation used to weaken memories counts here), or a consolidation study without events files.",
     text=[r"consolidat", r"\breplay\b|reactivat", r"(over ?night|next[- ]day|24[- ]?h|one week|delayed) (retrieval|recall|test|memory)|remote memor", r"post-?encoding", r"sleep.{0,40}memor|memor.{0,40}sleep"],
     on=[dict(keywords=["consolidation"]), dict(keywords=["memory", "consolidation"])])
 add(id="qp12_normative_healthy", method="population", must=MRI, population="healthy_only", scored=False,

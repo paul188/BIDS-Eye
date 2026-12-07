@@ -3,7 +3,9 @@
 
 from __future__ import annotations
 
-from services.translate.sql_rewriter import SqlRewriteService
+import pytest
+
+from search_pipeline.compile.sql_rewriter import SqlRewriteService
 
 SERVICE = SqlRewriteService()
 
@@ -11,37 +13,55 @@ SERVICE = SqlRewriteService()
 # ── study design ──────────────────────────────────────────────────────────────
 
 def _augmented(structure, available=("study_longitudinal",), description_search=None) -> str:
-    from preprocess import QueryPlan, _build_augmented_question
+    from preprocess import PlanAnswer
+    from preprocess.resolve.augment import _build_augmented_question
 
-    plan = QueryPlan(
+    plan = PlanAnswer(
         natural_language_summary="Find datasets with the given study design.",
         study_structure=structure,
         description_search=description_search,
     )
-    return _build_augmented_question(plan, [], available_columns=set(available))
+    return _build_augmented_question(plan, {}, available_columns=set(available)).text
+
+
+LABEL = "COALESCE(d.study_longitudinal, '') ILIKE"
+CROSS_LABEL = f"({LABEL} '%cross-sectional%' OR {LABEL} '%cross sectional%')"
 
 
 def test_longitudinal_reads_the_uploader_label_first() -> None:
     augmented = _augmented("longitudinal")
-    assert ("  study design: (NOT (COALESCE(d.study_longitudinal, '') ~* 'cross' AND "
-            "COALESCE(d.study_longitudinal, '') !~* 'longitudinal') AND "
-            "(d.study_longitudinal ~* 'longitudinal' OR text_match('longitudinal')))") in augmented
+    assert (f"  study design: (NOT ({CROSS_LABEL} AND NOT {LABEL} '%longitudinal%') AND "
+            f"({LABEL} '%longitudinal%' OR text_match('longitudinal')))") in augmented
 
 
 def test_cross_sectional_excludes_datasets_labelled_longitudinal() -> None:
     augmented = _augmented("cross-sectional")
-    assert "COALESCE(d.study_longitudinal, '') ~* 'longitudinal' AND COALESCE(d.study_longitudinal, '') !~* 'cross'" \
-        in augmented
-    assert "(d.study_longitudinal ~* 'cross' OR text_match('cross-sectional'))" in augmented
+    assert f"NOT ({LABEL} '%longitudinal%' AND NOT {CROSS_LABEL})" in augmented
+    assert f"({CROSS_LABEL} OR text_match('cross-sectional'))" in augmented
 
 
-def test_design_word_is_not_searched_twice() -> None:
-    augmented = _augmented("longitudinal", description_search="longitudinal")
+def test_a_crossover_label_is_no_cross_sectional_label() -> None:
+    # 'cross-over' and 'within-subject crossover' are uploader labels on
+    # production (2026-12-06); the old match on 'cross' read them as
+    # cross-sectional and kept them out of longitudinal searches.
+    augmented = _augmented("longitudinal")
+    assert "'%cross%'" not in augmented
+    assert "~*" not in augmented
+
+
+@pytest.mark.parametrize("structure, words", [
+    ("longitudinal", "longitudinal"),
+    ("longitudinal", "Longitudinal study"),
+    ("cross-sectional", "cross sectional"),
+    ("cross-sectional", "cross-sectional study"),
+])
+def test_design_word_is_not_searched_twice(structure: str, words: str) -> None:
+    augmented = _augmented(structure, description_search=words)
     assert "dataset text:" not in augmented
 
 
 def test_other_description_words_stay() -> None:
-    # Not an age group: "pediatric" is the age filter (backend/vocabulary/criteria.py AGE_GROUP).
+    # Not an age group: "pediatric" is the age filter (backend/vocabulary/conditions/criteria.py AGE_GROUP).
     augmented = _augmented("longitudinal", description_search="bilingual")
     assert "dataset text: text_match('bilingual')" in augmented
 
@@ -60,7 +80,7 @@ def test_no_design_asked_no_line() -> None:
 
 # The column holds 'male', 'female' or 'other_diverse' (the crawler's
 # remote/participant_codes.py); the rewriter writes whatever the SQL model
-# typed as that code, from the vocabulary (backend/vocabulary/participant_codes.py).
+# typed as that code, from the vocabulary (backend/vocabulary/concepts/participant_codes.py).
 
 def test_a_sex_literal_becomes_the_stored_code() -> None:
     for typed in ("female", "Female", "FEMALE", "F", "women"):
@@ -102,7 +122,7 @@ def test_full_rewrite_keeps_counting_comparison() -> None:
         "WHERE EXISTS (SELECT 1 FROM bids_participants p WHERE p.dataset_id = d.id AND p.sex = 'Female') "
         "GROUP BY d.id"
     )
-    rewritten = SERVICE.rewrite_generated_sql(raw_sql, "datasets with female participants").sql
+    rewritten = SERVICE.rewrite_generated_sql(raw_sql).sql
     assert "p.sex = 'female'" in rewritten
 
 
@@ -192,7 +212,7 @@ def test_participants_join_without_files_join_left_alone() -> None:
 
 def test_full_rewrite_of_children_question() -> None:
     raw = _CHILDREN_100.replace("SELECT d.id, COUNT(DISTINCT o.subject) AS subject_count", "SELECT {{COLS}}")
-    rewritten = SERVICE.rewrite_generated_sql(raw, "datasets with at least 100 children").sql
+    rewritten = SERVICE.rewrite_generated_sql(raw).sql
     assert "JOIN bids_participants" not in rewritten
 
 
@@ -207,9 +227,9 @@ def test_label_guard_survives_the_uncertain_tier_paper_evidence() -> None:
             f"WHERE {condition} GROUP BY d.id")
     from services.fulltext.text_search import expand_text_search
     tiered = uncertain_tier.apply(expand_text_search(base, papers=False).sql, papers=True)
-    guard = "NOT (COALESCE(d.study_longitudinal, '') ~* 'cross' AND NOT COALESCE(d.study_longitudinal, '') ~* 'longitudinal')"
+    guard = f"NOT ({CROSS_LABEL} AND NOT {LABEL} '%longitudinal%')"
     where = tiered.split("WHERE", 1)[1]
     assert guard in where
     # the guard is a conjunct of its own, never inside an OR with the paper evidence
     for part in where.split(" OR "):
-        assert "search_tsv_papers" not in part or "'cross'" not in part
+        assert "search_tsv_papers" not in part or "cross" not in part

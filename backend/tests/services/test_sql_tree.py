@@ -130,3 +130,19 @@ def test_order_keys_read_a_select_alias_as_what_it_names():
     assert [(key.columns, key.descending) for key in keys] == [(("subject",), True), (("name",), False)]
     assert sql_tree.row_limit(tree) == 3
     assert sql_tree.row_limit(sql_tree.parse_select("SELECT 1")) is None
+
+
+def test_text_match_calls_in_order() -> None:
+    condition = _where("text_match('a') AND (d.x = 1 OR NOT text_match('b', 'near'))")
+    assert [c.expressions[0].this for c in sql_tree.text_match_calls(condition)] == ["a", "b"]
+
+
+@pytest.mark.parametrize("condition, negated", [
+    ("text_match('a')", False),
+    ("NOT text_match('a')", True),
+    ("NOT (text_match('a'))", True),
+    ("NOT (text_match('a') AND d.x = 1)", False),
+])
+def test_directly_negated(condition, negated) -> None:
+    call, = sql_tree.text_match_calls(_where(condition))
+    assert sql_tree.directly_negated(call) is negated

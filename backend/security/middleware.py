@@ -14,10 +14,13 @@ Requests pass through, outermost first:
 - Session: the signed HttpOnly login cookie (see security/sessions.py).
 - RequireLogin: deny by default. Every /api path needs a signed-in session
   unless it is listed in PUBLIC_API_PATHS, so a new router is protected
-  without anyone having to remember Depends(require_auth).
+  without anyone having to remember Depends(require_auth). With GUEST_SEARCH
+  on, GUEST_API_PATHS (searching and paging) are open to guests too, under
+  their own rate limits (security/rate_limits.py, GUEST_LIMITS).
 """
 from __future__ import annotations
 
+import re
 
 from fastapi import FastAPI
 from starlette.middleware.cors import CORSMiddleware
@@ -26,7 +29,7 @@ from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 from starlette_csrf import CSRFMiddleware
 
-from config.settings import Settings, settings_obj
+from config.settings import settings_obj
 from security.sessions import (
     SESSION_COOKIE,
     NotSignedInError,
@@ -48,8 +51,30 @@ PUBLIC_API_PATHS = frozenset({
 })
 
 
+# Open to guests when GUEST_SEARCH is on: route paths as main.app declares
+# them (tests/routers/test_api_routes.py checks they are routes).
+GUEST_API_PATHS = frozenset({
+    "/api/query",
+    "/api/query/{query_id}",
+})
+
+
+def _path_pattern(path: str) -> str:
+    """A route path as a regex: each {parameter} matches one path segment."""
+    return "/".join("[^/]+" if part.startswith("{") else re.escape(part) for part in path.split("/"))
+
+
+_GUEST_PATH = re.compile("|".join(_path_pattern(path) for path in sorted(GUEST_API_PATHS)))
+
+
+def open_to_guests(path: str) -> bool:
+    """Whether a signed-out request may reach this path (GUEST_SEARCH on)."""
+    return settings_obj.GUEST_SEARCH and _GUEST_PATH.fullmatch(path) is not None
+
+
 class RequireLoginMiddleware:
-    """401 for every /api request without a signed-in session, except PUBLIC_API_PATHS.
+    """401 for every /api request without a signed-in session, except
+    PUBLIC_API_PATHS and, with GUEST_SEARCH on, GUEST_API_PATHS.
 
     Must sit inside SessionMiddleware, which provides scope["session"]. The user
     is left in request.state.user for require_auth.
@@ -63,6 +88,9 @@ class RequireLoginMiddleware:
             await self.app(scope, receive, send)
             return
         user = session_user(scope["session"])
+        if user is None and open_to_guests(scope["path"]):
+            await self.app(scope, receive, send)
+            return
         if user is None:
             # Before routing, so exception handlers do not reach here: send
             # NotSignedInError's answer directly instead of raising it.
@@ -78,14 +106,13 @@ def _needs_login(path: str) -> bool:
     return in_api and path not in PUBLIC_API_PATHS
 
 
-def install_security_middleware(app: FastAPI, all_settings: Settings = settings_obj) -> None:
-    """Add the middleware stack and leave the sign-in settings in app.state.
+def install_security_middleware(app: FastAPI) -> None:
+    """Add the middleware stack.
 
     Raises when a setting is missing or unusable: SESSION_SECRET, the GitHub
     OAuth App's credentials, or the choice of who may sign in (AuthSettings).
     """
-    settings = all_settings.sign_in()
-    app.state.auth_settings = settings  # read by routers/auth.py at each sign-in
+    settings = settings_obj.sign_in.checked()
     secret = settings.SESSION_SECRET.get_secret_value()
 
     # add_middleware wraps the app: the last one added runs first.
@@ -104,7 +131,7 @@ def install_security_middleware(app: FastAPI, all_settings: Settings = settings_
         cookie_samesite="strict",
     )
 
-    frontend_url = all_settings.FRONTEND_URL.strip().rstrip("/")
+    frontend_url = settings_obj.FRONTEND_URL.strip().rstrip("/")
     if frontend_url and frontend_url != "*":
         app.add_middleware(
             CORSMiddleware,

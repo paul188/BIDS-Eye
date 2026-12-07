@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Fetch all Cognitive Atlas concepts and write backend/vocabulary/cognitive_atlas_constructs.yaml.
+Fetch all Cognitive Atlas concepts and write backend/vocabulary/lists/cognitive_atlas_constructs.yaml.
 
 Run from the repo root:
     python backend/vocabulary/tools/import_cognitive_atlas.py
 
-Output: backend/vocabulary/cognitive_atlas_constructs.yaml  (~900 concepts, ~1 800 hierarchy edges)
+Output: backend/vocabulary/lists/cognitive_atlas_constructs.yaml  (~900 concepts, ~1 800 hierarchy edges)
 
 The file is a drop-in for yaml_to_llamaindex.py which loads it alongside
 value_mappings.yaml.  Re-run any time the CA API is updated.
@@ -170,6 +170,6 @@ def main(out_path: str) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", default="backend/vocabulary/cognitive_atlas_constructs.yaml")
+    parser.add_argument("--out", default="backend/vocabulary/lists/cognitive_atlas_constructs.yaml")
     args = parser.parse_args()
     main(args.out)

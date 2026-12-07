@@ -55,3 +55,14 @@ def relation(key: str, *, alias: str = "d") -> exp.Expr:
     """One key of the dataset's checked paper relation, as text ('paper_key',
     'relation', 'shown')."""
     return json_text(exp.column(datasets.c.paper_relation.name, table=alias), key)
+
+
+def primary_paper_text(ids: str, abstract_chars: int) -> str:
+    """SQL text: per dataset of *ids*, the title and the start of the abstract
+    of its first own paper."""
+    return (
+        f"SELECT DISTINCT ON (dp.dataset_id) dp.dataset_id, p.title, left(p.abstract, {abstract_chars}) AS abstract "
+        f"FROM {dataset_papers.name} dp JOIN {papers.name} p ON p.id = dp.paper_id "
+        f"WHERE dp.role = 'primary' AND dp.dataset_id = ANY({ids}) "
+        "ORDER BY dp.dataset_id, dp.position"
+    )

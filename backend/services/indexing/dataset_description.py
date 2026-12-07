@@ -45,7 +45,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import IO, Any, Dict, List, Optional, Sequence, Tuple
 
-from code_names import code_name  # backend/vocabulary is on the path wherever the backend runs
+from vocabulary.concepts.code_names import code_name  # backend/vocabulary is on the path wherever the backend runs
 from config.settings import settings_obj
 from services.indexing.readme_profile import quote_in_source
 from services.schema.tables import dataset_papers as _dataset_papers, datasets as _datasets

@@ -35,7 +35,7 @@ A code in none of the lists is unjudged: reported, never counted.
 8. **Broad terms** ("memory task", "auditory"), which return dozens of codes: `must` holds
    the codes clearly central to the term (at most about ten), `must_not` the returned codes
    that clearly do not fit; the rest stays unjudged.
-9. **Codes must exist** in `backend/vocabulary/value_mappings.yaml` or
+9. **Codes must exist** in `backend/vocabulary/lists/value_mappings.yaml` or
    `reference_vocabulary.yaml` (official MeSH / Cognitive Atlas names) for that column.
 
 ## Who judged

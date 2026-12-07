@@ -22,8 +22,11 @@ scoring needs only files:
 
        python benchmarks/recall/eval_recall.py score run.json
 
-   Prints per-query and average recall, precision, recall@20 (the first
-   page a user sees) and nDCG@10 (are the best datasets at the top), and
+   Prints per-query and average recall, precision, F1 and F2 (precision
+   and recall as one figure; F2 counts recall more), recall@20 and
+   precision@20 (the first page a user sees), nDCG@10 (are the best datasets
+   at the top) and average precision (how early the relevant ones come in
+   the whole list; its mean is MAP), and
    lists returned datasets that nobody judged, so the pool can be widened.
 
    The questions in held_out_questions.txt are set aside: `run` skips them and
@@ -77,6 +80,48 @@ def ndcg(returned: List[str], relevant: set, partial: set, depth: int = NDCG_DEP
     return dcg / sum(g / math.log2(i + 2) for i, g in enumerate(ideal))
 
 
+def average_precision(returned: List[str], relevant: set) -> Optional[float]:
+    """How early the relevant datasets come in the whole list.
+
+    The precision at the position of each relevant dataset, averaged over all
+    relevant datasets; one that was not returned adds 0. Anything not judged
+    relevant counts as wrong, as in ndcg. The mean over questions is MAP.
+    """
+    if not relevant:
+        return None
+    found = 0
+    total = 0.0
+    for position, acc in enumerate(returned, 1):
+        if acc in relevant:
+            found += 1
+            total += found / position
+    return total / len(relevant)
+
+
+def precision_at_page(returned: List[str], relevant: set, judged: Optional[set]) -> Optional[float]:
+    """Share of the first page's judged datasets that are relevant.
+
+    `judged` None means every dataset counts as judged (answers decided by a
+    rule on recorded facts). A page with nothing judged on it has no precision.
+    """
+    page = [a for a in returned[:PAGE] if judged is None or a in judged]
+    return len([a for a in page if a in relevant]) / len(page) if page else None
+
+
+def f_score(precision: Optional[float], recall: Optional[float], beta: float = 1.0) -> Optional[float]:
+    """Precision and recall as one figure: their weighted harmonic mean.
+
+    beta 1 weighs both alike (F1); beta 2 counts recall more (F2). A question
+    with no relevant dataset has no F. One that returned nothing judged has
+    no precision and found nothing, so its F is 0.
+    """
+    if recall is None:
+        return None
+    if not precision or not recall:
+        return 0.0
+    return (1 + beta ** 2) * precision * recall / (beta ** 2 * precision + recall)
+
+
 # ── run ───────────────────────────────────────────────────────────────────────
 
 async def _run(questions: List[dict], out: Path, backend_dir: str, label: str,
@@ -90,8 +135,16 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str,
     from db.db import async_session_maker, engine
     from services_layout import open_search_parts
     open_search_type, open_search_store = open_search_parts()
-    from services.translate.sql_rewriter import FALLBACK_SQL, build_page_sql
-    from services.translate.text_to_sql import text_to_sql
+    try:
+        from search_pipeline.compile.sql_rewriter import FALLBACK_SQL
+    except ImportError:  # before search_pipeline/compile/
+        from services.translate.sql_rewriter import FALLBACK_SQL
+    from rank_compat import page_sql_builder, rerank_kwargs, reranked
+    build_page_sql = page_sql_builder()
+    try:
+        from search_pipeline.compile.text_to_sql import text_to_sql
+    except ImportError:  # before search_pipeline/compile/
+        from services.translate.text_to_sql import text_to_sql
     try:
         from services.database_stats.database_stats import database_stats
         start_catalogue = database_stats.start
@@ -113,14 +166,20 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str,
     except ImportError:  # since catalogue.py the full-text column is required
         has_fts = (lambda: word_frequencies is not None)
     try:
-        import institution_index
+        try:
+            from vocabulary.lookup import institution_index
+        except ImportError:  # before the vocabulary folders
+            import institution_index
     except ImportError:
         institution_index = None
     try:
         try:
-            from services.search import search_runner as runner
-        except ImportError:  # before services/search/ was a folder
-            from services import search_runner as runner
+            from search_pipeline.retrieve import search_runner as runner
+        except ImportError:  # before search_pipeline/retrieve/
+            try:
+                from services.search import search_runner as runner
+            except ImportError:  # before services/search/ was a folder
+                from services import search_runner as runner  # type: ignore[no-redef]
         count_with_base_correction = runner.count_with_base_correction
         rerank_once = runner.rerank_once
     except ImportError:
@@ -174,7 +233,9 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str,
                 explanation=translation.explanation,
                 self_corrected=translation.self_corrected,
             )
-            for name in ("rank_query", "rank_tsquery", "relaxed_sql"):  # newer versions carry more ranking input
+            # Newer versions carry more: ranking input, and the query the chips,
+            # match reasons and re-ranker read (filter_sql), as the live search sets it.
+            for name in ("rank_query", "rank_tsquery", "relaxed_sql", "filter_sql"):
                 if hasattr(translation, name) and hasattr(cached, name):
                     setattr(cached, name, getattr(translation, name))
             query_id = open_search_store.put(cached)
@@ -195,9 +256,7 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str,
                 for name in ("rank_query", "rank_tsquery"):  # rank_tsquery before RankQuery
                     if name in page_params:
                         kwargs[name] = getattr(cached, name, None)
-                if "rerank_ordered" in page_params:
-                    kwargs["rerank_ordered"] = cached.rerank_ordered
-                    kwargs["rerank_demoted"] = cached.rerank_demoted
+                kwargs.update(rerank_kwargs(build_page_sql, cached))
                 page_sql, extra = build_page_sql(**kwargs)
                 # The count set the search's per-transaction limits
                 # (services/query_guard.py). This fetches the whole ranked list,
@@ -209,10 +268,12 @@ async def _run(questions: List[dict], out: Path, backend_dir: str, label: str,
             record.update(
                 total=total,
                 returned=[r["accession_id"] or str(r["id"]) for r in rows],
+                # The uncertain tier of each returned dataset (services/uncertain/tier.py).
+                levels=[r.get("uncertain_level") for r in rows],
                 fallback=cached.base_sql == FALLBACK_SQL,
                 self_corrected=bool(cached.self_corrected),
                 relaxed=bool(getattr(cached, "relaxed", False)),
-                reranked=len(getattr(cached, "rerank_ordered", None) or []) + len(getattr(cached, "rerank_demoted", None) or []),
+                reranked=reranked(cached),
                 explanation=translation.explanation,
                 sql=cached.base_sql,
             )
@@ -247,9 +308,30 @@ def _load_truth(truth_path: Path) -> Dict[str, dict]:
     return json.loads(truth_path.read_text())["queries"]
 
 
+def load_catalogue(truth_path: Path) -> Optional[set]:
+    """The datasets a truth file covers, when it names them (the demand gold does)."""
+    names = json.loads(truth_path.read_text()).get("catalogue")
+    return set(names) if names else None
+
+
+def decided(truth: dict, catalogue: Optional[set] = None) -> Optional[set]:
+    """The datasets whose label for this question is known; None = every dataset.
+
+    Judged questions: the datasets on one of the four label lists. Structural
+    questions: rules decide every dataset of the catalogue the truth covers
+    (all datasets when the truth file names no catalogue). A returned dataset
+    outside is unread: precision leaves it out, nDCG counts it as not relevant.
+    """
+    if truth.get("method") == "structural":
+        return catalogue
+    return (set(truth["relevant"]) | set(truth.get("partially_relevant", []))
+            | set(truth.get("not_relevant", [])) | set(truth.get("unsure", [])))
+
+
 def _score(run_path: Path, truth_path: Path, show_unjudged: int,
            held_out: bool = False, held_out_path: Path = HELD_OUT_FILE) -> None:
     truth = _load_truth(truth_path)
+    catalogue = load_catalogue(truth_path)
     held_ids = load_held_out(held_out_path)
     unknown = sorted(held_ids - set(truth))
     if unknown:
@@ -266,24 +348,30 @@ def _score(run_path: Path, truth_path: Path, show_unjudged: int,
             continue
         relevant = set(t["relevant"])
         partial = set(t.get("partially_relevant", []))
-        judged = relevant | partial | set(t.get("not_relevant", [])) | set(t.get("unsure", []))
+        judged = decided(t, catalogue)
         returned = r.get("returned") or []
         hit = [a for a in returned if a in relevant]
         first_page = set(returned[:PAGE])
-        judged_returned = [a for a in returned if a in judged or t["method"] == "structural"]
+        judged_returned = [a for a in returned if judged is None or a in judged]
         lenient = relevant | partial
+        recall = len(hit) / len(relevant) if relevant else None
+        precision = (len(hit) / len(judged_returned)) if judged_returned else None
         rows.append({
             "id": qid,
             "group": _group(t),
             "n_relevant": len(relevant),
             "returned": len(returned),
-            "recall": len(hit) / len(relevant) if relevant else None,
+            "recall": recall,
             # relevant + partially relevant both count as found
             "recall_lenient": len([a for a in returned if a in lenient]) / len(lenient) if lenient else None,
             "recall_at_20": len(first_page & relevant) / min(len(relevant), PAGE) if relevant else None,
             "ndcg": ndcg(returned, relevant, partial),
-            "precision": (len(hit) / len(judged_returned)) if judged_returned else None,
-            "unjudged": [a for a in returned if t["method"] != "structural" and a not in judged],
+            "ap": average_precision(returned, relevant),
+            "precision": precision,
+            "precision_at_20": precision_at_page(returned, relevant, judged),
+            "f1": f_score(precision, recall),
+            "f2": f_score(precision, recall, beta=2),
+            "unjudged": [a for a in returned if judged is not None and a not in judged],
             "fallback": r.get("fallback"),
             "error": r.get("error"),
         })
@@ -303,12 +391,14 @@ def _score(run_path: Path, truth_path: Path, show_unjudged: int,
             left_out = (f" {n_held} held-out question(s) in this run are left out; score them with "
                         f"--held-out when the change is finished.") if n_held else ""
             print(f"DEVELOPMENT SET: {len(rows)} questions.{left_out}\n")
-        print(f"{'query':30} {'rel':>4} {'ret':>5} {'recall':>6} {'lenient':>7} {'R@20':>5} {'nDCG':>5} {'prec':>5} {'unjdg':>5}  note")
+        print(f"{'query':30} {'rel':>4} {'ret':>5} {'recall':>6} {'lenient':>7} {'R@20':>5} {'P@20':>5} {'nDCG':>5} {'AP':>5} {'prec':>5} {'F1':>5} {'F2':>5} {'unjdg':>5}  note")
         for row in rows:
             note = "FALLBACK SAMPLE" if row["fallback"] else (row["error"] or "")
             print(f"{row['id']:30} {row['n_relevant']:4d} {row['returned']:5d} {fmt(row['recall']):>6} "
-                  f"{fmt(row['recall_lenient']):>7} {fmt(row['recall_at_20']):>5} {fmt(row['ndcg']):>5} "
-                  f"{fmt(row['precision']):>5} {len(row['unjudged']):5d}  {note[:50]}")
+                  f"{fmt(row['recall_lenient']):>7} {fmt(row['recall_at_20']):>5} "
+                  f"{fmt(row['precision_at_20']):>5} {fmt(row['ndcg']):>5} {fmt(row['ap']):>5} "
+                  f"{fmt(row['precision']):>5} {fmt(row['f1']):>5} {fmt(row['f2']):>5} "
+                  f"{len(row['unjudged']):5d}  {note[:50]}")
 
     def summary(subset: List[dict], label: str) -> None:
         scored = [row for row in subset if row["recall"] is not None]
@@ -318,10 +408,12 @@ def _score(run_path: Path, truth_path: Path, show_unjudged: int,
             vals = [row[key] for row in scored if row[key] is not None]
             return f"{sum(vals) / len(vals):4.0%}" if vals else "   —"
         print(f"{label:22} {len(scored):4d} {avg('recall'):>7} {avg('recall_lenient'):>8} "
-              f"{avg('recall_at_20'):>6} {avg('ndcg'):>8} {avg('precision'):>6} "
+              f"{avg('recall_at_20'):>6} {avg('precision_at_20'):>6} {avg('ndcg'):>8} {avg('ap'):>5} "
+              f"{avg('precision'):>6} "
+              f"{avg('f1'):>5} {avg('f2'):>5} "
               f"{sum(row['recall'] == 0 for row in scored):>9}")
 
-    print(f"\n{'group':22} {'n':>4} {'recall':>7} {'lenient':>8} {'R@20':>6} {'nDCG@' + str(NDCG_DEPTH):>8} {'prec':>6} {'found none':>9}")
+    print(f"\n{'group':22} {'n':>4} {'recall':>7} {'lenient':>8} {'R@20':>6} {'P@20':>6} {'nDCG@' + str(NDCG_DEPTH):>8} {'MAP':>5} {'prec':>6} {'F1':>5} {'F2':>5} {'found none':>9}")
     for group in sorted({row["group"] for row in rows}):
         summary([row for row in rows if row["group"] == group], group)
     summary(rows, "ALL HELD-OUT" if held_out else "ALL DEVELOPMENT" if held_ids else "ALL")
@@ -338,7 +430,7 @@ def _score(run_path: Path, truth_path: Path, show_unjudged: int,
         if row["recall"] is None:
             print(f"No relevant dataset exists for {row['id']}: returned {row['returned']} (all false positives)")
     if show_unjudged:
-        print("\nReturned but never judged (candidates for widening the pool):")
+        print("\nReturned but never read for the question (read them before trusting precision):")
         for row in rows:
             if row["unjudged"]:
                 print(f"  {row['id']}: {', '.join(row['unjudged'][:show_unjudged])}"
