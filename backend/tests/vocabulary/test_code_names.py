@@ -1,11 +1,11 @@
-"""Names of stored codes (backend/vocabulary/code_names.py) and how the labels are written."""
+"""Names of stored codes (backend/vocabulary/concepts/code_names.py) and how the labels are written."""
 
 from __future__ import annotations
 
 import importlib.util
 from pathlib import Path
 
-from code_names import code_name, sidecar_key_name
+from vocabulary.concepts.code_names import code_name, sidecar_key_name
 
 _LABEL_CASE = Path(__file__).resolve().parents[2] / "vocabulary" / "tools" / "label_case.py"
 
@@ -33,6 +33,10 @@ def test_a_sidecar_key_is_named_by_its_entry():
     # Both spellings of the model key are one entry.
     assert sidecar_key_name("ManufacturersModelName") == sidecar_key_name("ManufacturerModelName") == "scanner model"
     assert sidecar_key_name("SliceThickness") == "slice thickness"   # no entry: its words
+    # An abbreviation stays in capitals.
+    assert sidecar_key_name("EEGChannelCount") == "EEG channel count"
+    assert sidecar_key_name("SEEGChannelCount") == "SEEG channel count"
+    assert sidecar_key_name("B0FieldIdentifier") == "B0 field identifier"
 
 
 def test_unknown_code_keeps_its_words():

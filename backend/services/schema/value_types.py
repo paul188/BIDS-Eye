@@ -7,7 +7,7 @@ Facts only, with no imports from the database or the SQL side, so RAG/ and
 LLM_preprocessor/ can use them too (like coded_fields.py).
 
 Reading a value out of a condition: services/asked.py. Wording it for a
-chip: services/results/display/values.py.
+chip: search_pipeline/present/values.py.
 
 The comparisons are those that make sense for the values, not only those
 the generated SQL has used so far: an age is never compared with LIKE, but
@@ -118,8 +118,64 @@ class FieldStrengthType(NumberType):
         found = _STRENGTH_PHRASE_RE.match(phrase)
         return float(found.group(1)) if found else None
 
+    def recorded_range(self, value: float) -> Optional[Tuple[float, float]]:
+        """The recorded values that mean the nominal strength *value*, halfway
+        to its neighbours: vendors write 2.89 for 3 T and 6.98 for 7 T.
+        None when *value* is not a nominal strength."""
+        if value not in self.nominal:
+            return None
+        index = self.nominal.index(value)
+        below = self.nominal[index - 1] if index > 0 else 2 * value - self.nominal[index + 1]
+        above = self.nominal[index + 1] if index + 1 < len(self.nominal) else 2 * value - self.nominal[index - 1]
+        return ((value + below) / 2, (value + above) / 2)
+
 
 _STRENGTH_PHRASE_RE = re.compile(r"^\s*(\d+(?:\.\d+)?)\s*-?\s*(?:t|tesla)\s*$", re.IGNORECASE)
 
 FIELD_STRENGTH = FieldStrengthType(
     unit="tesla", low=0.0, nominal=(0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 4.7, 7.0, 9.4, 10.5, 11.7, 14.0))
+
+
+class SidecarValue(str, Enum):
+    """How the values under a sidecar key compare."""
+    NUMBER = "number"              # a measure: <, <=, =, >=, >
+    TEXT = "text"                  # a name: contains the asked word, in any case
+    CHOICE = "choice"              # one of the values the BIDS schema lists ('j-', 'continuous'): equal, in any case
+    FLAG = "flag"                  # true or false
+    RADIONUCLIDE = "radionuclide"  # an isotope, written 'C11', '11C', '[11C]' or 'C-11'
+
+
+@dataclass(frozen=True)
+class SidecarField:
+    """A key of the file sidecars (bids_objects.other_entities).
+
+    Most come from the BIDS schema (services/schema/sidecar_fields.py); the
+    few that need more than the schema says are SidecarKey members.
+    """
+    keys: Tuple[str, ...]       # the BIDS key first, then other spellings read with it
+    value: SidecarValue
+    # A setting of one kind of recording: the repetition time of the fMRI runs,
+    # not of the field maps (those have short ones too). False for what holds
+    # for the scanner or site, whatever was recorded on it.
+    per_recording: bool = False
+    unit: str = ""              # as the BIDS schema writes it: 's', 'Hz', 'mm', 'degree'
+
+
+class SidecarKey(Enum):
+    """The sidecar keys that need more than the BIDS schema says: a field
+    strength is the range vendors record for it, the scanner model has a second
+    spelling, an isotope has four. Every other key: sidecar_fields.py."""
+    MAGNETIC_FIELD_STRENGTH = SidecarField((FIELD_STRENGTH.key,), SidecarValue.NUMBER, unit="T")
+    MANUFACTURER = SidecarField(("Manufacturer",), SidecarValue.TEXT)
+    # BIDS names the scanner model ManufacturersModelName; DICOM, and a few
+    # datasets' sidecars, ManufacturerModelName (production 2026-11-18: 1,093
+    # datasets the first, 52 the second, 48 of them on files without the first).
+    SCANNER_MODEL = SidecarField(("ManufacturersModelName", "ManufacturerModelName"), SidecarValue.TEXT)
+    TRACER_RADIONUCLIDE = SidecarField(("TracerRadionuclide",), SidecarValue.RADIONUCLIDE)
+
+    @classmethod
+    def named(cls, key: str) -> Optional["SidecarKey"]:
+        """The member one of whose keys is *key*, in any case; None for another key."""
+        wanted = key.strip().lower()
+        return next((member for member in cls
+                     if wanted in (k.lower() for k in member.value.keys)), None)

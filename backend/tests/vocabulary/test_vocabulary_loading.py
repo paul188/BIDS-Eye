@@ -1,5 +1,5 @@
 """Vocabulary files that cannot be read are logged and the search goes on
-without them (backend/vocabulary/reference_vocabulary.py, backend/vocabulary/group_labels.py); a missing
+without them (backend/vocabulary/concepts/reference_vocabulary.py, backend/vocabulary/concepts/group_labels.py); a missing
 optional file stays silent."""
 from __future__ import annotations
 
@@ -7,8 +7,8 @@ import logging
 
 import pytest
 
-import group_labels
-import reference_vocabulary
+from vocabulary.concepts import group_labels
+from vocabulary.concepts import reference_vocabulary
 
 
 def test_a_broken_reference_vocabulary_is_logged_and_left_out(monkeypatch, tmp_path, caplog):
@@ -54,7 +54,7 @@ def test_an_unreadable_cohort_vocabulary_is_logged(monkeypatch, tmp_path, caplog
 
 
 def test_a_word_forms_list_that_is_no_mapping_is_ignored(monkeypatch, tmp_path, caplog):
-    import stem_collisions
+    from vocabulary.text_search import stem_collisions
 
     odd = tmp_path / "stem_collisions.yaml"
     odd.write_text("- just\n- a list\n")
@@ -69,8 +69,8 @@ def test_a_word_forms_list_that_is_no_mapping_is_ignored(monkeypatch, tmp_path, 
 
 
 def test_a_failed_embedding_model_is_tried_again_later(monkeypatch):
-    import retriever
-    from yaml_to_llamaindex import EmbeddingIndexError
+    from vocabulary.lookup import retriever
+    from vocabulary.concepts.yaml_to_llamaindex import EmbeddingIndexError
 
     pytest.importorskip("sentence_transformers")
     calls = []
@@ -91,7 +91,7 @@ def test_a_failed_embedding_model_is_tried_again_later(monkeypatch):
 
 
 def test_a_bug_building_the_embedding_index_is_raised(monkeypatch):
-    import retriever
+    from vocabulary.lookup import retriever
 
     pytest.importorskip("sentence_transformers")
 

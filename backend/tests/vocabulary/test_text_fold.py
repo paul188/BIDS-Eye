@@ -1,4 +1,4 @@
-"""One folding for question and stored text (backend/vocabulary/text_fold.py).
+"""One folding for question and stored text (backend/vocabulary/text_search/text_fold.py).
 
 The PostgreSQL test checks that every word of a folded question is a word
 the stored vectors hold for the same text (configuration of migration 0006),
@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 
 import pytest
-from text_fold import fold
+from vocabulary.text_search.text_fold import fold
 
 from services.fulltext.vectors import EXACT_TS_CONFIG
 from tests.postgres import fresh_schema, needs_postgres

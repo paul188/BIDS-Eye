@@ -70,6 +70,9 @@ class CatalogueField(str, Enum):
         # The value, on every Python version (format() of a str enum changed in 3.11).
         return self.value
 
+    # Hashed as its value (Enum hashes the name): "task" and TASK are one dict key.
+    __hash__ = str.__hash__
+
     @classmethod
     def named(cls, name: str) -> Optional["CatalogueField"]:
         """The field called *name*, or None."""
@@ -79,9 +82,16 @@ class CatalogueField(str, Enum):
             return None
 
 
-# The fields whose values are vocabulary codes (backend/vocabulary/value_mappings.yaml).
+# The fields whose values are vocabulary codes (backend/vocabulary/lists/value_mappings.yaml).
 # Fields of the files: columns of bids_objects and bids_dataset_facets.
-FILE_FIELDS = (CatalogueField.DATATYPE.value, CatalogueField.SUFFIX.value, CatalogueField.TASK.value)
+class FileField(str, Enum):
+    """The file fields, in this order; a scan term is looked up in all of them."""
+    DATATYPE = CatalogueField.DATATYPE.value
+    SUFFIX   = CatalogueField.SUFFIX.value
+    TASK     = CatalogueField.TASK.value
+
+
+FILE_FIELDS = tuple(f.value for f in FileField)
 # Fields of the participants: columns of bids_participants.
 PARTICIPANT_FIELDS = (CatalogueField.DIAGNOSIS.value, CatalogueField.SEX.value,
                       CatalogueField.HANDEDNESS.value)

@@ -12,13 +12,16 @@ _CRAWLER = ROOT / "ingest" / "openneuro-crawler"
 if str(_CRAWLER) not in sys.path:
     sys.path.insert(0, str(_CRAWLER))
 
-import text_terms  # noqa: E402
-from services.translate import sql_rewriter  # noqa: E402
+from vocabulary.text_search import text_terms  # noqa: E402
+from search_pipeline.compile import sql_rewriter  # noqa: E402
 from services.fulltext import text_search, tsquery, word_frequencies  # noqa: E402
 from database import worker as worker_db  # noqa: E402
 from database.worker import WorkerDbError  # noqa: E402
-from services.translate.sql_rewriter import SqlRewriteService, build_count_sql, build_page_sql  # noqa: E402
-from services.fulltext.ranking import RankQuery  # noqa: E402
+from search_pipeline.compile.sql_rewriter import SqlRewriteService, build_count_sql  # noqa: E402
+from search_pipeline.rank.page_sql import build_page_sql  # noqa: E402
+from contracts.rank_query import RankQuery  # noqa: E402
+from services.schema.fields import CatalogueField  # noqa: E402
+from tests.filter_helpers import lines, missed  # noqa: E402
 
 SERVICE = SqlRewriteService()
 BASE = (
@@ -207,13 +210,13 @@ def test_loose_term_survives_a_failing_or_empty_lookup() -> None:
 
 
 class _CannedWorkerDb(worker_db.WorkerDb):
-    """Answers every query with the next canned result, recording the SQL."""
+    """Answers every call with the next canned result, recording the SQL."""
 
     def __init__(self, answers):
         self.answers = list(answers)
         self.statements = []
 
-    def _run(self, query, timeout):
+    def _connect_and_run(self, fn, timeout):
         answer = self.answers.pop(0)
         statements = self.statements
 
@@ -222,7 +225,7 @@ class _CannedWorkerDb(worker_db.WorkerDb):
                 statements.append((str(statement), params))
                 return [(count,) for count in answer]
 
-        return asyncio.run(query(Connection()))
+        return asyncio.run(fn(Connection()))
 
 
 @pytest.fixture
@@ -313,7 +316,7 @@ def test_stray_ilike_on_long_text_becomes_full_text_search() -> None:
 
 def test_rewriter_expands_and_returns_the_rank_query() -> None:
     rewritten = SERVICE.rewrite_generated_sql(
-        BASE + "WHERE text_match('ketamine') GROUP BY d.id", "datasets mentioning ketamine"
+        BASE + "WHERE text_match('ketamine') GROUP BY d.id"
     )
     assert "search_tsv @@" in rewritten.sql
     assert rewritten.params == {}
@@ -321,10 +324,7 @@ def test_rewriter_expands_and_returns_the_rank_query() -> None:
 
 
 def test_vocabulary_miss_filter_is_added_once_and_keeps_or_groups_intact() -> None:
-    augmented = (
-        "[VOCABULARY MISS — these terms are not in the known concept vocabulary: scan: "
-        "'eye tracking'. For free-text search use: text_match('eye tracking', 'loose')]"
-    )
+    augmented = lines(missed(("scan", "eye tracking", "text_match('eye tracking', 'loose')")))
     raw = BASE + "WHERE d.license ILIKE '%CC0%' OR d.doi IS NOT NULL GROUP BY d.id"
     rewritten = SERVICE.rewrite_generated_sql(raw, augmented)
     filter_sql = "d.search_tsv @@ to_tsquery('bidseye_english', 'tracking')"
@@ -343,7 +343,7 @@ def test_vocabulary_miss_filter_is_added_once_and_keeps_or_groups_intact() -> No
 
 def test_page_sql_orders_by_structured_score_plus_text_rank() -> None:
     base = SERVICE.rewrite_generated_sql(
-        BASE + "WHERE text_match('epilepsy', 'short') GROUP BY d.id", "epilepsy"
+        BASE + "WHERE text_match('epilepsy', 'short') GROUP BY d.id"
     )
     page_sql, params = build_page_sql(
         base.sql,
@@ -375,7 +375,7 @@ def test_generated_sql_survives_the_sqlglot_round_trip() -> None:
     they are added after the last sqlglot pass.
     """
     base = SERVICE.rewrite_generated_sql(
-        BASE + "WHERE text_match('resting-state | n-back', 'short') GROUP BY d.id", "q"
+        BASE + "WHERE text_match('resting-state | n-back', 'short') GROUP BY d.id"
     )
     page_sql, _ = build_page_sql(base.sql, [], True, 20, 0, rank_query=base.rank_query)
     for sql in (build_count_sql(base.sql), page_sql):
@@ -390,16 +390,14 @@ def test_augmented_question_hands_the_model_text_match_placeholders(monkeypatch)
     import preprocess
 
     monkeypatch.setattr(text_terms, "_lookup_strings", _lookup)
-    plan = preprocess.QueryPlan(
+    plan = preprocess.PlanAnswer(
         natural_language_summary="Bilingual epilepsy datasets with eye tracking",
         description_search="bilingual",
     )
-    resolved = [preprocess.ResolvedTerms(
-        field=preprocess.RAGField.DIAGNOSIS, term_to_codes={"epilepsy": ["epilepsy"]}
-    )]
-    question = preprocess._build_augmented_question(
+    resolved = {CatalogueField.DIAGNOSIS: {"epilepsy": ["epilepsy"]}}
+    question = preprocess.resolve.augment._build_augmented_question(
         plan, resolved, unresolved_terms={"scan": ["eye tracking"]}
-    )
+    ).text
     assert (
         "diagnosis: (EXISTS (SELECT 1 FROM bids_participants p2 WHERE p2.dataset_id = d.id "
         "AND p2.diagnosis IN ('epilepsy')) OR text_match('epilepsy | seizures | epileptic', 'short'))"
@@ -412,24 +410,21 @@ def test_augmented_question_hands_the_model_text_match_placeholders(monkeypatch)
 def test_unresolved_term_alone_still_gets_its_text_filter() -> None:
     import preprocess
 
-    plan = preprocess.QueryPlan(natural_language_summary="Datasets with eye tracking")
-    question = preprocess._build_augmented_question(plan, [], unresolved_terms={"scan": ["eye tracking"]})
-    assert "text_match('eye tracking', 'loose')" in question
-    rewritten = SERVICE.rewrite_generated_sql(BASE + "GROUP BY d.id", question)
+    plan = preprocess.PlanAnswer(natural_language_summary="Datasets with eye tracking")
+    filters = preprocess.resolve.augment._build_filters(plan, {}, unresolved_terms={"scan": ["eye tracking"]})
+    assert "text_match('eye tracking', 'loose')" in filters.render(plan.natural_language_summary)
+    rewritten = SERVICE.rewrite_generated_sql(BASE + "GROUP BY d.id", filters)
     assert "search_tsv @@" in rewritten.sql
 
 
 def test_resolved_task_filter_keeps_a_readme_text_fallback(monkeypatch) -> None:
     import preprocess
 
-    plan = preprocess.QueryPlan(
+    plan = preprocess.PlanAnswer(
         natural_language_summary="Assessments related to memory",
     )
-    resolved = [preprocess.ResolvedTerms(
-        field=preprocess.RAGField.TASK,
-        term_to_codes={"assessments related to memory": ["memory_task"]},
-    )]
-    question = preprocess._build_augmented_question(plan, resolved)
+    resolved = {CatalogueField.TASK: {"assessments related to memory": ["memory_task"]}}
+    question = preprocess.resolve.augment._build_augmented_question(plan, resolved).text
     assert (
         'scan "assessments related to memory": '
         "(EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id "

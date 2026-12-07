@@ -87,7 +87,8 @@ function dismiss() {
             <li>
               Signing in stores nothing on our server. It only puts your GitHub username and account number into the
               sign-in cookie; we don't ask GitHub for your email address. For the daily limit your searches are counted
-              in the server's memory, never written down.
+              in the server's memory, never written down. As a guest they are counted the same way, by your network
+              address.
             </li>
             <li>
               Only if you turn on "Remember my searches and search results" in the history panel: from then on each of

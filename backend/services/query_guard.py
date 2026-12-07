@@ -51,7 +51,7 @@ import logging
 import re
 from typing import Any, AsyncIterator, Optional
 
-from config.settings import Settings, settings_obj
+from config.settings import QueryGuardSettings, settings_obj
 from exceptions.domain import DomainError
 
 from sqlglot import exp, parse
@@ -313,7 +313,7 @@ async def max_plan_rows(session: Any) -> float:
     failed read must not abort it). After a failure this search uses
     _PLAN_ROWS_DEFAULT and the next one reads again."""
     global _max_plan_rows
-    configured = settings_obj.SEARCH_MAX_PLAN_ROWS
+    configured = settings_obj.query_guard.SEARCH_MAX_PLAN_ROWS
     if configured:
         return configured
     if _max_plan_rows is None:
@@ -378,9 +378,9 @@ _SETTING_RE = re.compile(r"^[0-9]+\s*(?:ms|s|min|h|kB|MB|GB)?$", re.IGNORECASE)
 
 
 def _setting(name: str) -> str:
-    """Setting *name* of settings_obj; its default when it is no Postgres size or time."""
-    value = str(getattr(settings_obj, name)).strip()
-    return value if _SETTING_RE.match(value) else str(Settings.model_fields[name].default)
+    """Setting *name* of settings_obj.query_guard; its default when it is no Postgres size or time."""
+    value = str(getattr(settings_obj.query_guard, name)).strip()
+    return value if _SETTING_RE.match(value) else str(QueryGuardSettings.model_fields[name].default)
 
 
 async def apply_limits(session: Any) -> None:
@@ -428,7 +428,7 @@ _semaphore: Optional[asyncio.Semaphore] = None
 def _get_semaphore() -> asyncio.Semaphore:
     global _semaphore
     if _semaphore is None:
-        _semaphore = asyncio.Semaphore(max(1, settings_obj.SEARCH_MAX_CONCURRENT))
+        _semaphore = asyncio.Semaphore(max(1, settings_obj.query_guard.SEARCH_MAX_CONCURRENT))
     return _semaphore
 
 
@@ -436,7 +436,7 @@ def _get_semaphore() -> asyncio.Semaphore:
 async def slot() -> AsyncIterator[None]:
     """Hold one of the few places for running generated SQL."""
     semaphore = _get_semaphore()
-    wait = settings_obj.SEARCH_SLOT_WAIT_SECONDS
+    wait = settings_obj.query_guard.SEARCH_SLOT_WAIT_SECONDS
     try:
         await asyncio.wait_for(semaphore.acquire(), timeout=wait)
     except asyncio.TimeoutError:

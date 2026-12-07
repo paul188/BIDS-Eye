@@ -12,7 +12,7 @@ from services.fulltext import tsquery, word_frequencies  # noqa: E402
 from services.fulltext.text_search import read_clauses  # noqa: E402
 from services.uncertain import text as tier_text, tier as ut  # noqa: E402
 from services.uncertain.fields.age import patterns as tier_age  # noqa: E402
-from services.fulltext.ranking import RankQuery  # noqa: E402
+from contracts.rank_query import RankQuery  # noqa: E402
 
 BASE = (
     "SELECT d.id, d.name, d.accession_id, COUNT(DISTINCT o.subject) AS subject_count "
@@ -29,7 +29,7 @@ def _counts(monkeypatch):
     counts = {"young": 300, "children": 120, "evaluated": 500, "resective": 30, "surgery": 90,
               "resective & surgery": 7}
     monkeypatch.setattr(word_frequencies, "_lookup_counts", lambda qs: [counts.get(q, 1000) for q in qs])
-    monkeypatch.setattr(settings_obj, "UNCERTAIN_POSSIBLE", True)  # the tests cover both levels
+    monkeypatch.setattr(settings_obj.switches, "UNCERTAIN_POSSIBLE", True)  # the tests cover both levels
 
 
 def test_relax_keeps_the_rarer_half_and_drops_scope_labels() -> None:
@@ -76,7 +76,7 @@ def test_age_condition_knows_missing_ages_and_contradictions() -> None:
 
 
 def test_without_the_possible_tier_missing_fields_need_a_hint(monkeypatch) -> None:
-    monkeypatch.setattr(settings_obj, "UNCERTAIN_POSSIBLE", False)
+    monkeypatch.setattr(settings_obj.switches, "UNCERTAIN_POSSIBLE", False)
     sql = BASE.format(where="(EXISTS(SELECT 1 FROM bids_participants AS p2 WHERE p2.dataset_id = d.id "
                             "AND p2.diagnosis = 'adhd'))")
     tiered = ut.apply(sql)
@@ -91,7 +91,7 @@ def test_negated_and_unparseable_queries_are_left_alone() -> None:
 
 
 def test_page_query_puts_the_tier_first() -> None:
-    from services.translate.sql_rewriter import build_page_sql
+    from search_pipeline.rank.page_sql import build_page_sql
     sql = BASE.format(where=f"{MODALITY} AND d.search_tsv @@ to_tsquery('bidseye_english', 'young & children')")
     page_sql, _ = build_page_sql(ut.apply(sql), [], True, 20, 0, rank_query=RankQuery("young | children"))
     assert "ORDER BY page_result.uncertain_level, page_result.relevance_score + page_result.text_rank DESC" in page_sql
@@ -215,7 +215,7 @@ def test_reasons_name_what_is_missing() -> None:
 
     synonyms = BASE.format(where=f"{MODALITY} AND d.search_tsv @@ to_tsquery('bidseye_english', "
                                  "'parkinson:AB | (paralysis:AB <-> agitans:AB)')")
-    assert '"parkinson" / "paralysis" … appears only further down in the README' in ut.apply(synonyms)
+    assert '"parkinson" / "paralysis agitans" appears only further down in the README' in ut.apply(synonyms)
 
 
 def test_and_in_nested_parentheses_is_split_into_conditions() -> None:

@@ -1,4 +1,4 @@
-"""Precision of the vocabulary resolver (backend/vocabulary/retriever.py).
+"""Precision of the vocabulary resolver (backend/vocabulary/lookup/retriever.py).
 
 Each case is a term that used to resolve to its own concept plus an unrelated
 one. The tests run against the real value_mappings.yaml; none of these terms
@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import pytest
 
-import retriever
-from retriever import _plural_variants, _resolve_yaml_term
+from vocabulary.lookup import retriever
+from vocabulary.lookup.retriever import _plural_variants, _resolve_yaml_term
 
 
 @pytest.fixture(autouse=True)
@@ -82,15 +82,20 @@ def test_possessive_variant_is_tried_for_exact_match() -> None:
         ("Rett syndrome", "rett_syndrome"),
         ("conduct disorder", "conduct_disorder"),   # used to give unipolar_depression ("disorder")
         ("cerebral palsy", "cerebral_palsy"),       # used to give ALS ("als" inside "palsy")
-        ("phobia", "phobic_disorders"),             # used to give panic_disorder ("agoraphobia")
     ],
 )
 def test_no_curated_code_of_another_disease(term: str, official: str) -> None:
     # A wrong code silently returns datasets about another disease. These
     # diseases are not in the curated vocabulary: they resolve to their own
-    # official concept (backend/vocabulary/reference_vocabulary.py, MeSH), whose code no
+    # official concept (backend/vocabulary/concepts/reference_vocabulary.py, MeSH), whose code no
     # participant row carries; the diagnosis line then searches its terms.
     assert _resolve_yaml_term("diagnosis", term) == [official]
+
+
+def test_phobia_is_its_own_concept() -> None:
+    # Used to give panic_disorder ("agoraphobia"), then the MeSH concept;
+    # curated since 2026-12-02 (catalogue texts mention phobias).
+    assert _resolve_yaml_term("diagnosis", "phobia") == ["specific_phobia"]
 
 
 def test_abbreviation_label_must_match_a_whole_word() -> None:
@@ -108,6 +113,24 @@ def test_hyphen_and_space_spellings_are_equal() -> None:
     # Identical to a low-weight synonym once separators are normalised: an
     # exact match, not a reason to pull in the whole resting-state group.
     assert _resolve_yaml_term("task", "resting-state eyes open") == ["resting_state_eyes_open"]
+
+
+@pytest.mark.parametrize("term", ["effort based decision making", "value based decision making"])
+def test_task_name_typed_without_its_hyphen_is_still_exact(term: str) -> None:
+    # Without the hyphen the phrase reached the decision-making construct and
+    # 27 unrelated tasks (foraging, rhyme judgment, syllogisms).
+    hyphenated = term.replace(" based", "-based")
+    assert sorted(_resolve_yaml_term("task", term)) == sorted(_resolve_yaml_term("task", hyphenated))
+    assert "foraging_task" not in _resolve_yaml_term("task", term)
+
+
+def test_every_listed_spelling_of_a_task_name_counts() -> None:
+    # "Remember-Know task" and "Remember/Know task" name two entries; the
+    # first spelling found used to decide which one a search reached.
+    codes = set(_resolve_yaml_term("task", "remember know paradigm"))
+    assert {"search_superiority_recollection_familiarity",
+            "search_superiority_recollection_familiarity_test"} <= codes
+    assert codes == set(_resolve_yaml_term("task", "remember-know task"))
 
 
 def test_tie_prefers_label_made_of_the_users_words() -> None:
@@ -200,7 +223,7 @@ def test_construct_match_needs_more_than_the_word_task() -> None:
 # ── Ambiguous terms keep every reading ────────────────────────────────────────
 
 def test_loader_keeps_every_code_of_a_shared_term() -> None:
-    from yaml_to_llamaindex import leaf_codes_db, leaf_db
+    from vocabulary.concepts.yaml_to_llamaindex import leaf_codes_db, leaf_db
 
     codes = leaf_codes_db["diagnosis"]["unipolar major depressive disorder"]
     assert set(codes) == {"major_depressive_disorder", "unipolar_depression"}
@@ -317,6 +340,14 @@ def test_apt_is_the_scan_type(term: str) -> None:
         assert _resolve_yaml_term("task", term) == []
 
 
+def test_epi_is_the_bold_run_as_well_as_the_field_map() -> None:
+    # "each with an EPI and a T1w, EPI TR above 1.5 s" (gold request qp05)
+    # asked only for EPI field maps, through the BIDS suffix "epi" (2026-12-02).
+    assert set(_resolve_yaml_term("suffix", "EPI")) == {"fmri_bold", "epi_field_map"}
+    assert _resolve_yaml_term("suffix", "EPI runs") == ["fmri_bold"]
+    assert _resolve_yaml_term("suffix", "EPI field map") == ["epi_field_map"]
+
+
 @pytest.mark.parametrize("term", ["EUPD", "emotionally unstable personality disorder"])
 def test_eupd_is_borderline_personality_disorder(term: str) -> None:
     # ds000214 "EUPD Cyberball" was missing from a borderline personality search.
@@ -329,7 +360,7 @@ def test_eupd_is_borderline_personality_disorder(term: str) -> None:
     ("task", "APT", []),                   # was tactile_stimulation, through the plural "APTS"
     ("task", "ASL", []),                   # was two statistical-learning tasks
     ("diagnosis", "MRI", []),              # was two epilepsy codes
-    ("suffix", "CEST", []),                # no code; backend/vocabulary/shorthands.yaml writes it out
+    ("suffix", "CEST", []),                # no code; backend/vocabulary/lists/shorthands.yaml writes it out
     ("suffix", "apt", ["apt"]),            # typed in small letters, still the shorthand
     ("suffix", "CTs", ["ct_scan"]),        # plural of a capitalised shorthand
     ("diagnosis", "TBI", ["traumatic_brain_injury"]),
@@ -444,7 +475,7 @@ def test_a_name_inside_the_term_still_matches() -> None:
 
 
 def test_the_loader_files_names_by_type() -> None:
-    from yaml_to_llamaindex import fuzzy_codes_db, leaf_codes_db
+    from vocabulary.concepts.yaml_to_llamaindex import fuzzy_codes_db, leaf_codes_db
 
     # related: in no lookup table; outdated: exact only
     assert "neurotypical" not in leaf_codes_db["diagnosis"].get("typically developing", [])

@@ -14,7 +14,10 @@ async def run():
     from sqlalchemy import text
     from db.db import engine
     try:
-        from services.translate.text_to_sql import text_to_sql
+        try:
+            from search_pipeline.compile.text_to_sql import text_to_sql
+        except ImportError:  # before search_pipeline/compile/
+            from services.translate.text_to_sql import text_to_sql
         try:
             from services.database_stats.database_stats import database_stats
             start_catalogue = database_stats.start
@@ -30,7 +33,10 @@ async def run():
     engine.sync_engine.echo = False
     await start_catalogue(engine)
     try:  # since database_stats.py the start above reads the institution names too
-        import institution_index
+        try:
+            from vocabulary.lookup import institution_index
+        except ImportError:  # before the vocabulary folders
+            import institution_index
         await institution_index.refresh_from_db(engine)
     except Exception:
         pass

@@ -112,18 +112,30 @@ export interface HistoryEntry {
 
 // A 429 from the backend's rate limiter (backend/security/rate_limits.py): which kind
 // of request ran out ('search', 'page', ...), in which window ('minute' or
-// 'day'), and when it may be tried again.
+// 'day'), and when it may be tried again. `guest`: counted as a guest;
+// `shared`: the daily cap of all guests together ran out.
 export class RateLimitError extends Error {
   retryAfter: string
   limit: number
   category: string
   window: string
-  constructor(detail: { retry_after: string; limit: number; category?: string; window?: string }) {
+  guest: boolean
+  shared: boolean
+  constructor(detail: {
+    retry_after: string
+    limit: number
+    category?: string
+    window?: string
+    guest?: boolean
+    shared?: boolean
+  }) {
     super('rate_limit_exceeded')
     this.retryAfter = detail.retry_after
     this.limit = detail.limit
     this.category = detail.category ?? ''
     this.window = detail.window ?? ''
+    this.guest = detail.guest ?? false
+    this.shared = detail.shared ?? false
   }
 }
 
@@ -145,8 +157,9 @@ function csrfHeader(): Record<string, string> {
   return cookie ? { 'x-csrftoken': decodeURIComponent(cookie.split('=').slice(1).join('=')) } : {}
 }
 
-function handleUnauthorized() {
-  window.dispatchEvent(new CustomEvent('bids-unauthorized'))
+// `path` tells the listener (App.vue) which call was refused.
+function handleUnauthorized(path: string) {
+  window.dispatchEvent(new CustomEvent('bids-unauthorized', { detail: { path } }))
 }
 
 // Every call to the backend goes through here. An error carries the backend's
@@ -163,7 +176,7 @@ async function request<T>(
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
     signal: options.signal,
   })
-  if (res.status === 401) { handleUnauthorized(); throw new Error('Unauthorized') }
+  if (res.status === 401) { handleUnauthorized(path); throw new Error('Unauthorized') }
   if (!res.ok) {
     const detail = await res.json().then(data => data?.detail, () => null)
     if (res.status === 429 && detail?.retry_after) throw new RateLimitError(detail)
