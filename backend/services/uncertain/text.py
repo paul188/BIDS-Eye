@@ -35,9 +35,10 @@ RELAXED_MAX_MATCHES = 17
 
 
 def _says_nothing(part: str) -> bool:
-    """A tsquery part that is only a modifier or a too-general noun."""
-    bare = part.strip("()")
-    return bare in _MODIFIERS or bare in _NEVER_ALONE
+    """A tsquery part that is only a modifier or a too-general noun, or a
+    phrase of only such words ("(resting <-> state)")."""
+    words = [word.strip() for word in part.strip("()").split("<->")]
+    return all(word in _MODIFIERS or word in _NEVER_ALONE for word in words)
 
 
 def _rare_enough(kept: List[str], guard: Optional[str]) -> bool:
@@ -131,8 +132,9 @@ def relax_tsquery(query: str, guard: Optional[str] = None) -> Optional[str]:
              for p in split_top_level(without_labels(query), "&")]
     kept = _rarest_parts(parts, guard)
     # A word that says nothing alone ("state" from "resting & state",
-    # "syndrome", "healthy") is no evidence: no weaker form then.
-    if len(kept) < len(parts) and all(_says_nothing(k) for k in kept):
+    # "syndrome", "healthy") is no evidence: no weaker form then. Nor is
+    # such a phrase anywhere in the README ("resting state").
+    if (len(kept) < len(parts) or len(parts) == 1) and all(_says_nothing(k) for k in kept):
         return None
     # Dropping a content word ("visual & cortex" → "cortex") needs a rare
     # remainder; dropping only general words ("emotional & state" →
