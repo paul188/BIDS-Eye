@@ -494,8 +494,20 @@ def test_a_word_inside_a_listed_phrase_resolves_nothing_alone(monkeypatch: pytes
     monkeypatch.setattr(phrase_terms, "listed",
                         lambda: frozenset({("phase", "encoding"), ("opposite", "phase", "encoding")}))
     monkeypatch.setattr(phrase_terms, "longest", lambda: 3)
+    monkeypatch.setattr(phrase_terms, "closed", lambda: frozenset({("phase", "encoding")}))
     monkeypatch.setattr(retriever, "_embedding_fallback_scored", lambda field, term: [])
     for term in ("opposite phase encoding", "diffusion phase encoding", "phase encoding"):
         assert not set(_resolve_yaml_term("task", term)) & MEMORY_ENCODING, term
     assert "epi_field_map" in _resolve_yaml_term("suffix", "opposite phase encoding")
     assert "memory_encoding" in _resolve_yaml_term("task", "memory encoding")
+
+
+def test_a_word_of_an_open_phrase_still_resolves(monkeypatch: pytest.MonkeyPatch) -> None:
+    # "sleep eeg" is EEG: only a closed phrase keeps its words from resolving.
+    from vocabulary.text_search import phrase_terms
+
+    monkeypatch.setattr(phrase_terms, "listed", lambda: frozenset({("sleep", "eeg")}))
+    monkeypatch.setattr(phrase_terms, "longest", lambda: 2)
+    monkeypatch.setattr(retriever, "_embedding_fallback_scored", lambda field, term: [])
+    assert "electroencephalography" in _resolve_yaml_term("datatype", "sleep eeg")
+    assert "eeg" in _resolve_yaml_term("suffix", "sleep eeg")

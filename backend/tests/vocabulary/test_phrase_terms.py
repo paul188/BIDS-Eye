@@ -11,13 +11,15 @@ from services.fulltext import tsquery
 
 LISTED = frozenset({
     ("phase", "encoding"), ("opposite", "phase", "encoding"), ("theory", "of", "mind"),
-    ("field", "maps"), ("resting", "state", "fmri"),
+    ("field", "maps"), ("resting", "state", "fmri"), ("sleep", "eeg"),
 })
+CLOSED = frozenset({("phase", "encoding")})
 
 
 @pytest.fixture
 def listed(monkeypatch):
     monkeypatch.setattr(phrase_terms, "listed", lambda: LISTED)
+    monkeypatch.setattr(phrase_terms, "closed", lambda: CLOSED)
     monkeypatch.setattr(phrase_terms, "longest", lambda: max(len(p) for p in LISTED))
 
 
@@ -75,13 +77,19 @@ def test_the_task_fallback_keeps_the_phrase_and_drops_task(listed) -> None:
     assert text_terms.format_task_text_match(["theory of mind task"]) == "text_match('theory-of-mind', 'short')"
 
 
-def test_a_label_may_not_cut_a_phrase(listed) -> None:
-    assert phrase_terms.spans(("diffusion", "opposite", "phase", "encoding")) == [(1, 4)]
+def test_a_label_may_not_cut_a_closed_phrase(listed) -> None:
     assert phrase_terms.cuts_a_phrase("opposite phase encoding", "encoding")
+    assert not phrase_terms.cuts_a_phrase("opposite phase encoding", "phase encoding")
     assert phrase_terms.cuts_a_phrase("diffusion phase encoding", "encoding")
     assert not phrase_terms.cuts_a_phrase("diffusion phase encoding", "phase encoding")
     assert not phrase_terms.cuts_a_phrase("diffusion phase encoding", "diffusion")
     assert not phrase_terms.cuts_a_phrase("memory encoding", "encoding")
+
+
+def test_a_label_may_cut_an_open_phrase(listed) -> None:
+    # "sleep eeg" is EEG; "opposite phase encoding" is phase encoding.
+    assert not phrase_terms.cuts_a_phrase("sleep eeg", "eeg")
+    assert not phrase_terms.reorders_a_phrase("sleep eeg", "eeg sleep")
 
 
 def test_a_label_may_not_reorder_a_phrase(listed) -> None:

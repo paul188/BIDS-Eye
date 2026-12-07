@@ -1,0 +1,6654 @@
+{
+ "made": "2026-12-07",
+ "how": "two blind passes (A: Opus, B: Sonnet; kappa 0.45) on the phrases of lists/phrase_terms.yaml: open = one of its words or pieces names alone what it names inside, closed = none does. Agreed labels stand; Paul 2026-12-07: disagreements that change a vocabulary lookup are closed (15), the rest open.",
+ "labels": {
+  "1 back": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "1mm isotropic": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "2 back": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "2d flair": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "2mm isotropic": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "3 stimulus auditory oddball": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "3d flair": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "3d printed": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "3mm isotropic": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "3t philips achieva": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "3t siemens skyra": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "abcd protocol": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "acceleration factor": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "action recognition": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "activation patterns": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "active auditory oddball": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "active control": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "active controls": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "active escape": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "adhd symptoms": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "adi r": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "adolescent development": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "adult lifespan": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "adverse childhood": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "affective disorder": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "affective disorders": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "affective music": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "affective music listening": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "affective reactivity": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "affective states": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "ag agcl": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "ag agcl electrodes": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "air puff": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "alcohol dependence": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "alcohol use disorder": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "alcohol use disorders": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "alternating polarity": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "alternating serial reaction time": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "alternative forced choice": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "amplitude modulated": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "animal model": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "unsure"
+  },
+  "animal models": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "unsure"
+  },
+  "anterior cingulate": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "anterior cingulate cortex": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "anti aliasing": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "anti saccade": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "anxiety disorder": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "anxiety disorders": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "anxiety inventory": {
+   "label": "closed",
+   "decided_by": "paul_changes_lookup",
+   "A": "open",
+   "B": "closed"
+  },
+  "arterial spin labeling": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "artifact rejection": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "associative learning": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "associative memory": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "attention control": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "attention deficit": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "attention deficit disorder": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "attention deficit disorders": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "attention deficit hyperactivity disorder": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "attention deficit hyperactivity disorders": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "attention shift": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "audiometric thresholds": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "auditory attention": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "auditory brainstem": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "unsure"
+  },
+  "auditory feedback": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "auditory imagery": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "auditory lexical decision": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "auditory naming": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "auditory oddball": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "auditory perception": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "auditory presentation": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "auditory stimulation": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "auditory working memory": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "autism diagnostic interview revised": {
+   "label": "closed",
+   "decided_by": "paul_changes_lookup",
+   "A": "open",
+   "B": "closed"
+  },
+  "autism diagnostic observation schedule": {
+   "label": "closed",
+   "decided_by": "paul_changes_lookup",
+   "A": "open",
+   "B": "closed"
+  },
+  "autism spectrum disorder": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "autism spectrum disorders": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "autistic disorder": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "autistic disorders": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "autobiographical memory": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "autobiographical memory retrieval": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "auxiliary channels": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "av scenes": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "av srt": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "awake state": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "ax cpt": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "axial gradiometers": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "axial slices": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "b0 field": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "background suppressed": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "background suppression": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "bad channels": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "balloon analogue risk": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "band echo planar": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "band pass": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "band pass filtered": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "bandpass filter": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "basal ganglia": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "baseline block": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "baseline condition": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "baseline driving": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "baseline period": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "baseline run": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "baseline scan": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "baseline session": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "bcit calibration driving": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "bdi ii": {
+   "label": "closed",
+   "decided_by": "paul_changes_lookup",
+   "A": "open",
+   "B": "closed"
+  },
+  "beck depression inventory": {
+   "label": "closed",
+   "decided_by": "paul_changes_lookup",
+   "A": "open",
+   "B": "closed"
+  },
+  "behavioral inhibition": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "beta estimates": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "bias field correction": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "bilingual speech production": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "biosemi activetwo": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "biosemi activetwo system": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "bipolar channels": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "bipolar disorder": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "unsure"
+  },
+  "bipolar disorders": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "unsure"
+  },
+  "bis bas": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "black background": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "blank screen": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "blood count": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "blood draw": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "blood flow": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "blood oxygen level": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "blood oxygenation level": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "blood pressure": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "blood samples": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "body mass index": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "bold acquisition": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "bold epi": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "bold mri": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "bold scan": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "bold sequence": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "boundary based registration": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "brain computer interface": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "brain computer interfaces": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "brain computer music": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "unsure"
+  },
+  "brain injuries": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "brain injury": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "brain products gmbh": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "brain response to food cues": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "brain stimulation": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "brain tumor": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "brain tumors": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "brainvision analyzer": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "brainvision format": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "breath hold": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "brief psychiatric rating scale": {
+   "label": "closed",
+   "decided_by": "paul_changes_lookup",
+   "A": "open",
+   "B": "closed"
+  },
+  "bruker biospec": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "button press": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "button presses": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "c reactive protein": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "c57bl 6j": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "calibration driving": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "cambridge neuropsychological test automated battery": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "card guessing": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "card sort": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "catch trials": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "categorized free recall": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "category learning": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "category localizer": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "central fixation": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "cerebral blood": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "cerebral blood flow": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "cerebral cortex": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "cerebrospinal fluid": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "cervical dystonia": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "ces d": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "change detection": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "channel head coil": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "channel phased array": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "checkerboard stimulus": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "chronic aphasia": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "chronic pain": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "cingulate cortex": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "clinical interview": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "clonic seizure": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "clonic seizures": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "closed loop": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "closed loop stimulation": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "cmrr multiband": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "co registered": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "co registration": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "co2 inhalation": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "cognitive control": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "cognitive decline": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "cognitive declines": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "cognitive development": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "unsure"
+  },
+  "cognitive flexibility": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "cognitive impairment": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "cognitive impairments": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "cognitive load": {
+   "label": "closed",
+   "decided_by": "paul_changes_lookup",
+   "A": "open",
+   "B": "closed"
+  },
+  "cognitive symptom": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "cognitive symptoms": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "cognitive training": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "cognitively normal": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "college students": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "color blindness": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "color change": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "communication disorder": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "communication disorders": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "competing speaker": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "comprehension questions": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "compulsive disorder": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "computational models": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "computer mouse": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "computer music interface": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "unsure"
+  },
+  "connectome project": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "context dependent": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "contextual trajectory": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "continuous performance": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "contrast change detection": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "convolutional neural": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "coordinate system": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "cortical entrainment": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "cortical evoked potentials": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "cortical parcellation": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "cortical surface": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "cortico cortical evoked potential": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "cortico cortical evoked potentials": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "counter balancing": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "creative cognition": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "cross modality": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "cross sectional": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "ctf meg": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "cue reactivity": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "cued recall": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "cued task switching": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "cut off": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "cutting symptom measure": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "cyber ball": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "daytime sleepiness": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "db spl": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "decision making": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "decision making under risk": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "deductive reasoning": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "deep brain stimulation": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "default mode": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "delay discounting": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "delayed free recall": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "densely sampled": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "depression inventory ii": {
+   "label": "closed",
+   "decided_by": "paul_changes_lookup",
+   "A": "open",
+   "B": "closed"
+  },
+  "depressive disorder": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "depressive disorders": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "depressive symptoms": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "depth electrodes": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "desikan killiany": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "developmental disorders": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "diagnostic interview": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "dictator game": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "diffuse optical tomography": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "diffusion tensor imaging": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "digit span": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "digit symbol": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "digital sound card": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "discovery mr750": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "discovery mr750 scanner": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "distortion correction": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "dominant hand": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "dot probe": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "double blind": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "down regulation": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "driving simulator": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "drug abuse": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "drug resistant epilepsies": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "drug resistant epilepsy": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "dummy volumes": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "duty cycle": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "e prime": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "echo planar": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "echo planar imaging": {
+   "label": "closed",
+   "decided_by": "paul_changes_lookup",
+   "A": "open",
+   "B": "closed"
+  },
+  "echo spacing": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "eddy current": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "edinburgh handedness inventory": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "electrical geodesics": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "electrical stimulation": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "electrode locations": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "electrode placement": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "electrode positions": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "elekta neuromag": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "emotion elicitation": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "emotion processing and regulation": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "emotion recognition": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "emotion regulation": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "emotion regulation questionnaire": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "emotional arousal": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "emotional face": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "emotional faces": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "emotional intelligence": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "emotional reactivity": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "emotional states": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "emotional stimuli": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "emotiv epoc": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "empty room": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "empty room meg": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "empty room recording": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "encoding direction": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "encoding directions": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "encoding phase": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "unsure"
+  },
+  "english speakers": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "english speaking": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "environmental enrichment": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "epi bold": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "epilepsy monitoring": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "epilepsy surgery": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "epileptic seizure": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "epileptic seizures": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "episodic future thinking": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "episodic memory": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "epoc x": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "eriksen flanker": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "erp core": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "event markers": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "event related design": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "closed",
+   "B": "open"
+  },
+  "event related potential": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "event related potentials": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "evidence accumulation": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "evoked potentials": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "ex vivo": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "ex vivo mri": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "executive control": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "executive function": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "executive functioning": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "executive functions": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "experience sampling": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "exposure phase": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "eye movements": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "unsure"
+  },
+  "eye tracker": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "eye tracking": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "eyes closed": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "eyes closed condition": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "eyes open": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "eyes open condition": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "eyes open rest": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "eyes open resting state": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "face localizer": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "face memory": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "face perception": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "face recognition": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "face stimuli": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "facial expression": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "facial expressions": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "factorial design": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "false alarm": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "false belief": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "false memory": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "fat saturation": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "fdg pet": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "fear conditioning": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "feature extraction": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "feedback phase": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "field map": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "field maps": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "field of view": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "field strength": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "finger movements": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "finger opposition": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "finger press": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "finger tapping": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "first degree relatives": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "fixation block": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "fixation cross": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "fixation dot": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "fixation period": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "fixation point": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "flickering checkerboard": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "flip angle": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "fmri neurofeedback": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "fmri nf": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "fmri scan": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "fmriprep v23": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "focal epilepsies": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "focal epilepsy": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "focal seizure": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "focal seizures": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "focused ultrasound": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "follow up session": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "food cue reactivity": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "forced choice": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "fractional anisotropy": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "fragile x": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "fragile x syndrome": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "fragile x syndromes": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "framewise displacement": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "free recall": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "free recall of word lists": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "free viewing": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "frontal gyrus": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "frontotemporal dementia": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "frontotemporal dementias": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "functional epi": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "functional localizer": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "functional magnetic resonance imaging": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "functional mri": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "galvanic skin response": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "gaussian kernel": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "ge discovery": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "ge discovery mr750": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "ge signa": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "general anxiety disorder": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "general anxiety disorders": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "general electric": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "general linear": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "general linear model": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "generalized anxieties": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "generalized anxiety": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "generalized anxiety disorder": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "generalized anxiety disorders": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "geometric shape": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "go no go": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "go nogo": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "goal directed": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "grad cpt": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "gradient echo": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "gradient recalled": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "gradual onset continuous performance": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "grand budapest hotel": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "gray background": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "gray matter": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "grey background": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "grey matter": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "guard duty": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "head coil": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "head injuries": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "head injury": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "head neck coil": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "head trauma": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "head traumas": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "healthy control": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "healthy controls": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "healthy human": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "healthy young": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "hearing loss": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "heart rate": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "heart rate variability": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "heart rate variability biofeedback": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "heat stimulation": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "hed annotation": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "hemodynamic response": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "hemodynamic response function": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "hierarchical event": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "high density": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "high density diffuse": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "high density eeg": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "high frequency noise": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "high resolution": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "hippocampal subfield": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "hippocampal subfields": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "horizontal eye movements": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "household income": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "human auditory cortex": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "human connectome": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "human connectome project": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "closed",
+   "B": "open"
+  },
+  "human spinal cord": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "hz notch": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "ica decomposition": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "ieeg recordings": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "image quality metrics": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "imagery trial": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "imagined speech": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "incentive delay": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "incentivized reaching": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "incidental encoding": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "incidental learning": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "independent component analysis": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "index finger": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "inferior frontal gyrus": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "inhibitory control": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "inner speech": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "inner speech recognition": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "inplane t2": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "insert earphones": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "inter stimulus interval": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "inter stimulus intervals": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "inter trial interval": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "inter trial intervals": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "interblock interval": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "interference control": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "international affective picture system": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "interstimulus interval": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "intertemporal choice": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "intracranial electrophysiology": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "intractable epilepsies": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "intractable epilepsy": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "inversion recovery": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "ischemic stroke": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "ischemic strokes": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "isotropic voxels": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "jittered inter trial": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "k bit": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "karolinska sleepiness scale": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "kaufman brief intelligence": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "kiddie schedule": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "kinesthetic motor imagery": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "lab streaming layer": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "language comprehension": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "language learning": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "language localizer": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "language production": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "laser stimulation": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "laser stimulations": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "lateral occipital": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "lateral prefrontal": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "le petit prince": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "learning and memory": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "learning block": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "learning difficulties": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "learning phase": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "left hemifield": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "left hemisphere": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "letter number sequencing": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "lexical decision": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "likert scale": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "line noise": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "linear model": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "list sorting": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "little finger": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "local global": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "localizer run": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "localizer scan": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "locus coeruleus": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "long axis": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "long term": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "long term ieeg": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "long term memory": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "loop stimulation": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "loss aversion": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "low pass": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "machine learning": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "magnetic resonance": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "magnetic resonance imaging": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "magnetic resonance spectroscopy": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "magnetically shielded": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "magnetization prepared": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "magnetization prepared rapid": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "magnetom prisma": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "magnetom prisma fit": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "major depression": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "major depressive disorder": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "major depressive disorders": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "mandarin chinese": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "mapping run": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "matched healthy controls": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "matrix reasoning": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "matrix size": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "matter microstructure": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "unsure"
+  },
+  "medial prefrontal cortex": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "medial temporal lobe": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "median nerve stimulation": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "medical conditions": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "meditation block": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "memory encoding": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "memory formation": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "memory integration": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "memory loss": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "memory reactivation": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "memory recall": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "memory retrieval": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "memory testing": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "memory trace": {
+   "label": "closed",
+   "decided_by": "paul_changes_lookup",
+   "A": "open",
+   "B": "unsure"
+  },
+  "menstrual cycle": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "mental arithmetic": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "mental disorder": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "mental disorders": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "mental health": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "mental illness": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "mental imagery": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "mi bci": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "middle finger": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "mild cognitive impairment": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "mild cognitive impairments": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "mild tbi": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "mind wandering": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "mini mental state": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "mini mental state examination": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "minimally preprocessed": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "mixed gambles": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "mm fwhm": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "mm isotropic": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "mm isotropic voxels": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "mm3 isotropic": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "mnemonic discrimination": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "modality agnostic": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "monetary incentive": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "monetary incentive delay": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "monetary reward": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "month old infants": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "montreal cognitive": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "montreal neurological institute": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "mood disorder": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "mood disorders": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "mood induction": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "mood states": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "moral judgment": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "motion coherence": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "motion correction": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "motor activity": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "motor adaptation": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "motor control": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "motor imagery": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "motor learning": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "motor neuron disease": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "motor neuron diseases": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "motor planning": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "movement disorder": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "movement disorders": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "movie fmri": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "movie viewing": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "movie watching": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "movie watching fmri": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "moving dots": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "mp rage": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "mr compatible": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "multi band": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "multi band echo": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "multi echo": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "multi modal": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "multi shell": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "multi source interference": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "multi tasking": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "multiband factor": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "multimodal neuroimaging": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "multiple demand": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "multiple demand localizer": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "multiple sclerosis": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "multisensory integration": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "multivariate pattern": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "multivariate pattern analysis": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "music clip": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "music clips": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "music induced": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "music listening": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "n back": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "n back working memory": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "n3 sleep": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "narrative comprehension": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "narrative listening": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "native french": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "naturalistic fmri": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "naturalistic movie watching": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "naturalistic scenes": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "naturalistic viewing": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "navigation learning": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "near infrared spectroscopy": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "neck coil": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "negative affect": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "nerve stimulation": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "nervous system": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "neural adaptation": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "neuro feedback": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "neuro typical": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "neurobehavioral systems": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "neurodevelopmental disorder": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "neurodevelopmental disorders": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "neurofeedback training": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "neurological conditions": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "neurological disorder": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "neurological disorders": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "neuropsychiatric disorder": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "neuropsychiatric disorders": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "nih toolbox": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "nih toolbox cognition": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "nih toolbox cognition battery": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "noise covariance": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "noise ratio": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "non dominant": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "non dominant hand": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "non invasive": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "non invasive brain stimulation": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "non linear": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "non rem sleep": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "normal hearing": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "notch filter": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "nuisance regressors": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "number comparison": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "number discrimination": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "object localizer": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "object recognition": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "oblique axial": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "oblique axial slices": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "obsessive compulsive": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "obsessive compulsive disorder": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "obsessive compulsive disorders": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "oddball detection": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "oddball experiment": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "open loop": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "open loop stimulation": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "opposite phase": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "opposite phase encoding": {
+   "label": "closed",
+   "decided_by": "paul_changes_lookup",
+   "A": "open",
+   "B": "closed"
+  },
+  "optical flow": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "optogenetic fmri": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "optogenetic stimulation": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "oral reading": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "orbitofrontal cortex": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "orientation discrimination": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "output spaces": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "oxygen level dependent": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "oxygen saturation": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "paced breathing": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "pain perception": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "pain ratings": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "pain stimulation": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "paired associates": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "paired associates learning": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "panic disorder": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "panic disorders": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "parietal cortex": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "parkinson disease": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "parkinsons disease": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "partial fourier": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "pass filter": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "pass filtering": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "passive auditory oddball": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "passive listening": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "passive movie watching": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "passive viewing": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "passively listened": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "pattern separation": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "pc line": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "peabody picture vocabulary": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "penn lead": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "perceived stress": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "perceptual decision": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "perceptual decision making": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "pervasive developmental disorders": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "pet mr": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "pet radioligand": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "phantom limb": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "phantom limb pain": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "phantom limb pains": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "phantom limbs": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "phase encode": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "phase encoding": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "phase encoding direction": {
+   "label": "closed",
+   "decided_by": "paul_changes_lookup",
+   "A": "open",
+   "B": "closed"
+  },
+  "phase encoding directions": {
+   "label": "closed",
+   "decided_by": "paul_changes_lookup",
+   "A": "open",
+   "B": "closed"
+  },
+  "phased array": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "phased array head": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "philips achieva": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "philips ingenia": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "photic stimulation": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "physical activity": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "picture naming": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "picture sequence memory": {
+   "label": "closed",
+   "decided_by": "paul_changes_lookup",
+   "A": "open",
+   "B": "closed"
+  },
+  "picture vocabulary": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "pittsburgh sleep quality index": {
+   "label": "closed",
+   "decided_by": "paul_changes_lookup",
+   "A": "open",
+   "B": "closed"
+  },
+  "placebo controlled": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "planar gradiometers": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "plane acceleration": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "population receptive field": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "population receptive fields": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "positron emission tomography": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "post intervention": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "post labeling delay": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "post traumatic": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "posttraumatic stress": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "posttraumatic stress disorder": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "posttraumatic stress disorders": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "power line": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "power line frequency": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "practice block": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "practice session": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "practice trials": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "pre auricular": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "pre conditioning": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "precision functional mapping": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "prefrontal cortex": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "prepared rapid gradient": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "primary visual cortex": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "principal components": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "probabilistic learning": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "probabilistic selection": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "problem solving": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "processing speed": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "propofol anesthesia": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "propofol sedation": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "proton density": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "pseudo continuous": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "pseudo random": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "pseudo randomized": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "psychiatric conditions": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "psychiatric diagnoses": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "psychiatric diagnosis": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "psychiatric disorder": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "psychiatric disorders": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "psychiatric illness": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "psychiatric illnesses": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "psychology software tools": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "psychomotor vigilance": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "psychophysics toolbox": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "psychotic disorder": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "psychotic disorders": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "psychotropic medication": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "pulse count": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "pulse oximetry": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "pulse width": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "pure tone": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "quality control metrics": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "quality metrics": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "quantitative susceptibility mapping": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "quiet room": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "race ethnicity": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "radial checkerboard": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "radio frequency": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "random dot kinematogram": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "random dot kinematograms": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "rapid gradient echo": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "rapid serial": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "rapid serial visual": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "rapid serial visual presentation": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "rating scale": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "rating scales": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "re referenced": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "re referencing": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "reaction time": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "reaction times": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "reading comprehension": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "real time fmri neurofeedback": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "real world": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "receptive field": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "receptive field mapping": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "receptive fields": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "recognition memory": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "recognition phase": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "recorder software": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "reference scan": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "refractory epilepsies": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "refractory epilepsy": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "refresh rate": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "region of interest": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "registered report": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "reinforcement learning": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "related potentials": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "release from adaptation": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "rem sleep": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "repetition suppression": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "representational similarity": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "representational similarity analysis": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "respiration belt": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "response conflict": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "response inhibition": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "response mapping": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "response mappings": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "response pad": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "rest eyes open": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "rest period": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "resting baseline": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "resting period": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "resting state": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "resting state fmri": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "resting state functional connectivity": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "resting state run": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "resting state scan": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "resting state with eyes open": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "retinotopic mapping": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "retinotopy mapping": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "retrieval phase": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "retrieval practice": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "unsure"
+  },
+  "reverse phase": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "reverse phase encoding": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "reversed phase": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "reversed phase encoding": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "reward learning": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "reward positivity": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "right hand": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "right handed": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "right hemisphere": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "rigid body": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "risk taking": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "risky choice": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "unsure"
+  },
+  "rogue research": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "root mean square": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "rs fc": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "rule learning": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "sagittal slices": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "closed",
+   "B": "open"
+  },
+  "sampling rate": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "schizoaffective disorder": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "schizoaffective disorders": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "schizophrenia spectrum": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "scrambled faces": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "seizure onset": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "selective attention": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "self control": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "self paced": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "self regulation": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "self report": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "self reported": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "semantic categories": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "semantic category": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "semantic decision": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "semantic information": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "semantic judgment": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "semantic memory": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "sense of agency": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "sensorimotor mapping": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "sensory modality": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "sensory stimulation": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "unsure"
+  },
+  "separation anxiety": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "separation anxiety disorder": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "sequence learning": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "sequential finger tapping": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "serial reaction time": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "shielded room": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "siemens biograph": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "siemens biograph mmr": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "siemens healthcare": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "siemens healthineers": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "siemens magnetom": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "siemens magnetom prisma": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "siemens skyra": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "siemens tim": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "siemens tim trio": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "silent reading": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "similarity judgment": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "simple reaction": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "simple reaction time": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "simultaneous eye tracking": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "single pulse electrical stimulation": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "single pulse tms": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "single shot": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "skewed gambling": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "skull stripped": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "skull stripping": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "sleep deprivation": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "sleep eeg": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "sleep monitoring": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "sleep staging": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "sleepiness scale": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "slew rate": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "slice gap": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "slice thickness": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "slow event": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "closed",
+   "B": "open"
+  },
+  "slow event related design": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "slow paced breathing": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "slow wave sleep": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "social brain": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "unsure"
+  },
+  "social cognition": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "social context": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "social decision": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "social doors": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "social interaction": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "social interactions": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "social neuroscience": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "social perception": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "social phobia": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "social phobias": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "social reward": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "somatosensory cortex": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "somatosensory evoked potentials": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "somatotopic mapping": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "sound card": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "sound pressure level": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "source localization": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "source memory": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "spatial attention": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "spatial memory": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "spatial navigation": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "spatial smoothing": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "closed",
+   "B": "open"
+  },
+  "spatial span": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "spatial working memory": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "spatially normalized": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "closed",
+   "B": "open"
+  },
+  "spectrum disorder": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "speech perception": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "speech production": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "spin echo": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "spinal cord": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "spoken narrative comprehension": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "spoken word production": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "state trait anxiety": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "statistical learning": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "statistical parametric mapping": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "steady state": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "steering wheel": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "stimulation protocol": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "unsure"
+  },
+  "stimulus auditory oddball": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "stimulus presentation": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "stop signal": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "stop signal delay": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "stop signal reaction time": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "story listening": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "structured clinical interview": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "structured interview": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "study phase": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "substance abuse": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "substance abuses": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "suicidal ideation": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "superior temporal": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "closed",
+   "B": "open"
+  },
+  "supplementary motor": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "closed",
+   "B": "open"
+  },
+  "surface reconstruction": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "surgical resection": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "surround suppression": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "susceptibility distortion correction": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "susceptibility induced": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "susceptibility induced distortions": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "sustained attention": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "symbol search": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "syngo mr": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "t1 equilibration": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "t1 weighted": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "target detection": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "targeted memory reactivation": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "task difficulty": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "task induced fatigue": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "task rest": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "task switching": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "taste perception": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "template space": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "temporal lobe": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "temporal lobe epilepsies": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "temporal lobe epilepsy": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "temporal lobes": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "tendon vibration": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "test phase": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "test retest": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "test retest reliability": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "theory of mind": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "theory of mind localizer": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "tibial nerve stimulation": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "tim trio": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "time of flight": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "tissue segmentation": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "tms eeg": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "tonic clonic seizure": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "tonic clonic seizures": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "tonotopic mapping": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "top down": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "tower of hanoi": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "training phase": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "trait anxiety": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "trait anxiety inventory": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "transcranial alternating current stimulation": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "unsure"
+  },
+  "transcranial direct current stimulation": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "unsure"
+  },
+  "transcranial magnetic stimulation": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "unsure"
+  },
+  "transgenic mice": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "traumatic brain injuries": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "traumatic brain injury": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "treatment resistant depression": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "treatment resistant depressions": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "trio 3t": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "turbo spin echo": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "typically developing": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "ug dg": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "ultimatum and dictator game": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "ultimatum game": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "ultra high": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "ultra high field": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "ultrasound stimulation": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "upps p": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "upps p impulsive behavior scale": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "vehicle control": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "vehicle controls": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "ventromedial prefrontal cortex": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "verbal fluency": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "verbal memory": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "verbal working memory": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "video clip": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "video clips": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "video monitor": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "video viewing": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "video watching": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "viewing distance": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "virtual reality": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "visual acuity": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "visual analog": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "visual analog scale": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "visual analogue": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "visual angle": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "visual attention": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "visual discrimination": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "unsure"
+  },
+  "visual fixation": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "unsure"
+  },
+  "visual illusion": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "unsure"
+  },
+  "visual illusions": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "unsure"
+  },
+  "visual imagery": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "visual inspection": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "visual object recognition": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "visual oddball": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "visual orientation": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "unsure"
+  },
+  "visual perception": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "visual search": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "unsure"
+  },
+  "visual shape completion": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "unsure"
+  },
+  "visual statistical learning": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "visual stimulation": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "unsure"
+  },
+  "visual word recognition": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "visual working memory": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "visuo spatial working memory": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "visuomotor adaptation": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "visuomotor rotation": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "visuospatial working memory": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "vowel consonant": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "voxel size": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "voxel wise": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "water suppression": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "wechsler abbreviated scale of intelligence": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "white matter": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "whole body": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "whole brain coverage": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "wild type": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "wistar rats": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "word comprehension": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "word generation": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "word naming": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "word order": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  },
+  "word production": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "word recognition": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "word repetition": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "working memory": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "working memory maintenance": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "written language": {
+   "label": "open",
+   "decided_by": "agreed_A_B",
+   "A": "open",
+   "B": "open"
+  },
+  "xcp d": {
+   "label": "open",
+   "decided_by": "paul_default_no_lookup_change",
+   "A": "open",
+   "B": "closed"
+  },
+  "z scored": {
+   "label": "closed",
+   "decided_by": "agreed_A_B",
+   "A": "closed",
+   "B": "closed"
+  }
+ }
+}
