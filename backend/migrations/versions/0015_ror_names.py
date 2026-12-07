@@ -1,7 +1,7 @@
 """A local copy of the Research Organization Registry, to match site names.
 
-Revision: 0014
-After:    0012
+Revision: 0015
+After:    0014
 
 bids_site_places was filled by ROR's online affiliation matching. That
 matching depends on how a name is typed: 'University of Tübingen' matched,
@@ -22,8 +22,8 @@ from __future__ import annotations
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0014"
-down_revision = "0012"
+revision = "0015"
+down_revision = "0014"
 branch_labels = None
 depends_on = None
 

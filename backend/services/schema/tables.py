@@ -129,8 +129,8 @@ _TEXT_EMBEDDINGS = "0009"
 _SIDECAR_VALUES = "0010"
 # 0011_subject_recordings.py: bids_subject_recordings.
 _SUBJECT_RECORDINGS = "0011"
-# 0014_ror_names.py: bids_ror_names.
-_ROR_NAMES = "0014"
+# 0015_ror_names.py: bids_ror_names.
+_ROR_NAMES = "0015"
 
 
 def _created_by(migration: str, flag: str | None = None) -> dict[str, str]:
