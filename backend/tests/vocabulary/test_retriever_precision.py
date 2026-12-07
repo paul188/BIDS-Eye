@@ -433,7 +433,7 @@ def test_tdcs_is_electrical_stimulation(term: str) -> None:
     assert _resolve_yaml_term("task", term) == ["electrical_stimulation"]
 
 
-# Known errors (HANDOFF.md, "Known errors, not changed"). strict: once one is
+# Known errors, not changed yet. strict: once one is
 # fixed the case passes and the run fails. Then replace the case with a test
 # that the right code is there: "wrong code absent" also passes with no code.
 def _known_wrong(term: str, wrong: str, when_fixed: str):

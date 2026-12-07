@@ -22,7 +22,7 @@ tests that step alone: no model, no database, about ten seconds.
 ## Where the terms come from
 
 - **planner** (213): what the planner really produced in recorded runs.
-- **known_error** (5): the mistakes listed in HANDOFF.md ("type 2 diabetes" → type 1,
+- **known_error** (5): known lookup mistakes ("type 2 diabetes" → type 1,
   "pain" → fibromyalgia, "palsy" → Parkinson's, "task-based", "CT").
 - **old_gold** (363): the terms of `../ground_truth/rag_terms*.jsonl`. That file's
   answers were written by a model in April and some are wrong ("PET" → perfusion ASL);

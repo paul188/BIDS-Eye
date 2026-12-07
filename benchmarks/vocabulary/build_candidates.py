@@ -6,7 +6,7 @@
 Terms, deduplicated by field and lower case:
   planner     the planner's diagnosis and scan terms in recorded runs of the
               real requests and easy searches (planner_terms.json)
-  known_error mistakes listed in HANDOFF.md section 5
+  known_error known lookup mistakes (strict xfails in test_retriever_precision.py)
   old_gold    benchmarks/ground_truth/rag_terms*.jsonl (written by a model in
               April 2026; its answers are not trusted, only its terms)
 
