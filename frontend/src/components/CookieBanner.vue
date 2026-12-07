@@ -5,10 +5,10 @@ import { ref } from 'vue'
 // so the banner informs and has one button: there is no cookie to opt out of.
 // It also says what happens to a search, since that is the data people care
 // about: questions are stored on the server without who asked (query_log,
-// backend/database/app_tables.py; tests/test_query_logging.py checks no row records the
+// backend/database/tables/; tests/test_query_logging.py checks no row records the
 // asker) and sent to Google's Gemini API on a paid key, whose prompts Google
 // does not train on. Nothing about a user is stored on the server (no users
-// table, no e-mail address; backend/security/sessions.py, backend/database/app_tables.py),
+// table, no e-mail address; backend/security/sessions.py, backend/database/tables/),
 // with one exception the user has to turn on: "Remember my searches and
 // search results" (App.vue) keeps their searches under their GitHub account
 // number for 12 months, until they turn it off
@@ -87,7 +87,8 @@ function dismiss() {
             <li>
               Signing in stores nothing on our server. It only puts your GitHub username and account number into the
               sign-in cookie; we don't ask GitHub for your email address. For the daily limit your searches are counted
-              in the server's memory, never written down.
+              in the server's memory, never written down. As a guest they are counted the same way, by your network
+              address.
             </li>
             <li>
               Only if you turn on "Remember my searches and search results" in the history panel: from then on each of

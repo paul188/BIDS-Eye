@@ -1,16 +1,16 @@
-"""Other spellings and numbers of a searched word (backend/vocabulary/stem_collisions.py spelling_variants,
+"""Other spellings and numbers of a searched word (backend/vocabulary/text_search/stem_collisions.py spelling_variants,
 plural_variants, search_variants)."""
 
 from __future__ import annotations
 
 import pytest
 
-import stem_collisions
+from vocabulary.text_search import stem_collisions
 from config.settings import settings_obj
 from services.database_stats.database_stats import database_stats
 from tests.helpers import full_coverage
 from services.fulltext import tsquery, vectors, word_frequencies
-from stem_collisions import plural_variants, search_variants, spelling_variants
+from vocabulary.text_search.stem_collisions import plural_variants, search_variants, spelling_variants
 
 # Both directions; the pairs seen in the catalogue on 2026-11-21.
 PAIRS = [
@@ -93,7 +93,7 @@ def test_the_exact_guard_accepts_both_spellings(tmp_path, monkeypatch, full_text
     path = tmp_path / "stem_collisions.yaml"
     path.write_text("exact:\n  - forms: [localizer, localizers]\n    excludes: [local]\n")
     monkeypatch.setattr(stem_collisions, "_PATH", path)
-    monkeypatch.setattr(settings_obj, vectors.EXACT_ENV, True)
+    monkeypatch.setattr(settings_obj.switches, vectors.EXACT_ENV, True)
     stem_collisions._reviewed.cache_clear()
     try:
         guard = tsquery.exact_guard([("localizer",)])

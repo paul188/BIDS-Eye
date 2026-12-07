@@ -15,14 +15,14 @@ The rules, all enforced here:
 - Turning it off deletes the user's rows and the consent row (disable()).
 - RETENTION_DAYS: a search is deleted that long after it was asked, and a
   consent that long after the user last saved or read anything.
-- A user is GitHub's account number (deps.py user_id), never the
+- A user is GitHub's account number (routers/deps.py user_id), never the
   login, and a row is only ever read or deleted through its owner's number.
 
 With each search its query is kept too (query_state), so a reopened search
 gets a fresh query_id and its later pages, as long as the translating code
 has not changed since (saved_sql.pipeline_version).
 
-query_log (database/app_tables.py QueryLog) stays anonymous: nothing here points at it.
+query_log (database/tables/query_log.py) stays anonymous: nothing here points at it.
 """
 from __future__ import annotations
 
@@ -39,8 +39,9 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from exceptions.domain import DomainError
-from database.app_tables import SearchHistoryConsent, SearchHistoryEntry
-from routers.schemas import HistoryEntry, HistoryEntrySummary, QueryResponse
+from database.tables.search_history import SearchHistoryConsent, SearchHistoryEntry
+from contracts.history import HistoryEntry, HistoryEntrySummary
+from contracts.results import QueryResponse
 from services.stores.saved_sql import pipeline_version
 from services.stores.open_searches import SavedQuery, open_search_store
 

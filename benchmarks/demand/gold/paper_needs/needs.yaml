@@ -1,0 +1,212 @@
+# Gold criteria for 40 needs recovered from papers that reused an OpenNeuro dataset.
+# Each need appears twice in ../../demand_queries.yaml: as keywords (<id>_s) and
+# as a sentence (<id>_n). Both share one answer list.
+# Chosen 2026-12-02: development papers only (no held-out ids), confidence high,
+# at most 3 known datasets, one need per known dataset, topics not already among
+# the 70 real requests. Seed 20261202 for the shuffle, then picked by hand.
+#
+# relevant_if: what the searcher needs to be able to do the work.
+# partially_if: the main data is there but one secondary part is missing.
+# Requirements that only describe the authors' own analysis are left out.
+# known_items: the dataset(s) the paper used. Each must come out relevant or
+# partially_relevant; if not, the rule or the label is wrong and gets reviewed.
+needs:
+- id: qr_pmc12137808_1
+  known_items: [ds003029]
+  relevant_if: Intracranial EEG (ECoG or stereo-EEG) from epilepsy patients, with seizures recorded and their onset and offset times marked, and the outcome of epilepsy surgery given per patient.
+  partially_if: Intracranial EEG from epilepsy patients with seizures marked, but no surgery outcome; or with surgery outcome but no seizure times.
+
+- id: qr_pmc12140569_2
+  known_items: [ds000114]
+  relevant_if: Task fMRI with a motor task (moving fingers, feet, lips, hands or similar), with the same people scanned on at least two separate sessions (test and retest).
+  partially_if: Motor task fMRI scanned only once per person; or test and retest fMRI of the same people where the task is not a motor task but includes simple movements.
+
+- id: qr_pmc12191227_1
+  known_items: [ds005385]
+  relevant_if: Resting-state EEG with eyes open and eyes closed, from both younger and older adults, recorded before and after a long or tiring cognitive task.
+  partially_if: Resting EEG before and after a tiring task from one age group only; or resting EEG from younger and older adults without the before and after design.
+
+- id: qr_pmc13055012_1
+  known_items: [ds000258]
+  relevant_if: Multi-echo fMRI (several echo times per volume, each echo kept as its own file) with resting-state runs, from healthy participants.
+  partially_if: Multi-echo fMRI from healthy participants with task runs only; or multi-echo resting fMRI from patients only.
+
+- id: qr_pmc12230699_1
+  known_items: [ds000005, ds001734]
+  relevant_if: Task fMRI of healthy participants who make gambling or risky choices (accept or reject a gamble, choose between risky and safe options), with each trial's choice recorded.
+  partially_if: Gambling or risky choice fMRI without trial-by-trial choices in the events files; or a reward task without a choice between risks.
+
+- id: qr_pmc11583445_1
+  known_items: [ds000228]
+  relevant_if: fMRI of adults watching a movie or film clip that shows people and social interaction.
+  partially_if: fMRI of adults watching movie clips without social content (nature scenes, abstract animations); or social movie fMRI from children only.
+
+- id: qr_pmc13279810_1
+  known_items: [ds000108]
+  relevant_if: Task fMRI of healthy adults who regulate their emotions by reappraisal (reinterpreting what they see) while viewing aversive pictures, with a neutral picture condition.
+  partially_if: Reappraisal fMRI without neutral pictures or with non-picture stimuli; or fMRI of other emotion regulation strategies (suppression, distraction) with aversive pictures.
+
+- id: qr_pmc13366526_1
+  known_items: [ds002330]
+  relevant_if: Resting-state fMRI from healthy adults together with a measure of creativity (divergent thinking tests, creative achievement questionnaire, or similar) for each participant.
+  partially_if: Creativity scores with task fMRI only (no rest); or resting fMRI with a broad personality battery where openness is the closest measure to creativity.
+
+- id: qr_pmc13183803_1
+  known_items: [ds001928]
+  relevant_if: Resting-state fMRI of fibromyalgia patients, recorded before and after listening to music, with an anatomical scan.
+  partially_if: Resting-state fMRI of fibromyalgia or other chronic pain patients without a music condition; or resting fMRI before and after music in healthy people only.
+
+- id: qr_pmc9863274_1
+  known_items: [ds000221]
+  relevant_if: T1-weighted MRI of healthy adults covering a wide age range (young and old adults), with a trait anxiety questionnaire score (STAI-T or a comparable trait anxiety scale) per participant.
+  partially_if: T1 MRI of healthy adults with trait anxiety scores but a narrow age range; or with a wide age range and only a broad personality measure such as neuroticism.
+
+- id: qr_pmc10272181_1
+  known_items: [ds003059]
+  relevant_if: fMRI of volunteers under a psychedelic drug (LSD, psilocybin, DMT, ayahuasca) and under placebo, with runs where they listen to music.
+  partially_if: Psychedelic and placebo fMRI without music runs; or fMRI under another drug with music listening.
+
+- id: qr_pmc11941155_1
+  known_items: [ds002778]
+  relevant_if: Resting-state EEG from patients with Parkinson's disease and from healthy controls in the same dataset.
+  partially_if: Resting EEG from Parkinson's patients without controls; or task EEG from Parkinson's patients and controls.
+
+- id: qr_pmc8199974_1
+  known_items: [ds003346]
+  relevant_if: Multi-shell diffusion MRI (at least two non-zero b-values, so diffusion kurtosis can be estimated) from human participants.
+  partially_if: Diffusion MRI where the b-values are not stated and the card suggests but does not show more than one shell.
+
+- id: qr_pmc12624082_1
+  known_items: [ds004100, ds003876]
+  relevant_if: Interictal intracranial EEG (recordings between seizures) from patients with drug-resistant epilepsy, with the seizure onset zone marked per electrode or per patient.
+  partially_if: Intracranial EEG from epilepsy patients with seizures only (no interictal segments) and the onset zone marked; or interictal recordings without the onset zone.
+
+- id: qr_pmc7054266_1
+  known_items: [ds000101]
+  relevant_if: Task fMRI of healthy adults doing a Simon task, with response times and accuracy per trial.
+  partially_if: fMRI of another spatial or stimulus-response conflict task (flanker, Stroop) with trial-wise response times; or a Simon task without trial-wise behaviour.
+
+- id: qr_pmc13749148_1
+  known_items: [ds002424]
+  relevant_if: T1-weighted MRI of school-age children with ADHD and of typically developing children in the same dataset.
+  partially_if: T1 MRI of children with ADHD without a typically developing group; or adolescents and adults with ADHD and controls.
+
+- id: qr_pmc11873242_1
+  known_items: [ds002345, ds003020]
+  relevant_if: fMRI of people listening to spoken stories or narratives, with several stories or at least an hour of listening per person, and the story text or audio shared.
+  partially_if: Story-listening fMRI with a single short story per person; or with several stories but no transcripts or audio shared.
+
+- id: qr_pmc12319838_1
+  known_items: [ds004173]
+  relevant_if: T1-weighted MRI with varying amounts of head motion artifact and quality ratings by experts per scan.
+  partially_if: T1 MRI with expert quality ratings but no deliberate range of motion; or scans with and without induced motion but no ratings.
+
+- id: qr_pmc12722237_2
+  known_items: [ds003768]
+  relevant_if: Simultaneous EEG and fMRI from healthy people that covers both wakefulness and sleep.
+  partially_if: Simultaneous EEG-fMRI at rest with drowsiness noted but no sleep recording; or sleep fMRI without simultaneous EEG.
+
+- id: qr_pmc10913599_1
+  known_items: [ds000224]
+  relevant_if: Resting-state fMRI from healthy adults, each scanned in many sessions (at least five).
+  partially_if: Resting fMRI from healthy adults with two to four sessions per person.
+
+- id: qr_pmc13673158_1
+  known_items: [ds004791]
+  relevant_if: Task fMRI of children with developmental dyscalculia (or math learning difficulties) and typically achieving children solving arithmetic problems, with trial-level behaviour.
+  partially_if: Arithmetic task fMRI of typically developing children only; or of dyscalculia and control children without trial-level behaviour.
+
+- id: qr_pmc12665582_1
+  known_items: [ds004902]
+  relevant_if: Resting-state EEG with eyes open from the same participants after normal sleep and after sleep deprivation.
+  partially_if: Resting EEG after sleep deprivation with eyes closed only; or EEG across a night of sleep deprivation without a rested session.
+
+- id: qr_pmc12877051_1
+  known_items: [ds001226]
+  relevant_if: Pre-operative resting-state fMRI of patients with brain tumours (glioma or meningioma), plus healthy controls in the same dataset.
+  partially_if: Pre-operative resting fMRI of brain tumour patients without healthy controls.
+
+- id: qr_pmc13476689_1
+  known_items: [ds003799]
+  relevant_if: T1-weighted MRI before and after an exercise intervention (such as aerobic training), with depression or mood questionnaire scores.
+  partially_if: MRI before and after exercise without depression scores; or depression scores with MRI after another lifestyle intervention.
+
+- id: qr_pmc6088222_1
+  known_items: [ds000117]
+  relevant_if: MEG or EEG (both together preferred) from many healthy participants viewing faces or other visual stimulus categories, with raw recordings and a structural MRI per participant.
+  partially_if: Multi-subject MEG or EEG with a visual task but no structural MRI; or with structural MRI and a non-visual task.
+
+- id: qr_pmc9828180_1
+  known_items: [ds001740]
+  relevant_if: fMRI of people having conversations, with a human and with a robot or computer agent, with the timing of listening and speaking.
+  partially_if: Conversation fMRI with a human partner only; or with listening and speaking events but no artificial partner.
+
+- id: qr_pmc10470388_1
+  known_items: [ds002425]
+  relevant_if: fMRI of people watching many emotional video clips, with ratings of the emotions each clip evokes.
+  partially_if: fMRI of emotional videos without per-clip emotion ratings; or emotion ratings for a few long films only.
+
+- id: qr_pmc13722164_1
+  known_items: [ds005574]
+  relevant_if: Intracranial recordings (ECoG or stereo-EEG) while people listen to continuous natural speech (a story, podcast, or film audio), with the audio or transcript available.
+  partially_if: Intracranial recordings of speech listening with isolated words or sentences only; or continuous speech without the audio or transcript.
+
+- id: qr_pmc13660637_1
+  known_items: [ds006623]
+  relevant_if: fMRI from healthy adults during wakefulness, during propofol-induced unresponsiveness or sedation, and during recovery.
+  partially_if: Propofol fMRI with awake and sedated states but no recovery; or sedation with another anaesthetic.
+
+- id: qr_pmc13270053_1
+  known_items: [ds004995]
+  relevant_if: EEG recorded while participants view pictures of food.
+  partially_if: EEG with food as only a small part of a broad picture set; or food cues given in another way (taste, smell, words).
+
+- id: qr_pmc6407785_1
+  known_items: [ds000031]
+  relevant_if: Resting-state fMRI from one person (or a few) scanned in many sessions over weeks or months, with daily or per-session measures of mood, anxiety or body state (such as pulse).
+  partially_if: Dense repeated scanning of a few people without such per-session measures.
+
+- id: qr_pmc12047393_1
+  known_items: [ds001832]
+  relevant_if: Resting-state fMRI of healthy participants recorded after theta burst stimulation (TMS) of the prefrontal cortex, with different intensities or sham in the same people.
+  partially_if: Resting fMRI after another TMS protocol over the prefrontal cortex; or theta burst stimulation over another area.
+
+- id: qr_pmc12319867_1
+  known_items: [ds003192]
+  relevant_if: Breath-hold task fMRI with end-tidal CO2 or respiration recorded, with the same people scanned in many sessions.
+  partially_if: Breath-hold fMRI with CO2 or respiration recordings but one session per person; or breath-hold fMRI without CO2 recordings.
+
+- id: qr_pmc13133319_1
+  known_items: [ds004199, ds005602]
+  relevant_if: T1-weighted and FLAIR MRI of epilepsy patients with focal cortical dysplasia, with lesion masks or lesion location given.
+  partially_if: MRI of focal cortical dysplasia without FLAIR or without lesion information; or lesion-labelled MRI of other epileptogenic lesions.
+
+- id: qr_pmc9937657_1
+  known_items: [ds002868, ds002870]
+  relevant_if: Rat MRI with T2-weighted and EPI (functional) scans.
+  partially_if: Rat MRI with only one of the two; or mouse MRI with both.
+
+- id: qr_pmc8837580_1
+  known_items: [ds000116]
+  relevant_if: Simultaneous EEG and fMRI from several participants doing a visual oddball task.
+  partially_if: Simultaneous EEG-fMRI with an auditory oddball only; or a visual oddball with EEG and fMRI recorded separately.
+
+- id: qr_pmc10793580_1
+  known_items: [ds004148]
+  relevant_if: EEG from healthy young adults at rest with eyes open and eyes closed and during cognitive tasks, recorded in at least two sessions days or weeks apart.
+  partially_if: EEG at rest with eyes open and closed in several sessions but without cognitive tasks; or rest and tasks in one session only.
+
+- id: qr_pmc13139496_1
+  known_items: [ds005752]
+  relevant_if: Resting-state MEG from healthy participants covering a wide age range, with age and sex per participant.
+  partially_if: Resting MEG from healthy participants in a narrow age band; or wide age range with age or sex missing.
+
+- id: qr_pmc10374932_1
+  known_items: [ds003763]
+  relevant_if: fMRI of a heartbeat detection or other interoception task, with interoceptive accuracy scores and a structural MRI.
+  partially_if: Interoception task fMRI without accuracy scores; or interoceptive accuracy measured outside the scanner with resting or structural MRI.
+
+- id: qr_pmc11811888_1
+  known_items: [ds000201]
+  relevant_if: fMRI of both young and older healthy adults, each scanned after normal sleep and after (partial or total) sleep deprivation.
+  partially_if: Sleep deprivation fMRI from one age group only.

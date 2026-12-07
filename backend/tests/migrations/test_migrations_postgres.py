@@ -51,8 +51,8 @@ def test_an_empty_database_is_refused_at_startup(empty_database: str) -> None:
 
 @needs_postgres
 def test_a_migrated_database_passes_the_startup_checks(migrated_database: str, monkeypatch) -> None:
-    monkeypatch.setattr(settings_obj, tables.EXACT_FLAG, True)
-    monkeypatch.setattr(settings_obj, tables.PAPERS_FLAG, True)
+    monkeypatch.setattr(settings_obj.switches, tables.EXACT_FLAG, True)
+    monkeypatch.setattr(settings_obj.switches, tables.PAPERS_FLAG, True)
 
     async def checks(engine):
         await check_revision(engine)
@@ -154,7 +154,7 @@ def test_the_stemmed_vector_keeps_the_stop_words(migrated_database: str) -> None
 
 @needs_postgres
 def test_irregular_forms_meet_their_base_word(migrated_database: str) -> None:
-    """"mice" is stored with the stem of "mouse" (migration 0008), for the
+    """"mice" is stored with the stem of "mouse" (migration 0014), for the
     stored text and the question alike; a word that only shares the stem of a
     listed form ("cortical", "cortices") is left alone, and the exact vector
     keeps the word as written."""

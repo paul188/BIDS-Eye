@@ -1,10 +1,10 @@
 # backend/llm/: the question's preprocessing (preprocess/) and the model
-# client (llm_client.py).
+# client (llm_client.py, with its provider adapters in llm_providers/).
 #
 # Installed editable, like BIDS-SQL (Dockerfile, CI, local setup in README.md):
 #   pip install -e backend/vocabulary -e backend/llm
-# The backend then imports `preprocess` and `llm_client` without adding this
-# folder to sys.path itself.
+# The backend then imports `preprocess` and `llm_client` (which imports
+# `llm_providers`) without adding this folder to sys.path itself.
 
 [build-system]
 requires = ["setuptools>=68"]
@@ -17,9 +17,10 @@ requires-python = ">=3.11"
 dependencies = [
     "bids-eye-rag",
     "pydantic>=2.0",
+    "pydantic-settings>=2.0",
     "pyyaml>=6.0",
 ]
 
 [tool.setuptools]
 py-modules = ["llm_client"]
-packages = ["preprocess"]
+packages = ["preprocess", "preprocess.understand", "preprocess.resolve", "preprocess.resolve.fields", "llm_providers"]

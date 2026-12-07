@@ -7,21 +7,25 @@ Flow:
   User query
       │
       ▼
-  create_query_plan()          ← intent.py
-      │  returns QueryPlan (structured Pydantic object)
+  create_query_plan()          ← understand/initial_plan.py
+      │  returns PlanAnswer (the model's answer, wording rules applied)
       │
       ▼
-  RAG  (backend/vocabulary/retriever.py MetadataRetriever)
-      │  receives rag_requests from QueryPlan
+  relation, describing, name, topic and alternative checks   ← pipeline.py
+      │  each returns a changed copy; check_plan() returns CheckedPlan
+      │
+      ▼
+  RAG  (backend/vocabulary/lookup/retriever.py MetadataRetriever)
+      │  receives build_rag_requests(CheckedPlan)
       │  returns resolved canonical codes per term
       │  scan terms are searched across datatype + suffix + task simultaneously
       │
       ▼
-  augment_with_rag()          ← augment.py
+  augment_with_rag()          ← resolve/augment.py
       │  returns AugmentedQueryPlan with canonical codes filled in
       │
       ▼
-  SQL generation LLM (profile sql, in backend/services/translate/text_to_sql.py)
+  SQL generation LLM (profile sql, in backend/search_pipeline/compile/text_to_sql.py)
 
 The LLM's job is STRUCTURAL ONLY:
   - Identify which terms are scan-related (put in ScanRequirement.scan_terms)
@@ -33,34 +37,45 @@ The RAG layer handles ALL cardinality decisions using threshold-based fuzzy
 matching.  The LLM never sets expected code counts or classifies scan terms
 into datatype vs suffix vs task.
 
-Models and keys: profile intent in backend/llm/llm_config.yaml (llm_client.py);
+Models and keys: profile initial_plan in backend/llm/llm_config.yaml (llm_client.py);
 the env var that holds each provider's key is named there.
 
-Modules, in import order (each uses only those before it):
-  plan.py      The plan the model returns (QueryPlan) and the plan after RAG (AugmentedQueryPlan).
-  prompt.py    The system prompt of the intent-extraction call.
-  prompt_context.py  What the model is told besides the question: shorthands, stem collisions.
-  intent.py    The model call: a question in, a QueryPlan out (create_query_plan).
-  rag.py       What to look up in the vocabulary for a plan, and the scored filters that come back.
-  topics.py    Topics: a qualified subject, searched as one unit; description alternatives.
-  augment.py   The plan with RAG results: filter lines and the augmented question (augment_with_rag).
-  pipeline.py  The full pipeline: question → QueryPlan → RAG → AugmentedQueryPlan (run_pipeline).
-  catalogue.py the backend lookups (full-text counts, word forms); ImportError outside the backend
+Two stages (STAGES.md); resolve/ may import understand/, never the reverse:
+  understand/  the question read into a CheckedPlan: initial_plan.py (the model call,
+               prompt.py, query_string_processing.py), wording.py, describing.py, topics.py
+  resolve/     its terms looked up and written as filter lines: rag.py, fields/,
+               topic_lookup.py, related.py, cohorts.py, sql_writer.py, augment.py
+What both pass on and read:
+  plan.py      The plan the model returns (PlanAnswer), after the checks (CheckedPlan) and after RAG (AugmentedQueryPlan).
+  filters.py   The filter lines and notes augment.py writes (Filters); the SQL model gets them as text.
+  service_layer_imports.py  the only imports from backend/services; ImportError outside the backend
+  settings.py  the environment variables it reads (settings_obj), typed
+pipeline.py runs both: question → PlanAnswer → CheckedPlan → RAG → AugmentedQueryPlan (run_pipeline).
 """
 from __future__ import annotations
 
-# The names other code and the tests use (private ones included).
+# The names other code uses. Tests import private helpers from their module.
+from .filters import (  # noqa: F401
+    ContradictionNote,
+    DbMissNote,
+    FilterKind,
+    FilterLine,
+    Filters,
+    MissedTerm,
+    VocabularyMissNote,
+)
 from .plan import (  # noqa: F401
+    CodesByField,
     AugmentedQueryPlan,
+    CheckedPlan,
     MetadataFilter,
     Ordering,
     ParticipantAttribute,
     ParticipantCriterion,
     ParticipantGroup,
-    QueryPlan,
-    RAGField,
+    PlanAnswer,
     RAGRequest,
-    ResolvedTerms,
+    RagResults,
     ResolvedTopic,
     ScanRequirement,
     ScoredFilter,
@@ -68,42 +83,31 @@ from .plan import (  # noqa: F401
     TermAlternatives,
     Topic,
 )
-from .prompt import (  # noqa: F401
-    _SYSTEM_PROMPT,
+from .understand.query_string_processing import (  # noqa: F401
+    Shorthands,
+    StemCollisions,
+    PlannerInput,
 )
-from .prompt_context import (  # noqa: F401
-    count_stem_forms,
-    listed_shorthands,
-    planner_input,
-)
-from .intent import (  # noqa: F401
-    _plan_output_schema,
+from .understand.initial_plan import (  # noqa: F401
     create_query_plan,
+    plan_with_kept_forms,
 )
-from .rag import (  # noqa: F401
-    _is_healthy_term,
-    _participant_conditions,
+from .resolve.rag import (  # noqa: F401
     build_rag_requests,
+    is_healthy_term,
 )
-from .topics import (  # noqa: F401
-    _detach_topic_terms,
-    _keep_ambiguity_topics,
+from .understand.topics import (  # noqa: F401
     check_description_alternatives,
+    check_plan,
     check_scan_term_alternatives,
+)
+from .resolve.topic_lookup import (  # noqa: F401
     resolve_topic,
     resolve_topics,
 )
-from .augment import (  # noqa: F401
-    _age_groups_only,
-    _build_augmented_question,
-    _content_words,
-    _diagnosis_lines,
-    _formula_matches_too_few,
-    _matches_too_few,
-    _without_phrases,
+from .resolve.augment import (  # noqa: F401
     augment_with_rag,
 )
 from .pipeline import (  # noqa: F401
-    _names_that_are_conditions,
     run_pipeline,
 )

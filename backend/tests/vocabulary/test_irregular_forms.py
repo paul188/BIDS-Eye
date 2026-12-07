@@ -1,5 +1,5 @@
 """The synonym file PostgreSQL reads (deploy/postgres/bidseye_irregular.syn)
-says what backend/vocabulary/irregular_forms.py says.
+says what backend/vocabulary/text_search/irregular_forms.py says.
 
 The stems come from PostgreSQL's English stemmer, so that check needs the
 scratch Postgres (tests/postgres.py); it prints the file to write when the
@@ -14,8 +14,8 @@ from pathlib import Path
 
 from sqlalchemy import text
 
-import irregular_forms
-from irregular_forms import FORMS, LEFT_OUT
+from vocabulary.text_search import irregular_forms
+from vocabulary.text_search.irregular_forms import FORMS, LEFT_OUT
 
 from tests.postgres import needs_postgres, scratch_engine
 

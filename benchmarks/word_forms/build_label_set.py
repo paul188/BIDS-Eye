@@ -10,7 +10,7 @@ The set scores the methods that could decide stem collisions offline
 set, not a list the search reads.
 
 Population: the stems where a form passes the search's own collision test
-(backend/vocabulary/stem_collisions.py is_collision, 2x and +10 datasets), forms in >= 2 datasets.
+(backend/vocabulary/text_search/stem_collisions.py is_collision, 2x and +10 datasets), forms in >= 2 datasets.
 Sample: SAMPLE_PER_STRATUM stems from each quartile of the stem's dataset
 count, without the stems stem_collisions.yaml already covers, plus every group of
 stem_collisions.yaml. Forms are grouped into families by plural and singular
@@ -52,7 +52,10 @@ from sqlalchemy import text  # noqa: E402
 from sqlalchemy.ext.asyncio import create_async_engine  # noqa: E402
 
 from remote.openneuro_metadata import EXACT_SEARCH_VECTOR_EXPRESSION  # noqa: E402
-from stem_collisions import StemCounts, inflections, is_collision  # noqa: E402
+try:
+    from vocabulary.text_search.stem_collisions import StemCounts, inflections, is_collision  # noqa: E402
+except ImportError:  # before the vocabulary folders
+    from stem_collisions import StemCounts, inflections, is_collision  # noqa: E402
 
 SEED = 20261119
 SAMPLE_PER_STRATUM = 25
@@ -116,7 +119,7 @@ def _families(forms: Dict[str, int]) -> List[Family]:
 def _reviewed_groups() -> List[Tuple[str, List[List[str]], List[List[str]]]]:
     """stem_collisions.yaml as (kind, wanted form lists, excluded form lists)."""
     import yaml
-    data = yaml.safe_load((_REPO / "backend" / "vocabulary" / "stem_collisions.yaml").read_text())
+    data = yaml.safe_load((_REPO / "backend" / "vocabulary" / "lists" / "stem_collisions.yaml").read_text())
     groups = [("yaml_exact", [e["forms"]], [e.get("excludes") or []]) for e in data.get("exact") or []]
     groups += [("yaml_stemmed", [g], []) for g in data.get("stemmed") or []]
     return groups
