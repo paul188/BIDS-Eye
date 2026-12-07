@@ -43,6 +43,7 @@ def _no_listed_phrases(monkeypatch):
 
     monkeypatch.setattr(phrase_terms, "listed", lambda: frozenset())
     monkeypatch.setattr(phrase_terms, "longest", lambda: 0)
+    monkeypatch.setattr(phrase_terms, "closed", lambda: frozenset())
 
 
 @pytest.fixture(autouse=True)
