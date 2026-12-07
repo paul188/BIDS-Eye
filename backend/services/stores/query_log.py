@@ -13,7 +13,7 @@ Three parts fill a row:
 - The route fills the entry: the question, then what the search found
   (SearchFacts, returned by search_pipeline/retrieve/search.py with its answer), or
   the class of the error it raised.
-- The request middleware (request_log.py) hands write() the request's ID,
+- The request middleware (observability/request_log.py) hands write() the request's ID,
   start, status and duration once the answer is sent, so the row costs the
   user no time, and a search that failed still gets one.
 
@@ -34,7 +34,7 @@ from fastapi import Depends, Request
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-import request_log
+from observability import request_log
 from services.stores.saved_sql import SavedSql, pipeline_version
 
 log = logging.getLogger(__name__)

@@ -40,7 +40,7 @@ from fastapi import Depends, FastAPI
 import db.models  # noqa: F401 — registers models with Base.metadata
 import database.tables  # noqa: F401 — registers backend-only models (translation_cache, query_log, …)
 import llm_client
-import request_log
+from observability import request_log
 from database import worker as worker_db
 from security.middleware import install_security_middleware
 from db.db import engine
@@ -55,7 +55,7 @@ from services.schema.revision import check_revision
 from search_pipeline.compile import optional_columns
 
 log = logging.getLogger(__name__)
-# Text or JSON lines (LOG_FORMAT), each with its request's ID (request_log.py).
+# Text or JSON lines (LOG_FORMAT), each with its request's ID (observability/request_log.py).
 request_log.configure()
 
 # ── Lifespan ──────────────────────────────────────────────────────────────────
@@ -106,7 +106,7 @@ app = FastAPI(
 install_security_middleware(app)
 
 # Outermost: an ID per request, on its log lines and in the X-Request-ID
-# response header, and one log line per request (request_log.py).
+# response header, and one log line per request (observability/request_log.py).
 app.add_middleware(request_log.RequestIdMiddleware)
 
 # Every DomainError (exceptions/domain.py) answers with its own status

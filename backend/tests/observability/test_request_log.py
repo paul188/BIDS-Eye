@@ -1,4 +1,4 @@
-"""Every request gets an ID (request_log.py): it is in the X-Request-ID header
+"""Every request gets an ID (observability/request_log.py): it is in the X-Request-ID header
 of every answer, including errors and the plain 500, and on every log line
 written while the request is handled, also from a worker thread. LOG_FORMAT
 chooses text or JSON lines."""
@@ -15,10 +15,10 @@ from pydantic import ValidationError
 from fastapi import FastAPI, Request
 
 from config.settings import Settings, settings_obj
-import request_log
+from observability import request_log
 from exceptions.domain import DomainError
 from exceptions.handlers import INTERNAL_ERROR_DETAIL, add_error_handlers
-from request_log import HEADER, JsonFormatter, LogFormat, RequestIdMiddleware, TextFormatter
+from observability.request_log import HEADER, JsonFormatter, LogFormat, RequestIdMiddleware, TextFormatter
 
 log = logging.getLogger("tests.request_log")
 
@@ -131,7 +131,7 @@ def test_the_plain_500_carries_the_id(lines):
     reply = _get("/bug")
     assert reply.status_code == 500
     assert reply.json() == {"detail": INTERNAL_ERROR_DETAIL}
-    failed = [line for line in lines() if line["logger"] == "request_log"]
+    failed = [line for line in lines() if line["logger"] == "observability.request_log"]
     assert [line["request_id"] for line in failed] == [reply.headers[HEADER]]
     assert failed[0]["level"] == "ERROR"
     assert failed[0]["status"] == 500
@@ -164,7 +164,7 @@ def test_every_line_of_a_request_carries_its_id(lines):
     assert inside["request_id"] == done["request_id"] == reply.headers[HEADER]
     assert inside["message"] == "inside the request"
     assert inside["datasets"] == 3  # passed as extra=
-    assert done["logger"] == "request_log"
+    assert done["logger"] == "observability.request_log"
     assert (done["method"], done["path"], done["status"]) == ("GET", "/log", 200)
     assert isinstance(done["duration_ms"], int)
     # The query string is not logged.

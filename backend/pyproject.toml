@@ -49,7 +49,6 @@ test = [
 [tool.setuptools]
 py-modules = [
     "in_process_crawler",
-    "request_log",
 ]
 
 [tool.setuptools.packages.find]

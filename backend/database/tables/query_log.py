@@ -18,9 +18,9 @@ class QueryLog(Base):
     unlike the translation cache (translation_cache.py), which keeps one
     translation per question and none that found nothing.
 
-    Written by the request middleware once the answer is sent (request_log.py
-    after_response). request_id is the ID on the request's log lines, so a row
-    leads to them and back.
+    Written by the request middleware once the answer is sent
+    (observability/request_log.py after_response). request_id is the ID on
+    the request's log lines, so a row leads to them and back.
 
     Anonymous: no column links a row to who asked, and search_history rows
     do not point here. The site's privacy notice promises this
