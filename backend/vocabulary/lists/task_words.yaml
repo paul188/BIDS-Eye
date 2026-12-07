@@ -1,0 +1,12 @@
+# Words around a task name that do not change which task it is.
+# task_words.py reads this file. Lowercase.
+
+# In a request (retriever.py): "decision making", "decision making task" and
+# "decision making tasks" are one request and must resolve identically. Each
+# word is also tried after the core, in this order, to find a task the
+# vocabulary names that way ("lexical decision task"). Plurals are added.
+request_scaffold: [task, paradigm, assessment]
+
+# In the names of the official reference vocabulary (reference_vocabulary.py),
+# stripped before a name is indexed or looked up. Every form is listed.
+reference_scaffold: [task, tasks, paradigm, paradigms, test, tests, game]

@@ -590,7 +590,7 @@ def main() -> None:
     parser.add_argument("--unmapped",   type=Path,
                         default=Path(__file__).with_name("unmapped_db_values.yaml"))
     parser.add_argument("--mappings",   type=Path,
-                        default=Path(__file__).resolve().parents[1] / "value_mappings.yaml")
+                        default=Path(__file__).resolve().parents[1] / "lists" / "value_mappings.yaml")
     parser.add_argument("--checkpoint", type=Path,
                         default=Path(__file__).with_name("mapping_decisions.json"))
     parser.add_argument("--log",        type=Path,

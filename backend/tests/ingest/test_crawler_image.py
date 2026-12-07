@@ -36,7 +36,7 @@ participant_codes._vocabulary_file()
 origins = {name: getattr(module, "__file__", None) for name, module in sys.modules.items()}
 # participant_groups imports these when it runs. Found, not imported: reading
 # the vocabulary takes half a minute.
-for name in ("yaml_to_llamaindex", "text_terms"):
+for name in ("vocabulary.concepts.yaml_to_llamaindex", "vocabulary.text_search.text_terms"):
     origins[name] = importlib.util.find_spec(name).origin
 outside = sorted(name for name, path in origins.items() if (path or "").startswith(sys.argv[1]))
 assert not outside, f"imported from the checkout, not from the image: {outside}"

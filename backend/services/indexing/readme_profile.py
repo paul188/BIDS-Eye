@@ -9,7 +9,7 @@ An LLM reads the name, the uploader's study fields and the README and returns
     (patients, animal model, controls, excluded, measured, mentioned),
   - species, age groups, research topics and paradigms,
   - the stimuli shown and the design of the task runs, as codes of the
-    stimulus and design sections of backend/vocabulary/value_mappings.yaml.
+    stimulus and design sections of backend/vocabulary/lists/value_mappings.yaml.
 
 Every condition, paradigm, stimulus and design comes with a verbatim quote
 from the input. A
@@ -24,7 +24,7 @@ What search uses:
                                  "bipolar electrodes" or "excluded: bipolar"
   bids_datasets.llm_profile      the profile, indexed below the short fields
                                  and above the README; also what the re-ranker
-                                 reads (services/results/rerank.py)
+                                 reads (search_pipeline/rerank/rerank.py)
   bids_dataset_facts             every fact with role, evidence and its
                                  vocabulary codes: diagnosis codes for studied
                                  conditions, task codes for paradigms, the
@@ -45,6 +45,8 @@ from enum import Enum
 from functools import lru_cache
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
+from vocabulary.conditions.age_groups import ALL_AGE_GROUPS  # backend/vocabulary/ is on the path wherever the backend runs
+
 # Bump when the prompt or schema changes: every dataset is then re-extracted.
 PROFILE_VERSION = 2
 
@@ -56,7 +58,7 @@ MAX_QUOTE_CHARS = 240
 ROLES = ("patients", "model", "controls", "excluded", "measured", "mentioned")
 # Roles that make a condition something the dataset is about.
 STUDIED_ROLES = ("patients", "model")
-AGE_GROUPS = ("infants", "children", "adolescents", "adults", "older_adults")
+AGE_GROUPS = tuple(ALL_AGE_GROUPS)  # vocabulary/lists/age_groups.yaml
 
 
 class FactKind(str, Enum):
@@ -82,8 +84,8 @@ OWN_CODES_MAX = 3
 @lru_cache(maxsize=1)
 def coded_vocabulary() -> Dict[FactKind, Dict[str, Tuple[str, str]]]:
     """{kind: {code: (name, description)}} of the coded kinds, in file order,
-    from backend/vocabulary/value_mappings.yaml."""
-    from yaml_to_llamaindex import code_name_db, hierarchy_db
+    from backend/vocabulary/lists/value_mappings.yaml."""
+    from vocabulary.concepts.yaml_to_llamaindex import code_name_db, hierarchy_db
 
     return {kind: {code: (name, str((hierarchy_db.get(code) or {}).get("description") or ""))
                    for code, name in code_name_db.get(kind.value, {}).items()}

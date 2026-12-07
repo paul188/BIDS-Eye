@@ -5,19 +5,19 @@ import functools
 import logging
 import re
 from typing import Any, Collection, Dict, List, Tuple, TypeVar
-import reference_vocabulary as _reference_vocabulary
-from services.schema.fields import FILE_FIELDS
+from vocabulary.concepts import reference_vocabulary as _reference_vocabulary
 
-from . import catalogue as _catalogue
-from .plan import AugmentedQueryPlan, ParticipantAttribute, ParticipantGroup, PlanAnswer, RAGField, ScanRequirement
-from .initial_plan import create_query_plan
-from .query_string_processing import StemCollisions
-from .rag import build_rag_requests
-from .topics import _count_topic_matches, _detach_topic_terms, _keep_ambiguity_topics, check_plan, resolve_topics
-from .augment import augment_with_rag
-from .related import rewrite_relation_words, widen_related
-from .describing import drop_describing_words
-from describing_words import strip_describing
+from . import service_layer_imports as _services
+from .plan import AugmentedQueryPlan, ParticipantAttribute, ParticipantGroup, PlanAnswer, CatalogueField, RagResults, ScanRequirement
+from .understand.initial_plan import plan_with_kept_forms
+from .understand.query_string_processing import Answers, StemCollisions
+from .resolve.rag import build_rag_requests
+from .resolve.topic_lookup import resolve_topics
+from .understand.topics import _count_topic_matches, _detach_topic_terms, _keep_ambiguity_topics, check_plan
+from .resolve.augment import augment_with_rag
+from .resolve.related import rewrite_relation_words, widen_related
+from .understand.describing import drop_describing_words
+from vocabulary.words.describing_words import strip_describing
 
 log = logging.getLogger("preprocess")
 
@@ -48,7 +48,7 @@ def _names_that_are_conditions(plan: PlanAnswer, question: str, retriever: Any) 
     "rasmussen" alone was read as an author, and the name lookup then picked
     "Rasmus Sinn" (2026-11-18). A name that is exactly a known disease or
     task (curated vocabulary, or MeSH / Cognitive Atlas through
-    backend/vocabulary/reference_vocabulary.py) is searched as that disease or task, unless
+    backend/vocabulary/concepts/reference_vocabulary.py) is searched as that disease or task, unless
     the question says it is a person ("by", "lab", "authors" ...) and the
     catalogue has an author of that name.
     """
@@ -109,29 +109,29 @@ def _searches_only_species(plan: PlanAnswer) -> bool:
                if name not in _NOT_A_SEARCH)
 
 
-def _plan(query: str, stems: StemCollisions) -> PlanAnswer:
-    """The planner's plan for *query*; without its describing words when the plan limits only the species.
+def _plan(query: str, stems: StemCollisions) -> Tuple[PlanAnswer, Answers]:
+    """The planner's plan for *query* and its kept forms (plan_with_kept_forms);
+    without its describing words when the plan limits only the species.
 
     For "datasets about the spinal cord in humans" the planner kept
     species human and dropped the spine, on every try and with a note
     saying so (1,815 results, 2026-12-05). Without "in humans" it plans the
     spine; the species of the first plan is kept.
     """
-    plan = create_query_plan(query, stems)
+    plan, kept_forms = plan_with_kept_forms(query, stems)
     shorter = strip_describing(query).text
     if not _searches_only_species(plan) or not shorter or shorter == query:
-        return plan
-    again = StemCollisions(stems.counts)
-    second = create_query_plan(shorter, again)
+        return plan, kept_forms
+    # The same stem collisions: those of the whole question.
+    second, second_kept_forms = plan_with_kept_forms(shorter, stems)
     if _searches_only_species(second) or second.model_dump() == PlanAnswer(
             natural_language_summary=second.natural_language_summary).model_dump():
         log.info("Plan limited only the species; %r names nothing more", shorter)
-        return plan
+        return plan, kept_forms
     log.info("Plan limited only the species; planned %r instead", shorter)
     second.species = list(dict.fromkeys(second.species + plan.species))
     second.natural_language_summary = plan.natural_language_summary
-    stems.answers[:] = again.answers
-    return second
+    return second, second_kept_forms
 
 
 def run_pipeline(
@@ -142,7 +142,7 @@ def run_pipeline(
     """
     End-to-end: parse query → RAG lookup → return AugmentedQueryPlan.
 
-    `retriever` should be a MetadataRetriever (backend/vocabulary/retriever.py).
+    `retriever` should be a MetadataRetriever (backend/vocabulary/lookup/retriever.py).
     If None, the RAG step is skipped.
 
     Scan terms are resolved across datatype + suffix + task simultaneously
@@ -152,8 +152,8 @@ def run_pipeline(
     # Words whose stem also matches unrelated words ("ageing" and "age"): the
     # model sees the catalogue's forms and picks the ones meant (query_string_processing.py).
     stems = StemCollisions.look_up(query)
-    plan = _plan(query, stems)
-    decided = stems.decide()
+    plan, kept_forms = _plan(query, stems)
+    decided = stems.decide(kept_forms)
     # "Alzheimer's or related diseases": the relation words are no search
     # words; the named terms are widened to their relatives after the lookup.
     plan, widen = rewrite_relation_words(plan)
@@ -174,7 +174,7 @@ def run_pipeline(
 
     if retriever is None:
         return finished(augment_with_rag(
-            checked, {}, available_columns=available_columns, topics=topics))
+            checked, available_columns=available_columns, topics=topics))
 
     rag_requests = build_rag_requests(checked)
     rag_results: Dict[str, Dict[str, List[str]]] = {}
@@ -189,7 +189,7 @@ def run_pipeline(
                 cur[code] = score
 
     for req in rag_requests:
-        if req.field == RAGField.SCAN:
+        if req.field is None:
             # Multi-field lookup: datatype + suffix + task in one pass
             if hasattr(retriever, "retrieve_scan_terms_scored"):
                 scan_scored = retriever.retrieve_scan_terms_scored(req.terms)
@@ -204,7 +204,7 @@ def run_pipeline(
             else:
                 # Fallback for retrievers that don't yet have retrieve_scan_terms
                 scan_resolved = {}
-                for field in FILE_FIELDS:
+                for field in _services.fields().FILE_FIELDS:
                     if hasattr(retriever, "retrieve_for_field_multi"):
                         tm = retriever.retrieve_for_field_multi(field, req.terms)
                     else:
@@ -254,13 +254,13 @@ def run_pipeline(
 
     # DB back-check: remove codes that no dataset has and surface them as
     # DB_MISS warnings so the SQL model omits those filters. In the API the
-    # backend's cache of coded values answers (catalogue.verify_codes).
+    # backend's cache of coded values answers (_services.verify_codes).
     db_miss_terms: Dict[str, List[str]] = {}
     for field in list(rag_results.keys()):
         term_map = rag_results[field]
         new_term_map: Dict[str, List[str]] = {}
         for term, codes in term_map.items():
-            if field == RAGField.DIAGNOSIS.value:
+            if field == CatalogueField.DIAGNOSIS.value:
                 # A diagnosis keeps the codes no participant row carries yet:
                 # they cost nothing in the IN list, and the first code names
                 # the diagnosis, so the diagnosis line searches its words in
@@ -271,7 +271,7 @@ def run_pipeline(
                 # dementia" became every dementia (2026-11-17).
                 new_term_map[term] = codes
                 continue
-            live, miss = _catalogue.verify_codes(field, codes, retriever)
+            live, miss = _services.verify_codes(field, codes, retriever)
             if miss:
                 db_miss_terms.setdefault(field, []).extend(miss)
             if live:
@@ -285,21 +285,20 @@ def run_pipeline(
     # so the SQL model does not fall back to ILIKE on canonical-code columns.
     unresolved: Dict[str, List[str]] = {}
     for req in rag_requests:
-        if req.field == RAGField.SCAN:
+        if req.field is None:
             resolved_scan: set[str] = set()
-            for sf in FILE_FIELDS:
+            for sf in _services.fields().FILE_FIELDS:
                 resolved_scan.update(rag_results.get(sf, {}).keys())
             missed = [t for t in req.terms if t not in resolved_scan]
             if missed:
-                unresolved["scan"] = missed
+                unresolved[RagResults.SCAN] = missed
         else:
             resolved_terms = set(rag_results.get(req.field.value, {}).keys())
             missed = [t for t in req.terms if t not in resolved_terms]
             if missed:
                 unresolved[req.field.value] = missed
 
-    return finished(augment_with_rag(
-        checked, rag_results, unresolved_terms=unresolved,
-        db_miss_terms=db_miss_terms, scores=rag_scores,
-        available_columns=available_columns, topics=topics,
-    ))
+    rag = RagResults(codes=rag_results, scores=rag_scores, unresolved=unresolved,
+                     db_misses=db_miss_terms)
+    return finished(augment_with_rag(checked, rag, available_columns=available_columns,
+                                     topics=topics))

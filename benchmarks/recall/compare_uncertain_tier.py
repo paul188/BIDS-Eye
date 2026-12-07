@@ -152,7 +152,10 @@ asyncio.run(main())
 def _run_remote_live(cases: dict[str, dict[str, Any]], params: dict[str, Any],
                      target: str, timeout: float = 1800) -> None:
     """Plan-check and execute SQL inside the live backend container, read-only."""
-    from services.translate.sql_rewriter import build_count_sql
+    try:
+        from search_pipeline.compile.sql_rewriter import build_count_sql
+    except ImportError:  # before search_pipeline/compile/
+        from services.translate.sql_rewriter import build_count_sql
 
     payload = []
     for qid, case in cases.items():
@@ -292,7 +295,10 @@ async def _execute_live(sql: str, params: dict[str, Any], label: str,
     from db.db import async_session_maker
     from sqlalchemy import text
     from services import query_guard
-    from services.translate.sql_rewriter import build_count_sql
+    try:
+        from search_pipeline.compile.sql_rewriter import build_count_sql
+    except ImportError:  # before search_pipeline/compile/
+        from services.translate.sql_rewriter import build_count_sql
 
     outer = (
         "SELECT q.id, q.accession_id, q.uncertain_level, q.uncertain_reasons "

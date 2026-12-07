@@ -1,6 +1,6 @@
 """Qualified topics: a subject whose meaning a qualifier fixes ("social conflict").
 
-Covers the sense inventory (backend/vocabulary/senses.py), topic resolution and its filter
+Covers the sense inventory (backend/vocabulary/concepts/senses.py), topic resolution and its filter
 line (backend/llm/preprocess/), the 'near' text search
 (services/fulltext/text_search.py), its weaker forms in the uncertain tier and the
 topic chips. See docs/research/Qualified topics plan.md.
@@ -13,13 +13,16 @@ import pytest
 sqlglot = pytest.importorskip("sqlglot")
 
 import preprocess as pp  # noqa: E402
-import senses  # noqa: E402
-from services.results.display.chips import describe  # noqa: E402
+from vocabulary.concepts import senses  # noqa: E402
+from search_pipeline.present.chips import describe  # noqa: E402
 from services.fulltext import text_search, tsquery, word_frequencies  # noqa: E402
 from services import sql_tree  # noqa: E402
 from services.fulltext.text_search import Clause  # noqa: E402
 from services.uncertain import text as tier_text  # noqa: E402
-from text_terms import parse_alternatives  # noqa: E402
+from vocabulary.text_search.text_terms import parse_alternatives  # noqa: E402
+from preprocess import FilterKind  # noqa: E402
+from tests.filter_helpers import line, lines  # noqa: E402
+from services.sources.query import written  # noqa: E402
 
 SOCIAL = pp.Topic(
     phrase="social conflict", typed="social conflicts", head="conflict", qualifiers=["social"],
@@ -120,7 +123,7 @@ def test_codes_come_from_the_phrase_and_unwanted_codes_are_removed() -> None:
 
 def test_condition_guards_the_alternatives_not_the_phrase() -> None:
     resolved = pp.resolve_topic(SOCIAL, None, _counts({}))
-    condition = resolved.condition
+    condition = written(resolved.condition)
     assert condition.startswith("(text_match('social conflict', 'near') OR ((text_match('")
     # Several words together anywhere; one word only in the short fields.
     assert "interpersonal conflict" in condition and "'near') OR text_match('aggression" in condition
@@ -131,7 +134,7 @@ def test_abbreviation_searches_typed_and_written_out_forms() -> None:
     emo = pp.Topic(phrase="emotion", typed="emo", head="emotion")
     retriever = _Retriever({"emotion": [("emotion_general", 1.0)]})
     resolved = pp.resolve_topic(emo, retriever, _counts({}))
-    assert resolved.condition == (
+    assert written(resolved.condition) == (
         "(EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id "
         "AND o2.task = 'emotion_general') OR text_match('emotion | emo', 'near'))"
     )
@@ -144,7 +147,7 @@ def test_scan_terms_inside_a_topic_are_removed() -> None:
                            pp.ScanRequirement(scan_terms=["fMRI"])],
         description_search="social conflicts",
     )
-    plan = pp.topics._detach_topic_terms(plan)
+    plan = pp.understand.topics._detach_topic_terms(plan)
     assert [r.scan_terms for r in plan.scan_requirements] == [["fMRI"]]
     assert plan.description_search is None
 
@@ -154,7 +157,7 @@ def test_topic_becomes_a_filter_line_and_ranks_its_codes() -> None:
                         topics=[SOCIAL])
     retriever = _Retriever({"social conflict": [("competition_task", 0.8)]})
     topics = pp.resolve_topics(plan, retriever, _counts({}))
-    augmented = pp.augment_with_rag(plan, {}, topics=topics)
+    augmented = pp.augment_with_rag(plan, topics=topics)
     assert '  topic "social conflict": (EXISTS' in augmented.augmented_question
     assert [(f.field, f.code, f.score) for f in augmented.scored_filters] == [
         ("task", "competition_task", 0.8)]
@@ -219,7 +222,7 @@ def _expanded(condition: str) -> str:
 
 
 def test_topic_gives_a_topic_chip_and_an_exclusion_chip() -> None:
-    sql = _expanded(pp.resolve_topic(SOCIAL, None, _counts({})).condition)
+    sql = _expanded(written(pp.resolve_topic(SOCIAL, None, _counts({})).condition))
     chips = {c.id: c for c in describe(sql)}
     assert chips["w0"].kind == "topic" and chips["w0"].label == "social conflict"
     assert "stroop" not in chips["w0"].text_words
@@ -230,10 +233,10 @@ def test_topic_gives_a_topic_chip_and_an_exclusion_chip() -> None:
 # ── SQL rewriting ─────────────────────────────────────────────────────────────
 
 def test_rewriter_adds_a_topic_the_model_left_out() -> None:
-    from services.translate import sql_rewriter
+    from search_pipeline.compile import sql_rewriter
 
-    condition = pp.resolve_topic(SOCIAL, None, _counts({})).condition
-    question = f'[Resolved DB filters]\n  topic "social conflict": {condition}\n\nsummary'
+    condition = written(pp.resolve_topic(SOCIAL, None, _counts({})).condition)
+    question = lines(line(FilterKind.TOPIC, condition, "social conflict"))
     service = sql_rewriter.sql_rewrite_service
     left_out = "SELECT d.id FROM bids_datasets AS d WHERE d.license = 'CC0' GROUP BY d.id"
     added = service._inject_topics(left_out, question)
@@ -270,6 +273,6 @@ def test_only_ambiguous_or_abbreviated_topics_stay_topics() -> None:
                 pp.Topic(phrase="sign language processing", typed="sign language processing",
                          head="language", qualifiers=["sign"], not_meant=["spoken language"])],
     )
-    plan = pp.topics._keep_ambiguity_topics(plan)
+    plan = pp.understand.topics._keep_ambiguity_topics(plan)
     assert [t.phrase for t in plan.topics] == ["social conflict", "emotion"]
     assert [r.scan_terms for r in plan.scan_requirements] == [["sign language processing"]]

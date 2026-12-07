@@ -83,18 +83,18 @@ class AnswerFileError(Exception):
 
 def code_lookups() -> Dict[str, rp.CodeLookup]:
     """{fact kind: lookup}: diagnosis codes for conditions, task codes for
-    paradigms, from the search pipeline's resolver (backend/vocabulary/retriever.py),
+    paradigms, from the search pipeline's resolver (backend/vocabulary/lookup/retriever.py),
     narrowed to the codes the term itself names (rp.own_codes).
 
     Raises ResolverUnavailableError when its files or modules are missing:
-    importing the retriever reads backend/vocabulary/value_mappings.yaml, and it reads
+    importing the retriever reads backend/vocabulary/lists/value_mappings.yaml, and it reads
     name_index.json next to itself.
     """
     import yaml
 
     try:
-        import retriever as retriever_module
-        from yaml_to_llamaindex import hierarchy_db
+        from vocabulary.lookup import retriever as retriever_module
+        from vocabulary.concepts.yaml_to_llamaindex import hierarchy_db
 
         name_index = Path(retriever_module.__file__).resolve().parent / "name_index.json"
         retriever = retriever_module.MetadataRetriever(str(name_index))

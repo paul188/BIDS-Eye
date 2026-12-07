@@ -2,14 +2,14 @@
 
 "Dataset with epilepsy patients and APT": the summary said "Arterial Perfusion
 Tagging" (live, 2026-11-23). The listings (value_mappings.yaml,
-backend/vocabulary/shorthands.yaml) go to the model with the question.
+backend/vocabulary/lists/shorthands.yaml) go to the model with the question.
 """
 
 from __future__ import annotations
 
 import json
 
-from preprocess import initial_plan, query_string_processing
+from preprocess.understand import initial_plan, query_string_processing
 
 
 def test_the_shorthands_of_a_question_with_their_listed_meanings() -> None:

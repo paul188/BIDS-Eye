@@ -10,9 +10,11 @@ from __future__ import annotations
 
 import pytest
 
-import retriever
-from retriever import _resolve_yaml_term
-from text_terms import diagnosis_qualifier, diagnosis_words
+from vocabulary.lookup import retriever
+from vocabulary.lookup.retriever import _resolve_yaml_term
+from vocabulary.text_search.text_terms import diagnosis_qualifier, diagnosis_words
+from services.schema.fields import CatalogueField
+from tests.helpers import participant_group
 
 
 @pytest.fixture(autouse=True)
@@ -78,9 +80,9 @@ def _augmented(term: str, codes: list) -> str:
     import preprocess as p
 
     plan = p.PlanAnswer(natural_language_summary=term,
-                       groups=[p.ParticipantGroup(group_name="g", diagnosis_terms=[term])])
-    resolved = [p.ResolvedTerms(field=p.RAGField.DIAGNOSIS, term_to_codes={term: codes})]
-    return p.augment._build_augmented_question(plan, resolved)
+                       groups=[participant_group(name="g", diagnosis=[term])])
+    resolved = {CatalogueField.DIAGNOSIS: {term: codes}}
+    return p.resolve.augment._build_augmented_question(plan, resolved).text
 
 
 def test_ftd_line_searches_no_alzheimer_or_parkinson_words() -> None:
@@ -113,9 +115,9 @@ def test_a_known_diagnosis_without_participant_rows_keeps_its_line(monkeypatch) 
             return [], list(codes)
 
     plan = p.PlanAnswer(natural_language_summary="FTD",
-                       groups=[p.ParticipantGroup(group_name="g",
-                                                  diagnosis_terms=["frontotemporal dementia"])])
-    monkeypatch.setattr(p.pipeline, "create_query_plan", lambda question, stems=None: plan)
+                       groups=[participant_group(name="g",
+                                                  diagnosis=["frontotemporal dementia"])])
+    monkeypatch.setattr(p.pipeline, "plan_with_kept_forms", lambda question, stems=None: (plan, []))
     augmented = p.run_pipeline("frontotemporal dementia", retriever=Retriever()).augmented_question
     assert "DB MISS" not in augmented
     assert "p2.diagnosis IN ('frontotemporal_dementia')" in augmented
@@ -139,8 +141,8 @@ def test_a_diagnosis_keeps_its_own_code_when_only_a_narrower_one_has_rows(monkey
             return {t: [(code, 1.0) for code in codes] for t in terms}
 
     plan = p.PlanAnswer(natural_language_summary="TLE",
-                       groups=[p.ParticipantGroup(group_name="g", diagnosis_terms=["TLE"])])
-    monkeypatch.setattr(p.pipeline, "create_query_plan", lambda question, stems=None: plan)
+                       groups=[participant_group(name="g", diagnosis=["TLE"])])
+    monkeypatch.setattr(p.pipeline, "plan_with_kept_forms", lambda question, stems=None: (plan, []))
     augmented = p.run_pipeline("20 patients with TLE", retriever=Retriever()).augmented_question
     line = next(ln for ln in augmented.splitlines() if ln.startswith("  diagnosis:"))
     assert "DB MISS" not in augmented

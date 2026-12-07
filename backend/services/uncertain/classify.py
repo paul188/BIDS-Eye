@@ -18,7 +18,7 @@ try:  # sqlglot is a backend dependency; keep the module importable without it
 except ImportError:  # pragma: no cover
     exp = None  # type: ignore[assignment]
 
-import cohort_count
+from vocabulary.conditions import cohort_count
 from services import sql_tree
 from services.fulltext.text_search import Clause
 from services.fulltext.tsquery import is_near, query_words, without_labels
@@ -262,7 +262,7 @@ class ProbableParticipantsNotCountedEvidence(ProbableEvidence):
 
 def _patient_count(node, alias: str,
                    confirming: Tuple[ConfirmedEvidence, ...] = ()) -> Optional[ClauseEvidence]:
-    """"At least N participants who are X" (backend/vocabulary/cohort_count.py).
+    """"At least N participants who are X" (backend/vocabulary/conditions/cohort_count.py).
 
     Confirmed when that many participant rows meet every criterion. Uncertain
     when the rows leave too much unrecorded to rule it out. Excluded otherwise.

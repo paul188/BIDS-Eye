@@ -1,4 +1,4 @@
-"""Diseases and tasks no dataset has yet (backend/vocabulary/reference_vocabulary.py), and names.
+"""Diseases and tasks no dataset has yet (backend/vocabulary/concepts/reference_vocabulary.py), and names.
 
 "rasmussen" alone was read as an author and the name lookup picked "Rasmus
 Sinn" (2026-11-18). These tests pin the three parts of the fix: the official
@@ -7,17 +7,16 @@ the name the user typed, and a disease name without "by"/"lab" is not a person.
 """
 from __future__ import annotations
 
-from pathlib import Path
 
 import pytest
 
 import preprocess as pp
-import reference_vocabulary as rv
-import retriever
-from retriever import MetadataRetriever, _resolve_yaml_term, _same_person
-from text_terms import _lookup_strings, diagnosis_alternatives
+from vocabulary.concepts import reference_vocabulary as rv
+from vocabulary.lookup import retriever
+from vocabulary.lookup.retriever import MetadataRetriever, _resolve_yaml_term, _same_person
+from vocabulary.text_search.text_terms import _lookup_strings, diagnosis_alternatives
 
-NAME_INDEX = Path(retriever.__file__).parent / "name_index.json"
+NAME_INDEX = retriever.NAME_INDEX_PATH
 
 
 @pytest.fixture(autouse=True)
@@ -112,7 +111,7 @@ def test_bare_disease_name_becomes_the_diagnosis(names: MetadataRetriever) -> No
     plan = _plan(["rasmussen"], "The user is searching for datasets by an author named Rasmussen.")
     plan = pp.pipeline._names_that_are_conditions(plan, "rasmussen", names)
     assert plan.author_names == []
-    assert plan.groups[0].diagnosis_terms == ["rasmussen"]
+    assert plan.groups[0].terms(pp.ParticipantAttribute.DIAGNOSIS) == ["rasmussen"]
     assert "author named" not in plan.natural_language_summary
     assert "Rasmussen syndrome" in plan.natural_language_summary
 
@@ -122,7 +121,7 @@ def test_misspelt_disease_surname_without_such_an_author(names: MetadataRetrieve
     plan = _plan(["rasmussehn"])
     plan = pp.pipeline._names_that_are_conditions(plan, "rasmussehn", names)
     assert plan.author_names == []
-    assert plan.groups[0].diagnosis_terms == ["rasmussen"]
+    assert plan.groups[0].terms(pp.ParticipantAttribute.DIAGNOSIS) == ["rasmussen"]
 
 
 def test_near_surname_needs_one_clear_candidate() -> None:

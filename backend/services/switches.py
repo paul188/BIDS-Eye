@@ -25,9 +25,9 @@ class Switch(str, Enum):
     UNCERTAIN_POSSIBLE = "UNCERTAIN_POSSIBLE"
     # Name each tsquery once instead of repeating its literal (uncertain/tier.py).
     UNCERTAIN_HOIST_TERMS = "UNCERTAIN_HOIST_TERMS"
-    # Let a language model reorder the first results (results/rerank.py).
+    # Let a language model reorder the first results (search_pipeline/rerank/rerank.py).
     RERANK_ENABLED = "RERANK_ENABLED"
-    # Hide uncertain-tier results the re-ranker judged not to match (results/rerank.py).
+    # Hide uncertain-tier results the re-ranker judged not to match (search_pipeline/rerank/rerank.py).
     RERANK_HIDE_UNSURE = "RERANK_HIDE_UNSURE"
     # Let it judge confirmed results too, to reorder them; off: only the uncertain tier's.
     RERANK_CONFIRMED = "RERANK_CONFIRMED"

@@ -14,7 +14,8 @@ monkeypatch.setattr(settings_obj.rerank, "NAME", value) for one in a group, or
 builds its own Settings() after setting the environment.
 
 Read elsewhere: the database connection (METADATA_DB_*) by BIDS-SQL/settings.py;
-the model keys, LLM_CONFIG_PATH and TOPIC_MAX_ALTERNATIVE_MATCHES by backend/llm/;
+the model keys and LLM_CONFIG_PATH by backend/llm/; TOPIC_MAX_ALTERNATIVE_MATCHES
+by backend/llm/preprocess/settings.py;
 the CRAWL_* variables by the crawler.
 """
 
@@ -95,7 +96,7 @@ class SwitchSettings(BaseSettings):
 
 
 class RerankSettings(BaseSettings):
-    """services/results/rerank.py; RERANK_ENABLED is a switch."""
+    """search_pipeline/rerank/rerank.py; RERANK_ENABLED is a switch."""
     model_config = _FROM_ENV
 
     # Comma-separated, tried in order; empty: the profile in llm_config.yaml.
@@ -150,7 +151,7 @@ class Settings(BaseSettings):
     LOG_FORMAT: Literal["text", "json"] = "text"
 
     # ── Language models (which model: backend/llm/llm_config.yaml) ────────────
-    # Seconds the whole translation may take (services/translate/text_to_sql.py).
+    # Seconds the whole translation may take (search_pipeline/compile/text_to_sql.py).
     PIPELINE_DEADLINE_SECONDS: float = 80
     DATASET_DESCRIPTION_MODEL: str = "gemini-2.5-flash"
     README_PROFILE_MODEL: str = "gemini-3.8-flash"
@@ -160,13 +161,13 @@ class Settings(BaseSettings):
     # ── Search ────────────────────────────────────────────────────────────────
     # Conditions per dataset that may be unconfirmed (services/uncertain/tier.py).
     UNCERTAIN_MAX_UNSURE: int = 1
-    # Drop values the catalogue does not hold (services/translate/value_check.py).
+    # Drop values the catalogue does not hold (search_pipeline/compile/value_check.py).
     CATALOGUE_VALUE_CHECK: bool = True
 
     # ── Other ─────────────────────────────────────────────────────────────────
-    # The name index's database back-check (services/translate/text_to_sql.py).
+    # The name index's database back-check (search_pipeline/compile/text_to_sql.py).
     DATABASE_URL: Annotated[Optional[str], EmptyIsUnset] = None
-    # Run the crawler in this process (services/in_process_crawler.py).
+    # Run the crawler in this process (in_process_crawler.py).
     RUN_CRAWLER_IN_PROCESS: bool = False
 
     @property

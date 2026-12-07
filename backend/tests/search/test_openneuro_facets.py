@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from services.translate.sql_rewriter import SqlRewriteService
+from search_pipeline.compile.sql_rewriter import SqlRewriteService
 
 SERVICE = SqlRewriteService()
 
@@ -14,14 +14,14 @@ SERVICE = SqlRewriteService()
 
 def _augmented(structure, available=("study_longitudinal",), description_search=None) -> str:
     from preprocess import PlanAnswer
-    from preprocess.augment import _build_augmented_question
+    from preprocess.resolve.augment import _build_augmented_question
 
     plan = PlanAnswer(
         natural_language_summary="Find datasets with the given study design.",
         study_structure=structure,
         description_search=description_search,
     )
-    return _build_augmented_question(plan, [], available_columns=set(available))
+    return _build_augmented_question(plan, {}, available_columns=set(available)).text
 
 
 LABEL = "COALESCE(d.study_longitudinal, '') ILIKE"
@@ -61,7 +61,7 @@ def test_design_word_is_not_searched_twice(structure: str, words: str) -> None:
 
 
 def test_other_description_words_stay() -> None:
-    # Not an age group: "pediatric" is the age filter (backend/vocabulary/criteria.py AGE_GROUP).
+    # Not an age group: "pediatric" is the age filter (backend/vocabulary/conditions/criteria.py AGE_GROUP).
     augmented = _augmented("longitudinal", description_search="bilingual")
     assert "dataset text: text_match('bilingual')" in augmented
 
@@ -80,7 +80,7 @@ def test_no_design_asked_no_line() -> None:
 
 # The column holds 'male', 'female' or 'other_diverse' (the crawler's
 # remote/participant_codes.py); the rewriter writes whatever the SQL model
-# typed as that code, from the vocabulary (backend/vocabulary/participant_codes.py).
+# typed as that code, from the vocabulary (backend/vocabulary/concepts/participant_codes.py).
 
 def test_a_sex_literal_becomes_the_stored_code() -> None:
     for typed in ("female", "Female", "FEMALE", "F", "women"):
@@ -122,7 +122,7 @@ def test_full_rewrite_keeps_counting_comparison() -> None:
         "WHERE EXISTS (SELECT 1 FROM bids_participants p WHERE p.dataset_id = d.id AND p.sex = 'Female') "
         "GROUP BY d.id"
     )
-    rewritten = SERVICE.rewrite_generated_sql(raw_sql, "datasets with female participants").sql
+    rewritten = SERVICE.rewrite_generated_sql(raw_sql).sql
     assert "p.sex = 'female'" in rewritten
 
 
@@ -212,7 +212,7 @@ def test_participants_join_without_files_join_left_alone() -> None:
 
 def test_full_rewrite_of_children_question() -> None:
     raw = _CHILDREN_100.replace("SELECT d.id, COUNT(DISTINCT o.subject) AS subject_count", "SELECT {{COLS}}")
-    rewritten = SERVICE.rewrite_generated_sql(raw, "datasets with at least 100 children").sql
+    rewritten = SERVICE.rewrite_generated_sql(raw).sql
     assert "JOIN bids_participants" not in rewritten
 
 

@@ -3,12 +3,22 @@ from __future__ import annotations
 
 import logging
 from enum import Enum
-from typing import Any, Dict, List, Literal, Optional, Union
-from pydantic import BaseModel, Field, field_validator, model_validator
-from services.schema.fields import CatalogueField, FileField, Stored
-from criteria import SPECIES_CODES as _SPECIES_CODES, normalise_species as _normalise_species
-from criteria import AGE_GROUP_CODES as _AGE_GROUP_CODES, \
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Dict, List, Literal, Optional, Union
+from pydantic import BaseModel, ConfigDict, Field, WithJsonSchema, computed_field, field_validator, model_validator
+from vocabulary.conditions.cohort_count import Quantifier
+from .filters import ConditionField, Filters
+from vocabulary.conditions.criteria import SPECIES_CODES as _SPECIES_CODES, normalise_species as _normalise_species
+from vocabulary.conditions.criteria import AGE_GROUP_CODES as _AGE_GROUP_CODES, \
     normalise_age_groups as _normalise_age_groups
+
+from . import service_layer_imports as _services
+
+if TYPE_CHECKING:  # mypy reads the classes; at run time they come through service_layer_imports
+    from contracts.resolve import ScoredFilter
+    from services.schema.fields import CatalogueField
+else:
+    CatalogueField = _services.fields().CatalogueField
+    ScoredFilter = _services.resolve_contract().ScoredFilter
 
 
 log = logging.getLogger("preprocess")
@@ -29,44 +39,16 @@ def _log_unknown_codes(field: str, value: Any, normalise: Any) -> None:
         _log_repair(f"{field} values dropped as unknown", unknown)
 
 
-# A field the RAG layer resolves user terms for. No docstring: the plan's JSON
-# Schema, which the planner model receives, would carry it as a description.
-# Name and values are in that schema too.
-class RAGField(str, Enum):
-    DIAGNOSIS   = CatalogueField.DIAGNOSIS.value
-    TASK        = CatalogueField.TASK.value
-    SUFFIX      = CatalogueField.SUFFIX.value
-    DATATYPE    = CatalogueField.DATATYPE.value
-    AUTHOR      = CatalogueField.AUTHOR.value
-    FUNDING     = CatalogueField.FUNDING.value
-    INSTITUTION = CatalogueField.INSTITUTION.value
-    SCAN        = "scan"  # a lookup across datatype + suffix + task; no column of its own
-
-    @property
-    def stored(self) -> Stored:
-        """The column that stores this field (services/schema/fields.py)."""
-        if self is RAGField.SCAN:
-            raise ValueError("scan is datatype, suffix and task together: it has no column")
-        return CatalogueField(self.value).stored
-
-    @property
-    def fields(self) -> tuple[RAGField, ...]:
-        """The fields this one stands for: the file fields for SCAN, else itself."""
-        if self is RAGField.SCAN:
-            return tuple(RAGField(f.value) for f in FileField)
-        return (self,)
-
-
 class RAGRequest(BaseModel):
     """
     Instruction to the RAG layer to resolve a natural-language term into
     canonical DB codes.
 
     The RAG layer uses threshold-based fuzzy matching — no n_results needed.
-    For SCAN field requests, the retriever searches datatype, suffix, and task
-    simultaneously and returns all matches above the similarity threshold.
+    A scan request (no field) has the retriever search datatype, suffix and
+    task together; it returns all matches above the similarity threshold.
     """
-    field: RAGField
+    field: Optional[CatalogueField] = None  # None: scan terms
     terms: List[str] = Field(
         description="Raw user terms to look up, e.g. ['schizophrenia', 'psychosis']"
     )
@@ -109,11 +91,6 @@ class ParticipantCriterion(BaseModel):
         default=False, description="age only: max itself is too old ('under 18', 'younger than 18')")
 
 
-# The keys a ParticipantGroup had before it held criteria. Recorded plans
-# (benchmarks/*/results) and tests still use them; _from_flat_fields reads them.
-_FLAT_GROUP_KEYS = ("diagnosis_terms", "sex", "handedness", "age_min", "age_max")
-
-
 class ParticipantGroup(BaseModel):
     """
     A set of participants the dataset must have, described by what each of
@@ -129,8 +106,10 @@ class ParticipantGroup(BaseModel):
     group_name: str = Field(
         description="Short label, e.g. 'patients', 'controls', 'all_participants'"
     )
-    quantifier: Literal["some", "all", "none"] = Field(
-        default="some",
+    # Inline in the planner's schema, as before the enum: no $ref beside the description.
+    quantifier: Annotated[Quantifier, WithJsonSchema({"enum": [q.value for q in Quantifier],
+                                                      "type": "string"})] = Field(
+        default=Quantifier.SOME,
         description="some = the dataset has such participants; all = every participant is "
                     "like this ('only', 'exclusively', 'all-female'); none = the dataset has no "
                     "such participant ('without', 'excluding', 'no ... patients')"
@@ -145,76 +124,36 @@ class ParticipantGroup(BaseModel):
         description="Minimum number of participants of this group the dataset must have"
     )
 
-    @model_validator(mode="before")
-    @classmethod
-    def _from_flat_fields(cls, data: Any) -> Any:
-        # {"diagnosis_terms": [...], "sex": [...], "age_min": 8} → criteria.
-        if not isinstance(data, dict) or not any(k in data for k in _FLAT_GROUP_KEYS):
-            return data
-        data = dict(data)
-        criteria = list(data.get("criteria") or [])
-        for key, attribute in (("diagnosis_terms", "diagnosis"), ("sex", "sex"),
-                               ("handedness", "handedness")):
-            terms = data.pop(key, None) or []
-            if terms:
-                criteria.append({"attribute": attribute, "terms": list(terms)})
-        low, high = data.pop("age_min", None), data.pop("age_max", None)
-        if low is not None or high is not None:
-            criteria.append({"attribute": "age", "min": low, "max": high})
-        data["criteria"] = criteria
-        return data
-
     @model_validator(mode="after")
     def _no_count_of_nobody(self) -> "ParticipantGroup":
         # "At least 20 of no participant" has no meaning: the minimum is dropped.
-        if self.quantifier == "none":
+        if self.quantifier is Quantifier.NONE:
             if self.min_subjects is not None:
                 _log_repair("min_subjects dropped from a group with quantifier none",
                             self.min_subjects)
             self.min_subjects = None
         return self
 
-    # Read access by attribute. The model writes criteria; the code reads these.
+    # Read access to the criteria the model wrote.
     def terms(self, attribute: ParticipantAttribute) -> List[str]:
         return [t for c in self.criteria if c.attribute == attribute for t in c.terms]
 
     def attributes(self) -> set:
         return {c.attribute for c in self.criteria}
 
-    @property
-    def diagnosis_terms(self) -> List[str]:
-        return self.terms(ParticipantAttribute.DIAGNOSIS)
-
-    @property
-    def sex(self) -> List[str]:
-        return self.terms(ParticipantAttribute.SEX)
-
-    @property
-    def handedness(self) -> List[str]:
-        return self.terms(ParticipantAttribute.HANDEDNESS)
-
-    @property
-    def age_min(self) -> Optional[float]:
-        # Several age criteria all hold: the highest lower bound.
-        lows = [c.min for c in self.criteria if c.attribute == ParticipantAttribute.AGE and c.min is not None]
-        return max(lows) if lows else None
-
-    @property
-    def age_max(self) -> Optional[float]:
-        highs = [c.max for c in self.criteria if c.attribute == ParticipantAttribute.AGE and c.max is not None]
-        return min(highs) if highs else None
-
-    @property
-    def age_min_exclusive(self) -> bool:
-        """age_min itself is outside the group ("over 50")."""
-        return any(c.min_exclusive for c in self.criteria
-                   if c.attribute == ParticipantAttribute.AGE and c.min == self.age_min)
-
-    @property
-    def age_max_exclusive(self) -> bool:
-        """age_max itself is outside the group ("under 18")."""
-        return any(c.max_exclusive for c in self.criteria
-                   if c.attribute == ParticipantAttribute.AGE and c.max == self.age_max)
+    def age(self) -> Optional[ParticipantCriterion]:
+        """The group's age range: its age criteria together, which all hold
+        (the highest lower bound, the lowest upper one); None without a bound."""
+        ages = [c for c in self.criteria if c.attribute == ParticipantAttribute.AGE]
+        lows = [c.min for c in ages if c.min is not None]
+        highs = [c.max for c in ages if c.max is not None]
+        low, high = (max(lows) if lows else None), (min(highs) if highs else None)
+        if low is None and high is None:
+            return None
+        return ParticipantCriterion(
+            attribute=ParticipantAttribute.AGE, min=low, max=high,
+            min_exclusive=any(c.min_exclusive for c in ages if c.min == low),
+            max_exclusive=any(c.max_exclusive for c in ages if c.max == high))
 
     def add_terms(self, attribute: ParticipantAttribute, terms: List[str]) -> None:
         """Add words to the group's criterion for *attribute* (a new one if there is none)."""
@@ -298,7 +237,7 @@ class TermAlternatives(BaseModel):
 
 class SortKey(str, Enum):
     """What the user can order datasets by. Each key is a column the search
-    has for every dataset (services/translate/participant_query_compiler.py
+    has for every dataset (search_pipeline/compile/participant_query_compiler.py
     ORDER_COLUMNS)."""
     SUBJECTS  = "subjects"    # number of subjects: "largest", "most participants"
     SIZE      = "size"        # download size: "biggest in GB"
@@ -374,50 +313,25 @@ class PlanAnswer(BaseModel):
                     "always hold."
     )
 
-    @model_validator(mode="before")
-    @classmethod
-    def _from_flat_fields(cls, data: Any) -> Any:
-        # Plans written before groups held criteria (recordings, tests):
-        # excluded_diagnosis_terms becomes a group with quantifier none, and
-        # a group's task_terms a scan requirement (a task is done by the
-        # dataset's subjects, it does not tell one group from another).
-        if not isinstance(data, dict):
-            return data
-        excluded = data.get("excluded_diagnosis_terms")
-        tasks = [t for g in data.get("groups") or [] if isinstance(g, dict)
-                 for t in g.get("task_terms") or []]
-        if not excluded and not tasks and "excluded_diagnosis_terms" not in data:
-            return data
-        data = dict(data)
-        groups = [{k: v for k, v in g.items() if k != "task_terms"} if isinstance(g, dict) else g
-                  for g in data.get("groups") or []]
-        for term in data.pop("excluded_diagnosis_terms", None) or []:
-            groups.append({"group_name": "excluded", "quantifier": "none",
-                           "criteria": [{"attribute": "diagnosis", "terms": [term]}]})
-        data["groups"] = groups
-        if tasks:
-            data["scan_requirements"] = list(data.get("scan_requirements") or []) + [
-                {"scan_terms": tasks}]
-        return data
-
     @property
     def cohorts(self) -> List[ParticipantGroup]:
         """The groups the dataset must have (quantifier some or all)."""
-        return [g for g in self.groups if g.quantifier != "none"]
+        return [g for g in self.groups if g.quantifier is not Quantifier.NONE]
 
     @property
-    def excluded_diagnosis_terms(self) -> List[str]:
+    def plain_excluded_diagnoses(self) -> List[str]:
         """Diagnoses no participant may have: the groups with quantifier none and
         only a diagnosis. "No epilepsy patients over 60" (diagnosis and age) is no
-        plain exclusion of epilepsy; excluded_groups() has it."""
+        plain exclusion of epilepsy; other_excluded_groups has it."""
         return [t for g in self.groups
-                if g.quantifier == "none" and g.attributes() == {ParticipantAttribute.DIAGNOSIS}
-                for t in g.diagnosis_terms]
+                if g.quantifier is Quantifier.NONE and g.attributes() == {ParticipantAttribute.DIAGNOSIS}
+                for t in g.terms(ParticipantAttribute.DIAGNOSIS)]
 
-    def excluded_groups(self) -> List[ParticipantGroup]:
-        """Groups with quantifier none that excluded_diagnosis_terms does not cover."""
+    @property
+    def other_excluded_groups(self) -> List[ParticipantGroup]:
+        """Groups with quantifier none that plain_excluded_diagnoses does not cover."""
         return [g for g in self.groups
-                if g.quantifier == "none" and g.attributes() != {ParticipantAttribute.DIAGNOSIS}]
+                if g.quantifier is Quantifier.NONE and g.attributes() != {ParticipantAttribute.DIAGNOSIS}]
 
     # ── Scan / modality requirements ─────────────────────────────────────────
     scan_requirements: List[ScanRequirement] = Field(
@@ -545,7 +459,7 @@ class PlanAnswer(BaseModel):
                     "followed over time) or 'cross-sectional'; None when not asked"
     )
 
-    # ── Species (backend/vocabulary/criteria.py) ─────────────────────────────────────────────
+    # ── Species (backend/vocabulary/conditions/criteria.py) ─────────────────────────────────────────────
     species: List[str] = Field(
         default_factory=list,
         description="Species the user asks for, as codes: "
@@ -565,7 +479,7 @@ class PlanAnswer(BaseModel):
         _log_unknown_codes("species", value, _normalise_species)
         return _normalise_species([value] if isinstance(value, str) else value)
 
-    # ── Age group (backend/vocabulary/criteria.py) ───────────────────────────────────────────
+    # ── Age group (backend/vocabulary/conditions/criteria.py) ───────────────────────────────────────────
     age_groups: List[str] = Field(
         default_factory=list,
         description="Age groups the user names in words, as codes: "
@@ -628,48 +542,40 @@ class CheckedPlan(PlanAnswer):
     dropped_alternatives: Dict[str, str] = Field(default_factory=dict)  # word → why not searched
 
 
-class ResolvedTerms(BaseModel):
-    """RAG output for one field: mapping from raw user term to canonical DB codes."""
-    field: RAGField
-    term_to_codes: Dict[str, List[str]] = Field(
-        description="e.g. {'schizophrenia': ['schizophrenia_spectrum', 'schizophrenia']}"
-    )
-
-    @property
-    def all_codes(self) -> List[str]:
-        seen: set[str] = set()
-        result = []
-        for codes in self.term_to_codes.values():
-            for c in codes:
-                if c not in seen:
-                    seen.add(c)
-                    result.append(c)
-        return result
+# field → term → the codes the term resolved to, e.g.
+# {CatalogueField.DIAGNOSIS: {"schizophrenia": ["schizophrenia_spectrum", "schizophrenia"]}}
+CodesByField = Dict[CatalogueField, Dict[str, List[str]]]
 
 
-class ScoredFilter(BaseModel):
-    """A resolved canonical code with its RAG match score (0.0–1.0).
+class RagResults(BaseModel):
+    """What the vocabulary lookup found for a plan's terms, by field.
 
-    Used downstream to rank result datasets by how well they match the query:
-    text_to_sql injects these as a `matched_codes` CTE so each dataset gets a
-    relevance_score. Only fields that map to a DB column (diagnosis, task,
-    datatype, suffix) are included — see _build_scored_filters().
+    Scan terms are listed under the file fields (datatype, suffix, task);
+    a scan term with no code under any of them is unresolved under SCAN.
     """
-    field: str
-    code: str
-    score: float
+    SCAN: ClassVar[str] = "scan"
+    codes: CodesByField = Field(default_factory=dict)
+    scores: Dict[CatalogueField, Dict[str, float]] = Field(default_factory=dict)     # code → best score
+    unresolved: Dict[str, List[str]] = Field(default_factory=dict)  # field name or SCAN → terms without a code
+    db_misses: Dict[CatalogueField, List[str]] = Field(default_factory=dict)         # codes no dataset has
 
 
 class ResolvedTopic(BaseModel):
     """A Topic after the sense inventory, the vocabulary and the catalogue checked it."""
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+
     topic: Topic
-    sense: Optional[str] = None             # sense picked in backend/vocabulary/senses.yaml
-    codes: List[str] = Field(default_factory=list)          # task codes
-    scores: Dict[str, float] = Field(default_factory=dict)  # code → match score
+    sense: Optional[str] = None             # sense picked in backend/vocabulary/lists/senses.yaml
+    scores: Dict[str, float] = Field(default_factory=dict)  # task code → match score
     alternatives: List[str] = Field(default_factory=list)   # searched, best first
     dropped: Dict[str, str] = Field(default_factory=dict)   # alternative → why not searched
     not_meant: List[str] = Field(default_factory=list)
-    condition: Optional[str] = None         # the filter line handed to the SQL model
+    condition: ConditionField = None        # the filter line handed to the SQL model
+
+    @property
+    def codes(self) -> List[str]:
+        """The task codes (the keys of scores)."""
+        return list(self.scores)
 
 
 class AugmentedQueryPlan(BaseModel):
@@ -678,14 +584,20 @@ class AugmentedQueryPlan(BaseModel):
     This is what the SQL generation LLM receives.
     """
     plan: CheckedPlan
-    resolved: List[ResolvedTerms] = Field(default_factory=list)
+    resolved: CodesByField = Field(default_factory=dict)
     scored_filters: List[ScoredFilter] = Field(default_factory=list)
     topics: List[ResolvedTopic] = Field(default_factory=list)
-    augmented_question: str = Field(
-        description="The original question with canonical DB values injected as context"
-    )
+    # The filter lines and notes (augment.py); the compiler and the rewriter read these.
+    filters: Filters = Field(default_factory=Filters)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def augmented_question(self) -> str:
+        """What the SQL model receives: the filters as text, then the plan's summary."""
+        return self.filters.render(self.plan.natural_language_summary)
+
     # Words of the question whose stem also matches unrelated words, with the
-    # forms that may match ("ageing": ["ageing", "aging"]); backend/vocabulary/stem_collisions.py.
+    # forms that may match ("ageing": ["ageing", "aging"]); backend/vocabulary/text_search/stem_collisions.py.
     # The SQL rewriter passes them to the text search.
     allowed_forms: Dict[str, List[str]] = Field(default_factory=dict)
     # Phrases of description_search left out of the search because fewer than

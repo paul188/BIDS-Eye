@@ -21,7 +21,7 @@ from sqlalchemy.exc import DBAPIError
 from config.settings import settings_obj
 from services import query_guard
 from services.query_guard import QueryRefusedError, SearchBusyError, check_static, largest_step
-from services.translate.sql_rewriter import SqlRewriteService
+from search_pipeline.compile.sql_rewriter import SqlRewriteService
 
 REWRITER = SqlRewriteService()
 REAL_QUERIES = json.loads((Path(__file__).resolve().parents[1] / "data" / "real_search_sql.json").read_text())["queries"]
@@ -329,7 +329,7 @@ def test_catalogue_tables_and_own_ctes_pass(sql: str) -> None:
 ])
 def test_rewriter_repairs_the_participant_join(sql: str) -> None:
     raw = sql.replace("SELECT d.id", "SELECT {{COLS}}", 1)
-    rewritten = REWRITER.rewrite_generated_sql(raw, "question").sql
+    rewritten = REWRITER.rewrite_generated_sql(raw).sql
     assert "JOIN bids_participants" not in rewritten.upper().replace("JOIN BIDS_PARTICIPANTS", "JOIN bids_participants")
     assert check_static(rewritten) is None
 
@@ -340,7 +340,7 @@ def test_no_dangerous_join_survives_rewrite_and_guard(sql: str) -> None:
     """Whatever the language model writes: after the rewriter, the query is
     either repaired or refused, never run with the join."""
     raw = sql.replace("SELECT d.id", "SELECT {{COLS}}", 1)
-    rewritten = REWRITER.rewrite_generated_sql(raw, "question").sql
+    rewritten = REWRITER.rewrite_generated_sql(raw).sql
     if check_static(rewritten) is None:
         assert check_static(sql) is None or "JOIN bids_participants" not in rewritten, rewritten
 

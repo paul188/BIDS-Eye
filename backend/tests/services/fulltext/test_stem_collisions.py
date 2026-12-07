@@ -1,5 +1,5 @@
 """Word forms: the catalogue's forms per stem and which of them a search keeps
-(backend/vocabulary/stem_collisions.py, services/fulltext/word_form_counts.py)."""
+(backend/vocabulary/text_search/stem_collisions.py, services/fulltext/word_form_counts.py)."""
 
 from __future__ import annotations
 
@@ -17,12 +17,12 @@ _CRAWLER = ROOT / "ingest" / "openneuro-crawler"
 if str(_CRAWLER) not in sys.path:
     sys.path.insert(0, str(_CRAWLER))
 
-import stem_collisions  # noqa: E402
+from vocabulary.text_search import stem_collisions  # noqa: E402
 from config.settings import settings_obj  # noqa: E402
 from services.fulltext import word_form_counts as store  # noqa: E402
 from services.fulltext import vectors  # noqa: E402
 from database.worker import WorkerDbError  # noqa: E402
-from stem_collisions import StemCounts  # noqa: E402
+from vocabulary.text_search.stem_collisions import StemCounts  # noqa: E402
 
 AGEING = StemCounts("ageing", "age", 291, (
     ("age", 220), ("aged", 44), ("aging", 34), ("ages", 30), ("ageing", 4), ("ageings", 1)))
@@ -139,7 +139,7 @@ def test_forms_are_safe_for_a_tsquery_literal(reviewed_list) -> None:
 
 def test_the_shipped_list_is_consistent() -> None:
     stem_collisions._reviewed.cache_clear()
-    data = yaml.safe_load((ROOT / "backend" / "vocabulary" / "stem_collisions.yaml").read_text()) or {}
+    data = yaml.safe_load((ROOT / "backend" / "vocabulary" / "lists" / "stem_collisions.yaml").read_text()) or {}
     seen = set()
     for entry in data.get("exact") or []:
         forms = entry["forms"]
@@ -433,7 +433,7 @@ def test_a_broken_pairs_file_is_ignored(stored_pairs, caplog) -> None:
 
 def test_the_shipped_pairs_are_consistent() -> None:
     stem_collisions._stored_pairs.cache_clear()
-    data = json.loads((ROOT / "backend" / "vocabulary" / "word_form_pairs.json").read_text())
+    data = json.loads((ROOT / "backend" / "vocabulary" / "lists" / "word_form_pairs.json").read_text())
     for kind in ("different", "stem"):
         for word, forms in data[kind].items():
             assert re.fullmatch(r"[a-z]+", word) and all(re.fullmatch(r"[a-z]+", f) for f in forms), word

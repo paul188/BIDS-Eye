@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import pytest
 
-from describing_words import Stripped, strip_describing
+from vocabulary.words.describing_words import Stripped, strip_describing
 
 
 @pytest.mark.parametrize("term, text, human", [

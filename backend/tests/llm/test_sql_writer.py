@@ -1,20 +1,32 @@
-"""SqlWriter: the grammar of the filter lines, written the way the model has always read it."""
+"""SqlWriter: the grammar of the filter lines as trees, rendered the way the model has always read it."""
 
 from __future__ import annotations
 
 import pytest
+from sqlglot import exp
 
-from preprocess import RAGField
-from preprocess.sql_writer import SqlWriter
+from services.schema.fields import CatalogueField
+from preprocess.resolve.sql_writer import SqlWriter
+from services.sources.query import written
 
 sql = SqlWriter(columns=["size_bytes"])
+TASK = sql.stored(CatalogueField.TASK)
+
+
+def _written(condition) -> str:
+    assert isinstance(condition, exp.Expr)
+    return written(condition)
+
+
+def _a(name: str) -> exp.Expr:
+    return exp.column(name)
 
 
 # ── EXISTS: one per table, from the fields' .stored ──────────────────────────
 
 def test_fields_of_one_table_share_one_exists() -> None:
-    fields = [RAGField.DATATYPE, RAGField.SUFFIX, RAGField.TASK]
-    assert sql.exists(fields, "o2.task = 'rest'") == (
+    fields = [CatalogueField.DATATYPE, CatalogueField.SUFFIX, CatalogueField.TASK]
+    assert _written(sql.exists(fields, sql.is_one_of(TASK, ["rest"]))) == (
         "EXISTS (SELECT 1 FROM bids_objects o2 WHERE o2.dataset_id = d.id AND o2.task = 'rest')"
     )
 
@@ -22,62 +34,74 @@ def test_fields_of_one_table_share_one_exists() -> None:
 def test_fields_of_different_tables_are_refused() -> None:
     # A diagnosis is a participant row, a task a file row: one EXISTS cannot hold both.
     with pytest.raises(ValueError, match="not stored in one table"):
-        sql.exists([RAGField.DIAGNOSIS, RAGField.TASK], "true")
+        sql.exists([CatalogueField.DIAGNOSIS, CatalogueField.TASK], exp.true())
 
 
 def test_dataset_row_columns_are_refused() -> None:
     # Authors are a column of bids_datasets d: an EXISTS over it would link d to itself.
     with pytest.raises(ValueError, match="columns of the dataset row"):
-        sql.exists([RAGField.AUTHOR], "true")
+        sql.exists([CatalogueField.AUTHOR], exp.true())
 
 
 def test_an_exists_needs_a_condition() -> None:
     with pytest.raises(ValueError, match="without a condition"):
-        sql.exists([RAGField.TASK], None)
+        sql.exists([CatalogueField.TASK], None)
 
 
-def test_scan_has_no_column() -> None:
-    with pytest.raises(ValueError, match="no column"):
-        _ = RAGField.SCAN.stored
+def test_sites_are_read_through_the_place_row() -> None:
+    assert _written(sql.at_place(sql.is_one_of(sql.place("city"), ["Bonn"]))) == (
+        "EXISTS (SELECT 1 FROM bids_dataset_sites s JOIN bids_site_places sp ON sp.name_raw = s.name_raw "
+        "WHERE s.dataset_id = d.id AND sp.city = 'Bonn')")
 
 
 # ── AND, OR, NOT ──────────────────────────────────────────────────────────────
 
 def test_one_part_stays_bare_and_several_are_parenthesised() -> None:
-    assert sql.any_of(["a"]) == "a"
-    assert sql.any_of(["a", None, "", "b"]) == "(a OR b)"
-    assert sql.all_of(["a", "b"]) == "(a AND b)"
-    assert sql.any_of([None, ""]) is None and sql.all_of([]) is None
+    a, b = _a("a"), _a("b")
+    assert sql.any_of([a]) is a
+    assert _written(sql.any_of([a, None, b])) == "(a OR b)"
+    assert _written(sql.all_of([a, b])) == "(a AND b)"
+    assert sql.any_of([None]) is None and sql.all_of([]) is None
+
+
+def test_a_part_in_two_conditions_stays_in_both() -> None:
+    shared = sql.text(["bonn"])
+    first, second = sql.any_of([shared, _a("a")]), sql.any_of([shared, _a("b")])
+    assert _written(sql.all_of([first, second])) == (
+        "((text_match('bonn') OR a) AND (text_match('bonn') OR b))")
 
 
 def test_widen_keeps_the_condition_without_a_fallback() -> None:
-    assert sql.widen("a", None) == "a"
-    assert sql.widen("a", "b", "c") == "(a OR b OR c)"
+    a = _a("a")
+    assert sql.widen(a, None) is a
+    assert _written(sql.widen(a, _a("b"), _a("c"))) == "(a OR b OR c)"
 
 
 def test_negations() -> None:
-    assert sql.negate("text_match('x', 'short')") == "NOT text_match('x', 'short')"
+    assert _written(sql.negate(sql.text(["x"], "short"))) == "NOT text_match('x', 'short')"
     assert sql.negate(None) is None
-    assert sql.not_all_of(["a"]) == "NOT (a)"
-    assert sql.not_all_of(["a", "b"]) == "NOT (a AND b)"
-    assert sql.not_true("d.x && y") == "NOT COALESCE(d.x && y, false)"
+    assert _written(sql.not_all_of([_a("a")])) == "NOT (a)"
+    assert _written(sql.not_all_of([_a("a"), _a("b")])) == "NOT (a AND b)"
+    assert _written(sql.not_true(sql.overlaps(sql.column("x"), ["y"]))) == (
+        "NOT COALESCE(d.x && CAST(ARRAY['y'] AS TEXT[]), FALSE)")
 
 
 # ── Values and comparisons ────────────────────────────────────────────────────
 
 def test_values_are_quoted_as_sql_strings() -> None:
-    assert sql.is_one_of("o.task", ["rest"]) == "o.task = 'rest'"
-    assert sql.is_one_of("o.task", ["rest", "nback"]) == "o.task IN ('rest', 'nback')"
-    assert sql.in_list("p.diagnosis", ["adhd"]) == "p.diagnosis IN ('adhd')"
-    assert sql.overlaps("d.institutions", ["King's College"]) == (
-        "d.institutions && ARRAY['King''s College']::text[]")
-    assert sql.equals_any("sp.institution", ["A"]) == "sp.institution = ANY(ARRAY['A']::text[])"
+    assert _written(sql.is_one_of(TASK, ["rest"])) == "o2.task = 'rest'"
+    assert _written(sql.is_one_of(TASK, ["rest", "nback"])) == "o2.task IN ('rest', 'nback')"
+    assert _written(sql.in_list(sql.stored(CatalogueField.DIAGNOSIS), ["adhd"])) == "p2.diagnosis IN ('adhd')"
+    assert _written(sql.overlaps(sql.stored(CatalogueField.INSTITUTION), ["King's College"])) == (
+        "d.institutions && CAST(ARRAY['King''s College'] AS TEXT[])")
+    assert _written(sql.equals_any(sql.place("institution"), ["A"])) == (
+        "sp.institution = ANY(CAST(ARRAY['A'] AS TEXT[]))")
 
 
 def test_comparisons_take_numbers_and_known_operators() -> None:
-    assert sql.compare(sql.column("size_bytes"), "<=", 10) == "d.size_bytes <= 10"
+    assert _written(sql.compare(sql.column("size_bytes"), "<=", 10)) == "d.size_bytes <= 10"
     with pytest.raises(ValueError):
-        sql.compare("d.size_bytes", "; DROP", 1)
+        sql.compare(sql.column("size_bytes"), "; DROP", 1)
 
 
 def test_columns_the_database_fills() -> None:
@@ -85,28 +109,11 @@ def test_columns_the_database_fills() -> None:
 
 
 def test_contains_is_none_without_a_value() -> None:
-    assert sql.contains("d.name", "  ") is None
-    assert sql.contains("d.name", "ds_00") == r"d.name ILIKE '%ds\_00%'"
+    assert sql.contains(sql.column("name"), "  ") is None
+    assert _written(sql.contains(sql.column("name"), "ds_00")) == r"d.name ILIKE '%ds\_00%'"
 
 
-def test_ages_are_written_without_needless_decimals() -> None:
-    assert sql.compare("p2.age", ">=", 18.0) == "p2.age >= 18"
-    assert sql.compare("p2.age", "<", 0.5) == "p2.age < 0.5"
-
-
-def test_bare_joins_and_groups() -> None:
-    assert sql.conjunction(["a", None, "b"]) == "a AND b"
-    assert sql.disjunction(["a"]) == "a"
-    assert sql.group("a") == "(a)"
-    assert sql.conjunction([]) is None
-
-
-def test_null_and_inequality() -> None:
-    assert sql.is_null("p3.sex") == "p3.sex IS NULL"
-    assert sql.is_not_null("p2.age") == "p2.age IS NOT NULL"
-    assert sql.not_equal("p3.sex", "F") == "p3.sex <> 'F'"
-
-
-def test_participant_rows() -> None:
-    assert sql.any_participant("p2.age IS NOT NULL", "p2") == (
-        "EXISTS (SELECT 1 FROM bids_participants p2 WHERE p2.dataset_id = d.id AND p2.age IS NOT NULL)")
+def test_text_search_is_a_text_match_call() -> None:
+    assert _written(sql.text(["eye tracking"], "loose")) == "text_match('eye tracking', 'loose')"
+    assert sql.text(["  "]) is None
+    assert _written(sql.task_text(["working memory"])) == "text_match('working memory', 'short')"

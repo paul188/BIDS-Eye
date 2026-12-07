@@ -15,18 +15,20 @@ import sqlglot
 import yaml
 
 import preprocess as pp
-import stem_collisions
+from vocabulary.text_search import stem_collisions
 from config.settings import settings_obj
-from services.results.display import highlights
-from services.results.display.chips import describe
+from contracts import rank_query
+from search_pipeline.present import highlights
+from search_pipeline.present.chips import describe
 from services.database_stats.database_stats import database_stats
 from tests.helpers import full_coverage
 from services.fulltext import ranking, text_search as ts, tsquery, vectors, word_frequencies
 from services.uncertain import text as tier_text, tier as ut
 from services.fulltext import word_form_counts
-from services.translate.sql_rewriter import SqlRewriteService, build_page_sql
-from services.fulltext.ranking import RankQuery
-from stem_collisions import StemCounts
+from search_pipeline.compile.sql_rewriter import SqlRewriteService
+from search_pipeline.rank.page_sql import build_page_sql
+from contracts.rank_query import RankQuery
+from vocabulary.text_search.stem_collisions import StemCounts
 
 SERVICE = SqlRewriteService()
 HEAD = ("SELECT d.id, d.name, COUNT(DISTINCT o.subject) AS subject_count "
@@ -249,9 +251,9 @@ def test_exact_words_rank_on_the_unstemmed_vector(exact, monkeypatch) -> None:
     # Next to other words the term still ranks where all of them meet.
     assert mixed.rank_query == RankQuery("quantitative & mri & ageing", "(ageing | aging)")
     # Stored with a translation as JSON; a part that is not a safe tsquery is dropped.
-    assert ranking.rank_from_json(ranking.rank_to_json(mixed.rank_query)) == mixed.rank_query
-    assert ranking.rank_from_json({"stemmed": "memory", "exact": "x'; DROP"}) == RankQuery("memory")
-    assert ranking.rank_from_json("memory#(ageing | aging)") is None
+    assert rank_query.rank_from_json(rank_query.rank_to_json(mixed.rank_query)) == mixed.rank_query
+    assert rank_query.rank_from_json({"stemmed": "memory", "exact": "x'; DROP"}) == RankQuery("memory")
+    assert rank_query.rank_from_json("memory#(ageing | aging)") is None
 
     assert ranking.rank_expression("ft", RankQuery("memory")) == ranking.ts_rank_cd_expression(
         "ft", "memory")
@@ -271,7 +273,7 @@ def test_exact_words_rank_on_the_unstemmed_vector(exact, monkeypatch) -> None:
 def test_the_page_query_orders_by_both_ranks(exact) -> None:
     rewritten = SERVICE.rewrite_generated_sql(
         "SELECT d.id FROM bids_datasets d WHERE text_match('healthy ageing') GROUP BY d.id",
-        "healthy ageing", FORMS)
+        allowed_forms=FORMS)
     assert rewritten.rank_query == RankQuery("healthy & ageing", "(ageing | aging)")
     assert "d.search_tsv_exact @@ to_tsquery('bidseye_simple', '(ageing | aging)')" in rewritten.sql
     page, _ = build_page_sql(rewritten.sql, [], True, 20, 0, rank_query=rewritten.rank_query)
@@ -353,7 +355,7 @@ def test_paper_evidence_needs_the_word_forms_in_the_paper(exact) -> None:
 # ── README excerpts ───────────────────────────────────────────────────────────
 
 def test_marks_of_exact_words_must_be_the_word_as_written() -> None:
-    from services.results.display.readme_snippets import keep_justified_marks
+    from search_pipeline.present.readme_snippets import keep_justified_marks
     headline = "⟦Age⟧ range 60-80; healthy ⟦ageing⟧ and ⟦Aging⟧'s effects, ⟦aged⟧ adults"
     marks = ["age", "age", "age", "age"]
     terms = [("ageing",), ("aging",)]
@@ -383,7 +385,7 @@ class _Session:
 
 
 def test_the_excerpt_is_the_passage_with_the_exact_word(exact) -> None:
-    from services.results.display import readme_snippets
+    from search_pipeline.present import readme_snippets
     from routers.schemas import DatasetSchema
 
     datasets = [DatasetSchema(id=UUID(int=n), name=f"ds{n}", dataset_type="raw",
@@ -427,7 +429,7 @@ def _model(monkeypatch, answer: dict, schemas: list | None = None) -> list:
             schemas.append(kwargs.get("json_schema"))
         return json.dumps(answer)
 
-    monkeypatch.setattr(pp.initial_plan, "llm_generate", call)
+    monkeypatch.setattr(pp.understand.initial_plan, "llm_generate", call)
     return prompts
 
 
@@ -451,14 +453,12 @@ def test_the_models_choice_is_read_outside_the_plan(monkeypatch) -> None:
     _model(monkeypatch, {**PLAN, "kept_forms": [
         {"word": "ageing", "forms": ["ageing", "aging"]}, "nonsense", {"word": 3}]})
     stems = pp.StemCollisions({"ageing": AGEING})
-    plan = pp.create_query_plan("MRI on ageing", stems)
+    plan, kept_forms = pp.plan_with_kept_forms("MRI on ageing", stems)
     assert plan.description_search == "ageing"
-    assert stems.answers == [("ageing", ["ageing", "aging"])]
+    assert kept_forms == [("ageing", ["ageing", "aging"])]
     # No answer for the word: nothing decided, the plan is still read.
     _model(monkeypatch, PLAN)
-    stems = pp.StemCollisions({"ageing": AGEING})
-    pp.create_query_plan("MRI on ageing", stems)
-    assert stems.answers == []
+    assert pp.plan_with_kept_forms("MRI on ageing", stems)[1] == []
 
 
 def test_structured_output_schema_includes_conditional_kept_forms(monkeypatch) -> None:
@@ -491,7 +491,7 @@ def test_the_pipeline_hands_the_decided_forms_to_the_search(exact, monkeypatch) 
     assert "text_match('ageing')" in augmented.augmented_question
     rewritten = SERVICE.rewrite_generated_sql(
         "SELECT d.id FROM bids_datasets d WHERE text_match('ageing') GROUP BY d.id",
-        augmented.augmented_question, augmented.allowed_forms)
+        augmented.filters, augmented.allowed_forms)
     assert "search_tsv_exact @@ to_tsquery('bidseye_simple', '(ageing | aging)')" in rewritten.sql.replace(
         "TO_TSQUERY", "to_tsquery")
 

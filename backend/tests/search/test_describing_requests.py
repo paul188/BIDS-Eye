@@ -1,4 +1,4 @@
-"""'spine in humans' through the plan step (llm/preprocess/describing.py).
+"""'spine in humans' through the plan step (llm/preprocess/understand/describing.py).
 
 The plans are the ones the planner wrote live (2026-12-03 and 2026-12-05).
 """
@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from preprocess.describing import drop_describing_words
+from preprocess.understand.describing import drop_describing_words
 from preprocess.plan import PlanAnswer
 
 
@@ -78,8 +78,8 @@ def test_species_only_plan_is_planned_without_describing_words(monkeypatch) -> N
             return _plan(species=["human"])
         return _plan(description_search="spine")
 
-    monkeypatch.setattr(pipeline, "create_query_plan", planner)
-    plan = pipeline._plan("Datasets about the spinal cord in alive humans", pipeline.StemCollisions())
+    monkeypatch.setattr(pipeline, "plan_with_kept_forms", lambda q, stems=None: (planner(q), []))
+    plan, _ = pipeline._plan("Datasets about the spinal cord in alive humans", pipeline.StemCollisions())
     assert asked == ["Datasets about the spinal cord in alive humans",
                      "Datasets about the spinal cord"]
     assert plan.description_search == "spine"
@@ -94,7 +94,7 @@ def test_plan_with_a_subject_is_asked_once(monkeypatch) -> None:
         asked.append(query)
         return _plan(species=["human"], scan_requirements=[{"scan_terms": ["fMRI"]}])
 
-    monkeypatch.setattr(pipeline, "create_query_plan", planner)
+    monkeypatch.setattr(pipeline, "plan_with_kept_forms", lambda q, stems=None: (planner(q), []))
     pipeline._plan("human fMRI", pipeline.StemCollisions())
     assert asked == ["human fMRI"]
 
@@ -105,5 +105,18 @@ def test_species_alone_stays_when_nothing_else_is_named(monkeypatch) -> None:
     def planner(query, stems=None):
         return _plan(species=["human"]) if "human" in query else _plan()
 
-    monkeypatch.setattr(pipeline, "create_query_plan", planner)
-    assert pipeline._plan("human datasets", pipeline.StemCollisions()).species == ["human"]
+    monkeypatch.setattr(pipeline, "plan_with_kept_forms", lambda q, stems=None: (planner(q), []))
+    assert pipeline._plan("human datasets", pipeline.StemCollisions())[0].species == ["human"]
+
+
+def test_the_second_plan_brings_its_own_kept_forms(monkeypatch) -> None:
+    from preprocess import pipeline
+
+    def planner(query, stems=None):
+        if "humans" in query:
+            return _plan(species=["human"]), [("spinal", ["spinal", "spine"])]
+        return _plan(description_search="spine"), [("spinal", ["spinal"])]
+
+    monkeypatch.setattr(pipeline, "plan_with_kept_forms", planner)
+    _, kept_forms = pipeline._plan("Datasets about the spinal cord in alive humans", pipeline.StemCollisions())
+    assert kept_forms == [("spinal", ["spinal"])]

@@ -6,11 +6,11 @@ from __future__ import annotations
 
 import re
 
-from services.translate.prompt import schema_ddl
+from search_pipeline.compile.prompt import schema_ddl
 from sqlalchemy import Table
 
 from services.evidence import branches
-from services.results.display.chips import _ABOUT_WORDS
+from search_pipeline.present.chips import _ABOUT_WORDS
 from services.schema import tables
 from services.schema import fields
 from services.schema.fields import CatalogueField
