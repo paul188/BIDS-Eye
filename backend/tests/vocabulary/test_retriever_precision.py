@@ -481,3 +481,21 @@ def test_the_loader_files_names_by_type() -> None:
     assert "neurotypical" not in leaf_codes_db["diagnosis"].get("typically developing", [])
     assert "parkinsons_disease" in leaf_codes_db["diagnosis"]["shaking palsy"]
     assert "parkinsons_disease" not in fuzzy_codes_db["diagnosis"].get("shaking palsy", [])
+
+
+MEMORY_ENCODING = {"memory_encoding", "semantic_encoding", "stimulus_exposure_memory"}
+
+
+def test_a_word_inside_a_listed_phrase_resolves_nothing_alone(monkeypatch: pytest.MonkeyPatch) -> None:
+    # "encoding" of "opposite phase encoding" found the memory-encoding tasks,
+    # and "phase encoding" the synonym "encoding phase" (live, 2026-12-06).
+    from vocabulary.text_search import phrase_terms
+
+    monkeypatch.setattr(phrase_terms, "listed",
+                        lambda: frozenset({("phase", "encoding"), ("opposite", "phase", "encoding")}))
+    monkeypatch.setattr(phrase_terms, "longest", lambda: 3)
+    monkeypatch.setattr(retriever, "_embedding_fallback_scored", lambda field, term: [])
+    for term in ("opposite phase encoding", "diffusion phase encoding", "phase encoding"):
+        assert not set(_resolve_yaml_term("task", term)) & MEMORY_ENCODING, term
+    assert "epi_field_map" in _resolve_yaml_term("suffix", "opposite phase encoding")
+    assert "memory_encoding" in _resolve_yaml_term("task", "memory encoding")

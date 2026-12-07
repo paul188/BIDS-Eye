@@ -73,3 +73,19 @@ def test_a_loose_term_keeps_a_phrase_whole(listed) -> None:
 
 def test_the_task_fallback_keeps_the_phrase_and_drops_task(listed) -> None:
     assert text_terms.format_task_text_match(["theory of mind task"]) == "text_match('theory-of-mind', 'short')"
+
+
+def test_a_label_may_not_cut_a_phrase(listed) -> None:
+    assert phrase_terms.spans(("diffusion", "opposite", "phase", "encoding")) == [(1, 4)]
+    assert phrase_terms.cuts_a_phrase("opposite phase encoding", "encoding")
+    assert phrase_terms.cuts_a_phrase("diffusion phase encoding", "encoding")
+    assert not phrase_terms.cuts_a_phrase("diffusion phase encoding", "phase encoding")
+    assert not phrase_terms.cuts_a_phrase("diffusion phase encoding", "diffusion")
+    assert not phrase_terms.cuts_a_phrase("memory encoding", "encoding")
+
+
+def test_a_label_may_not_reorder_a_phrase(listed) -> None:
+    assert phrase_terms.reorders_a_phrase("phase encoding", "encoding phase")
+    assert phrase_terms.reorders_a_phrase("phase encoding", "the encoding phase block")
+    assert not phrase_terms.reorders_a_phrase("phase encoding", "phase encoding retinotopy")
+    assert not phrase_terms.reorders_a_phrase("encoding phase", "phase encoding")
