@@ -16,7 +16,8 @@ if str(_CRAWLER) not in sys.path:
 
 from remote import file_codes as fc  # noqa: E402
 
-_FILES = [("func", "bold", "rest"), ("ANAT", "T1w", None), ("eeg", "eeg", "notlisted_xyz")]
+_FILES = [("func", "bold", "rest"), ("ANAT", "T1w", None), ("eeg", "eeg", "notlisted_xyz"),
+          ("anat", "MP2RAGE", None), ("anat", "mp2rage", None)]
 
 
 @needs_postgres
@@ -45,7 +46,7 @@ def test_run_codes_the_given_datasets_only(migrated_database: str) -> None:
         rows = await conn.execute(text(
             "SELECT d.accession_id, o.datatype, o.suffix, o.task FROM bids_objects o "
             "JOIN bids_datasets d ON d.id = o.dataset_id WHERE d.accession_id LIKE 'ds90001%' "
-            "ORDER BY 1, 2"))
+            "ORDER BY 1, o.datatype COLLATE \"C\", o.suffix COLLATE \"C\""))
         diagnoses = await conn.execute(text(
             "SELECT d.accession_id, p.diagnosis FROM bids_participants p "
             "JOIN bids_datasets d ON d.id = p.dataset_id WHERE d.accession_id LIKE 'ds90001%' "
@@ -53,12 +54,17 @@ def test_run_codes_the_given_datasets_only(migrated_database: str) -> None:
         return dry, done, [tuple(r) for r in rows.all()], [tuple(r) for r in diagnoses.all()]
 
     dry, done, files, diagnoses = rolled_back(migrated_database, work)
-    assert dry == done == {"datatype": 3, "suffix": 2, "task": 1, "diagnosis": 1}
+    # "mp2rage" already holds its code and is not counted; "MP2RAGE" is.
+    assert dry == done == {"datatype": 5, "suffix": 3, "task": 1, "diagnosis": 1}
     assert files == [
+        ("ds900011", "anatomical_mri", "mp2rage", None),
+        ("ds900011", "anatomical_mri", "mp2rage", None),
         ("ds900011", "anatomical_mri", "t1_weighted_mri", None),
         ("ds900011", "electroencephalography", "eeg", "notlisted_xyz"),
         ("ds900011", "functional_mri", "fmri_bold", "resting_state"),
         ("ds900012", "ANAT", "T1w", None),
+        ("ds900012", "anat", "MP2RAGE", None),
+        ("ds900012", "anat", "mp2rage", None),
         ("ds900012", "eeg", "eeg", "notlisted_xyz"),
         ("ds900012", "func", "bold", "rest"),
     ]

@@ -65430,6 +65430,39 @@ suffix:
       type: 1
     codes:
     - inplaneT2
+  in_plane_t1:
+    label: in-plane T1
+    standard_code: in_plane_t1
+    broader:
+    - mri_anatomical
+    description: "inplaneT1: T1-weighted image with the same slices as the functional scans (BIDS schema 1.11 suffix, found while checking every schema suffix 2026-12-07)."
+    synonyms:
+    - term: inplane T1
+      type: 1
+    - term: in-plane T1-weighted
+      type: 1
+    - term: inplane T1-weighted
+      type: 1
+    - term: coplanar T1
+      type: 1
+    - term: coplanar T1-weighted
+      type: 1
+    - term: in-plane T1 image
+      type: 1
+    - term: inplane T1 image
+      type: 1
+    - term: T1 inplane
+      type: 1
+    - term: T1 in-plane
+      type: 1
+    - term: T1 coplanar
+      type: 1
+    - term: in-plane T1 structural
+      type: 1
+    - term: inplane T1 anatomy
+      type: 1
+    codes:
+    - inplaneT1
   mri_anatomical:
     is_group: true
     broader: []
@@ -66138,6 +66171,7 @@ suffix:
       type: 6
     codes:
     - T1map
+    - R1map
   t2_map:
     label: T2 map
     standard_code: t2_map
@@ -66184,8 +66218,11 @@ suffix:
       type: 1
     - term: spin spin relaxation map
       type: 1
+    - term: R2 map
+      type: 6
     codes:
     - T2map
+    - R2map
   t2_star_map:
     label: T2* map
     standard_code: t2_star_map
@@ -66432,7 +66469,138 @@ suffix:
       type: 1
     codes:
     - MTS
+    - MTsat
+  magnetization_transfer_ratio:
+    label: magnetization transfer ratio MRI
+    standard_code: magnetization_transfer_ratio
+    broader:
+    - mri_quantitative
+    description: "MTR / MTRmap: images with and without a transfer pulse, and the ratio map (BIDS schema 1.11 suffix, found while checking every schema suffix 2026-12-07)."
+    synonyms:
+    - term: magnetization transfer ratio
+      type: 1
+    - term: magnetisation transfer ratio
+      type: 1
+    - term: MT ratio
+      type: 1
+    - term: MTR map
+      type: 1
+    - term: magnetization transfer ratio map
+      type: 1
+    codes:
     - MTR
+    - MTRmap
+  proton_density_map:
+    label: proton density map
+    standard_code: proton_density_map
+    broader:
+    - mri_quantitative
+    description: "PDmap: quantitative proton density (BIDS schema 1.11 suffix, found while checking every schema suffix 2026-12-07)."
+    synonyms:
+    - term: PD map
+      type: 1
+    - term: quantitative proton density
+      type: 1
+    - term: proton density mapping
+      type: 1
+    codes:
+    - PDmap
+  t1_rho_map:
+    label: T1rho map
+    standard_code: t1_rho_map
+    broader:
+    - mri_quantitative
+    description: "T1rho: T1 in the rotating frame (BIDS schema 1.11 suffix, found while checking every schema suffix 2026-12-07)."
+    synonyms:
+    - term: T1rho
+      type: 1
+    - term: T1-rho
+      type: 1
+    - term: T1 rho
+      type: 1
+    - term: T1 rho map
+      type: 1
+    - term: T1ρ
+      type: 1
+    - term: T1ρ map
+      type: 1
+    - term: T1rho mapping
+      type: 1
+    - term: T1 in the rotating frame
+      type: 1
+    codes:
+    - T1rho
+  m0_map:
+    label: quantitative M0 map
+    standard_code: m0_map
+    broader:
+    - mri_quantitative
+    description: "M0map: equilibrium magnetization fitted in qMRI, not the ASL M0 scan (m0_scan) (BIDS schema 1.11 suffix, found while checking every schema suffix 2026-12-07)."
+    synonyms:
+    - term: qMRI M0 map
+      type: 1
+    codes:
+    - M0map
+  macromolecular_tissue_volume_map:
+    label: macromolecular tissue volume (MTV) map
+    standard_code: macromolecular_tissue_volume_map
+    broader:
+    - mri_quantitative
+    description: "MTVmap: macromolecular tissue volume (BIDS schema 1.11 suffix, found while checking every schema suffix 2026-12-07)."
+    synonyms:
+    - term: macromolecular tissue volume
+      type: 1
+    - term: MTV map
+      type: 1
+    codes:
+    - MTVmap
+  myelin_water_fraction_map:
+    label: myelin water fraction map
+    standard_code: myelin_water_fraction_map
+    broader:
+    - mri_quantitative
+    description: "MWFmap: myelin water fraction (BIDS schema 1.11 suffix, found while checking every schema suffix 2026-12-07)."
+    synonyms:
+    - term: myelin water fraction
+      type: 1
+    - term: MWF map
+      type: 1
+    - term: MWF
+      type: 2
+    - term: myelin water imaging
+      type: 6
+    codes:
+    - MWFmap
+  variable_flip_angle:
+    label: variable flip angle (VFA) MRI
+    standard_code: variable_flip_angle
+    broader:
+    - mri_quantitative
+    description: "VFA: images at several flip angles, for T1, M0 or PD mapping (DESPOT1/DESPOT2) (BIDS schema 1.11 suffix, found while checking every schema suffix 2026-12-07)."
+    synonyms:
+    - term: variable flip angle
+      type: 1
+    - term: VFA T1 mapping
+      type: 1
+    - term: DESPOT1
+      type: 1
+    - term: DESPOT2
+      type: 1
+    codes:
+    - VFA
+  inversion_recovery_t1:
+    label: inversion recovery T1 mapping MRI
+    standard_code: inversion_recovery_t1
+    broader:
+    - mri_quantitative
+    description: "IRT1: inversion-recovery images for T1 mapping (BIDS schema 1.11 suffix, found while checking every schema suffix 2026-12-07)."
+    synonyms:
+    - term: inversion recovery T1 mapping
+      type: 1
+    - term: IR T1 mapping
+      type: 1
+    codes:
+    - IRT1
   multi_echo_gre:
     label: multi-echo gradient-echo MRI
     standard_code: multi_echo_gre
@@ -66878,6 +67046,34 @@ suffix:
       type: 6
     codes:
     - mrsref
+  mrs_imaging:
+    label: MR spectroscopic imaging (MRSI)
+    standard_code: mrs_imaging
+    broader:
+    - mrs_spectroscopy
+    description: "mrsi: spectra from a grid of voxels (BIDS schema 1.11 suffix, found while checking every schema suffix 2026-12-07)."
+    synonyms: []
+    codes:
+    - mrsi
+  unlocalized_spectroscopy:
+    label: unlocalized MR spectroscopy
+    standard_code: unlocalized_spectroscopy
+    broader:
+    - mrs_spectroscopy
+    description: "unloc: spectrum without spatial localisation (BIDS schema 1.11 suffix, found while checking every schema suffix 2026-12-07)."
+    synonyms:
+    - term: unlocalized spectroscopy
+      type: 1
+    - term: unlocalised spectroscopy
+      type: 1
+    - term: unlocalized MRS
+      type: 1
+    - term: non-localized MRS
+      type: 1
+    - term: non-localised spectroscopy
+      type: 1
+    codes:
+    - unloc
   proton_density_mri:
     label: proton density weighted MRI
     standard_code: proton_density_mri
@@ -66998,6 +67194,24 @@ suffix:
     codes:
     - FA
     - colFA
+  adc_map:
+    label: apparent diffusion coefficient (ADC) map
+    standard_code: adc_map
+    broader:
+    - diffusion
+    description: "ADC / expADC: apparent diffusion coefficient and its exponential (BIDS schema 1.11 suffix, found while checking every schema suffix 2026-12-07)."
+    synonyms:
+    - term: apparent diffusion coefficient
+      type: 1
+    - term: ADC map
+      type: 1
+    - term: apparent diffusion coefficient map
+      type: 1
+    - term: exponential ADC
+      type: 1
+    codes:
+    - ADC
+    - expADC
   s0_map:
     label: S0 map
     standard_code: s0_map
@@ -68001,6 +68215,19 @@ suffix:
       type: 1
     codes:
     - aslcontext
+  asl_labeling_screenshot:
+    label: ASL labeling screenshot
+    standard_code: asl_labeling_screenshot
+    broader:
+    - arterial_spin_labelling
+    description: "asllabeling: screenshot of the labeling plane (BIDS schema 1.11 suffix, found while checking every schema suffix 2026-12-07)."
+    synonyms:
+    - term: ASL labeling plane screenshot
+      type: 1
+    - term: ASL labelling screenshot
+      type: 1
+    codes:
+    - asllabeling
   pet_blood_measurements:
     label: blood measurements (PET)
     standard_code: pet_blood_measurements
@@ -68398,7 +68625,6 @@ suffix:
     - electrodes
     - hz
     - hz2
-    - inplaneT1
     - mov
     - params
     - participants
