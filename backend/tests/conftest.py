@@ -35,6 +35,17 @@ def migrated_database():
 
 
 @pytest.fixture(autouse=True)
+def _no_listed_phrases(monkeypatch):
+    """Tests run without the generated lists/phrase_terms.yaml, so a new phrase
+    there changes no test of another search. tests/vocabulary/test_phrase_terms.py
+    sets its own phrases."""
+    from vocabulary.text_search import phrase_terms
+
+    monkeypatch.setattr(phrase_terms, "listed", lambda: frozenset())
+    monkeypatch.setattr(phrase_terms, "longest", lambda: 0)
+
+
+@pytest.fixture(autouse=True)
 def _fresh_rate_limits():
     """Every test starts with empty rate-limit counts (security/rate_limits.py keeps them
     in memory for the whole process)."""
