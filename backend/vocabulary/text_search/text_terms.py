@@ -46,6 +46,7 @@ from functools import lru_cache
 from typing import Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 from sqlglot import exp
+from vocabulary.text_search import phrase_terms
 from vocabulary.text_search.text_fold import fold
 
 from services.sources import grammar  # backend/ is on the path wherever the vocabulary runs
@@ -133,7 +134,7 @@ _GENERIC_DIAGNOSIS_WORDS = frozenset({
 })
 # A synonym such as "epileptic patients" only repeats a shorter one; one such
 # as "normal subjects" would shrink to a word that matches almost anything.
-_POPULATION_WORDS = frozenset({
+POPULATION_WORDS = frozenset({
     "adult", "adults", "child", "children", "cohort", "group", "groups",
     "individual", "individuals", "participant", "participants", "patient",
     "patients", "people", "person", "subject", "subjects", "volunteer",
@@ -146,7 +147,7 @@ _POPULATION_WORDS = frozenset({
 # "decision making tasks" should retain both parts of the construct.
 # "cognitive" is not one of them: "cognitive control" without it is "control",
 # which every description with "healthy controls" matches.
-_TASK_CONTEXT_WORDS = frozenset({
+TASK_CONTEXT_WORDS = frozenset({
     "assessment", "assessments", "data", "dataset", "datasets",
     "paradigm", "paradigms", "related", "study", "studies", "task", "tasks",
     "test", "tests", "processing",
@@ -170,14 +171,43 @@ def split_words(term: str) -> Term:
     """Split one search term into words, each a list of alphanumeric parts.
 
     "Resting-state fMRI of the brain" → [["resting", "state"], ["fmri"], ["brain"]]
+
+    A multi-word term of lists/phrase_terms.yaml becomes one word, like a
+    hyphenated compound: "diffusion phase encoding" → [["diffusion"],
+    ["phase", "encoding"]]. Its stop words stay as parts ("theory of mind"
+    → [["theory", "of", "mind"]]), so the search keeps their positions.
     """
+    chunks = [parts for parts in (_PART_RE.findall(chunk) for chunk in fold(term).split()) if parts]
     words: Term = []
-    for chunk in fold(term).split():
-        parts = _PART_RE.findall(chunk)
-        if not parts or (len(parts) == 1 and parts[0] in _STOPWORDS):
+    for parts in _join_listed_phrases(chunks):
+        if len(parts) == 1 and parts[0] in _STOPWORDS:
             continue
         words.append(parts)
     return words
+
+
+def _join_listed_phrases(chunks: List[Word]) -> List[Word]:
+    """*chunks* with each run of whole chunks that spells a listed phrase
+    joined into one; the longest phrase wins, from the left."""
+    listed, longest = phrase_terms.listed(), phrase_terms.longest()
+    joined: List[Word] = []
+    start = 0
+    while start < len(chunks):
+        match = None
+        parts: List[str] = []
+        for end in range(start, len(chunks)):
+            parts = parts + chunks[end]
+            if len(parts) > longest:
+                break
+            if end > start and tuple(parts) in listed:
+                match = (end, list(parts))
+        if match:
+            joined.append(match[1])
+            start = match[0] + 1
+        else:
+            joined.append(chunks[start])
+            start += 1
+    return joined
 
 
 def _canonical(term: Term) -> str:
@@ -251,7 +281,7 @@ def task_text_phrases(terms: Iterable[str]) -> List[str]:
     for raw in terms:
         words = [
             word for word in split_words(raw)
-            if not (len(word) == 1 and word[0] in _TASK_CONTEXT_WORDS)
+            if not (len(word) == 1 and word[0] in TASK_CONTEXT_WORDS)
         ]
         if not words:
             continue
@@ -293,7 +323,7 @@ def _label_words(text: str) -> Term:
 
 def _mentions_population(text: str) -> bool:
     return any(
-        len(word) == 1 and word[0] in _POPULATION_WORDS
+        len(word) == 1 and word[0] in POPULATION_WORDS
         for word in split_words(text)
     )
 
