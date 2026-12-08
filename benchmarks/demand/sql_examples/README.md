@@ -153,3 +153,43 @@ What it shows:
 Side finding (not part of this benchmark): when recording the plans, the
 live SQL repair for qf40 turned `{{COLS}}` into `STRUCT(STRUCT(COLS))`, so
 the corrected SQL failed too and the search fell back to the sample.
+
+### 2026-12-08: FILTER_REFS off vs on (code d841e3fd, gemini-2.5-flash)
+
+Does the SQL model do better when it names the filter lines
+(`filter_line('F2')`) instead of copying their SQL? Level `none`, plans
+e5d35a5b8e9e replayed with `--rerun-pipeline`: the planner's recorded answer
+is kept, and the lookup and filter lines are rebuilt by today's code. The
+2026-12-02 recordings no longer load as whole plans (`resolved` changed
+from a list to a mapping). So these runs do not compare one to one with the
+2026-12-02 table. With today's code the compiler takes 7 of the 12 requests,
+so 5 reached the SQL model. Each setting ran twice, and the repeats were
+identical. Files: `raw/2026-12-08_none_{1,2}.json.gz` (off) and
+`raw/2026-12-08_filter_refs_{1,2}.json.gz` (on).
+
+| setting | recall | precision | F1 | all found |
+|---|---|---|---|---|
+| off (copy SQL) | 0.72 | 0.85 | 0.70 | 2 of 5 |
+| on (name lines) | 0.89 | 0.89 | 0.88 | 3 of 5 |
+
+| request | F1 off | F1 on |
+|---|---|---|
+| qf21 low field paired with 3 T | 0.00 | 1.00 |
+| qf34 MRI, public domain | 0.99 | 0.99 |
+| qf40 MRI and CT, same subjects | 0.86 | 0.86 |
+| qp01 T1w and BOLD per subject | 0.95 | 0.97 |
+| qp05 rest, T1w same session, TR | 0.68 | 0.56 |
+
+What it shows:
+
+- **qf21 gained, but not from a fixed copy.** Both settings wrote a
+  per-subject query by hand. With names, the model used the line F1 and
+  dropped the "same session" condition. That reading finds all 8 expected
+  datasets; the other finds none.
+- **qp05 lost.** The request needs a per-subject shape, and with names the
+  model used no line at all. It wrote every condition itself from the codes
+  listed after the scan lines, and left out the rest line's text fallback
+  (`OR text_match('resting-state')`). The copying setting kept that fallback.
+- Five requests are too few to decide. The next change to try: tell the
+  model to keep using every line by name and to add the per-subject
+  conditions next to them, not in their place.
