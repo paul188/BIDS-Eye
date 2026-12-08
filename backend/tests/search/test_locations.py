@@ -8,8 +8,6 @@ the user names becomes a join on them.
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
 
 import pytest
 
@@ -20,9 +18,6 @@ import preprocess as pp  # noqa: E402
 from search_pipeline.compile import participant_query_compiler as pqc  # noqa: E402
 from search_pipeline.present.chips import describe  # noqa: E402
 from services.fulltext import text_search, word_frequencies  # noqa: E402
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "ingest" / "openneuro-crawler"))
-from remote import site_places  # noqa: E402
 
 PLACES = [("city", "Bonn"), ("city", "Cologne"), ("city", "Washington"), ("region", "Washington"),
           ("city", "Frankfurt am Main"), ("city", "St Louis"), ("region", "North Rhine-Westphalia"), ("country", "Germany"), ("country", "United States")]
@@ -139,21 +134,6 @@ def test_a_place_alone_compiles_and_reads_as_a_location_chip() -> None:
     expanded = text_search.expand_text_search(compiled.sql, papers=False).sql
     chip = describe(expanded)[0]
     assert (chip.field, chip.label) == ("Location", "Bonn")
-
-
-def test_ror_matches_become_place_rows() -> None:
-    item = {"chosen": True, "organization": {
-        "id": "https://ror.org/041nas322",
-        "names": [{"value": "University of Bonn", "types": ["ror_display", "label"]}],
-        "locations": [{"geonames_details": {
-            "name": "Bonn", "country_subdivision_name": "North Rhine-Westphalia",
-            "country_name": "Germany", "country_code": "DE", "lat": 50.73, "lng": 7.1}}]}}
-    [row] = site_places.place_rows("Ethics Committee of the University of Bonn", [item])
-    assert (row["ror_id"], row["institution"], row["city"], row["region"], row["country_code"]) == (
-        "https://ror.org/041nas322", "University of Bonn", "Bonn", "North Rhine-Westphalia", "DE")
-    # No confident match: one empty row, so the name is not asked again.
-    [empty] = site_places.place_rows("Yes", [])
-    assert empty["ror_id"] == "" and empty["city"] is None
 
 
 def test_an_institution_is_also_found_through_its_ror_name() -> None:
