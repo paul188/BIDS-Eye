@@ -90,6 +90,7 @@ _VERSION_FILES = (
     _BACKEND / "search_pipeline" / "rank" / "rankers.py",
     _BACKEND / "search_pipeline" / "compile" / "text_to_sql.py",
     _BACKEND / "search_pipeline" / "compile" / "value_check.py",
+    _BACKEND / "search_pipeline" / "compile" / "filter_refs.py",
     _BACKEND / "services" / "sql_tree.py",
     _BACKEND / "services" / "asked.py",
     _BACKEND / "services" / "schema" / "value_types.py",
@@ -112,7 +113,7 @@ _VERSION_FILES = (
     _BACKEND / "config" / "settings.py",
 )
 _VERSION_SWITCHES = (Switch.UNCERTAIN_TIER, Switch.UNCERTAIN_POSSIBLE, Switch.TEXT_SEARCH_PAPERS,
-                     Switch.TEXT_SEARCH_EXACT, Switch.SQL_EXAMPLES)
+                     Switch.TEXT_SEARCH_EXACT, Switch.SQL_EXAMPLES, Switch.FILTER_REFS)
 _VERSION_SETTINGS = ("UNCERTAIN_MAX_UNSURE",)
 _version: Optional[str] = None
 

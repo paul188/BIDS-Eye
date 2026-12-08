@@ -162,19 +162,63 @@ class FilterLine(BaseModel):
             return f"age group {terms[0]} (complete, no other age condition)"
         return kind.value
 
-    def body(self) -> str:
+    def body(self, ref: Optional[str] = None) -> str:
+        """What follows the label: the condition, or *ref*'s filter_line() call in its place."""
+        condition = reference(ref) if ref else self.sql()
         if self.kind is FilterKind.SUBJECT_COUNT:
-            return f"HAVING {self.sql()} [apply this HAVING clause on the outer query, not in a subquery]"
+            return f"HAVING {condition} [apply this HAVING clause on the outer query, not in a subquery]"
         if self.kind is FilterKind.NOT_SEARCHABLE:
             return "; ".join(dict.fromkeys(self.terms))
         if self.kind is FilterKind.NO_PARTICIPANT:
             return "; ".join(self.words)
         if self.kind in (FilterKind.AUTHORS, FilterKind.FUNDING):
             return ", ".join(self.words)
-        return self.sql()
+        if ref and self.kind in _SCAN_KINDS:
+            codes = self.file_codes()
+            if codes:
+                return f"{condition}  (codes: {codes})"
+        return condition
 
-    def render(self) -> str:
-        return f"  {self.label()}: {self.body()}"
+    def file_codes(self) -> str:
+        """The datatype, suffix and task codes the condition compares with,
+        "suffix 't1_weighted_mri'"; "" when there are none. A query shape the
+        line does not fit (every subject has X and Y) needs them."""
+        found: Dict[str, List[str]] = {}
+        if self.condition is None:
+            return ""
+        for column in self.condition.find_all(exp.Column):
+            if column.name not in _FILE_CODE_COLUMNS:
+                continue
+            parent = column.parent
+            if isinstance(parent, exp.EQ):
+                values = [parent.expression if parent.this is column else parent.this]
+            elif isinstance(parent, exp.In) and parent.this is column:
+                values = list(parent.expressions)
+            else:
+                continue
+            codes = found.setdefault(column.name, [])
+            codes.extend(v.this for v in values
+                         if isinstance(v, exp.Literal) and v.is_string and v.this not in codes)
+        return "; ".join(f"{name} " + ", ".join(f"'{c}'" for c in codes)
+                         for name, codes in found.items() if codes)
+
+    def render(self, ref: Optional[str] = None) -> str:
+        """The line as the SQL model reads it; with *ref*, the condition is named, not shown."""
+        prefix = f"{ref} " if ref else ""
+        return f"  {prefix}{self.label()}: {self.body(ref)}"
+
+
+# The macro the SQL model writes for a filter line it uses, filter_line('F2');
+# search_pipeline/compile/filter_refs.py puts the line's condition in its place.
+REFERENCE_FUNCTION = "filter_line"
+
+_SCAN_KINDS = frozenset({FilterKind.SCAN, FilterKind.SCAN_ANY_OF, FilterKind.NOT_SCAN})
+_FILE_CODE_COLUMNS = frozenset({"datatype", "suffix", "task"})
+
+
+def reference(ref: str) -> str:
+    """The call the SQL model writes for the line named *ref*: filter_line('F2')."""
+    return f"{REFERENCE_FUNCTION}('{ref}')"
 
 
 class ContradictionNote(BaseModel):
@@ -239,6 +283,8 @@ class DbMissNote(BaseModel):
 Entry = Union[FilterLine, ContradictionNote, VocabularyMissNote, DbMissNote]
 
 _HEADER = "[Resolved DB filters — copy each filter expression verbatim into the SQL WHERE clause]"
+_REF_HEADER = ("[Resolved DB filters — each line is named F1, F2, ...: write filter_line('F1') where "
+               "its condition belongs; the system puts the condition in its place]")
 
 
 class Filters(BaseModel):
@@ -273,9 +319,21 @@ class Filters(BaseModel):
         miss = self.vocabulary_miss
         return found + (miss.searches() if miss else [])
 
-    def render(self, summary: str) -> str:
-        """The text the SQL model receives: the join paths, the filters, then *summary*."""
+    def named(self) -> Dict[str, FilterLine]:
+        """The lines with a condition by their names, F1, F2, ... in the order shown.
+        The SQL model refers to them as filter_line('F1') (render with refs)."""
+        with_condition = [line for line in self.lines if line.condition is not None]
+        return {f"F{number}": line for number, line in enumerate(with_condition, start=1)}
+
+    def render(self, summary: str, refs: bool = False) -> str:
+        """The text the SQL model receives: the join paths, the filters, then *summary*.
+
+        *refs*: each line with a condition shows its name and filter_line()
+        call instead of its SQL (switch FILTER_REFS)."""
         if not self.entries:
             return summary
-        block = "\n".join(entry.render() for entry in self.entries)
-        return f"{_build_join_context_block()}\n\n{_HEADER}\n{block}\n\n{summary}"
+        names = {id(line): name for name, line in self.named().items()} if refs else {}
+        block = "\n".join(entry.render(names.get(id(entry))) if isinstance(entry, FilterLine)
+                          else entry.render() for entry in self.entries)
+        header = _REF_HEADER if refs else _HEADER
+        return f"{_build_join_context_block()}\n\n{header}\n{block}\n\n{summary}"
