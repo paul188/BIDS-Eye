@@ -70,9 +70,14 @@ def _correct_sql(sql: str, db_error: str, question: str) -> str:
 
 # ── Stage 3: SQL generation ───────────────────────────────────────────────────
 
-def _generate_sql(augmented_question: str, examples: Optional[List[dict]] = None) -> str:
-    """SQL generation by the model (profile sql), with few-shot examples."""
-    schema_ddl = _schema_ddl.build_schema_ddl(_optional_columns.usable_columns(_database_stats.coverage))
+def _generate_sql(augmented_question: str, examples: Optional[List[dict]] = None,
+                  refs: bool = False) -> str:
+    """SQL generation by the model (profile sql), with few-shot examples.
+
+    *refs*: *augmented_question* names the filter lines (Filters.render with
+    refs); the model writes filter_line('F2') for them (filter_refs.py)."""
+    schema_ddl = _schema_ddl.build_schema_ddl(_optional_columns.usable_columns(_database_stats.coverage),
+                                              refs=refs)
 
     # The model never writes a text predicate itself. It copies or writes
     # text_match('...') placeholders, which services/fulltext/text_search.py expands
@@ -82,7 +87,7 @@ def _generate_sql(augmented_question: str, examples: Optional[List[dict]] = None
         long_text_cols.append("d.readme_text")
     long_text_phrase = " or ".join(long_text_cols)
 
-    system_prompt = _instructions.system_prompt(long_text_phrase)
+    system_prompt = _instructions.system_prompt(long_text_phrase, refs=refs)
     prompt = _instructions.user_prompt(schema_ddl, augmented_question, examples or [], system_prompt)
 
     # Cascade + retries + cross-provider fallback handled by llm_client; raises
@@ -161,7 +166,12 @@ def _run_local(question: str) -> TextToSQLResult:
             log.info("Injecting %d few-shot examples for families %s (resolved codes: %s)",
                      len(examples), families,
                      {k: v for k, v in resolved_codes.items() if v})
-        raw_sql = _generate_sql(augmented_question, examples)
+        # FILTER_REFS: the model names the filter lines instead of copying
+        # their SQL; the rewriter puts the conditions in (filter_refs.py).
+        refs = Switch.FILTER_REFS.is_on()
+        request = (augmented_plan.filters.render(plan.natural_language_summary, refs=True)
+                   if refs else augmented_question)
+        raw_sql = _generate_sql(request, examples, refs=refs)
 
     # Keep LLM generation and SQL rewriting separate: the model emits raw SQL,
     # or the supported typed-plan compiler emits it; the rewrite service then

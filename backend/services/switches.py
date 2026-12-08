@@ -37,6 +37,9 @@ class Switch(str, Enum):
     # gemini-2.5-flash they did not help and poor picks broke queries
     # (benchmarks/demand/sql_examples, 2026-12-02); kept for other models.
     SQL_EXAMPLES = "SQL_EXAMPLES"
+    # Show the SQL model each filter line by name, filter_line('F2'), instead of
+    # its SQL to copy (search_pipeline/compile/filter_refs.py).
+    FILTER_REFS = "FILTER_REFS"
 
     def __str__(self) -> str:
         # The value, on every Python version (format() of a str enum changed in 3.11).

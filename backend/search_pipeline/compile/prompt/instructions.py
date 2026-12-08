@@ -25,13 +25,53 @@ log = logging.getLogger(__name__)
 SQL_PROMPT_CHAR_BUDGET = 48_000
 
 
-def system_prompt(long_text_phrase: str) -> str:
+def system_prompt(long_text_phrase: str, refs: bool = False) -> str:
     """The rules of SQL generation.
 
     *long_text_phrase* names the long text columns the database has
     ("d.description_text or d.readme_text"): the model is told not to search
     them with ILIKE.
+
+    *refs*: the filter lines come by name (switch FILTER_REFS, Filters.render):
+    the model writes filter_line('F2') where it copied a line's SQL before.
     """
+    if refs:
+        diagnosis_lines = (
+            "Each 'diagnosis:' line in [Resolved DB filters] therefore already pairs the EXISTS "
+            "block with a text fallback. Use the line by its filter_line('Fn') call and never "
+            "write a diagnosis condition of your own.\n")
+        sex_age_lines = (
+            "If a 'participant sex:', 'participant age:' or 'participant sex and age:' line is "
+            "present, use its filter_line('Fn') as its own AND condition and write no other "
+            "condition on sex or age.\n")
+        filter_lines = (
+            "- [Resolved DB filters]: write each line's filter_line('Fn') call into WHERE and AND "
+            "them together, unless the request joins them with OR or NOT. The system replaces "
+            "each call with the line's full condition: never copy, rewrite or shorten a condition "
+            "yourself, and never write a condition a line already covers. "
+            "'scan X:' and 'scan task X:' for the same term are two separate lines — use both. "
+            "If a 'subject count: HAVING ...' line is present, add that HAVING clause after GROUP BY d.id. "
+            "Only when the request needs a shape no line has (every subject has X and Y), "
+            "write it yourself with the codes listed after the scan lines.\n")
+    else:
+        diagnosis_lines = (
+            "Each 'diagnosis:' line in [Resolved DB filters] therefore already pairs the EXISTS "
+            "block with a text fallback: "
+            "(EXISTS (SELECT 1 FROM bids_participants p2 WHERE p2.dataset_id = d.id "
+            "AND p2.diagnosis IN ('...')) OR text_match('...', 'short')). "
+            "Copy the whole parenthesised expression verbatim, including every term inside "
+            "text_match and an AND text_match(...) that some lines add after it. "
+            "Never emit the diagnosis EXISTS without its OR text_match(...) part.\n")
+        sex_age_lines = (
+            "If a 'participant sex:', 'participant age:' or 'participant sex and age:' line is present, copy it verbatim as its "
+            "own AND condition and write no other condition on sex or age; never combine sex, age "
+            "and diagnosis in one EXISTS (that demands one participants row with all three, and "
+            "most datasets record only some of them).\n")
+        filter_lines = (
+            "- [Resolved DB filters]: copy each filter expression VERBATIM into WHERE (AND them together). "
+            "'scan X:' and 'scan task X:' for the same term are two separate EXISTS — keep both. "
+            "If a 'subject count: HAVING ...' line is present, add that HAVING clause after GROUP BY d.id. "
+            "If a 'dataset size: ...' line is present, AND that condition into WHERE verbatim.\n")
     instructions = (
         "## 1. Hard correctness constraints\n"
         "1. suffix and datatype hold normalized codes, NOT raw BIDS values. "
@@ -43,31 +83,19 @@ def system_prompt(long_text_phrase: str) -> str:
         "(e.g. structural MRI → just `datatype = 'anatomical_mri'`, never add suffix ORs).\n"
         "2. Disease/condition completeness: bids_participants.diagnosis is sparsely populated "
         "— most datasets about a disease have no structured diagnosis rows. "
-        "Each 'diagnosis:' line in [Resolved DB filters] therefore already pairs the EXISTS "
-        "block with a text fallback: "
-        "(EXISTS (SELECT 1 FROM bids_participants p2 WHERE p2.dataset_id = d.id "
-        "AND p2.diagnosis IN ('...')) OR text_match('...', 'short')). "
-        "Copy the whole parenthesised expression verbatim, including every term inside "
-        "text_match and an AND text_match(...) that some lines add after it. "
-        "Never emit the diagnosis EXISTS without its OR text_match(...) part.\n"
+        f"{diagnosis_lines}"
         "3. Participant diagnosis: only add a diagnosis filter if one is explicitly present in "
         "[Resolved DB filters]. Words like 'patients', 'participants', 'subjects' refer to "
         "study participants in general — NOT a diagnosis constraint. "
         "Never generate `p.diagnosis != 'healthy_volunteer'` based only on those words. "
         "'Healthy', 'normal', 'controls' add NO condition at all (no diagnosis filter, no "
         "text_match): most datasets include healthy participants and few record it. "
-        "If a 'participant sex:', 'participant age:' or 'participant sex and age:' line is present, copy it verbatim as its "
-        "own AND condition and write no other condition on sex or age; never combine sex, age "
-        "and diagnosis in one EXISTS (that demands one participants row with all three, and "
-        "most datasets record only some of them).\n"
+        f"{sex_age_lines}"
         "4. VOCABULARY MISS: If [VOCABULARY MISS] appears, those terms have no canonical code. "
         "Use ONLY the text_match(...) clause shown in that block (copy it verbatim). "
         "Never assign a VOCABULARY MISS term to o.task, o.datatype, o.suffix, or p.diagnosis.\n"
         "## 2. Build filters from the current request\n"
-        "- [Resolved DB filters]: copy each filter expression VERBATIM into WHERE (AND them together). "
-        "'scan X:' and 'scan task X:' for the same term are two separate EXISTS — keep both. "
-        "If a 'subject count: HAVING ...' line is present, add that HAVING clause after GROUP BY d.id. "
-        "If a 'dataset size: ...' line is present, AND that condition into WHERE verbatim.\n"
+        f"{filter_lines}"
         "- Text search: text_match('<keyword>') is a search macro that the system expands into "
         "a full-text predicate over the dataset's name, description, study fields and README. "
         "It is a boolean condition for WHERE and combines with AND / OR / NOT. Use it only for "
