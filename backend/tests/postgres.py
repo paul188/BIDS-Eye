@@ -6,6 +6,8 @@ drops it afterwards, so the database itself stays empty.
 
     docker run -d --rm --name bidseye-test-pg -e POSTGRES_PASSWORD=test \
         -p 127.0.0.1:55439:5432 postgres:16
+    docker cp ../deploy/postgres/bidseye_irregular.syn \
+        bidseye-test-pg:/usr/share/postgresql/16/tsearch_data/    # migration 0015
     BIDSEYE_TEST_PG_DSN=postgresql+asyncpg://postgres:test@127.0.0.1:55439/postgres \
         python -m pytest tests
 
@@ -66,7 +68,7 @@ async def fresh_schema(prefix: str) -> AsyncIterator[AsyncEngine]:
     async with scratch_engine() as admin:
         async with admin.begin() as conn:
             await conn.execute(text(f"CREATE SCHEMA {schema}"))
-            # The text search configurations of the code (migrations 0006, 0007).
+            # The text search configurations of the code (migrations 0006, 0007, 0013, 0015).
             await conn.execute(text(f"SET LOCAL search_path TO {schema}"))
             for statement in _text_search_sql():
                 await conn.execute(text(statement))
@@ -86,7 +88,7 @@ def _text_search_sql() -> list[str]:
 
     statements: list[str] = []
     for name in ("0006_unaccent_search_vectors", "0007_stored_text_keeps_stop_words",
-                 "0013_hyphenated_words_as_parts"):
+                 "0013_hyphenated_words_as_parts", "0015_irregular_word_forms"):
         path = Path(__file__).resolve().parents[1] / "migrations" / "versions" / f"{name}.py"
         spec = importlib.util.spec_from_file_location(f"migration_{name[:4]}", path)
         assert spec and spec.loader
