@@ -14,6 +14,8 @@ import { ref } from 'vue'
 // number for 12 months, until they turn it off
 // (backend/services/stores/search_history.py; RETENTION_DAYS there is the
 // "12 months" below, tests/test_search_history.py checks the rules).
+// To benchmark against other dataset search engines, a reworded question
+// (never the asker's own wording) may be sent once to such an engine.
 // Keep this text in line with the backend. If a tracking or third-party
 // cookie is ever added, this must become a real consent choice that is asked
 // before that cookie is set.
@@ -83,6 +85,11 @@ function dismiss() {
               Each question is stored on our server without your GitHub username or anything else that says who asked,
               together with how it was understood and how many datasets it found. We use this to find and fix bad
               results. Please don't type personal information into the search.
+            </li>
+            <li>
+              To compare BIDS-Eye with other dataset search engines, we may send the topic of a question, reworded by
+              us and without anything that says who asked, to those engines once (for example OpenNeuro, NEMAR or
+              Scigantic).
             </li>
             <li>
               Signing in stores nothing on our server. It only puts your GitHub username and account number into the
