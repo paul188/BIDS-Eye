@@ -214,6 +214,7 @@ The backend exposes endpoints for:
 - natural-language dataset queries,
 - dataset result retrieval.
 
+[`docs/API.md`](./docs/API.md) describes the routes, limits and answers for clients.
 See `backend/main.py` and the routers in `backend/routers/` for the current API wiring.
 
 ## Benchmarks
