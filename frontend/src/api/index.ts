@@ -79,6 +79,14 @@ export interface QueryResponse {
   has_more: boolean
 }
 
+/** What the search covers (backend/routers/catalogue.py). */
+export interface Catalogue {
+  /** OpenNeuro datasets, without those removed or deprecated there. */
+  datasets: number
+  /** UTC day a dataset was last read from OpenNeuro ("2026-12-04"). */
+  last_updated: string | null
+}
+
 /** POST /query (backend/routers/search.py). */
 export interface SearchReply {
   answer: QueryResponse
@@ -193,6 +201,9 @@ export const api = {
   // `signal` lets the caller abort a page it no longer wants.
   queryPage: (queryId: string, page: number, pageSize: number, signal?: AbortSignal) =>
     request<QueryResponse>('GET', `/query/${encodeURIComponent(queryId)}?page=${page}&page_size=${pageSize}`, { signal }),
+
+  catalogue: () =>
+    request<Catalogue>('GET', '/catalogue'),
 
   // 401 when not signed in: the frontend cannot read the cookie itself.
   me: () =>
