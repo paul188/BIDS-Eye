@@ -232,6 +232,17 @@ function highlighted(text: string): { text: string; hit: boolean }[] {
       <span v-if="groups.shown.length" class="tabular-nums" :class="factClass('diagnosis')">{{ groupsText }}</span>
       <span v-if="ageRange" class="tabular-nums" :class="factClass('age')">ages {{ ageRange }}</span>
       <span v-if="sexSplit" class="tabular-nums" :class="factClass('sex')">{{ sexSplit }}</span>
+      <span v-if="dataset.license" class="text-muted" :title="dataset.license.meaning">
+        License:
+        <a
+          v-if="dataset.license.url"
+          :href="dataset.license.url"
+          target="_blank"
+          rel="noopener"
+          class="text-link hover:underline"
+        >{{ dataset.license.label }}</a>
+        <span v-else class="underline decoration-dotted underline-offset-2">{{ dataset.license.label }}</span>
+      </span>
     </p>
 
   </article>

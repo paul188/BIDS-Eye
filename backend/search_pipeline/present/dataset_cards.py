@@ -3,8 +3,8 @@ search_pipeline/present/dataset_cards.py
 -----------------------------------------
 The datasets of one result page as the cards show them: the catalogue fields
 of the generated query's rows, plus what is read with queries of their own
-(the participant summary, deprecation notes, the generated summary
-and the linked paper). Those extra reads leave the generated SQL unchanged,
+(the participant summary, deprecation notes, the license, the generated
+summary and the linked paper). Those extra reads leave the generated SQL unchanged,
 and databases without the newer columns keep working.
 """
 
@@ -19,13 +19,14 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from contracts.results import DatasetSchema, LinkedPaperSchema, ParticipantSummarySchema
+from contracts.results import DatasetSchema, LicenseSchema, LinkedPaperSchema, ParticipantSummarySchema
 from services.indexing import dataset_description
 from services.schema.tables import datasets as _datasets, papers as _papers, participants as _participants
 from sqlglot import exp
 
 from services.sources import papers
 from services.sources.query import sql as _sql
+from vocabulary.concepts.licenses import license_of
 
 log = logging.getLogger(__name__)
 
@@ -98,11 +99,25 @@ async def deprecations_for(
     return {row[0]: row[1] for row in rows}
 
 
+async def licenses_for(
+    session: AsyncSession, dataset_ids: list[UUID]
+) -> dict[UUID, LicenseSchema]:
+    """Return {dataset_id: license}. Its own query, like deprecations_for."""
+    if not dataset_ids:
+        return {}
+    rows = await session.execute(
+        text(f"SELECT id, license FROM {_datasets.name} WHERE id = ANY(:ids)"), {"ids": dataset_ids})
+    found = {row[0]: license_of(row[1]) for row in rows}
+    return {dataset_id: LicenseSchema(label=lic.label, meaning=lic.meaning, url=lic.url)
+            for dataset_id, lic in found.items()}
+
+
 async def rows_to_datasets(session: AsyncSession, raw: Sequence) -> list[DatasetSchema]:
     """Build DatasetSchema objects (with the participant summary) from result rows."""
     dataset_ids = [UUID(str(r["id"])) for r in raw]
     summaries = await participant_summaries(session, dataset_ids)
     deprecations = await deprecations_for(session, dataset_ids)
+    licenses = await licenses_for(session, dataset_ids)
     return [
         DatasetSchema(
             id=r["id"],
@@ -117,6 +132,7 @@ async def rows_to_datasets(session: AsyncSession, raw: Sequence) -> list[Dataset
             institutions=r.get("institutions"),
             description_text=r.get("description_text"),
             deprecated_reason=deprecations.get(UUID(str(r["id"]))),
+            license=licenses.get(UUID(str(r["id"]))),
             uncertain_level=r.get("uncertain_level"),
             uncertain_reasons=r.get("uncertain_reasons"),
             subject_count=r.get("subject_count"),
