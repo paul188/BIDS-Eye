@@ -6,6 +6,7 @@ import MessageBubble from './components/MessageBubble.vue'
 import LoginView from './components/LoginView.vue'
 import LogoMark from './components/LogoMark.vue'
 import InputBar from './components/InputBar.vue'
+import CatalogueNote from './components/CatalogueNote.vue'
 import CookieBanner from './components/CookieBanner.vue'
 import { useRateLimit } from './composables/useRateLimit'
 
@@ -431,6 +432,7 @@ onMounted(() => {
               placeholder="e.g. resting-state fMRI in adolescents with ADHD"
               @submit="submit"
             />
+            <CatalogueNote />
           </div>
 
           <div class="mt-10">

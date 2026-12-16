@@ -29,7 +29,7 @@ data in a question.
 | `POST /api/query` | 10 per minute and 20 per UTC day, per signed-in user or per guest address |
 | `POST /api/query`, all guests together | 300 per UTC day |
 | `GET /api/query/{query_id}` | 60 per minute |
-| Saved searches, `GET /api/auth/me` | 120 per minute |
+| Saved searches, `GET /api/auth/me`, `GET /api/catalogue` | 120 per minute |
 
 The day counts start again at 00:00 UTC. A refused request counts against
 nothing. A question that someone else is searching for at the same moment
@@ -125,6 +125,12 @@ wrapper.
 A `query_id` lasts 30 minutes, or less when the server restarts or more than
 500 searches are open. After that the request gets status 410; ask the
 question again.
+
+### `GET /api/catalogue`
+
+What the search covers: `datasets`, the number of OpenNeuro datasets without
+those removed or deprecated there, and `last_updated`, the UTC day a dataset
+was last read from OpenNeuro (`"2026-12-04"`, or `null`). Open to everyone.
 
 ### A dataset
 

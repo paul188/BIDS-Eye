@@ -13,7 +13,7 @@ Startup (lifespan):
     RUN_CRAWLER_IN_PROCESS=true (in_process_crawler.py); in Docker
     it runs as a separate service.
 
-Routes (every /api route needs the signed session cookie, except the three
+Routes (every /api route needs the signed session cookie, except those
 marked public; see security/middleware.py):
   GET  /api/auth/github          — public; redirect to GitHub's consent screen
   GET  /api/auth/github/callback — public; signs the user in (session cookie)
@@ -25,6 +25,7 @@ marked public; see security/middleware.py):
   GET  /api/history              — the user's saved searches, if they turned that on
   PUT  /api/history/enabled      — turn saving on, or off (deletes them)
   GET, DELETE /api/history/{id}  — one saved search
+  GET  /api/catalogue            — public; what the search covers, for the start page
   GET  /health                   — liveness check, no login
 """
 
@@ -47,6 +48,7 @@ from db.db import engine
 from routers.deps import require_auth
 from exceptions.handlers import add_error_handlers
 from routers.auth import auth_router
+from routers.catalogue import catalogue_router
 from routers.history import history_router
 from routers.search import search_router
 import in_process_crawler
@@ -116,6 +118,7 @@ add_error_handlers(app)
 # ── Routers ───────────────────────────────────────────────────────────────────
 
 app.include_router(auth_router, prefix="/api")
+app.include_router(catalogue_router, prefix="/api")
 app.include_router(search_router, prefix="/api", dependencies=[Depends(require_auth)])
 app.include_router(history_router, prefix="/api", dependencies=[Depends(require_auth)])
 

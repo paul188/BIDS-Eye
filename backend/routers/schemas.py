@@ -9,6 +9,7 @@ too, so `from routers.schemas import X` still works.
 
 from __future__ import annotations
 
+from datetime import date
 from typing import List, Optional
 
 from pydantic import BaseModel, StringConstraints
@@ -27,7 +28,7 @@ from contracts.results import (
 from contracts.translation import TextToSQLResult
 
 __all__ = [
-    "ChipKind", "DatasetSchema", "HistoryEnabled", "HistoryEntry", "HistoryEntrySummary",
+    "Catalogue", "ChipKind", "DatasetSchema", "HistoryEnabled", "HistoryEntry", "HistoryEntrySummary",
     "HistoryList", "LinkedPaperSchema", "ParticipantSummarySchema", "QueryFilterSchema",
     "QueryRequest", "QueryResponse", "ScoredFilter", "SearchReply", "TextToSQLResult",
 ]
@@ -46,6 +47,12 @@ class SearchReply(BaseModel):
     # The search_history row the answer was saved as; None for a user who
     # has not turned the history on (services/stores/search_history.py).
     history_id: Optional[str] = None
+
+
+class Catalogue(BaseModel):
+    """GET /catalogue: what the search covers (services/catalogue_summary.py)."""
+    datasets: int
+    last_updated: Optional[date] = None
 
 
 class HistoryList(BaseModel):

@@ -41,13 +41,14 @@ CSRF_COOKIE = "bids_eye_csrf"
 CSRF_HEADER = "x-csrftoken"
 
 API_PREFIX = "/api"
-# Reachable without a session: starting and finishing the GitHub login, and
+# Reachable without a session: starting and finishing the GitHub login,
 # logging out (harmless without a session, and the frontend may call it after
-# the session already expired).
+# the session already expired), and what the start page says the search covers.
 PUBLIC_API_PATHS = frozenset({
     "/api/auth/github",
     "/api/auth/github/callback",
     "/api/auth/logout",
+    "/api/catalogue",
 })
 
 
