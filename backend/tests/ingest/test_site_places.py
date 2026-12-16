@@ -1,93 +1,165 @@
+"""Site names matched to places through the local copy of ROR
+(remote/ror_registry.py, remote/site_places.py)."""
+
 from __future__ import annotations
 
 import asyncio
+import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
-_CRAWLER = ROOT / "ingest" / "openneuro-crawler"
+from vocabulary.lookup.institution_index import normalize
+
+from tests.postgres import fresh_schema, needs_postgres, run_statements
+
+_CRAWLER = Path(__file__).resolve().parents[3] / "ingest" / "openneuro-crawler"
 if str(_CRAWLER) not in sys.path:
     sys.path.insert(0, str(_CRAWLER))
 
-from remote import site_places  # noqa: E402
-from remote.site_places import clean_name, pick  # noqa: E402
+from remote import ror_registry, site_places  # noqa: E402
+
+_L = "locations.geonames_details."
+_HEADER = ["id", "status", "names.types.ror_display", "names.types.label", "names.types.alias",
+           "names.types.acronym", _L + "name", _L + "country_subdivision_name", _L + "country_name",
+           _L + "country_code", _L + "lat", _L + "lng"]
+# A few organisations as ROR's CSV dump writes them.
+_CSV = [
+    ["https://ror.org/03a1kwz48", "active", "University of Tübingen", "de: Eberhard Karls Universität Tübingen",
+     "", "", "Tübingen", "Baden-Wurttemberg", "Germany", "DE", "48.52", "9.05"],
+    ["https://ror.org/01pxwe438", "active", "McGill University", "en: McGill University", "", "",
+     "Montreal", "Quebec", "Canada", "CA", "45.5", "-73.6"],
+    ["https://ror.org/04xeg9z08", "active", "National Institute of Mental Health", "", "", "en: NIMH",
+     "Bethesda", "Maryland", "United States", "US", "38.98", "-77.1"],
+    ["https://ror.org/05xj56w78", "active", "National Institute of Mental Health", "", "", "",
+     "Klecany", "Central Bohemia", "Czechia", "CZ", "50.17", "14.41"],
+    ["https://ror.org/02crff812", "active", "University of Zurich", "de: Universität Zürich", "", "en: UZH",
+     "Zurich", "Zurich", "Switzerland", "CH", "47.37", "8.55"],
+    ["https://ror.org/01aaaaaa1", "active", "Saint Mary Hospital", "", "", "", "London", "England",
+     "United Kingdom", "GB", "51.5", "-0.17"],
+    ["https://ror.org/01bbbbbb2", "active", "Saint Mary Hospital", "", "", "", "Rochester", "Minnesota",
+     "United States", "US", "44.0", "-92.5"],
+    # ROR lists the code 'USC' as an alias, not an acronym.
+    ["https://ror.org/016gb9e15", "active", "University of the Sunshine Coast", "", "en: USC", "",
+     "Sippy Downs", "Queensland", "Australia", "AU", "-26.7", "153.06"],
+    ["https://ror.org/00hx57361", "active", "Princeton University", "", "", "",
+     "Princeton", "New Jersey", "United States", "US", "40.35", "-74.65"],
+    ["https://ror.org/000000000", "inactive", "Closed Institute", "", "", "", "Nowhere", "", "", "", "", ""],
+]
 
 
-def _item(ror_id: str, *names: tuple[str, str], chosen: bool = False) -> dict:
-    return {"chosen": chosen, "organization": {
-        "id": ror_id, "names": [{"value": value, "types": [kind]} for value, kind in names]}}
+def _lines():
+    quote = lambda v: '"' + v.replace('"', '""') + '"'  # noqa: E731
+    return [",".join(map(quote, row)) + "\n" for row in [_HEADER, *_CSV]]
+
+
+def test_every_name_of_an_active_organisation_becomes_a_row() -> None:
+    rows = list(ror_registry.name_rows(_lines(), "v-test"))
+    assert {r["ror_id"] for r in rows} == {row[0] for row in _CSV if row[1] == "active"}
+    tubingen = [r for r in rows if r["ror_id"].endswith("03a1kwz48")]
+    # The language prefix of a label goes; each key once per kind.
+    assert {r["key"] for r in tubingen} == {"university of tubingen", "eberhard karls universitat tubingen"}
+    assert tubingen[0]["city"] == "Tübingen" and tubingen[0]["lat"] == 48.52
+    assert {(r["key"], r["kind"]) for r in rows if r["ror_id"].endswith("04xeg9z08")} == {
+        ("national institute of mental health", "name"), ("nimh", "acronym")}
+
+
+def test_a_site_name_is_looked_up_whole_then_by_parts_of_two_words() -> None:
+    assert site_places.name_keys("Department of Neurosurgery, University Hospital Zurich, Switzerland") == [
+        "department of neurosurgery university hospital zurich switzerland",
+        "department of neurosurgery", "university hospital zurich"]
 
 
 def test_scan_file_noise_is_removed() -> None:
-    assert clean_name("Beijing_Normal_Universtiy_0C7E54") == "Beijing Normal Universtiy"
-    assert clean_name("Beijing Normal Universtiy/2773C4/") == "Beijing Normal Universtiy"
-    assert clean_name("UVN 3.0T 750W") == "UVN"
-    assert clean_name("NIH_7T_Research") == "NIH Research"
-    assert clean_name("Macquarie “University") == "Macquarie University"
-
-
-def test_spellings_are_repaired() -> None:
-    assert clean_name("Freie UniversitÃ¤t Berlin") == "Freie Universität Berlin"
-    assert clean_name("Freie_Universitaet") == "Freie Universität"
-    assert clean_name("Hospital_Univ._of_Pennsylvania") == "Hospital University of Pennsylvania"
-    assert clean_name("univ tuebingen") == "university tübingen"
+    clean = site_places.clean_name
+    assert clean("Beijing_Normal_Universtiy_0C7E54") == "Beijing Normal Universtiy"
+    assert clean("Beijing Normal Universtiy/2773C4/") == "Beijing Normal Universtiy"
+    assert clean("UVN 3.0T 750W") == "UVN"
+    assert clean("NIH_7T_Research") == "NIH Research"
+    assert clean("Macquarie “University") == "Macquarie University"
+    assert clean("Freie UniversitÃ¤t Berlin") == "Freie Universität Berlin"
+    assert clean("Freie_Universitaet") == "Freie Universität"
+    assert clean("Hospital_Univ._of_Pennsylvania") == "Hospital University of Pennsylvania"
+    assert clean("univ tuebingen") == "university tübingen"
     # A word that only starts like an abbreviation stays.
-    assert clean_name("Universe Institute") == "Universe Institute"
+    assert clean("Universe Institute") == "Universe Institute"
+    for placeholder in ("anon", "deleted_by_bidsonym", "Research", "1234", "  "):
+        assert clean(placeholder) == ""
 
 
-def test_placeholders_name_nothing() -> None:
-    for name in ("anon", "deleted_by_bidsonym", "Research", "1234", "  "):
-        assert clean_name(name) == ""
+def test_the_cleaned_name_is_looked_up_after_the_stored_one() -> None:
+    assert site_places.name_keys("Washington Univ.") == [normalize("Washington Univ."),
+                                                         normalize("Washington University")]
+    assert site_places.name_keys("Beijing_Normal_Universtiy_0C7E54")[-1] == normalize("Beijing Normal Universtiy")
+    assert site_places.name_keys("anon") == []
 
 
-def test_rors_own_choice_wins() -> None:
-    chosen = _item("r1", ("Freie Universität Berlin", "ror_display"), chosen=True)
-    other = _item("r2", ("Technische Universität Berlin", "ror_display"))
-    assert pick("Freie Universität Berlin", [chosen, other]) == [chosen]
+def test_an_old_match_is_kept_only_when_it_names_the_same_place() -> None:
+    assert site_places.shares_a_word("University of Oldenburg", "Carl von Ossietzky Universität Oldenburg")
+    assert site_places.shares_a_word("Hospital_Univ._of_Pennsylvania", "University of Pennsylvania")
+    assert not site_places.shares_a_word("UCSB Brain Imaging Center", "Imaging Center")
+    assert not site_places.shares_a_word("Nortwestern_University", "Eastern University")
+    assert not site_places.shares_a_word("Paul Sabatier University", "RK University")
+    # A word many places share does not confirm a match.
+    assert not site_places.shares_a_word("Royal Holloway University", "Royal Ottawa Mental Health Centre")
 
 
-def test_one_organisation_with_the_same_name_is_kept() -> None:
-    princeton = _item("r1", ("Princeton University", "ror_display"))
-    press = _item("r2", ("Princeton University Press", "ror_display"))
-    assert pick("Princeton University", [princeton, press]) == [princeton]
-    # Labels and aliases count, case and accents and a leading 'The' do not.
-    austin = _item("r3", ("The University of Texas at Austin", "ror_display"), ("UT Austin", "alias"))
-    assert pick("University of Texas at Austin", [austin]) == [austin]
-    zurich = _item("r4", ("University Hospital Zurich", "ror_display"), ("Universitätsspital Zürich", "label"))
-    assert pick("universitatsspital zurich", [zurich]) == [zurich]
+def test_every_alias_names_a_ror_id_and_no_spelling_twice() -> None:
+    import yaml
+    entries = yaml.safe_load(site_places.ALIASES_PATH.read_text())
+    assert all(re.fullmatch(r"https://ror\.org/0[a-z0-9]{8}", e["ror"]) and e["why"] for e in entries.values())
+    assert len({normalize(name) for name in entries}) == len(entries) == len(site_places.aliases())
 
 
-def test_two_organisations_with_the_same_name_are_no_match() -> None:
-    us = _item("r1", ("Northwestern University", "ror_display"))
-    ph = _item("r2", ("Northwestern University", "ror_display"))
-    assert pick("Northwestern University", [us, ph]) == []
+_TABLES = """
+CREATE TABLE bids_dataset_sites (dataset_id INT, name_raw TEXT, source TEXT, ror_id TEXT);
+CREATE TABLE bids_site_places (name_raw TEXT, ror_id TEXT, institution TEXT, city TEXT, region TEXT,
+    country TEXT, country_code TEXT, lat DOUBLE PRECISION, lng DOUBLE PRECISION,
+    matched_at TIMESTAMPTZ DEFAULT now(), PRIMARY KEY (name_raw, ror_id));
+CREATE TABLE bids_ror_names (key TEXT, ror_id TEXT, kind TEXT, institution TEXT, city TEXT, region TEXT,
+    country TEXT, country_code TEXT, lat DOUBLE PRECISION, lng DOUBLE PRECISION, release TEXT)
+"""
 
 
-def test_acronyms_and_near_names_are_no_match() -> None:
-    mit = _item("r1", ("Massachusetts Institute of Technology", "ror_display"), ("MIT", "acronym"))
-    assert pick("MIT", [mit]) == []
-    wave = _item("r2", ("Wave Neuroscience", "ror_display"))
-    assert pick("NIH Combined Neuroscience IRB", [wave]) == []
+@needs_postgres
+def test_names_are_matched_locally_and_old_matches_kept_or_corrected() -> None:
+    sites = {
+        "University of Tuebingen, Germany": "",   # a part names one organisation
+        "Mc Gill University": "",                 # split prefix
+        "NIH_FMRIF": "",                          # site_aliases.yaml
+        "Saint Mary Hospital": "",               # two organisations: kept as it was
+        "NIMH": "",                               # site_aliases.yaml
+        "UZH": "",                                # an acronym alone is not matched
+        "USC": "",                                # a short code is not matched, even as an alias
+        "UCSB Brain Imaging Center": "",          # old online match shares no word: dropped
+        "Princeton_University_-_Neuroscience_Institute": "",  # a ' - ' part names one organisation
+        "Paper affiliation": "https://ror.org/02crff812",  # carries its ROR id
+    }
+    old = [("Saint Mary Hospital", "https://ror.org/01aaaaaa1", "Saint Mary Hospital", "London"),
+           ("Mc Gill University", "https://ror.org/03rmrcq20", "UBC MRI Research Centre", "Vancouver"),
+           ("UCSB Brain Imaging Center", "https://ror.org/01ccccccc", "Imaging Center", "Somewhere"),
+           ("Princeton_University_-_Neuroscience_Institute", "https://ror.org/01ddddddd",
+            "Neuroscience Institute", "Elsewhere")]
 
+    async def run():
+        async with fresh_schema("places") as engine:
+            async with engine.begin() as conn:
+                await run_statements(conn, _TABLES)
+                from sqlalchemy import text
+                await conn.execute(text("INSERT INTO bids_dataset_sites VALUES (1, :n, 'dicom', :r)"),
+                                   [{"n": n, "r": r} for n, r in sites.items()])
+                await conn.execute(text("INSERT INTO bids_site_places (name_raw, ror_id, institution, city) "
+                                        "VALUES (:n, :r, :i, :c)"),
+                                   [{"n": n, "r": r, "i": i, "c": c} for n, r, i, c in old])
+                assert await site_places.match_all(conn) == {"skipped": 1}   # no registry yet
+                await ror_registry.load(conn, ror_registry.name_rows(_lines(), "v-test"))
+                stats = await site_places.match_all(conn)
+                rows = (await conn.execute(text("SELECT name_raw, coalesce(city, '') FROM bids_site_places"))).all()
+                return stats, sorted(rows)
 
-def test_retry_replaces_only_names_that_now_match() -> None:
-    class _Conn:
-        def __init__(self) -> None:
-            self.calls: list[tuple[str, object]] = []
-
-        async def execute(self, statement, params=None):
-            sql = str(statement)
-            self.calls.append((sql.split()[0], params))
-            if sql.startswith("SELECT"):
-                return [("Princeton_University",), ("SC3T",), ("Offline",)]
-            return None
-
-    found = [_item("https://ror.org/00hx57361", ("Princeton University", "ror_display"))]
-    answers = {"Princeton_University": found, "SC3T": [], "Offline": None}
-    conn = _Conn()
-    stats = asyncio.run(site_places.retry_unmatched(conn, lookup=answers.get, pause=0))
-    assert stats == {"names": 3, "matched": 1, "no_match": 1, "unreachable": 1}
-    deletes = [params for verb, params in conn.calls if verb == "DELETE"]
-    inserts = [params for verb, params in conn.calls if verb == "INSERT"]
-    assert deletes == [{"name": "Princeton_University"}]
-    assert [row["ror_id"] for row in inserts[0]] == ["https://ror.org/00hx57361"]
+    stats, rows = asyncio.run(run())
+    assert dict(rows) == {
+        "University of Tuebingen, Germany": "Tübingen", "Mc Gill University": "Montreal",
+        "NIH_FMRIF": "Bethesda", "Saint Mary Hospital": "London",
+        "NIMH": "Bethesda", "UZH": "", "USC": "", "Paper affiliation": "Zurich",
+        "UCSB Brain Imaging Center": "", "Princeton_University_-_Neuroscience_Institute": "Princeton"}
+    assert stats == {"names": 10, "matched": 6, "kept": 1, "dropped": 1, "unmatched": 2}

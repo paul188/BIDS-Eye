@@ -15,7 +15,10 @@ Institute'. Matching works on normalised word tokens instead:
 
   1. Normalise both sides: fold accents and German umlaut spellings
      ('Universitaet' = 'Universität' = 'Universitat'), lower-case, split on
-     anything that is not a letter or digit, rejoin possessives ('Queen s').
+     anything that is not a letter or digit, rejoin possessives ('Queen s')
+     and split prefixes ('Mc Gill'). The crawler matches the stored names to
+     the Research Organization Registry with the same normalize()
+     (ingest/openneuro-crawler/remote/site_places.py).
   2. Expand the user term with a small curated alias table
      (MIT ↔ Massachusetts Institute of Technology ↔ McGovern Institute).
   3. Phrase match: the term's tokens must occur as consecutive whole tokens
@@ -107,7 +110,9 @@ def tokens(text: str) -> Tokens:
         → ('max', 'planck', 'institut', 'fur', 'kognitions', 'und', 'neurowissenschaften')
     """
     # In a name the 's is part of it: Queen's = Queens (fold() would drop it).
-    raw = re.findall(r"[a-z0-9]+", fold(re.sub(r"['’`]s\b", "s", text or "")))
+    # A split prefix joins its name: 'Mc Gill' = 'McGill' (scanner headers).
+    text = re.sub(r"\bMc[\s_]+(?=[A-Z])", "Mc", re.sub(r"['’`]s\b", "s", text or ""))
+    raw = re.findall(r"[a-z0-9]+", fold(text))
     merged: List[str] = []
     for token in raw:
         if token == "s" and merged:      # 'Queen s University' (apostrophe lost upstream)
@@ -123,6 +128,12 @@ def normalize(text: str) -> str:
 
 def _distinctive(toks: Tokens) -> Tokens:
     return tuple(t for t in toks if t not in _GENERIC_TOKENS and len(t) >= 3 and not t.isdigit())
+
+
+def distinctive_tokens(text: str) -> Tokens:
+    """The words of *text* that say which place it is, not what kind:
+    'University of Oldenburg' → ('oldenburg',); 'Imaging Center' → ()."""
+    return _distinctive(tokens(text))
 
 
 def _same_token(query: str, stored: str) -> Optional[bool]:
