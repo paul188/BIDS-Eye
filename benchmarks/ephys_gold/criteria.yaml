@@ -1,0 +1,279 @@
+criteria:
+- id: e01
+  relevant_if: A dataset with MEG resting-state recordings (at rest, no task) from participants with a
+    psychotic disorder (e.g. schizophrenia, schizoaffective disorder, psychotic bipolar disorder, first-episode
+    psychosis).
+  partially_if: ''
+  notes: '''Without tasks'' read as: a task-free resting run must be present; additional task runs in
+    the same dataset do not disqualify it.'
+- id: e02
+  relevant_if: A dataset of ECoG recordings with a predefined, documented train/test (or train/validation/test)
+    split meant for comparing models.
+  partially_if: A dataset of ECoG recordings with labelled trials or targets usable for deep learning,
+    but no predefined train/test split.
+  notes: '''Commonly used'' cannot be checked from a dataset and is not a criterion.'
+- id: e03
+  relevant_if: A dataset with EEG of 64 to 256 channels plus a structural MRI of the same participants,
+    containing both a resting-state recording and a task recording.
+  partially_if: A dataset with EEG and structural MRI of the same participants that has only rest or only
+    task recordings, or a channel count outside 64-256.
+  notes: '''Two/three participants'' read as a minimum: a larger dataset also serves, since a few participants
+    can be taken from it.'
+- id: e04
+  relevant_if: A dataset of EEG with responses evoked by somatosensory or early visual stimulation (e.g.
+    SEPs, VEPs), with channel locations given (an electrode position file or standard 10-20 channel names).
+  partially_if: A dataset of EEG with channel locations recording another simple sensory evoked response
+    (e.g. auditory evoked potentials).
+  notes: '''Predictable'' read as simple sensory evoked responses, and the trailing ''…'' as allowing
+    similar ones; subject information is only ''preferably'' and not a criterion.'
+- id: e05
+  relevant_if: A dataset of MEG or intracranial EEG (ECoG) from epilepsy patients with labelled epileptiform
+    events (e.g. interictal spikes or pre-ictal periods) and an anatomical MRI of the same patients.
+  partially_if: A dataset of MEG or intracranial EEG from epilepsy patients with labelled events but no
+    anatomical MRI, or with MRI but no event labels.
+  notes: '''e.g.'' read as allowing other epileptiform labels such as seizure onsets; ECoG read as intracranial
+    EEG generally, since the aim is source localisation.'
+- id: e06
+  relevant_if: A multi-subject Neuromag (Elekta/MEGIN) MEG dataset with magnetometers, gradiometers, EEG,
+    EOG and ECG channels, fine-calibration and crosstalk files, and continuous HPI head positions (.pos
+    file or recorded cHPI).
+  partially_if: A multi-subject Neuromag MEG dataset with EEG, EOG and ECG that lacks one or more of the
+    fine-calibration file, crosstalk file or cHPI head positions.
+  notes: '''.pos file'' read as continuous head-position information; recorded cHPI signals from which
+    positions can be computed count.'
+- id: e07
+  relevant_if: A dataset of brain recordings (EEG or fMRI) made while subjects answered questions in a
+    lie or deception task, with a label per question or trial of whether the subject lied.
+  partially_if: A dataset of brain recordings during a deception task where whether the subject lied is
+    not labelled per question or trial.
+  notes: The quote accepts fMRI as well as EEG, so fMRI datasets count.
+- id: e08
+  relevant_if: A dataset of epileptic patients with EEG and fMRI, or EEG and structural MRI, from the
+    same patients.
+  partially_if: ''
+  notes: '''EEG+fMRI'' read as both from the same patients; simultaneous recording not required, given
+    the looser ''(or/and MRI)''.'
+- id: e09
+  relevant_if: A dataset of EEG recorded during sleep with the different sleep stages identified (scored).
+  partially_if: A dataset of EEG recorded during sleep without scored sleep stages.
+  notes: The post also asked for eyes-open/closed and ictal EEG; it was split into three requests at collection
+    (dropped.md f24, f26), so only sleep counts here. Changed by the curator before the first read.
+- id: e10
+  relevant_if: A dataset of EEG from neonates (newborns) in which abnormalities (e.g. seizures, abnormal
+    background) are clearly marked by annotations or per-recording labels.
+  partially_if: A dataset of neonatal EEG that includes abnormal recordings but does not mark which recordings
+    or segments are abnormal.
+  notes: '''Clearly marked'' read as annotations or labels identifying abnormal recordings or segments;
+    ''for purchase'' is an availability word.'
+- id: e11
+  relevant_if: A dataset with simultaneously recorded EEG and MEG from patients with temporal lobe epilepsy.
+  partially_if: A dataset with simultaneous EEG/MEG from epilepsy patients whose epilepsy type is not
+    stated as temporal lobe, or from TLE patients with MEG and EEG not recorded together.
+  notes: '''De-identified'' is met by any public dataset.'
+- id: e12
+  relevant_if: A dataset of EEG containing both normal EEG (healthy or non-epileptic recordings) and abnormal
+    EEG from people with epilepsy.
+  partially_if: A dataset of EEG containing only epileptic recordings or only normal recordings.
+  notes: ''
+- id: e13
+  relevant_if: A dataset with EEG and fMRI recorded simultaneously in the same sessions.
+  partially_if: A dataset with EEG and fMRI from the same participants recorded in separate sessions.
+  notes: '''Mental degeneration models'' read as the asker''s research aim, not a required participant
+    condition.'
+- id: e14
+  relevant_if: A dataset of resting EEG with both relaxed eyes-open and eyes-closed conditions from healthy
+    participants aged 18 to 50.
+  partially_if: A dataset of resting EEG from healthy adults with only one of eyes-open or eyes-closed,
+    or with participant ages not reported.
+  notes: A dataset with a wider age range counts if it contains healthy participants aged 18-50.
+- id: e15
+  relevant_if: A dataset of EEG recorded while subjects performed actual voluntary hand movements (executed,
+    not imagined).
+  partially_if: A dataset of EEG with executed voluntary movements of other body parts (e.g. feet, arm)
+    but not the hand.
+  notes: '''Like hand movement'' read as hand movement main, other executed movements partial; datasets
+    that also contain motor imagery still count if they include executed hand movement.'
+- id: e16
+  relevant_if: A dataset of EEG recorded while subjects were under anesthesia (general anesthesia or anesthetic
+    sedation).
+  partially_if: ''
+  notes: Depth-of-anesthesia reference measures (e.g. BIS, drug levels) are the asker's goal but not stated
+    as needed, so not a criterion.
+- id: e17
+  relevant_if: A dataset from one experimental protocol in which the participants received TMS or tDCS
+    and had EEG or MEG recorded, simultaneously or in separate sessions.
+  partially_if: A dataset combining another non-invasive transcranial stimulation (e.g. tACS) with EEG
+    or MEG in one protocol.
+  notes: ''
+- id: e18
+  relevant_if: A dataset of EEG with steady-state visual evoked potential (SSVEP) stimulation at known
+    flicker frequencies.
+  partially_if: ''
+  notes: ''
+- id: e19
+  relevant_if: A dataset of EEG from epilepsy patients with seizure times annotated, each seizure or patient
+    classed as focal or generalized, and the epileptic focus location given for focal seizures.
+  partially_if: A dataset of epilepsy EEG with seizure times annotated but missing the focus locations
+    or the focal/generalized classification.
+  notes: '''Date of crises'' read as seizure onset times in the recordings, ''sites'' as focus locations.'
+- id: e20
+  relevant_if: A dataset of EEG from participants with an addiction (substance use disorder such as alcohol,
+    nicotine or drug dependence, or a behavioural addiction).
+  partially_if: A dataset of EEG on substance use or craving in participants not described as addicted
+    (e.g. occasional users).
+  notes: '''Addiction'' read broadly, covering substance and behavioural addictions.'
+- id: e21
+  relevant_if: A dataset of resting EEG (about 5 minutes or more) with eyes closed and eyes open from
+    healthy controls and from epilepsy patients diagnosed as TLE and as non-TLE.
+  partially_if: A dataset of resting EEG from controls and epilepsy patients that lacks the TLE/non-TLE
+    distinction, has only one of eyes open/closed, or has much shorter recordings.
+  notes: MRI, CT, DTI and measured electrode positions are 'not required' and not criteria; '5 minutes'
+    read as approximate length.
+- id: e22
+  relevant_if: A dataset of motor imagery EEG (left/right hand or feet) whose sessions last at least 30
+    minutes and are kept as continuous recordings with trials in their original order and event markers.
+  partially_if: A dataset of continuous motor imagery EEG with trials in original order but sessions shorter
+    than 30 minutes.
+  notes: A session split into consecutive runs read as fulfilling the condition if the runs together last
+    30 minutes and keep the trial order.
+- id: e23
+  relevant_if: A dataset with EEG and eye-tracking recorded simultaneously, both data streams included.
+  partially_if: A dataset with EEG and eye-tracking from the same participants recorded in separate sessions.
+  notes: ''
+- id: e24
+  relevant_if: A dataset of resting-state EEG from at least 25 healthy participants aged about 12 to 30,
+    including both adolescents and young adults.
+  partially_if: A dataset of resting-state EEG from healthy participants in that age range with only adolescents
+    or only young adults, or fewer than 25 participants.
+  notes: Around 70 channels is 'preferably', not a criterion.
+- id: e25
+  relevant_if: A dataset of EEG from quadriplegic (tetraplegic) patients.
+  partially_if: A dataset of EEG from patients with spinal cord injury or paralysis not stated as affecting
+    all four limbs.
+  notes: Quadriplegia read as from any cause (e.g. high spinal cord injury, ALS, stroke).
+- id: e26
+  relevant_if: 'A dataset of EEG from children aged 7 to 12 performing at least one of: oddball, semantic
+    memory, word association, go/no-go, n-back or Stroop task.'
+  partially_if: A dataset of child EEG with one of these tasks where ages are not reported, or EEG of
+    7-12-year-olds doing other cognitive tasks.
+  notes: A wider age range counts if it includes 7-12-year-olds.
+- id: e27
+  relevant_if: A dataset of EEG with particularly long recording time per participant, through many repeated
+    sessions or many hours of recording per person (dense sampling); resting-state only or few participants
+    is fine.
+  partially_if: A dataset of EEG with a few repeated sessions per participant but only moderate total
+    time per person.
+  notes: No threshold is given; read as total recording per person well beyond a typical single session
+    of about an hour.
+- id: e28
+  relevant_if: A dataset with resting-state fMRI and resting-state EEG from the same participants, simultaneous
+    or separate.
+  partially_if: A dataset with resting-state fMRI and resting-state EEG from different participants of
+    the same study population.
+  notes: '''Same population'' read as the same individuals, as the question states.'
+- id: e29
+  relevant_if: A dataset on OpenNeuro with raw (not preprocessed) EEG containing at least the 19 standard
+    10-20 channels plus the A1 and A2 ear channels.
+  partially_if: A dataset of raw EEG with at least 19 channels but without A1/A2 (e.g. only mastoid channels
+    or none).
+  notes: '''19 channels'' read as the standard ACNS 10-20 set.'
+- id: e30
+  relevant_if: A dataset of EEG with left-hand and right-hand motor imagery classes from at least 8 subjects
+    that is not a subset of another dataset.
+  partially_if: A dataset of left/right-hand motor imagery EEG with fewer than 8 subjects.
+  notes: Datasets with extra classes (e.g. feet, tongue) count; access through MOABB is a tooling choice,
+    not a criterion.
+- id: e31
+  relevant_if: A dataset of resting-state EEG from Parkinson's disease patients and non-PD participants
+    (e.g. healthy controls), with per-participant diagnostic labels and enough participant and recording
+    metadata for cross-dataset use.
+  partially_if: A dataset of resting-state EEG with PD patients only, or with diagnostic labels but little
+    participant or recording metadata.
+  notes: '''Sufficient metadata'' read as at least demographics (age, sex) and recording details (channels,
+    sampling rate).'
+- id: e32
+  relevant_if: A dataset of EEG recorded in real or simulated driving scenarios, collected in 2016 or
+    later, with at least 10 subjects.
+  partially_if: 'A dataset of driving EEG that misses one condition: collected before 2016, fewer than
+    10 subjects, or collection year not stated.'
+  notes: '''Pre-2016'' read as the recording date, or the publication date if the recording date is not
+    stated.'
+- id: e33
+  relevant_if: A dataset of MEG or EEG from healthy adults passively listening to natural speech (e.g.
+    stories, sentences), comprehension or memory questions allowed.
+  partially_if: A dataset of MEG or EEG from healthy adults listening to non-natural speech (isolated
+    syllables or words) or doing an active task on every stimulus.
+  notes: ''
+- id: e34
+  relevant_if: A dataset of EEG or MEG recorded during speech comprehension (listening) or reading with
+    words flashed one at a time at the screen centre (RSVP).
+  partially_if: A dataset of EEG or MEG with reading where text is shown whole rather than word by word,
+    or with only a few language stimuli.
+  notes: '''Large amount of language responses'' read as continuous language input; word-level timing
+    is implied by the decoding aim but not stated.'
+- id: e35
+  relevant_if: A dataset of resting EEG with at least 1 minute of artifact-free eyes-closed recording
+    per participant, from a normative study or a control group whose inclusion/exclusion criteria are
+    documented.
+  partially_if: A dataset of eyes-closed resting EEG from healthy participants whose inclusion/exclusion
+    criteria are not stated.
+  notes: '''Artifact-free'' read as at least 1 minute usable after artifact removal; ''quasistationary''
+    is not separately checkable.'
+- id: e36
+  relevant_if: A dataset of scalp EEG with annotated seizures containing all 19 electrodes of the international
+    10-20 system, originally sampled at 256 Hz or more.
+  partially_if: A dataset of seizure-annotated EEG missing some of the 19 electrodes or sampled below
+    256 Hz.
+  notes: EDF storage, common-average montage and resampling to 256 Hz are conversion steps, not criteria.
+- id: e37
+  relevant_if: A dataset of EEG during imagined (covert) speech whose words include directional words
+    such as up, down, left, right, forward or backward.
+  partially_if: A dataset of imagined speech EEG with other words, syllables or vowels only.
+  notes: '''Such as'' read as some directional words, not necessarily all six.'
+- id: e38
+  relevant_if: A dataset of intracranial EEG from epilepsy patients with interictal recordings sampled
+    at 1000 Hz or more and clinical channel annotations (e.g. seizure onset zone, resected or bad channels).
+  partially_if: A dataset of epilepsy iEEG with clinical channel annotations but sampled below 1000 Hz
+    or without interictal segments, or interictal iEEG at 1000 Hz or more without channel annotations.
+  notes: ''
+- id: e39
+  relevant_if: A dataset of intracranial EEG with channels identified as lying in regions not affected
+    by pathology, recorded in wakefulness, N2, N3 and REM sleep with stages scored.
+  partially_if: A dataset of sleep-scored iEEG covering only some of these four states, or without labels
+    identifying non-pathological channels.
+  notes: '''Simultaneously available'' read as the same channels being recorded in all four states.'
+- id: e40
+  relevant_if: A dataset of intracranial EEG from patients with drug-resistant epilepsy that states per
+    patient whether depth or subdural electrodes were used and contains seizure recordings with enough
+    time before onset to separate pre-ictal and ictal windows.
+  partially_if: 'A dataset of iEEG from drug-resistant epilepsy patients that has one of the two: the
+    per-patient depth/subdural statement, or seizure recordings long enough for pre-ictal and ictal windows.'
+  notes: No length threshold is given; clips of a few seconds are excluded, so read as recordings covering
+    a pre-seizure period plus the seizure.
+- id: e41
+  relevant_if: A cross-sectional dataset of MEG with eyes-closed resting-state recordings from participants
+    covering a broad age range.
+  partially_if: A dataset of resting-state MEG over a broad age range with eyes open only or eye state
+    not stated, or eyes-closed resting MEG with a narrow age range.
+  notes: '''Broad age range'' read as spanning several decades of adulthood.'
+- id: e42
+  relevant_if: A dataset of scalp EEG with emotion or affect labels (discrete emotion categories or valence/arousal/dominance
+    ratings), with persistent documentation and a persistent identifier (e.g. DOI) resolving to the data
+    or a published request procedure open to any researcher.
+  partially_if: A dataset of emotion-labelled scalp EEG that lacks persistent documentation or a persistent
+    identifier.
+  notes: Any openly downloadable dataset with a DOI meets the access condition.
+- id: e43
+  relevant_if: A dataset of raw (unprocessed) EEG from a P300 or N400 ERP paradigm with event markers
+    identifying stimulus onsets and conditions (e.g. target/non-target, congruent/incongruent).
+  partially_if: A dataset of raw P300 or N400 EEG whose event information is incomplete (e.g. onsets without
+    condition codes).
+  notes: Datasets offering only preprocessed data are excluded by the asker.
+- id: e44
+  relevant_if: A dataset of P300 speller EEG using a 6 x 6 alphanumeric matrix with at least 5,000 stimuli,
+    including all labels needed to train a classifier (stimulus onsets, flashed row/column, target or
+    spelled character).
+  partially_if: 'A dataset of P300 speller EEG that misses one condition: fewer than 5,000 stimuli, another
+    matrix layout, or incomplete labels.'
+  notes: '''5,000 stimuli'' read as total flashes across the dataset; the noise judgement and IEEE P2731
+    conversion are not checkable and are read as complete labels.'

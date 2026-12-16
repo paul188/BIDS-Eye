@@ -1,0 +1,561 @@
+{"acc": "ds001849", "flagged": ["e17", "e29"], "model": "sonnet"}
+{"acc": "ds001868", "flagged": ["e02", "e05", "e19", "e38", "e40"], "model": "sonnet"}
+{"acc": "ds001971", "flagged": [], "model": "sonnet"}
+{"acc": "ds002001", "flagged": [], "model": "sonnet"}
+{"acc": "ds002034", "flagged": ["e29"], "model": "sonnet"}
+{"acc": "ds002094", "flagged": ["e17", "e29"], "model": "sonnet"}
+{"acc": "ds002158", "flagged": ["e03", "e13", "e28", "e29"], "model": "sonnet"}
+{"acc": "ds002173", "flagged": ["e29"], "model": "sonnet"}
+{"acc": "ds000117", "flagged": ["e03", "e06", "e13"], "model": "sonnet"}
+{"acc": "ds000246", "flagged": ["e04"], "model": "sonnet"}
+{"acc": "ds000247", "flagged": ["e41"], "model": "sonnet"}
+{"acc": "ds000248", "flagged": ["e03", "e04"], "model": "sonnet"}
+{"acc": "ds001784", "flagged": ["e03"], "model": "sonnet"}
+{"acc": "ds001785", "flagged": ["e02", "e04"], "model": "sonnet"}
+{"acc": "ds001787", "flagged": [], "model": "sonnet"}
+{"acc": "ds001810", "flagged": ["e17", "e27"], "model": "sonnet"}
+{"acc": "ds002691", "flagged": [], "model": "sonnet"}
+{"acc": "ds002712", "flagged": [], "model": "sonnet"}
+{"acc": "ds002718", "flagged": ["e03"], "model": "sonnet"}
+{"acc": "ds002720", "flagged": [], "model": "sonnet"}
+{"acc": "ds002721", "flagged": ["e42"], "model": "sonnet"}
+{"acc": "ds002722", "flagged": ["e42"], "model": "sonnet"}
+{"acc": "ds002723", "flagged": ["e42"], "model": "sonnet"}
+{"acc": "ds002724", "flagged": ["e42"], "model": "sonnet"}
+{"acc": "ds002725", "flagged": ["e03", "e13", "e42"], "model": "sonnet"}
+{"acc": "ds002761", "flagged": [], "model": "sonnet"}
+{"acc": "ds002778", "flagged": ["e31"], "model": "sonnet"}
+{"acc": "ds002791", "flagged": ["e27", "e29"], "model": "sonnet"}
+{"acc": "ds002799", "flagged": ["e05"], "model": "sonnet"}
+{"acc": "ds002814", "flagged": ["e03", "e04", "e13"], "model": "sonnet"}
+{"acc": "ds002833", "flagged": ["e14", "e27", "e29", "e35"], "model": "sonnet"}
+{"acc": "ds002844", "flagged": [], "model": "sonnet"}
+{"acc": "ds002181", "flagged": [], "model": "sonnet"}
+{"acc": "ds002218", "flagged": ["e04"], "model": "sonnet"}
+{"acc": "ds002312", "flagged": ["e34"], "model": "sonnet"}
+{"acc": "ds002336", "flagged": ["e03", "e13", "e15", "e22"], "model": "sonnet"}
+{"acc": "ds002338", "flagged": ["e03", "e13", "e22"], "model": "sonnet"}
+{"acc": "ds002550", "flagged": ["e27"], "model": "sonnet"}
+{"acc": "ds002578", "flagged": ["e03", "e04", "e29", "e43"], "model": "sonnet"}
+{"acc": "ds002680", "flagged": ["e43"], "model": "sonnet"}
+{"acc": "ds002885", "flagged": [], "model": "sonnet"}
+{"acc": "ds002893", "flagged": ["e04", "e29", "e43"], "model": "sonnet"}
+{"acc": "ds002908", "flagged": [], "model": "sonnet"}
+{"acc": "ds002993", "flagged": [], "model": "sonnet"}
+{"acc": "ds003004", "flagged": ["e42"], "model": "sonnet"}
+{"acc": "ds003029", "flagged": ["e02", "e05", "e12", "e19", "e38", "e40"], "model": "sonnet"}
+{"acc": "ds003039", "flagged": ["e15"], "model": "sonnet"}
+{"acc": "ds003061", "flagged": ["e04", "e29", "e43"], "model": "sonnet"}
+{"acc": "ds003078", "flagged": ["e05", "e38", "e40"], "model": "sonnet"}
+{"acc": "ds003082", "flagged": [], "model": "sonnet"}
+{"acc": "ds003104", "flagged": [], "model": "sonnet"}
+{"acc": "ds003190", "flagged": ["e43"], "model": "sonnet"}
+{"acc": "ds003194", "flagged": ["e31"], "model": "sonnet"}
+{"acc": "ds003195", "flagged": ["e31"], "model": "sonnet"}
+{"acc": "ds003343", "flagged": ["e04"], "model": "sonnet"}
+{"acc": "ds003352", "flagged": [], "model": "sonnet"}
+{"acc": "ds003517", "flagged": ["e43"], "model": "sonnet"}
+{"acc": "ds003518", "flagged": [], "model": "sonnet"}
+{"acc": "ds003519", "flagged": [], "model": "sonnet"}
+{"acc": "ds003522", "flagged": ["e04", "e29", "e43"], "model": "sonnet"}
+{"acc": "ds003523", "flagged": [], "model": "sonnet"}
+{"acc": "ds003555", "flagged": ["e09", "e12", "e29"], "model": "sonnet"}
+{"acc": "ds003565", "flagged": [], "model": "sonnet"}
+{"acc": "ds003568", "flagged": [], "model": "sonnet"}
+{"acc": "ds003374", "flagged": ["e38"], "model": "sonnet"}
+{"acc": "ds003377", "flagged": [], "model": "sonnet"}
+{"acc": "ds003380", "flagged": ["e16"], "model": "sonnet"}
+{"acc": "ds003392", "flagged": [], "model": "sonnet"}
+{"acc": "ds003420", "flagged": ["e29"], "model": "sonnet"}
+{"acc": "ds003421", "flagged": ["e14", "e27", "e29"], "model": "sonnet"}
+{"acc": "ds003458", "flagged": [], "model": "sonnet"}
+{"acc": "ds003474", "flagged": [], "model": "sonnet"}
+{"acc": "ds003478", "flagged": ["e14", "e24"], "model": "sonnet"}
+{"acc": "ds003483", "flagged": [], "model": "sonnet"}
+{"acc": "ds003490", "flagged": ["e04", "e31", "e35", "e43"], "model": "sonnet"}
+{"acc": "ds003498", "flagged": ["e02", "e05", "e38", "e39"], "model": "sonnet"}
+{"acc": "ds003505", "flagged": ["e03", "e04"], "model": "sonnet"}
+{"acc": "ds003506", "flagged": [], "model": "sonnet"}
+{"acc": "ds003509", "flagged": [], "model": "sonnet"}
+{"acc": "ds003516", "flagged": ["e33"], "model": "sonnet"}
+{"acc": "ds003570", "flagged": ["e04", "e43"], "model": "sonnet"}
+{"acc": "ds003574", "flagged": ["e03", "e09", "e13", "e28"], "model": "sonnet"}
+{"acc": "ds003602", "flagged": ["e20"], "model": "sonnet"}
+{"acc": "ds003620", "flagged": ["e04", "e43"], "model": "sonnet"}
+{"acc": "ds003626", "flagged": ["e27", "e37"], "model": "sonnet"}
+{"acc": "ds003633", "flagged": ["e27", "e33"], "model": "sonnet"}
+{"acc": "ds003638", "flagged": [], "model": "sonnet"}
+{"acc": "ds003645", "flagged": ["e03", "e04", "e06"], "model": "sonnet"}
+{"acc": "ds003655", "flagged": [], "model": "sonnet"}
+{"acc": "ds003670", "flagged": ["e17", "e27"], "model": "sonnet"}
+{"acc": "ds003682", "flagged": [], "model": "sonnet"}
+{"acc": "ds003688", "flagged": ["e02", "e05", "e08", "e13", "e38", "e40"], "model": "sonnet"}
+{"acc": "ds003690", "flagged": ["e04", "e23"], "model": "sonnet"}
+{"acc": "ds003694", "flagged": [], "model": "sonnet"}
+{"acc": "ds003702", "flagged": [], "model": "sonnet"}
+{"acc": "ds003703", "flagged": ["e33", "e34", "e41"], "model": "sonnet"}
+{"acc": "ds003708", "flagged": ["e02"], "model": "sonnet"}
+{"acc": "ds003710", "flagged": ["e27"], "model": "sonnet"}
+{"acc": "ds003739", "flagged": ["e29"], "model": "sonnet"}
+{"acc": "ds003751", "flagged": ["e42"], "model": "sonnet"}
+{"acc": "ds003753", "flagged": ["e29"], "model": "sonnet"}
+{"acc": "ds003766", "flagged": ["e14", "e24", "e29", "e35"], "model": "sonnet"}
+{"acc": "ds003768", "flagged": ["e03", "e09", "e13", "e28", "e35"], "model": "sonnet"}
+{"acc": "ds003774", "flagged": ["e27", "e29"], "model": "sonnet"}
+{"acc": "ds003775", "flagged": ["e14", "e27", "e29", "e35"], "model": "sonnet"}
+{"acc": "ds003800", "flagged": ["e04"], "model": "sonnet"}
+{"acc": "ds003801", "flagged": ["e33"], "model": "sonnet"}
+{"acc": "ds003805", "flagged": ["e04", "e18"], "model": "sonnet"}
+{"acc": "ds003810", "flagged": ["e15"], "model": "sonnet"}
+{"acc": "ds003816", "flagged": ["e27"], "model": "sonnet"}
+{"acc": "ds003822", "flagged": [], "model": "sonnet"}
+{"acc": "ds003825", "flagged": ["e04"], "model": "sonnet"}
+{"acc": "ds003922", "flagged": ["e41"], "model": "sonnet"}
+{"acc": "ds003944", "flagged": ["e24"], "model": "sonnet"}
+{"acc": "ds003947", "flagged": ["e24"], "model": "sonnet"}
+{"acc": "ds003969", "flagged": [], "model": "sonnet"}
+{"acc": "ds003987", "flagged": [], "model": "sonnet"}
+{"acc": "ds004000", "flagged": [], "model": "sonnet"}
+{"acc": "ds004010", "flagged": [], "model": "sonnet"}
+{"acc": "ds004011", "flagged": [], "model": "sonnet"}
+{"acc": "ds004012", "flagged": ["e33"], "model": "sonnet"}
+{"acc": "ds004015", "flagged": ["e33"], "model": "sonnet"}
+{"acc": "ds004017", "flagged": [], "model": "sonnet"}
+{"acc": "ds004018", "flagged": [], "model": "sonnet"}
+{"acc": "ds004019", "flagged": ["e26"], "model": "sonnet"}
+{"acc": "ds004022", "flagged": [], "model": "sonnet"}
+{"acc": "ds004024", "flagged": ["e03", "e13", "e17", "e28"], "model": "sonnet"}
+{"acc": "ds004033", "flagged": ["e04", "e14", "e43"], "model": "sonnet"}
+{"acc": "ds003838", "flagged": ["e14", "e23", "e29", "e35"], "model": "sonnet"}
+{"acc": "ds003844", "flagged": ["e05", "e16"], "model": "sonnet"}
+{"acc": "ds003846", "flagged": ["e29"], "model": "sonnet"}
+{"acc": "ds003848", "flagged": ["e05", "e38", "e39", "e40"], "model": "sonnet"}
+{"acc": "ds003873", "flagged": ["e04", "e29"], "model": "sonnet"}
+{"acc": "ds003876", "flagged": ["e02", "e05", "e38", "e40"], "model": "sonnet"}
+{"acc": "ds003885", "flagged": ["e29"], "model": "sonnet"}
+{"acc": "ds003887", "flagged": ["e29"], "model": "sonnet"}
+{"acc": "ds004040", "flagged": ["e14", "e29"], "model": "sonnet"}
+{"acc": "ds004043", "flagged": [], "model": "sonnet"}
+{"acc": "ds004067", "flagged": [], "model": "sonnet"}
+{"acc": "ds004075", "flagged": ["e33"], "model": "sonnet"}
+{"acc": "ds004078", "flagged": ["e33"], "model": "sonnet"}
+{"acc": "ds004080", "flagged": ["e05"], "model": "sonnet"}
+{"acc": "ds004100", "flagged": ["e05", "e19", "e38", "e40"], "model": "sonnet"}
+{"acc": "ds004105", "flagged": ["e23", "e29", "e32"], "model": "sonnet"}
+{"acc": "ds004106", "flagged": ["e29"], "model": "sonnet"}
+{"acc": "ds004107", "flagged": ["e27"], "model": "sonnet"}
+{"acc": "ds004117", "flagged": ["e29"], "model": "sonnet"}
+{"acc": "ds004118", "flagged": ["e27", "e29", "e32"], "model": "sonnet"}
+{"acc": "ds004119", "flagged": ["e29"], "model": "sonnet"}
+{"acc": "ds004120", "flagged": ["e27", "e29", "e32"], "model": "sonnet"}
+{"acc": "ds004121", "flagged": ["e29", "e32"], "model": "sonnet"}
+{"acc": "ds004122", "flagged": ["e29", "e32"], "model": "sonnet"}
+{"acc": "ds004123", "flagged": ["e29", "e32"], "model": "sonnet"}
+{"acc": "ds004127", "flagged": [], "model": "sonnet"}
+{"acc": "ds004147", "flagged": [], "model": "sonnet"}
+{"acc": "ds004148", "flagged": ["e14", "e24", "e27", "e29", "e35"], "model": "sonnet"}
+{"acc": "ds004151", "flagged": ["e26", "e29", "e43"], "model": "sonnet"}
+{"acc": "ds004152", "flagged": ["e15"], "model": "sonnet"}
+{"acc": "ds004166", "flagged": ["e27", "e29"], "model": "sonnet"}
+{"acc": "ds004186", "flagged": ["e24", "e29", "e35"], "model": "sonnet"}
+{"acc": "ds004194", "flagged": ["e02", "e05", "e38", "e40"], "model": "sonnet"}
+{"acc": "ds004196", "flagged": ["e13"], "model": "sonnet"}
+{"acc": "ds004200", "flagged": [], "model": "sonnet"}
+{"acc": "ds004212", "flagged": ["e27"], "model": "sonnet"}
+{"acc": "ds004229", "flagged": [], "model": "sonnet"}
+{"acc": "ds004252", "flagged": [], "model": "sonnet"}
+{"acc": "ds004256", "flagged": ["e04"], "model": "sonnet"}
+{"acc": "ds004262", "flagged": [], "model": "sonnet"}
+{"acc": "ds004264", "flagged": ["e15"], "model": "sonnet"}
+{"acc": "ds004276", "flagged": ["e33"], "model": "sonnet"}
+{"acc": "ds004278", "flagged": [], "model": "sonnet"}
+{"acc": "ds004279", "flagged": ["e29", "e33"], "model": "sonnet"}
+{"acc": "ds004284", "flagged": [], "model": "sonnet"}
+{"acc": "ds004295", "flagged": [], "model": "sonnet"}
+{"acc": "ds004306", "flagged": ["e29"], "model": "sonnet"}
+{"acc": "ds004315", "flagged": ["e29"], "model": "sonnet"}
+{"acc": "ds004317", "flagged": [], "model": "sonnet"}
+{"acc": "ds004324", "flagged": ["e42"], "model": "sonnet"}
+{"acc": "ds004330", "flagged": [], "model": "sonnet"}
+{"acc": "ds004346", "flagged": [], "model": "sonnet"}
+{"acc": "ds004347", "flagged": ["e04"], "model": "sonnet"}
+{"acc": "ds004348", "flagged": ["e09"], "model": "sonnet"}
+{"acc": "ds004350", "flagged": [], "model": "sonnet"}
+{"acc": "ds004356", "flagged": ["e04", "e33"], "model": "sonnet"}
+{"acc": "ds004389", "flagged": ["e04", "e14"], "model": "sonnet"}
+{"acc": "ds004395", "flagged": ["e27"], "model": "sonnet"}
+{"acc": "ds004398", "flagged": [], "model": "sonnet"}
+{"acc": "ds004408", "flagged": ["e33"], "model": "sonnet"}
+{"acc": "ds004444", "flagged": ["e27"], "model": "sonnet"}
+{"acc": "ds004446", "flagged": ["e27"], "model": "sonnet"}
+{"acc": "ds004447", "flagged": ["e27"], "model": "sonnet"}
+{"acc": "ds004448", "flagged": ["e27"], "model": "sonnet"}
+{"acc": "ds004357", "flagged": ["e04"], "model": "sonnet"}
+{"acc": "ds004362", "flagged": ["e14", "e15", "e22", "e30"], "model": "sonnet"}
+{"acc": "ds004367", "flagged": [], "model": "sonnet"}
+{"acc": "ds004368", "flagged": [], "model": "sonnet"}
+{"acc": "ds004369", "flagged": ["e33"], "model": "sonnet"}
+{"acc": "ds004370", "flagged": ["e02", "e16", "e38"], "model": "sonnet"}
+{"acc": "ds004381", "flagged": ["e04", "e16"], "model": "sonnet"}
+{"acc": "ds004388", "flagged": ["e04", "e14"], "model": "sonnet"}
+{"acc": "ds004457", "flagged": ["e05"], "model": "sonnet"}
+{"acc": "ds004460", "flagged": [], "model": "sonnet"}
+{"acc": "ds004473", "flagged": ["e02", "e05"], "model": "sonnet"}
+{"acc": "ds004475", "flagged": ["e15"], "model": "sonnet"}
+{"acc": "ds004477", "flagged": ["e29"], "model": "sonnet"}
+{"acc": "ds004483", "flagged": [], "model": "sonnet"}
+{"acc": "ds004502", "flagged": [], "model": "sonnet"}
+{"acc": "ds004504", "flagged": ["e29", "e35"], "model": "sonnet"}
+{"acc": "ds004505", "flagged": ["e03", "e15", "e29"], "model": "sonnet"}
+{"acc": "ds004511", "flagged": ["e07", "e14", "e29", "e35"], "model": "sonnet"}
+{"acc": "ds004514", "flagged": ["e29"], "model": "sonnet"}
+{"acc": "ds004515", "flagged": ["e20", "e29"], "model": "sonnet"}
+{"acc": "ds004517", "flagged": ["e29"], "model": "sonnet"}
+{"acc": "ds004519", "flagged": [], "model": "sonnet"}
+{"acc": "ds004520", "flagged": [], "model": "sonnet"}
+{"acc": "ds004521", "flagged": [], "model": "sonnet"}
+{"acc": "ds004577", "flagged": ["e09", "e29"], "model": "sonnet"}
+{"acc": "ds004579", "flagged": [], "model": "sonnet"}
+{"acc": "ds004580", "flagged": [], "model": "sonnet"}
+{"acc": "ds004582", "flagged": [], "model": "sonnet"}
+{"acc": "ds004584", "flagged": ["e31"], "model": "sonnet"}
+{"acc": "ds004587", "flagged": ["e14", "e24"], "model": "sonnet"}
+{"acc": "ds004588", "flagged": ["e23"], "model": "sonnet"}
+{"acc": "ds004595", "flagged": ["e20"], "model": "sonnet"}
+{"acc": "ds004532", "flagged": ["e29"], "model": "sonnet"}
+{"acc": "ds004541", "flagged": ["e16", "e29"], "model": "sonnet"}
+{"acc": "ds004551", "flagged": ["e39"], "model": "sonnet"}
+{"acc": "ds004554", "flagged": [], "model": "sonnet"}
+{"acc": "ds004561", "flagged": ["e29"], "model": "sonnet"}
+{"acc": "ds004563", "flagged": ["e04", "e27", "e29"], "model": "sonnet"}
+{"acc": "ds004572", "flagged": ["e14", "e29", "e35"], "model": "sonnet"}
+{"acc": "ds004574", "flagged": ["e29", "e43"], "model": "sonnet"}
+{"acc": "ds004598", "flagged": [], "model": "sonnet"}
+{"acc": "ds004602", "flagged": [], "model": "sonnet"}
+{"acc": "ds004603", "flagged": [], "model": "sonnet"}
+{"acc": "ds004621", "flagged": ["e14", "e35", "e43"], "model": "sonnet"}
+{"acc": "ds004624", "flagged": [], "model": "sonnet"}
+{"acc": "ds004625", "flagged": ["e03"], "model": "sonnet"}
+{"acc": "ds004626", "flagged": [], "model": "sonnet"}
+{"acc": "ds004635", "flagged": [], "model": "sonnet"}
+{"acc": "ds004642", "flagged": ["e02", "e04"], "model": "sonnet"}
+{"acc": "ds004657", "flagged": ["e23", "e27", "e32"], "model": "sonnet"}
+{"acc": "ds004660", "flagged": ["e43", "e44"], "model": "sonnet"}
+{"acc": "ds004661", "flagged": [], "model": "sonnet"}
+{"acc": "ds004696", "flagged": [], "model": "sonnet"}
+{"acc": "ds004703", "flagged": [], "model": "sonnet"}
+{"acc": "ds004706", "flagged": ["e27"], "model": "sonnet"}
+{"acc": "ds004718", "flagged": ["e13", "e33", "e34"], "model": "sonnet"}
+{"acc": "ds004840", "flagged": [], "model": "sonnet"}
+{"acc": "ds004841", "flagged": ["e32"], "model": "sonnet"}
+{"acc": "ds004842", "flagged": ["e32"], "model": "sonnet"}
+{"acc": "ds004843", "flagged": ["e32"], "model": "sonnet"}
+{"acc": "ds004844", "flagged": ["e32"], "model": "sonnet"}
+{"acc": "ds004849", "flagged": [], "model": "sonnet"}
+{"acc": "ds004850", "flagged": [], "model": "sonnet"}
+{"acc": "ds004851", "flagged": ["e23"], "model": "sonnet"}
+{"acc": "ds004789", "flagged": ["e02", "e27"], "model": "sonnet"}
+{"acc": "ds004796", "flagged": ["e03", "e13", "e28", "e35"], "model": "sonnet"}
+{"acc": "ds004802", "flagged": ["e42", "e43"], "model": "sonnet"}
+{"acc": "ds004809", "flagged": ["e02", "e27"], "model": "sonnet"}
+{"acc": "ds004816", "flagged": ["e34"], "model": "sonnet"}
+{"acc": "ds004817", "flagged": ["e34"], "model": "sonnet"}
+{"acc": "ds004819", "flagged": [], "model": "sonnet"}
+{"acc": "ds004837", "flagged": [], "model": "sonnet"}
+{"acc": "ds004738", "flagged": [], "model": "sonnet"}
+{"acc": "ds004745", "flagged": ["e18"], "model": "sonnet"}
+{"acc": "ds004752", "flagged": ["e02", "e12", "e29", "e38", "e40"], "model": "sonnet"}
+{"acc": "ds004770", "flagged": ["e02", "e38"], "model": "sonnet"}
+{"acc": "ds004771", "flagged": ["e29", "e43"], "model": "sonnet"}
+{"acc": "ds004774", "flagged": ["e02", "e38"], "model": "sonnet"}
+{"acc": "ds004784", "flagged": [], "model": "sonnet"}
+{"acc": "ds004785", "flagged": ["e29"], "model": "sonnet"}
+{"acc": "ds004852", "flagged": [], "model": "sonnet"}
+{"acc": "ds004853", "flagged": [], "model": "sonnet"}
+{"acc": "ds004854", "flagged": [], "model": "sonnet"}
+{"acc": "ds004855", "flagged": [], "model": "sonnet"}
+{"acc": "ds004859", "flagged": ["e26"], "model": "sonnet"}
+{"acc": "ds004860", "flagged": ["e43"], "model": "sonnet"}
+{"acc": "ds004865", "flagged": ["e02", "e27", "e34"], "model": "sonnet"}
+{"acc": "ds004883", "flagged": [], "model": "sonnet"}
+{"acc": "ds004977", "flagged": [], "model": "sonnet"}
+{"acc": "ds004980", "flagged": [], "model": "sonnet"}
+{"acc": "ds004993", "flagged": ["e02", "e05"], "model": "sonnet"}
+{"acc": "ds004995", "flagged": [], "model": "sonnet"}
+{"acc": "ds004998", "flagged": [], "model": "sonnet"}
+{"acc": "ds005007", "flagged": [], "model": "sonnet"}
+{"acc": "ds005021", "flagged": ["e04", "e29"], "model": "sonnet"}
+{"acc": "ds005028", "flagged": ["e43", "e44"], "model": "sonnet"}
+{"acc": "ds004902", "flagged": ["e14", "e29", "e35"], "model": "sonnet"}
+{"acc": "ds004917", "flagged": ["e03", "e13", "e17"], "model": "sonnet"}
+{"acc": "ds004940", "flagged": ["e26", "e43"], "model": "sonnet"}
+{"acc": "ds004942", "flagged": [], "model": "sonnet"}
+{"acc": "ds004944", "flagged": ["e02", "e05", "e16", "e38"], "model": "sonnet"}
+{"acc": "ds004950", "flagged": ["e34"], "model": "sonnet"}
+{"acc": "ds004951", "flagged": ["e04", "e29"], "model": "sonnet"}
+{"acc": "ds004952", "flagged": ["e23", "e27", "e34"], "model": "sonnet"}
+{"acc": "ds005034", "flagged": ["e14", "e17", "e35"], "model": "sonnet"}
+{"acc": "ds005048", "flagged": ["e04"], "model": "sonnet"}
+{"acc": "ds005059", "flagged": ["e02", "e05", "e38"], "model": "sonnet"}
+{"acc": "ds005065", "flagged": [], "model": "sonnet"}
+{"acc": "ds005079", "flagged": ["e27"], "model": "sonnet"}
+{"acc": "ds005083", "flagged": [], "model": "sonnet"}
+{"acc": "ds005087", "flagged": ["e04", "e14", "e34", "e35"], "model": "sonnet"}
+{"acc": "ds005089", "flagged": [], "model": "sonnet"}
+{"acc": "ds005262", "flagged": ["e27", "e37"], "model": "sonnet"}
+{"acc": "ds005273", "flagged": ["e04"], "model": "sonnet"}
+{"acc": "ds005274", "flagged": [], "model": "sonnet"}
+{"acc": "ds005279", "flagged": ["e33"], "model": "sonnet"}
+{"acc": "ds005280", "flagged": [], "model": "sonnet"}
+{"acc": "ds005284", "flagged": [], "model": "sonnet"}
+{"acc": "ds005285", "flagged": [], "model": "sonnet"}
+{"acc": "ds005286", "flagged": [], "model": "sonnet"}
+{"acc": "ds005095", "flagged": ["e29"], "model": "sonnet"}
+{"acc": "ds005106", "flagged": [], "model": "sonnet"}
+{"acc": "ds005107", "flagged": [], "model": "sonnet"}
+{"acc": "ds005114", "flagged": ["e27", "e29"], "model": "sonnet"}
+{"acc": "ds005121", "flagged": ["e09"], "model": "sonnet"}
+{"acc": "ds005127", "flagged": ["e03", "e09", "e13", "e28"], "model": "sonnet"}
+{"acc": "ds005131", "flagged": ["e04"], "model": "sonnet"}
+{"acc": "ds005169", "flagged": ["e05", "e38", "e40"], "model": "sonnet"}
+{"acc": "ds005170", "flagged": ["e27", "e37"], "model": "sonnet"}
+{"acc": "ds005178", "flagged": ["e09", "e27"], "model": "sonnet"}
+{"acc": "ds005185", "flagged": ["e04", "e09", "e27"], "model": "sonnet"}
+{"acc": "ds005189", "flagged": ["e23", "e43"], "model": "sonnet"}
+{"acc": "ds005207", "flagged": ["e09"], "model": "sonnet"}
+{"acc": "ds005234", "flagged": [], "model": "sonnet"}
+{"acc": "ds005241", "flagged": ["e33", "e34"], "model": "sonnet"}
+{"acc": "ds005261", "flagged": ["e41"], "model": "sonnet"}
+{"acc": "ds005289", "flagged": ["e04", "e27"], "model": "sonnet"}
+{"acc": "ds005291", "flagged": ["e04"], "model": "sonnet"}
+{"acc": "ds005292", "flagged": ["e04", "e27"], "model": "sonnet"}
+{"acc": "ds005293", "flagged": ["e04", "e27"], "model": "sonnet"}
+{"acc": "ds005296", "flagged": ["e34", "e43"], "model": "sonnet"}
+{"acc": "ds005305", "flagged": ["e14", "e24", "e35"], "model": "sonnet"}
+{"acc": "ds005307", "flagged": ["e04"], "model": "sonnet"}
+{"acc": "ds005340", "flagged": ["e04", "e33"], "model": "sonnet"}
+{"acc": "ds005342", "flagged": [], "model": "sonnet"}
+{"acc": "ds005343", "flagged": [], "model": "sonnet"}
+{"acc": "ds005345", "flagged": ["e03", "e13", "e28", "e33"], "model": "sonnet"}
+{"acc": "ds005346", "flagged": ["e33"], "model": "sonnet"}
+{"acc": "ds005356", "flagged": ["e06"], "model": "sonnet"}
+{"acc": "ds005363", "flagged": [], "model": "sonnet"}
+{"acc": "ds005383", "flagged": ["e27", "e43"], "model": "sonnet"}
+{"acc": "ds005385", "flagged": ["e27", "e35"], "model": "sonnet"}
+{"acc": "ds005397", "flagged": [], "model": "sonnet"}
+{"acc": "ds005398", "flagged": ["e02", "e05", "e38", "e39"], "model": "sonnet"}
+{"acc": "ds005403", "flagged": [], "model": "sonnet"}
+{"acc": "ds005406", "flagged": ["e18", "e29"], "model": "sonnet"}
+{"acc": "ds005407", "flagged": ["e33"], "model": "sonnet"}
+{"acc": "ds005408", "flagged": ["e33"], "model": "sonnet"}
+{"acc": "ds005410", "flagged": ["e04", "e29"], "model": "sonnet"}
+{"acc": "ds005411", "flagged": ["e02", "e27"], "model": "sonnet"}
+{"acc": "ds005415", "flagged": ["e05", "e38"], "model": "sonnet"}
+{"acc": "ds005416", "flagged": [], "model": "sonnet"}
+{"acc": "ds005420", "flagged": ["e35"], "model": "sonnet"}
+{"acc": "ds005429", "flagged": ["e04", "e43"], "model": "sonnet"}
+{"acc": "ds005448", "flagged": ["e38", "e40"], "model": "sonnet"}
+{"acc": "ds005473", "flagged": ["e04", "e29"], "model": "sonnet"}
+{"acc": "ds005486", "flagged": ["e27", "e35"], "model": "sonnet"}
+{"acc": "ds005489", "flagged": ["e02"], "model": "sonnet"}
+{"acc": "ds005491", "flagged": ["e02"], "model": "sonnet"}
+{"acc": "ds005494", "flagged": ["e02"], "model": "sonnet"}
+{"acc": "ds005505", "flagged": ["e18", "e26"], "model": "sonnet"}
+{"acc": "ds005506", "flagged": ["e18", "e26"], "model": "sonnet"}
+{"acc": "ds005507", "flagged": ["e18", "e26"], "model": "sonnet"}
+{"acc": "ds005508", "flagged": ["e18", "e26"], "model": "sonnet"}
+{"acc": "ds005509", "flagged": ["e18", "e26"], "model": "sonnet"}
+{"acc": "ds005510", "flagged": ["e18", "e26"], "model": "sonnet"}
+{"acc": "ds005574", "flagged": ["e02"], "model": "sonnet"}
+{"acc": "ds005586", "flagged": [], "model": "sonnet"}
+{"acc": "ds005594", "flagged": [], "model": "sonnet"}
+{"acc": "ds005620", "flagged": ["e14", "e16", "e17", "e35"], "model": "sonnet"}
+{"acc": "ds005624", "flagged": [], "model": "sonnet"}
+{"acc": "ds005628", "flagged": [], "model": "sonnet"}
+{"acc": "ds005642", "flagged": [], "model": "sonnet"}
+{"acc": "ds005648", "flagged": [], "model": "sonnet"}
+{"acc": "ds005530", "flagged": ["e03", "e09", "e13"], "model": "sonnet"}
+{"acc": "ds005540", "flagged": ["e42"], "model": "sonnet"}
+{"acc": "ds005545", "flagged": ["e02", "e38"], "model": "sonnet"}
+{"acc": "ds005555", "flagged": ["e09"], "model": "sonnet"}
+{"acc": "ds005557", "flagged": ["e02"], "model": "sonnet"}
+{"acc": "ds005558", "flagged": ["e02"], "model": "sonnet"}
+{"acc": "ds005565", "flagged": ["e43"], "model": "sonnet"}
+{"acc": "ds005571", "flagged": ["e03", "e13", "e17"], "model": "sonnet"}
+{"acc": "ds005511", "flagged": ["e18", "e26", "e29"], "model": "sonnet"}
+{"acc": "ds005512", "flagged": ["e18", "e26", "e29"], "model": "sonnet"}
+{"acc": "ds005514", "flagged": ["e18", "e26", "e29"], "model": "sonnet"}
+{"acc": "ds005515", "flagged": ["e18", "e26", "e29"], "model": "sonnet"}
+{"acc": "ds005516", "flagged": ["e18", "e26", "e29"], "model": "sonnet"}
+{"acc": "ds005520", "flagged": ["e20", "e29"], "model": "sonnet"}
+{"acc": "ds005522", "flagged": ["e02", "e05", "e38"], "model": "sonnet"}
+{"acc": "ds005523", "flagged": ["e02", "e05", "e38"], "model": "sonnet"}
+{"acc": "ds005662", "flagged": [], "model": "sonnet"}
+{"acc": "ds005670", "flagged": ["e38"], "model": "sonnet"}
+{"acc": "ds005672", "flagged": [], "model": "sonnet"}
+{"acc": "ds005688", "flagged": [], "model": "sonnet"}
+{"acc": "ds005691", "flagged": [], "model": "sonnet"}
+{"acc": "ds005692", "flagged": ["e04"], "model": "sonnet"}
+{"acc": "ds005697", "flagged": [], "model": "sonnet"}
+{"acc": "ds005752", "flagged": ["e41"], "model": "sonnet"}
+{"acc": "ds005866", "flagged": [], "model": "sonnet"}
+{"acc": "ds005868", "flagged": [], "model": "sonnet"}
+{"acc": "ds005872", "flagged": ["e23"], "model": "sonnet"}
+{"acc": "ds005873", "flagged": ["e12", "e19"], "model": "sonnet"}
+{"acc": "ds005876", "flagged": [], "model": "sonnet"}
+{"acc": "ds005907", "flagged": ["e20"], "model": "sonnet"}
+{"acc": "ds005931", "flagged": ["e02", "e38"], "model": "sonnet"}
+{"acc": "ds005932", "flagged": [], "model": "sonnet"}
+{"acc": "ds005779", "flagged": ["e14", "e17", "e29"], "model": "sonnet"}
+{"acc": "ds005795", "flagged": ["e03", "e13", "e28", "e29"], "model": "sonnet"}
+{"acc": "ds005810", "flagged": ["e27"], "model": "sonnet"}
+{"acc": "ds005811", "flagged": ["e27", "e29"], "model": "sonnet"}
+{"acc": "ds005815", "flagged": ["e14", "e29"], "model": "sonnet"}
+{"acc": "ds005841", "flagged": ["e29"], "model": "sonnet"}
+{"acc": "ds005857", "flagged": ["e27", "e29"], "model": "sonnet"}
+{"acc": "ds005863", "flagged": ["e04", "e29", "e43"], "model": "sonnet"}
+{"acc": "ds006159", "flagged": ["e29"], "model": "sonnet"}
+{"acc": "ds006171", "flagged": ["e04", "e29"], "model": "sonnet"}
+{"acc": "ds006222", "flagged": ["e18", "e27"], "model": "sonnet"}
+{"acc": "ds006233", "flagged": ["e02"], "model": "sonnet"}
+{"acc": "ds006234", "flagged": ["e02"], "model": "sonnet"}
+{"acc": "ds006253", "flagged": ["e02"], "model": "sonnet"}
+{"acc": "ds006260", "flagged": ["e26"], "model": "sonnet"}
+{"acc": "ds006269", "flagged": ["e09", "e27"], "model": "sonnet"}
+{"acc": "ds006040", "flagged": ["e03", "e04", "e13", "e14", "e18", "e28"], "model": "sonnet"}
+{"acc": "ds006065", "flagged": [], "model": "sonnet"}
+{"acc": "ds006095", "flagged": [], "model": "sonnet"}
+{"acc": "ds006104", "flagged": ["e04", "e17", "e33"], "model": "sonnet"}
+{"acc": "ds006107", "flagged": ["e38", "e39"], "model": "sonnet"}
+{"acc": "ds006126", "flagged": ["e17"], "model": "sonnet"}
+{"acc": "ds006136", "flagged": [], "model": "sonnet"}
+{"acc": "ds006142", "flagged": [], "model": "sonnet"}
+{"acc": "ds006317", "flagged": ["e27", "e37"], "model": "sonnet"}
+{"acc": "ds006334", "flagged": ["e33"], "model": "sonnet"}
+{"acc": "ds006366", "flagged": ["e09"], "model": "sonnet"}
+{"acc": "ds006367", "flagged": [], "model": "sonnet"}
+{"acc": "ds006370", "flagged": [], "model": "sonnet"}
+{"acc": "ds006374", "flagged": ["e04"], "model": "sonnet"}
+{"acc": "ds006386", "flagged": [], "model": "sonnet"}
+{"acc": "ds006392", "flagged": [], "model": "sonnet"}
+{"acc": "ds006394", "flagged": [], "model": "sonnet"}
+{"acc": "ds006434", "flagged": ["e04", "e27", "e33"], "model": "sonnet"}
+{"acc": "ds006437", "flagged": [], "model": "sonnet"}
+{"acc": "ds006446", "flagged": [], "model": "sonnet"}
+{"acc": "ds006465", "flagged": ["e27"], "model": "sonnet"}
+{"acc": "ds006466", "flagged": ["e04", "e35", "e43"], "model": "sonnet"}
+{"acc": "ds006468", "flagged": ["e33"], "model": "sonnet"}
+{"acc": "ds006480", "flagged": ["e04", "e14", "e24", "e35", "e43"], "model": "sonnet"}
+{"acc": "ds006502", "flagged": [], "model": "sonnet"}
+{"acc": "ds006518", "flagged": [], "model": "sonnet"}
+{"acc": "ds006519", "flagged": [], "model": "sonnet"}
+{"acc": "ds006525", "flagged": ["e03", "e14", "e35"], "model": "sonnet"}
+{"acc": "ds006547", "flagged": ["e04"], "model": "sonnet"}
+{"acc": "ds006554", "flagged": [], "model": "sonnet"}
+{"acc": "ds006563", "flagged": ["e04"], "model": "sonnet"}
+{"acc": "ds006576", "flagged": ["e09", "e13", "e28"], "model": "sonnet"}
+{"acc": "ds006593", "flagged": ["e23", "e29", "e43"], "model": "sonnet"}
+{"acc": "ds006629", "flagged": ["e04"], "model": "sonnet"}
+{"acc": "ds006647", "flagged": ["e34"], "model": "sonnet"}
+{"acc": "ds006648", "flagged": ["e34"], "model": "sonnet"}
+{"acc": "ds006695", "flagged": ["e09"], "model": "sonnet"}
+{"acc": "ds006720", "flagged": ["e06"], "model": "sonnet"}
+{"acc": "ds006735", "flagged": [], "model": "sonnet"}
+{"acc": "ds006761", "flagged": [], "model": "sonnet"}
+{"acc": "ds006768", "flagged": ["e23"], "model": "sonnet"}
+{"acc": "ds006777", "flagged": ["e04", "e26"], "model": "sonnet"}
+{"acc": "ds006780", "flagged": ["e04", "e24", "e26"], "model": "sonnet"}
+{"acc": "ds006801", "flagged": ["e14", "e24", "e29", "e35"], "model": "sonnet"}
+{"acc": "ds006802", "flagged": [], "model": "sonnet"}
+{"acc": "ds006803", "flagged": ["e14", "e24"], "model": "sonnet"}
+{"acc": "ds006817", "flagged": [], "model": "sonnet"}
+{"acc": "ds006839", "flagged": ["e14", "e24", "e29"], "model": "sonnet"}
+{"acc": "ds007028", "flagged": [], "model": "sonnet"}
+{"acc": "ds007043", "flagged": ["e17"], "model": "sonnet"}
+{"acc": "ds007052", "flagged": ["e43"], "model": "sonnet"}
+{"acc": "ds007056", "flagged": ["e43"], "model": "sonnet"}
+{"acc": "ds007069", "flagged": ["e04"], "model": "sonnet"}
+{"acc": "ds007081", "flagged": [], "model": "sonnet"}
+{"acc": "ds007095", "flagged": ["e05", "e19", "e38", "e40"], "model": "sonnet"}
+{"acc": "ds007096", "flagged": [], "model": "sonnet"}
+{"acc": "ds006840", "flagged": ["e15", "e29"], "model": "sonnet"}
+{"acc": "ds006848", "flagged": ["e14", "e24", "e29", "e35"], "model": "sonnet"}
+{"acc": "ds006850", "flagged": ["e04", "e29", "e42"], "model": "sonnet"}
+{"acc": "ds006861", "flagged": ["e17", "e29", "e42", "e43"], "model": "sonnet"}
+{"acc": "ds006866", "flagged": ["e29", "e42", "e43"], "model": "sonnet"}
+{"acc": "ds006890", "flagged": ["e02", "e27"], "model": "sonnet"}
+{"acc": "ds006910", "flagged": ["e02"], "model": "sonnet"}
+{"acc": "ds006914", "flagged": ["e02"], "model": "sonnet"}
+{"acc": "ds006921", "flagged": ["e14", "e27", "e29", "e35"], "model": "sonnet"}
+{"acc": "ds006923", "flagged": ["e20", "e24", "e35"], "model": "sonnet"}
+{"acc": "ds006940", "flagged": ["e15", "e27"], "model": "sonnet"}
+{"acc": "ds006945", "flagged": ["e03", "e13", "e28"], "model": "sonnet"}
+{"acc": "ds006963", "flagged": ["e29"], "model": "sonnet"}
+{"acc": "ds006979", "flagged": ["e24", "e29"], "model": "sonnet"}
+{"acc": "ds007006", "flagged": [], "model": "sonnet"}
+{"acc": "ds007020", "flagged": ["e29", "e31"], "model": "sonnet"}
+{"acc": "ds007118", "flagged": ["e38", "e39"], "model": "sonnet"}
+{"acc": "ds007119", "flagged": ["e38", "e39"], "model": "sonnet"}
+{"acc": "ds007120", "flagged": ["e38", "e39"], "model": "sonnet"}
+{"acc": "ds007137", "flagged": [], "model": "sonnet"}
+{"acc": "ds007139", "flagged": [], "model": "sonnet"}
+{"acc": "ds007162", "flagged": ["e04"], "model": "sonnet"}
+{"acc": "ds007169", "flagged": ["e23", "e29"], "model": "sonnet"}
+{"acc": "ds007172", "flagged": ["e04", "e14", "e24", "e35", "e42"], "model": "sonnet"}
+{"acc": "ds007175", "flagged": ["e04"], "model": "sonnet"}
+{"acc": "ds007176", "flagged": ["e14", "e27", "e29", "e35"], "model": "sonnet"}
+{"acc": "ds007180", "flagged": [], "model": "sonnet"}
+{"acc": "ds007181", "flagged": ["e09", "e13"], "model": "sonnet"}
+{"acc": "ds007216", "flagged": ["e03", "e13", "e28"], "model": "sonnet"}
+{"acc": "ds007262", "flagged": ["e23", "e29"], "model": "sonnet"}
+{"acc": "ds007314", "flagged": ["e17"], "model": "sonnet"}
+{"acc": "ds007315", "flagged": ["e17"], "model": "sonnet"}
+{"acc": "ds007602", "flagged": [], "model": "sonnet"}
+{"acc": "ds007609", "flagged": ["e14", "e29", "e35"], "model": "sonnet"}
+{"acc": "ds007615", "flagged": ["e04", "e14", "e29", "e35"], "model": "sonnet"}
+{"acc": "ds007629", "flagged": ["e23"], "model": "sonnet"}
+{"acc": "ds000116", "flagged": ["e13", "e43"], "model": "sonnet"}
+{"acc": "ds001408", "flagged": [], "model": "sonnet"}
+{"acc": "ds002000", "flagged": ["e13"], "model": "sonnet"}
+{"acc": "ds002734", "flagged": ["e13"], "model": "sonnet"}
+{"acc": "ds007322", "flagged": ["e04", "e29", "e43"], "model": "sonnet"}
+{"acc": "ds007338", "flagged": ["e23"], "model": "sonnet"}
+{"acc": "ds007347", "flagged": ["e03"], "model": "sonnet"}
+{"acc": "ds007353", "flagged": ["e06", "e27"], "model": "sonnet"}
+{"acc": "ds007358", "flagged": ["e14", "e35"], "model": "sonnet"}
+{"acc": "ds007406", "flagged": [], "model": "sonnet"}
+{"acc": "ds007427", "flagged": ["e35"], "model": "sonnet"}
+{"acc": "ds007431", "flagged": [], "model": "sonnet"}
+{"acc": "ds002739", "flagged": ["e03", "e13"], "model": "sonnet"}
+{"acc": "ds004101", "flagged": [], "model": "sonnet"}
+{"acc": "ds004129", "flagged": [], "model": "sonnet"}
+{"acc": "ds004130", "flagged": [], "model": "sonnet"}
+{"acc": "ds004131", "flagged": [], "model": "sonnet"}
+{"acc": "ds004192", "flagged": ["e27"], "model": "sonnet"}
+{"acc": "ds004478", "flagged": ["e13"], "model": "sonnet"}
+{"acc": "ds004482", "flagged": [], "model": "sonnet"}
+{"acc": "ds007471", "flagged": ["e15", "e29"], "model": "sonnet"}
+{"acc": "ds007521", "flagged": ["e42"], "model": "sonnet"}
+{"acc": "ds007523", "flagged": ["e33", "e34"], "model": "sonnet"}
+{"acc": "ds007524", "flagged": ["e34"], "model": "sonnet"}
+{"acc": "ds007526", "flagged": ["e29", "e31"], "model": "sonnet"}
+{"acc": "ds007554", "flagged": ["e15", "e29"], "model": "sonnet"}
+{"acc": "ds007558", "flagged": [], "model": "sonnet"}
+{"acc": "ds007591", "flagged": ["e29"], "model": "sonnet"}
+{"acc": "ds007327", "flagged": ["e29"], "model": "sonnet"}
+{"acc": "ds004798", "flagged": [], "model": "sonnet"}
+{"acc": "ds005374", "flagged": [], "model": "sonnet"}
+{"acc": "ds005518", "flagged": [], "model": "sonnet"}
+{"acc": "ds005533", "flagged": [], "model": "sonnet"}
+{"acc": "ds005589", "flagged": ["e27", "e29"], "model": "sonnet"}
+{"acc": "ds006010", "flagged": [], "model": "sonnet"}
+{"acc": "ds006556", "flagged": [], "model": "sonnet"}
+{"acc": "ds007146", "flagged": ["e04", "e33"], "model": "sonnet"}
+{"acc": "ds005946", "flagged": [], "model": "sonnet"}
+{"acc": "ds005953", "flagged": ["e02"], "model": "sonnet"}
+{"acc": "ds005960", "flagged": [], "model": "sonnet"}
+{"acc": "ds006012", "flagged": [], "model": "sonnet"}
+{"acc": "ds006018", "flagged": ["e29", "e43"], "model": "sonnet"}
+{"acc": "ds006033", "flagged": ["e03", "e13"], "model": "sonnet"}
+{"acc": "ds006035", "flagged": ["e03", "e04", "e06", "e15"], "model": "sonnet"}
+{"acc": "ds006036", "flagged": ["e04", "e18", "e29"], "model": "sonnet"}
