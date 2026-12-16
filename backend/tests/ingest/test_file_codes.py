@@ -26,6 +26,9 @@ from remote import file_codes as fc  # noqa: E402
     ("suffix", "bold", "fmri_bold"),
     ("suffix", "t1w", "t1_weighted_mri"),
     ("task", "rest", "resting_state"),
+    ("task", "rest001", "resting_state"),                       # ds008798
+    ("task", "restingopen", "resting_state_eyes_open"),         # ds008349
+    ("task", "restingclose", "resting_state_eyes_closed"),
     ("diagnosis", "hc", "healthy_control"),
 ])
 def test_typed_values_get_their_standard_code(section, typed, code) -> None:

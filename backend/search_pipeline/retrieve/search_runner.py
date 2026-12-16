@@ -28,8 +28,10 @@ from contracts.rerank import RerankOrder
 from contracts.results import ChipKind, DatasetSchema
 from search_pipeline.present import chips, dataset_cards, highlights, match_reasons, readme_snippets
 from services import query_guard
+from services.fulltext.tsquery import query_words
 from services.switches import Switch
 from services.stores.open_searches import MAX_RELAXED_RESULTS, MIN_RESULTS, OpenSearch, open_search_store
+from search_pipeline.rerank.asked_question import with_searched_spelling
 from search_pipeline.rerank.rerank import (
     CHIP_VALUES, Context, page_order, rerank_candidates, settings as rerank_settings, should_rerank,
 )
@@ -214,8 +216,10 @@ async def rerank_once(
             open_search_store.update(query_id, cached)
             return total
     candidate_ids = [row["id"] for row in rows]
-    result = await rerank_candidates(session, candidate_ids, question, cached.explanation,
-                                     rerank_context(rows, cached))
+    context = rerank_context(rows, cached)
+    ranked_by = cached.rank_query.stemmed if cached.rank_query else None
+    asked = with_searched_spelling(question, [*context.requirements, *query_words(ranked_by or "")])
+    result = await rerank_candidates(session, candidate_ids, asked, cached.explanation, context)
     if result is not None:
         cached.rerank = page_order(result)
         if cached.rerank.hidden:

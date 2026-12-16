@@ -7161,6 +7161,15 @@ task:
     - awake
     - DMW
     - DSMW
+    - rest001
+    - rest002
+    - rest003
+    - rest004
+    - rest005
+    - rest006
+    - rest007
+    - rest008
+    - rest009
   interictal_state_recording:
     label: interictal state recording
     standard_code: interictal_state_recording
@@ -7419,6 +7428,7 @@ task:
     - oa
     - open
     - resting_state_eyes_open
+    - restingopen
   resting_state_eyes_closed:
     label: resting-state (eyes closed)
     standard_code: resting_state_eyes_closed
@@ -7480,6 +7490,7 @@ task:
     - ec
     - CE
     - resting_state_eyes_closed
+    - restingclose
     dataset_codes:
     - raw: closed
       datasets:
