@@ -39,7 +39,7 @@ def shown(monkeypatch) -> list:
     monkeypatch.setattr(examples, "pick_examples", lambda *args, **kwargs: [EXAMPLE])
     calls: list = []
 
-    def generate(question, examples=None):
+    def generate(question, examples=None, refs=False):
         calls.append(examples)
         return SQL
 

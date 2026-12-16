@@ -113,7 +113,7 @@ def test_empty_query_metadata_does_not_invent_intent_categories() -> None:
 
 
 def test_full_sql_prompt_budget_drops_only_whole_lower_ranked_examples(monkeypatch) -> None:
-    monkeypatch.setattr(schema_ddl, "build_schema_ddl", lambda _columns: "schema")
+    monkeypatch.setattr(schema_ddl, "build_schema_ddl", lambda _columns, refs=False: "schema")
     captured = {}
 
     def fake_llm(prompt, **kwargs):

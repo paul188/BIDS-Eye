@@ -52,6 +52,7 @@ from services import sql_tree  # noqa: E402
 from services import asked  # noqa: E402
 from services.sources import dataset_columns, file_metadata, participants, query as source_query  # noqa: E402
 from search_pipeline.compile import value_check as _value_check  # noqa: E402
+from search_pipeline.compile import filter_refs as _filter_refs  # noqa: E402
 
 log = logging.getLogger(__name__)
 
@@ -263,6 +264,9 @@ class SqlRewriteService:
         (services/fulltext/text_search.py, TEXT_SEARCH_EXACT).
         """
         sql = self.extract_sql(raw_sql)
+        # filter_line('F2') → the condition of line F2 (switch FILTER_REFS): every
+        # step below sees what an exact copy of the line would have given.
+        sql = _filter_refs.expand(sql, filters).sql
         sql = self._rewrite_projection(sql)
         sql = self._strip_outer_scan_filters(sql)
         sql = self._rewrite_task_ilike_concepts(sql)

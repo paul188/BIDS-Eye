@@ -43,13 +43,16 @@ def read_run(path: Path) -> Dict[str, Any]:
 
 
 def switches(meta: Dict[str, Any]) -> Dict[str, Any]:
-    """What makes two runs comparable case by case: same level, same plans."""
+    """What makes two runs comparable case by case: same level, same plans,
+    and whether the SQL model named the filter lines (FILTER_REFS; only when
+    on, so runs from before the switch compare with runs with it off)."""
     if not meta.get("examples"):
         raise ValueError("the run file has no examples level (meta.examples): "
                          "run replay_run.py with --examples")
     recording = (meta.get("recording") or {}).get("sha256") or ""
+    named = {"filter_refs": True} if meta.get("filter_refs") else {}
     return {"examples": meta["examples"], "plans": recording[:12],
-            "rerank": bool(meta.get("rerank_enabled"))}
+            "rerank": bool(meta.get("rerank_enabled")), **named}
 
 
 def score(truth: Dict[str, Any], result: Dict[str, Any] | None, catalogue: set | None) -> Item:
@@ -170,5 +173,6 @@ def test_a_gzipped_run_reads_like_a_plain_one(tmp_path) -> None:
 def test_runs_of_one_level_and_plan_recording_compare() -> None:
     meta = {"examples": "exact", "recording": {"sha256": "abcdef0123456789"}}
     assert switches(meta) == {"examples": "exact", "plans": "abcdef012345", "rerank": False}
+    assert switches({**meta, "filter_refs": True})["filter_refs"] is True
     with pytest.raises(ValueError, match="examples"):
         switches({"recording": {}})

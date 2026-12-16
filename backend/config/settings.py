@@ -93,6 +93,7 @@ class SwitchSettings(BaseSettings):
     RERANK_CONFIRMED: OnOff = False
     SAVED_SQL: OnOff = False
     SQL_EXAMPLES: OnOff = False
+    FILTER_REFS: OnOff = False
 
 
 class RerankSettings(BaseSettings):

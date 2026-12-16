@@ -193,6 +193,9 @@ def main() -> None:
             "models": [] if live else models,
             "recording": {"path": args.recording.name,
                           "sha256": hashlib.sha256(args.recording.read_bytes()).hexdigest()}}
+    if os.environ.get("FILTER_REFS", "").strip().lower() == "true":
+        # The SQL model named the filter lines (backend switch FILTER_REFS).
+        meta["filter_refs"] = True
     if args.examples:
         meta["examples"] = args.examples
         meta["ladder_sha256"] = hashlib.sha256(args.ladder.read_bytes()).hexdigest()

@@ -305,13 +305,22 @@ def _render_dataset_table(available: Collection[str]) -> str:
     return _render_table(_tables.datasets.name, columns, name_width=17)
 
 
-def build_schema_ddl(available: Collection[str] = ()) -> str:
+# The institutions note when filter lines come by name (switch FILTER_REFS).
+_COPY_INSTITUTION_LINE = "copy that line verbatim."
+_NAME_INSTITUTION_LINE = "use that line's filter_line('Fn')."
+
+
+def build_schema_ddl(available: Collection[str] = (), refs: bool = False) -> str:
     """Schema text for the SQL-generation and SQL-correction prompts.
 
     *available* names the optional columns the database has populated
-    (tables.OPTIONAL_DATASET_COLUMNS).
+    (tables.OPTIONAL_DATASET_COLUMNS). *refs*: the filter lines come by name
+    (instructions.system_prompt).
     """
-    return _render_dataset_table(available) + "\n\n" + _OTHER_TABLES_DDL
+    dataset_table = _render_dataset_table(available)
+    if refs:
+        dataset_table = dataset_table.replace(_COPY_INSTITUTION_LINE, _NAME_INSTITUTION_LINE)
+    return dataset_table + "\n\n" + _OTHER_TABLES_DDL
 
 
 # Rules that follow a table, and the conventions of every query.
