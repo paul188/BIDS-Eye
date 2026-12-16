@@ -151,6 +151,7 @@ was last read from OpenNeuro (`"2026-12-04"`, or `null`). Open to everyone.
 | `linked_paper` | The dataset's paper: `title`, `year`, `url`, `relation` (`reports` or `larger_sample`), `relation_label`. |
 | `match_reasons` | Why the dataset matched, for conditions that can match in several ways, for example "Age: 12 of 40 participants aged 4–23 months". |
 | `deprecated_reason` | Set when the dataset is gone from its archive or marked deprecated there. |
+| `license` | What the uploader's License field says: `label` (for example `CC BY 4.0`, `not stated` or `other terms`), `meaning` in plain words, and `url` of the license or `null`. |
 | `uncertain_level`, `uncertain_reasons` | 1 = probably relevant, 2 = possibly relevant, with the reason (for example "ages not recorded"); 0 or `null` = every condition confirmed. |
 
 Any field except `id`, `name`, `dataset_type`, `source_type` and

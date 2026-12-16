@@ -1,0 +1,125 @@
+# The license a result card shows (backend/vocabulary/concepts/licenses.py).
+#
+# Uploaders write the License field of dataset_description.json freely: "CC0",
+# "CCO", a web address, a paragraph. Each entry below is one label:
+#
+# label    what the card shows
+# meaning  what the license allows, in plain words; the label's tooltip
+# url      the license itself; none for a label that is no license
+# texts    whole License fields that mean it, misspellings included. Capitals,
+#          spaces and punctuation do not matter: "CC-BY 4.0" is "cc by 4.0".
+# links    part of a web address that means it, anywhere in the field. Used
+#          only when the field is none of the texts and names one license's
+#          address.
+#
+# A wrong label can lead to misuse of data, so list only what the text itself
+# says: no version it does not give ("CC BY" stays "CC BY"), and leave out
+# what is unclear. A field not found here is shown as `other`, with the
+# uploader's own words.
+
+licenses:
+  - label: CC0
+    meaning: "Free to use, change and share for any purpose. Credit is not legally required, but citing the dataset is good practice."
+    url: https://creativecommons.org/publicdomain/zero/1.0/
+    texts:
+      - CC0
+      - CCO  # the letter O
+      - CC0 1.0
+      - CC0-1.0
+      - Creative Commons CC0 1.0
+      - CC0 1.0 Universal
+      - Creative Commons Zero v1.0 Universal
+      - This dataset is made available under the CC0 License.
+    links: [creativecommons.org/publicdomain/zero/]
+  - label: PDDL
+    meaning: "Public Domain Dedication and License: free to use, change and share for any purpose. Credit is not legally required, though the authors may ask for it."
+    url: https://opendatacommons.org/licenses/pddl/1-0/
+    texts:
+      - PDDL
+      - PPDL  # misspelt
+      - PDDL-1.0
+      - PDDL 1.0
+      - Public Domain Dedication and License
+      - Public Domain Dedication and License v1.0
+    links: [opendatacommons.org/licenses/pddl]
+  - label: Public domain
+    meaning: "The uploader calls the data public domain, which normally means free use for any purpose. They named no license, so check the dataset page if this matters for your use."
+    texts:
+      - PD
+      - Public domain
+  - label: CC BY 4.0
+    meaning: "Free to use, change and share for any purpose. When you share it, credit the authors, link the license and say what you changed."
+    url: https://creativecommons.org/licenses/by/4.0/
+    texts:
+      - CC BY 4.0
+      - Creative Commons Attribution 4.0
+      - Creative Commons Attribution 4.0 International
+      - Creative Commons Attribution 4.0 International (CC BY 4.0)
+      - Creative Commons Attribution 4.0 International Public License
+      - Creative Commons Attribution 4.0 International License
+      - CC-By Attribution 4.0 International
+    links: [creativecommons.org/licenses/by/4.0]
+  - label: CC BY
+    meaning: "Free to use, change and share for any purpose. When you share it, credit the authors, link the license and say what you changed. The uploader gave no version."
+    url: https://creativecommons.org/licenses/
+    texts:
+      - CC BY
+  - label: CC BY-SA 4.0
+    meaning: "Free to use, change and share for any purpose. When you share it, credit the authors, link the license and say what you changed; changed versions need the same or a compatible license."
+    url: https://creativecommons.org/licenses/by-sa/4.0/
+    texts:
+      - CC BY-SA 4.0
+      - Creative Commons Attribution-ShareAlike 4.0 International
+      - This data is made available under the Creative Commons BY-SA 4.0 International License.
+      - These data are made available under the Creative Commons BY-SA 4.0 International License.
+    links: [creativecommons.org/licenses/by-sa/4.0]
+  - label: CC BY-SA
+    meaning: "Free to use, change and share for any purpose. When you share it, credit the authors, link the license and say what you changed; changed versions need the same or a compatible license. The uploader gave no version."
+    url: https://creativecommons.org/licenses/
+    texts:
+      - CC BY-SA
+  - label: CC BY-NC 4.0
+    meaning: "Free to use, change and share for non-commercial purposes only. When you share it, credit the authors, link the license and say what you changed."
+    url: https://creativecommons.org/licenses/by-nc/4.0/
+    texts:
+      - CC BY-NC 4.0
+      - CC BY-NC 4.0i  # i: the international version
+      - Creative Commons Attribution-NonCommercial 4.0 International
+    links: [creativecommons.org/licenses/by-nc/4.0]
+  - label: CC BY-NC-SA 4.0
+    meaning: "Free to use, change and share for non-commercial purposes only. When you share it, credit the authors, link the license and say what you changed; changed versions need the same or a compatible license."
+    url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+    texts:
+      - CC BY-NC-SA 4.0
+      - Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+    links: [creativecommons.org/licenses/by-nc-sa/4.0]
+  - label: CC BY-ND 4.0
+    meaning: "Free to use and share for any purpose, with credit to the authors and a link to the license. You may not share changed versions."
+    url: https://creativecommons.org/licenses/by-nd/4.0/
+    texts:
+      - CC BY-ND 4.0
+      - Creative Commons Attribution-NoDerivatives 4.0 International
+    links: [creativecommons.org/licenses/by-nd/4.0]
+  - label: CC BY-NC-ND 4.0
+    meaning: "Free to use and share for non-commercial purposes only, with credit to the authors and a link to the license. You may not share changed versions."
+    url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+    texts:
+      - CC BY-NC-ND 4.0
+      - Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International
+    links: [creativecommons.org/licenses/by-nc-nd/4.0]
+
+# The field is empty, or says that no license was chosen.
+not_stated:
+  label: not stated
+  meaning: "The dataset's description names no license. That does not mean free use: check the dataset page or ask the authors."
+  texts:
+    - Not Specified
+    - n/a
+    - none
+    - unknown
+    - "TODO: choose a license, e.g. PDDL (http://opendatacommons.org/licenses/pddl/)"
+
+# Anything else. The uploader's words follow the meaning.
+other:
+  label: other terms
+  meaning: "Not a standard license. Check the dataset page before using the data. The uploader wrote:"

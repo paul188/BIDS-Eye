@@ -12,6 +12,8 @@ export interface Dataset {
   description_text: string | null
   /** Set when the dataset was removed from, or flagged deprecated on, its source. */
   deprecated_reason?: string | null
+  /** What the uploader's License field says; saved searches from before 2026-12-16 omit it. */
+  license?: { label: string; meaning: string; url: string | null } | null
   /** 1 = probably relevant, 2 = possibly relevant: a filter could not be checked. */
   uncertain_level?: number | null
   /** Why, e.g. "ages not recorded". */

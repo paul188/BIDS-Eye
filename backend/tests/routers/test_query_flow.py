@@ -198,3 +198,17 @@ def test_deprecated_reason_is_read_with_its_own_query() -> None:
         assert "deprecated_reason IS NOT NULL" in session.statements[0]
 
     asyncio.run(scenario())
+
+
+def test_each_card_gets_the_license_of_its_dataset() -> None:
+    free, silent = UUID("00000000-0000-0000-0000-000000000001"), UUID("00000000-0000-0000-0000-000000000002")
+
+    class _Session:
+        async def execute(self, statement, params=None):
+            return [(free, "CCO"), (silent, None)] if "license" in str(statement) else []
+
+    raw = [{"id": i, "name": "x", "dataset_type": "raw", "source_type": "openneuro"} for i in (silent, free)]
+    cards = asyncio.run(dataset_cards.rows_to_datasets(_Session(), raw))
+    assert [card.license.label for card in cards] == ["not stated", "CC0"]
+    assert cards[1].license.url
+

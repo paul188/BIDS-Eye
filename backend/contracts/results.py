@@ -31,6 +31,13 @@ class LinkedPaperSchema(BaseModel):
     relation_label: str         # "reports this dataset", …
 
 
+class LicenseSchema(BaseModel):
+    """What the uploader's License field says (vocabulary/concepts/licenses.py)."""
+    label: str                  # "CC BY 4.0", "not stated", "other terms"
+    meaning: str                # what it allows; for other terms the uploader's words
+    url: Optional[str] = None   # the license text
+
+
 class DatasetSchema(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -48,6 +55,8 @@ class DatasetSchema(BaseModel):
     # Set when the dataset is gone from, or flagged deprecated on, its source
     # repository; None for datasets that are fine. Shown as a tag in the UI.
     deprecated_reason: Optional[str] = None
+    # None only in answers saved before cards showed it.
+    license: Optional[LicenseSchema] = None
     # Uncertain tier (services/uncertain/tier.py): 0 or None = every filter
     # confirmed, 1 = probably relevant, 2 = possibly relevant; with the reason
     # (e.g. "ages not recorded"). Set only when UNCERTAIN_TIER is on.
