@@ -65,6 +65,7 @@ Hertie-Institut: {ror: https://ror.org/04zzwzx41, why: "Hertie Institute for Cli
 Hih: {ror: https://ror.org/04zzwzx41, why: "Hertie-Institut für klinische Hirnforschung, Tübingen; same datasets as Hertie-Institut"}
 Tierspital_Zuerich: {ror: https://ror.org/02crff812, why: "Animal hospital of the University of Zurich (Vetsuisse faculty)"}
 I.N._Psiquiatria: {ror: https://ror.org/05qjm2261, why: "Instituto Nacional de Psiquiatría Ramón de la Fuente Muñiz, Mexico City"}
+INSTITUTO_DE_NEUROBIOLOGIA: {ror: https://ror.org/01tmp8f25, why: "Institute of Neurobiology of UNAM (Universidad Nacional Autónoma de México); all 7 datasets are from there. ROR has only the university, in Mexico City; the scanner is in Juriquilla, Querétaro"}
 # Added 2026-12-02 (ROR v2.16): names whose old online match the word check
 # (site_places.shares_a_word) cannot confirm, or got wrong.
 NIH Clinical Center: {ror: https://ror.org/04vfsmv21, why: "National Institutes of Health Clinical Center, Bethesda"}
