@@ -25010,6 +25010,10 @@ task:
       type: 5
     - term: frustrative non-reward
       type: 5
+    - term: effort-based decision making
+      type: 5
+    - term: effort-based decision-making
+      type: 5
     codes:
     - FNReffortstudy
   effortful_goal_directed_behavior_1:
